@@ -13,6 +13,7 @@ import { useShopPrefs } from './use-shop-prefs.hook';
 
 const account = vi.hoisted(() => ({
   userId: 'ana',
+  session: 0,
   saved: {} as Record<string, unknown>,
   alerts: [] as string[],
   get: undefined as unknown,
@@ -24,6 +25,9 @@ vi.mock('expo-router', () => ({ useFocusEffect: () => undefined }));
 vi.mock('use-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/context/auth/useAuth.hook', () => ({
   useAuth: () => ({ user: { id: account.userId }, isHydrated: true, accessToken: 'token' }),
+}));
+vi.mock('@/utils/services/session.services', () => ({
+  SessionServices: { currentSession: () => account.session },
 }));
 vi.mock('@/utils/services/storage.services', () => ({ StorageServices: {} }));
 vi.mock('@/api/api-client', () => ({
@@ -145,6 +149,22 @@ describe('useShopPrefs', () => {
     expect(saved()).toEqual({ place: full.place, excludedChainIds: ['x'], maxKm: undefined });
   });
 
+  it.each(['open', 'closed'])('a switch while the settings are read sends nothing to the next account (screen %s)', async (screen) => {
+    const answers: (() => void)[] = [];
+    account.get = vi.fn(() => new Promise((resolve) => void answers.push(() => resolve(structuredClone(account.saved)))));
+    await open();
+    await act(async () => shopping.savePrefs({ maxKm: 5 }));
+    expect(answers).toHaveLength(2);
+    account.session += 1;
+    account.userId = 'bo';
+    client.clear();
+    await act(async () => (screen === 'closed' ? app.unmount() : app.update(tree())));
+    answers.forEach((answer) => answer());
+    await tick();
+    expect(account.patch).not.toHaveBeenCalled();
+    expect(account.alerts).toEqual([]);
+  });
+
   it("one account's change never shows on, or saves to, the next", async () => {
     await open();
     await tick();
@@ -152,6 +172,7 @@ describe('useShopPrefs', () => {
     account.patch = vi.fn(() => new Promise((resolve) => (answer = () => resolve({ ...account.saved, shop: { maxKm: 5 } }))));
     await act(async () => shopping.savePrefs({ maxKm: 5 }));
     account.userId = 'bo';
+    account.session += 1;
     account.get = vi.fn(async () => ({ town: null, favoriteChainIds: [], shop: { maxKm: 1 } }));
     await act(async () => app.update(tree()));
     await tick();

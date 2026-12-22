@@ -334,7 +334,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   like Home, for that visit only. `useUserSettings().update({ shop })`
   takes only the prefs that change and puts them on the saved ones (read
   first if they haven't loaded), since the API replaces `shop` whole;
-  `hooks/use-shop-prefs` shows a change while it's being saved, and the
+  a save checks `SessionServices.currentSession()` after each wait, so it
+  never reaches the next account. `hooks/use-shop-prefs` shows a change while it's being saved, and the
   saved ones again after. `hooks/use-shop-plan` asks `POST /shop/plan` for every
   line, ticked ones too (quantities settle 600 ms; the lines are debounced
   as one string, never a fresh array, or it would re-render forever), and
@@ -389,7 +390,10 @@ until `POST /push/token/remove` confirms they're off: after Off or a
 sign-out, again on each launch and return to the app. That call needs no
 sign-in and names the account, so sign-out never waits for it and it can't
 touch the next account. Requests go one at a time, and a registration
-checks the choice and account again when its turn comes. The phone keeps
+checks the choice and account again when its turn comes. Nothing is
+registered that the phone couldn't note there. No list at all means an app
+from before it: the signed-in account goes on it without a token, which is
+looked up when it has to be removed. The phone keeps
 its choice on sign-out. A tap opens the notification's
 `data.url`. Android uses the `default` channel.
 

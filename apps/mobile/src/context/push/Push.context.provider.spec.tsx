@@ -16,6 +16,7 @@ const phone = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   onActive: new Set<(state: string) => void>(),
   getToken: async (): Promise<unknown> => undefined,
+  isStoreFull: false,
 }));
 const server = vi.hoisted(() => ({
   registered: new Set<string>(),
@@ -50,7 +51,7 @@ vi.mock('@/utils/services/push.services', () => ({
 vi.mock('@/utils/services/storage.services', () => ({
   StorageServices: {
     get: async (key: string) => phone.store.get(key),
-    set: async (key: string, value: unknown) => !!phone.store.set(key, value),
+    set: async (key: string, value: unknown) => !phone.isStoreFull && !!phone.store.set(key, value),
     delete: async (key: string) => void phone.store.delete(key),
   },
 }));
@@ -112,6 +113,7 @@ describe('PushProvider', () => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     phone.user = 'ana';
     phone.isProfileMissing = false;
+    phone.isStoreFull = false;
     phone.store = new Map<string, unknown>([['smetka.push', 'on']]);
     phone.getToken = async () => ({ status: 'ok', token: TOKEN });
     server.registered.clear();
@@ -134,6 +136,61 @@ describe('PushProvider', () => {
     server.isOffline = false;
     if (when === 'a restart') await restart();
     else await act(async () => phone.onActive.forEach((listener) => listener('active')));
+    await settle();
+    expect(registered()).toEqual([]);
+  });
+
+  const back = async () => {
+    await act(async () => phone.onActive.forEach((listener) => listener('active')));
+    await settle();
+  };
+
+  it.each(['Off', 'a sign-out'])('an app updated from before the list is still taken off by %s', async (how) => {
+    server.registered.add('ana');
+    phone.getToken = async () => ({ status: 'unavailable' });
+    await start();
+    if (how === 'Off') await act(() => push.setOn(false));
+    else await signIn(undefined);
+    await settle();
+    expect(registered()).toEqual(['ana']);
+    await restart();
+    phone.getToken = async () => ({ status: 'ok', token: TOKEN });
+    await back();
+    expect(registered()).toEqual([]);
+    server.log = [];
+    await back();
+    expect(server.log).toEqual([]);
+  });
+
+  it('an update with Off saved takes off what the old app could not', async () => {
+    server.registered.add('ana');
+    phone.store.set('smetka.push', 'off');
+    await start();
+    expect(registered()).toEqual([]);
+  });
+
+  it.each(['Off', 'a sign-out'])('nothing is registered that the phone could not note, so %s leaves none', async (how) => {
+    phone.isStoreFull = true;
+    await start();
+    expect(server.log).not.toContain('set');
+    // registered before by the old app, though
+    server.registered.add('ana');
+    phone.isStoreFull = false;
+    if (how === 'Off') await act(() => push.setOn(false));
+    else await signIn(undefined);
+    await settle();
+    expect(registered()).toEqual([]);
+  });
+
+  it('a full store after the server registered it loses nothing', async () => {
+    const answer = hold();
+    await start();
+    phone.isStoreFull = true;
+    answer();
+    await settle();
+    expect(registered()).toEqual(['ana']);
+    phone.isStoreFull = false;
+    await act(() => push.setOn(false));
     await settle();
     expect(registered()).toEqual([]);
   });

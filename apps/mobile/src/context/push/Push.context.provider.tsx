@@ -32,6 +32,9 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   const choice = useRef<PushSettingEnum>(undefined);
   const account = useRef<string>(undefined);
   const language = useRef(locale);
+  // for a phone whose app chose before it kept its registrations: who it may be registered for
+  const hadChoice = useRef(false);
+  const lastAccount = useRef<string>(undefined);
   const attempt = useRef(0);
 
   const [setting, setSetting] = useState<PushSettingEnum>();
@@ -46,7 +49,15 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   }, []);
 
   const release = useCallback(
-    () => releasePush(() => (choice.current === PushSettingEnum.On ? account.current : undefined)),
+    () =>
+      releasePush({
+        keep: () => (choice.current === PushSettingEnum.On ? account.current : undefined),
+        legacy: () => (hadChoice.current ? lastAccount.current : undefined),
+        findToken: async () => {
+          const result = await PushServices.getToken(false);
+          return result.status === PushTokenResultEnum.Ok ? result.token : undefined;
+        },
+      }),
     [],
   );
 
@@ -101,6 +112,7 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   useEffect(() => {
     void StorageServices.get<PushSettingEnum>(PUSH_STORAGE_KEY).then((saved) => {
       choice.current = saved ?? undefined;
+      hadChoice.current = !!saved;
       setSetting(saved ?? undefined);
       setIsLoaded(true);
     });
@@ -110,6 +122,7 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   // is taken off this phone, the one here registered (quietly, never asking)
   useEffect(() => {
     account.current = userId;
+    if (userId) lastAccount.current = userId;
     language.current = locale;
     if (!isLoaded || !isAccountKnown) return;
     void release();

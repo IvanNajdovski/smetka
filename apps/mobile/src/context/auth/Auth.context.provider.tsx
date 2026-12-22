@@ -40,7 +40,7 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
       // drop a previous account's /auth/me result (or its 401) so the new
       // session is checked from scratch
       queryClient.removeQueries({ queryKey: ME_QUERY_KEY });
-      await SessionServices.setTokens(tokens);
+      await SessionServices.start(tokens);
     },
     [queryClient],
   );

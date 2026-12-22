@@ -202,6 +202,16 @@ export interface IApiClientOptions {
 /** routes whose 401 means wrong credentials, not an expired access token */
 const NO_REFRESH_PATHS = ['/auth/login', '/auth/refresh', '/auth/logout', '/auth/register'];
 
+/** the account in an access token (a JWT's `sub`); undefined when unreadable */
+const accountOf = (token: string): unknown => {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return (JSON.parse(atob(payload.padEnd(Math.ceil(payload.length / 4) * 4, '='))) as { sub?: unknown }).sub;
+  } catch {
+    return undefined;
+  }
+};
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -228,7 +238,8 @@ export class ApiClient {
     const res = await fetch(`${this.options.baseUrl}${path}`, build(token));
     if (res.status !== 401 || !token || !this.options.tokenStore || NO_REFRESH_PATHS.includes(path)) return res;
     const fresh = await this.refreshTokens(token);
-    return fresh ? fetch(`${this.options.baseUrl}${path}`, build(fresh)) : res;
+    // another account signed in meanwhile: never repeat this one's request as theirs
+    return fresh && accountOf(fresh) === accountOf(token) ? fetch(`${this.options.baseUrl}${path}`, build(fresh)) : res;
   }
 
   /** a new access token from the stored refresh token, or undefined when the session is over */
@@ -262,6 +273,8 @@ export class ApiClient {
     }
     if (res.ok) {
       const tokens = (await res.json()) as IAuthTokens;
+      // signed out, or someone else in, while it was asked: theirs stays
+      if ((await store.getRefreshToken()) !== refreshToken) return undefined;
       await store.setTokens(tokens);
       return tokens.accessToken;
     }

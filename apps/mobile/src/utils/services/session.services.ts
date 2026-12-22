@@ -13,6 +13,7 @@ import { ACCESS_TOKEN_STORAGE_KEY, REFRESH_TOKEN_STORAGE_KEY } from '@/utils/con
  */
 let cached: { accessToken?: string; refreshToken?: string } = {};
 let loading: Promise<void> | undefined;
+let session = 0;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
@@ -37,6 +38,19 @@ export class SessionServices {
     return cached.refreshToken;
   }
 
+  /** changes at each sign-in and sign-out, not on a refresh: work that waited
+   *  compares it to know it's still for the same account */
+  static currentSession(): number {
+    return session;
+  }
+
+  /** someone signed in */
+  static async start(tokens: IAuthTokens): Promise<void> {
+    session += 1;
+    await SessionServices.setTokens(tokens);
+  }
+
+  /** a new pair for the same session (a refresh) */
   static async setTokens(tokens: IAuthTokens): Promise<void> {
     loading = Promise.resolve();
     cached = { ...tokens };
@@ -48,6 +62,7 @@ export class SessionServices {
   }
 
   static async clear(): Promise<void> {
+    session += 1;
     loading = Promise.resolve();
     cached = {};
     notify();

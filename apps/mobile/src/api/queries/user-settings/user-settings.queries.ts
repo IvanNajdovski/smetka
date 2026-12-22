@@ -9,6 +9,7 @@ import type { TUserSettingsPatch } from '@smetka/validation';
 import { apiClient } from '@/api/api-client';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { SHOP_PREFS_STORAGE_KEY, SHOP_TOWN_STORAGE_KEY } from '@/utils/constants/storage.constants';
+import { SessionServices } from '@/utils/services/session.services';
 import { StorageServices } from '@/utils/services/storage.services';
 
 const FAVOURITES = 'discovery.chains';
@@ -27,9 +28,12 @@ export const usePhoneSettings = (enabled: boolean) =>
   });
 
 interface ISettingsChange {
-  owner: string;
+  /** SessionServices' when it was made: live, so it holds with the screen gone too */
+  session: number;
   patch: TUserSettingsPatch;
 }
+
+const isSameSession = ({ session }: { session: number }) => session === SessionServices.currentSession();
 
 export function useUserSettings() {
   const { user: currentUser, isHydrated, accessToken } = useAuth();
@@ -59,9 +63,10 @@ export function useUserSettings() {
   const save = useMutation({
     scope: { id: 'user-settings' },
     mutationFn: async ({ patch, ...from }: ISettingsChange) => {
-      // another account signed in while it waited
-      if (from.owner !== owner) throw new Error('Account changed');
+      if (!isSameSession(from)) throw new Error('Account changed');
       const saved = patch.shop && (client.getQueryData<IUserSettings>(key) ?? (await read()));
+      // the read may have taken long, and the request goes out as whoever is signed in now
+      if (!isSameSession(from)) throw new Error('Account changed');
       const input = saved ? { ...patch, shop: { ...saved.shop, ...patch.shop } } : patch;
       if (user) return apiClient.updateUserSettings(input);
       if (input.town === null) await StorageServices.delete(SHOP_TOWN_STORAGE_KEY);
@@ -71,16 +76,16 @@ export function useUserSettings() {
       return guestSettings();
     },
     onSuccess: async (data, from) => {
-      if (from.owner !== owner) return;
+      if (!isSameSession(from)) return;
       await client.cancelQueries({ queryKey: key });
       client.setQueryData(key, data);
     },
     onError: (_error, from) => {
-      if (from.owner === owner) Alert.alert(t('Me.settingsError'));
+      if (isSameSession(from)) Alert.alert(t('Me.settingsError'));
     },
   });
   const update = (patch: TUserSettingsPatch, options?: { onSuccess?: () => void; onSettled?: () => void }) =>
-    save.mutate({ owner, patch }, options);
+    save.mutate({ session: SessionServices.currentSession(), patch }, options);
   return {
     town: enabled ? (query.data?.town ?? undefined) : undefined,
     favourites: enabled ? (query.data?.favoriteChainIds ?? []) : [],

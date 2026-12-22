@@ -1,4 +1,4 @@
-import type { TPushTokenInput, TRemovePushTokenInput } from '@smetka/validation';
+import type { TPushTokenInput } from '@smetka/validation';
 
 import { removePushToken, setPushToken } from '@/api/services/push/push.service';
 import { PUSH_REGISTRATIONS_STORAGE_KEY } from '@/utils/constants/storage.constants';
@@ -15,37 +15,61 @@ const inTurn = <T>(step: () => Promise<T>): Promise<T> => {
   return run;
 };
 
-const read = async () => (await StorageServices.get<TRemovePushTokenInput[]>(PUSH_REGISTRATIONS_STORAGE_KEY)) ?? [];
-const write = (next: TRemovePushTokenInput[]) =>
-  next.length
-    ? StorageServices.set(PUSH_REGISTRATIONS_STORAGE_KEY, next)
-    : StorageServices.delete(PUSH_REGISTRATIONS_STORAGE_KEY);
+/** one account on this phone; no token when it isn't known (see releasePush) */
+interface IPushRegistration {
+  userId: string;
+  token?: string;
+}
+
+const read = () => StorageServices.get<IPushRegistration[]>(PUSH_REGISTRATIONS_STORAGE_KEY);
+// an empty list is kept too: none at all means an app from before the list
+const write = (next: IPushRegistration[]) => StorageServices.set(PUSH_REGISTRATIONS_STORAGE_KEY, next);
 
 /** false when `isWanted` no longer holds once it's this one's turn; rejects
- *  when the request fails */
+ *  when the request fails, or the phone can't store that it was made */
 export const registerPush = (userId: string, input: TPushTokenInput, isWanted: () => boolean): Promise<boolean> =>
   inTurn(async () => {
     if (!isWanted()) return false;
     const entry = { userId, token: input.token };
-    // the server has one token per account, and a token on one account only
-    const others = (await read()).filter((r) => r.userId !== userId);
-    // before asking: the answer may be lost
-    await write([...others, entry]);
+    const others = ((await read()) ?? []).filter((r) => r.userId !== userId);
+    // before asking: the answer may be lost, and a registration the phone
+    // doesn't know of could never be taken off
+    if (!(await write([...others, entry]))) throw new Error('Registration not stored');
     await setPushToken(input);
+    // the server has a token on one account only
     await write([...others.filter((r) => r.token !== input.token), entry]);
     return true;
   });
 
-/** takes this phone off every account but the one `keep` answers when it's
- *  this one's turn; what fails stays for the next call */
-export const releasePush = (keep: () => string | undefined): Promise<void> =>
-  inTurn(async () => {
-    const known = await read();
-    const kept = keep();
-    const left: TRemovePushTokenInput[] = [];
-    for (const entry of known) {
-      const isGone = entry.userId !== kept && (await removePushToken(entry).then(() => true, () => false));
-      if (!isGone) left.push(entry);
-    }
-    if (left.length !== known.length) await write(left);
-  });
+interface IReleaseOptions {
+  /** the account that stays registered; asked when it's this one's turn */
+  keep: () => string | undefined;
+  /** the account an app from before the list may have registered */
+  legacy: () => string | undefined;
+  /** this phone's token, for entries without one; undefined when not to be had now */
+  findToken: () => Promise<string | undefined>;
+}
+
+/** takes this phone off every account but `keep`; what fails stays for the
+ *  next call */
+export const releasePush = async ({ keep, legacy, findToken }: IReleaseOptions): Promise<void> => {
+  const release = (found?: string) =>
+    inTurn(async () => {
+      const stored = await read();
+      const legacyId = legacy();
+      const known = stored ?? (legacyId ? [{ userId: legacyId }] : []);
+      const kept = keep();
+      const left: IPushRegistration[] = [];
+      for (const { userId, token = found } of known) {
+        const isGone =
+          userId !== kept && !!token && (await removePushToken({ userId, token }).then(() => true, () => false));
+        if (!isGone) left.push({ userId, token });
+      }
+      if (known.length && (!stored || JSON.stringify(left) !== JSON.stringify(stored))) await write(left);
+      return left.some(({ userId, token }) => !token && userId !== keep());
+    });
+  if (!(await release())) return;
+  // outside the turn: it can take long, and a registration mustn't wait for it
+  const token = await findToken();
+  if (token) await release(token);
+};
