@@ -257,7 +257,9 @@
     "statChains": "Chains",
     "statCategories": "Categories",
     "comparePrices": "Compare prices",
-    "showcase": "Popular {brand} products"
+    "showcase": "Popular {brand} products",
+    "loadError": "Couldn't load this brand. Check your connection and try again.",
+    "retry": "Try again"
   },
   "Brands": {
     "onSmetka": "Brands on Сметка",

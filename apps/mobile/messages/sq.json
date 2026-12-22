@@ -619,7 +619,11 @@
     "similar": "Marka të ngjashme",
     "statProducts": "Produkte",
     "statChains": "Markete",
-    "unavailable": "Kjo markë nuk është e disponueshme."
+    "unavailable": "Kjo markë nuk është e disponueshme.",
+    "loadError": "Marka nuk u ngarkua. Kontrolloni lidhjen dhe provoni sërish.",
+    "productsError": "Produktet nuk u ngarkuan. Kontrolloni lidhjen dhe provoni sërish.",
+    "retry": "Provo sërish",
+    "search": "Kërko produktet e {brand}"
   },
   "ChainPage": {
     "stores": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",

@@ -183,6 +183,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['deals', 'page', department, size]`, `['brands', 'directory', q]`,
   `['brands', id]`, `['chains']`, `['chains', slug]`. Deals and the chain
   directory stay fresh for an hour (prices change once a day).
+- **Brand page** (`brands/[id]`): a search only when the brand has more
+  products than one page (`PRODUCTS_PAGE_SIZE`), category chips with counts,
+  the products, then similar brands after the last one (`ProductList`'s
+  `footer`). A new category or search shows the loader, never the previous
+  products. Only a 404/400 says the brand isn't available; any other failure
+  offers "Try again", a failed next page included (`isNextPageError`).
 - **Search** (`(tabs)/search`): 500 ms debounce, at least 2 letters, the
   same as the site. Rows follow ui-components.md's "Product rows". Under
   the box, the departments as chips; picking one lists its products (no

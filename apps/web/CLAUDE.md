@@ -443,6 +443,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   department's "View all" on a brand page fills the grid with that
   department); a department with one subcategory gets no chips; the picks live in
   `product-category-rows`, so a row scrolled out and back keeps its chip.
+  Pass it the query's `isError`, or a failed request reads as an empty list.
   Each page keeps its old default (/products: By category; My products and
   brands: All). The content follows the toggle through `useDeferredValue`,
   so the buttons flip at once; until the new view has rendered, the list
