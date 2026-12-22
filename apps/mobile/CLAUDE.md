@@ -217,9 +217,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
   The parts:
   - `lists/home-lists`: a card per list with products to buy, side by side
-    (`cards/home-list-card`): one market, then the best two and three
-    (`marketsRows`, on `shopOptions`' one-store trip). A saving is only
-    shown for the same products; otherwise how many more are found. Each
+    (`cards/home-list-card`): its one best trip (`bestMarkets`, on
+    `shopOptions`' one-store trip): another market only when it finds more
+    products or saves 50 den more. A saving is only shown for the same
+    products; otherwise how many more are found. Each
     card asks `/shop/plan` itself. No lists: "What are we buying today?".
   - `carousels/my-deals-carousel`: promotions on followed or bought
     products at chains the latest receipts come from. This is the first 60

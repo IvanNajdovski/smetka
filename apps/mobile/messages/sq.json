@@ -492,7 +492,6 @@
     "markets": "{count, plural, one {# market} other {# markete}}",
     "save": "Kurse {amount}",
     "adds": "{count, plural, one {# produkt më shumë} other {# produkte më shumë}}",
-    "noSplit": "Më shumë markete sot nuk do të kursenin asgjë.",
     "shop": "Bli sipas listës",
     "needPlace": "Zgjidhni ku blini për të parë cilat markete janë më të lira për listën.",
     "pickPlace": "Zgjidh qytetin"

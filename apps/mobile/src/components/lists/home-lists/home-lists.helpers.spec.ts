@@ -1,7 +1,7 @@
 import type { IShopPlan, IShopPlanItem, IShopPlanResult, IShopPlanStore } from '@smetka/shared-types';
 import { describe, expect, it } from 'vitest';
 
-import { marketsRows } from './home-lists.helpers';
+import { bestMarkets } from './home-lists.helpers';
 
 const item = (id: string, price?: number) => ({ goldProductId: id, name: id, price }) as IShopPlanItem;
 const products = ['milk', 'bread', 'eggs'].map((id) => item(id));
@@ -26,39 +26,41 @@ const plan = (maxStores: number, stores: IShopPlanStore[], km?: number): IShopPl
 };
 const result = (...plans: IShopPlan[]) => ({ products, plans, others: [] }) as unknown as IShopPlanResult;
 
-const A = { milk: 100, bread: 50, eggs: 150 };
+const A = { milk: 100, bread: 80, eggs: 250 };
 const one = plan(1, [store('a', A)], 2);
-const two = plan(2, [store('a', A, ['milk', 'bread']), store('b', { eggs: 110 })], 3.5);
+const two = plan(2, [store('a', A, ['milk', 'bread']), store('b', { eggs: 180 })], 3.5);
+const three = (milk: number) => plan(3, [store('a', A, ['bread']), store('b', { eggs: 180 }), store('c', { milk })]);
 
-describe('marketsRows', () => {
-  it('says what two and three markets save against one', () => {
-    const three = plan(3, [store('a', A, ['bread']), store('b', { eggs: 110 }), store('c', { milk: 80 })]);
-    expect(marketsRows(result(one, two, three)).map((r) => [r.plan.stores.length, r.saved, r.extraKm])).toEqual([
-      [1, undefined, undefined],
-      [2, 40, 1.5],
-      [3, 60, undefined],
-    ]);
+describe('bestMarkets', () => {
+  it('takes two markets when they save enough, with the extra travel', () => {
+    expect(bestMarkets(result(one, two))).toEqual({ plan: two, saved: 70, extraKm: 1.5 });
   });
 
-  it('leaves out a trip that is no better than the one before it', () => {
-    const same = plan(3, [store('a', A, ['bread']), store('b', { eggs: 110 }), store('c', { milk: 100 })]);
-    expect(marketsRows(result(one, two, same))).toHaveLength(2);
-    // the API's "up to two" can be the one market again
-    expect(marketsRows(result(one, { ...one, maxStores: 2 }))).toHaveLength(1);
+  it('adds a third only when it saves enough more', () => {
+    expect(bestMarkets(result(one, two, three(90)))?.plan).toBe(two);
+    expect(bestMarkets(result(one, two, three(40)))).toMatchObject({ plan: { maxStores: 3 }, saved: 130 });
+  });
+
+  it('stays at one market when more would save little, or are the same one', () => {
+    const little = plan(2, [store('a', A, ['milk', 'bread']), store('b', { eggs: 210 })]);
+    expect(bestMarkets(result(one, little))).toEqual({ plan: one });
+    expect(bestMarkets(result(one, { ...one, maxStores: 2 }))).toEqual({ plan: one });
+    // three can be worth it when two weren't
+    expect(bestMarkets(result(one, little, three(60)))).toMatchObject({ saved: 110 });
   });
 
   it('counts the products added instead of a saving when the baskets differ', () => {
-    const fewer = plan(1, [store('a', { milk: 100, bread: 50 })]);
-    const [, row] = marketsRows(result(fewer, two));
-    expect(row).toMatchObject({ adds: 1 });
-    expect(row.saved).toBeUndefined();
+    const fewer = plan(1, [store('a', { milk: 100, bread: 80 })]);
+    const best = bestMarkets(result(fewer, two));
+    expect(best).toMatchObject({ plan: two, adds: 1 });
+    expect(best?.saved).toBeUndefined();
     // cheaper only because it lacks the eggs
     const lacking = plan(2, [store('a', { milk: 100 }), store('b', { bread: 40 })]);
-    expect(marketsRows(result(one, lacking))).toHaveLength(1);
+    expect(bestMarkets(result(one, lacking))).toEqual({ plan: one });
   });
 
-  it('is empty with no answer or no store', () => {
-    expect(marketsRows(undefined)).toEqual([]);
-    expect(marketsRows(result(plan(1, [])))).toEqual([]);
+  it('is undefined with no answer or no store', () => {
+    expect(bestMarkets(undefined)).toBeUndefined();
+    expect(bestMarkets(result(plan(1, [])))).toBeUndefined();
   });
 });

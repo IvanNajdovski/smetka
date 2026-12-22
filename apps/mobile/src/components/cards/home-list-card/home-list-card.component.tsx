@@ -5,7 +5,7 @@ import { useTranslations } from 'use-intl';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
-import { marketsRows } from '@/components/lists/home-lists/home-lists.helpers';
+import { bestMarkets } from '@/components/lists/home-lists/home-lists.helpers';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import type { IShoppingListItem } from '@/context/shopping-list/ShoppingList.context.types';
 import { useShopPlan } from '@/hooks/use-shop-plan/use-shop-plan.hook';
@@ -21,14 +21,14 @@ interface IProps {
   listId?: string;
   width: number;
 }
-// One list on Home: what's left to buy at one market, and at the best two
-// and three with what they save. Opens Shopping with the list.
+// One list on Home: what's left to buy and its best trip: one market, or two or
+// three with what they save. Opens Shopping with the list.
 export const HomeListCard = ({ name, items, listId, width }: IProps) => {
   const t = useTranslations('HomeLists');
   const plan = useTranslations('Plan');
   const { locale } = useLocale();
   const shop = useShopPlan(items, true, NO_CHAINS);
-  const rows = useMemo(() => marketsRows(shop.result, shop.preference), [shop.result, shop.preference]);
+  const best = useMemo(() => bestMarkets(shop.result, shop.preference), [shop.result, shop.preference]);
 
   return (
     <View style={{ width }} className="flex-1 rounded-card border border-line bg-surface">
@@ -50,45 +50,44 @@ export const HomeListCard = ({ name, items, listId, width }: IProps) => {
           <Text className="text-base text-foreground">{plan('loadError')}</Text>
           <ActionButton variant="secondary" label={plan('tryAgain')} onPress={shop.retry} />
         </View>
-      ) : rows.length > 0 ? (
+      ) : best ? (
         <Pressable
           accessibilityRole="link"
           onPress={() => router.push(listId ? { pathname: '/shop', params: { list: listId } } : '/shop')}
           className="flex-1 px-4 pb-3 active:opacity-70"
         >
-          {rows.map(({ plan: { stores, missing, total }, saved, adds, extraKm }, i) => (
-            <View key={stores.length} className={`gap-1 py-3 ${i > 0 ? 'border-t border-line' : ''}`}>
-              <View className="flex-row items-center gap-2">
-                {stores.map((s) => (
-                  <ChainLogo key={s.storeId} chain={s.chain} size={22} />
-                ))}
-                <View className="flex-1" />
-                <Text className="font-semibold text-foreground">{formatDenars(total, locale)}</Text>
-              </View>
-              <Text className="font-medium text-foreground">{stores.map((s) => s.chain.name).join(' + ')}</Text>
-              <View className="flex-row flex-wrap items-center gap-x-2">
-                {saved ? (
-                  <Text className="text-sm font-semibold text-teal">
-                    {t('save', { amount: formatDenars(saved, locale) })}
-                  </Text>
-                ) : adds ? (
-                  <Text className="text-sm font-semibold text-teal">{t('adds', { count: adds })}</Text>
-                ) : null}
-                <Text className="text-sm text-slate">
-                  {[
-                    t('markets', { count: stores.length }),
-                    missing.length
-                      ? plan('found', { found: items.length - missing.length, total: items.length })
-                      : undefined,
-                    extraKm && extraKm > 0 ? plan('altFarther', { km: formatQty(extraKm, locale) }) : undefined,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-              </View>
+          <View className="gap-1 py-3">
+            <View className="flex-row items-center gap-2">
+              {best.plan.stores.map((s) => (
+                <ChainLogo key={s.storeId} chain={s.chain} size={22} />
+              ))}
+              <View className="flex-1" />
+              <Text className="font-semibold text-foreground">{formatDenars(best.plan.total, locale)}</Text>
             </View>
-          ))}
-          {rows.length === 1 ? <Text className="text-sm text-slate">{t('noSplit')}</Text> : null}
+            <Text className="font-medium text-foreground">{best.plan.stores.map((s) => s.chain.name).join(' + ')}</Text>
+            <View className="flex-row flex-wrap items-center gap-x-2">
+              {best.saved ? (
+                <Text className="text-sm font-semibold text-teal">
+                  {t('save', { amount: formatDenars(best.saved, locale) })}
+                </Text>
+              ) : best.adds ? (
+                <Text className="text-sm font-semibold text-teal">{t('adds', { count: best.adds })}</Text>
+              ) : null}
+              <Text className="text-sm text-slate">
+                {[
+                  t('markets', { count: best.plan.stores.length }),
+                  best.plan.missing.length
+                    ? plan('found', { found: items.length - best.plan.missing.length, total: items.length })
+                    : undefined,
+                  best.extraKm && best.extraKm > 0
+                    ? plan('altFarther', { km: formatQty(best.extraKm, locale) })
+                    : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+            </View>
+          </View>
           <Text className="mt-auto pt-1 text-sm font-medium text-teal">{t('shop')} →</Text>
         </Pressable>
       ) : (

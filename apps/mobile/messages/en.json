@@ -492,7 +492,6 @@
     "markets": "{count, plural, one {# market} other {# markets}}",
     "save": "Save {amount}",
     "adds": "{count, plural, one {# more product} other {# more products}}",
-    "noSplit": "Going to more markets wouldn't save anything today.",
     "shop": "Shop this list",
     "needPlace": "Choose where you shop to see which markets are cheapest for this list.",
     "pickPlace": "Choose town"
