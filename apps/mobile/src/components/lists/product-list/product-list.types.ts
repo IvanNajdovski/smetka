@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 
 export interface IProductListProps {
   products: ILandingCompareProduct[];
+  /** no rows for this filter yet: skeletons instead of `products` */
   isLoading: boolean;
   isError: boolean;
   errorText: string;

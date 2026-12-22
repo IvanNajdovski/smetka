@@ -10,7 +10,7 @@ import { PushTokenResultEnum } from '@/utils/services/push.services';
 // followed products that got cheaper or went on promotion, and list
 // products on promotion at the chains the user shops at.
 export const NotificationSettings = () => {
-  const { isOn, problem, isBusy, setOn } = usePush();
+  const { isOn, problem, isBusy, isNotSaved, retrySave, setOn } = usePush();
   const t = useTranslations('Me');
 
   return (
@@ -28,6 +28,13 @@ export const NotificationSettings = () => {
         }}
       />
       <Text className="text-xs text-slate">{t('notificationsHint')}</Text>
+      {isNotSaved ? (
+        <Pressable accessibilityRole="button" onPress={retrySave} hitSlop={8}>
+          <Text accessibilityRole="alert" className="text-sm text-danger">
+            {t('notificationsNotSaved')}
+          </Text>
+        </Pressable>
+      ) : null}
       {problem === PushTokenResultEnum.Blocked ? (
         <Pressable accessibilityRole="link" onPress={() => void Linking.openSettings()} hitSlop={8}>
           <Text className="text-sm text-amber">{t('notificationsBlocked')}</Text>

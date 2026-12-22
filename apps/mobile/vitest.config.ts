@@ -1,10 +1,11 @@
 import { defineConfig } from 'vitest/config';
 
-// Unit tests cover pure helpers only (no react-native imports) — they run in
-// plain Node. Screens/components need a device or a dev build; see CLAUDE.md.
+// Unit tests run in plain Node: pure helpers, and providers and hooks
+// with react-native and the API mocked. Screens/components need a device or a
+// dev build; see CLAUDE.md.
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
-    include: ['src/**/*.spec.ts'],
+    include: ['src/**/*.spec.{ts,tsx}'],
   },
 });

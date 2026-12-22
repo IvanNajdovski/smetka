@@ -20,7 +20,7 @@ pnpm ios         # expo run:ios — prebuild + Xcode build + install (macOS + Xc
 pnpm prebuild    # expo prebuild — regenerate ios/ and android/ from app.json
 pnpm lint        # eslint (eslint-config-expo, flat config)
 pnpm typecheck   # tsc --noEmit
-pnpm test        # vitest — pure helpers only, see Tests below
+pnpm test        # vitest — pure helpers and the list provider, see Tests below
 ```
 
 `packages/*` are consumed as built CommonJS (root `CLAUDE.md`), and
@@ -179,8 +179,11 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['products', 'page', filter]` is every paged product list (search `q`
   with Search's `departmentId`/`categoryId`, a brand's
   `brandId`/`categoryId`, a chain's `chain` slug, a `collection` slug); the last results stay up
-  only while a search is refined (`canKeepPreviousProducts`), a new category
-  starts from the loader;
+  only while a search is refined (letters added or taken off the end,
+  `canKeepPreviousProducts`; the count hides), and an empty result never
+  does; a new category or unrelated search starts from
+  `indicators/row-skeleton` (`ProductList`'s `isLoading`), as do promotions
+  and the brand directory;
   `['products', 'categories', department]` is Search's chips (from
   `GET /landing/products/rows`, an hour); `['deals']`,
   `['deals', 'page', department, size]`, `['brands', 'directory', q]`,
@@ -195,7 +198,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
 - **Brand page** (`brands/[id]`): a search only when the brand has more
   products than one page (`PRODUCTS_PAGE_SIZE`), category chips with counts,
   the products, then similar brands after the last one (`ProductList`'s
-  `footer`). A new category or search shows the loader, never the previous
+  `footer`). A new category or search shows the skeletons, never the previous
   products. Only a 404/400 says the brand isn't available; any other failure
   offers "Try again", a failed next page included (`isNextPageError`).
 - **Search** (`(tabs)/search`): 500 ms debounce, at least 2 letters, the
@@ -260,7 +263,19 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   "Not saved yet" line. The context keeps trips off `lists` and exposes the newest
   unfinished one as `trip`; `editList` writes any list's lines or budget
   (the trip's), `importList` makes a new list without opening it. The first
-  sign-in also follows the phone's favourites (below) and forgets them. The
+  sign-in also follows the phone's favourites (below) and forgets them; ones
+  that fail wait under that account's key and are tried again on the next
+  load or return to the app (`moveGuestFavourites`). Provider rules: an
+  unsent edit is kept with the server's version and lines it was made on;
+  a save sends that version (`expectedUpdatedAt`), and a 409, a rename's or
+  a budget's answer or a restart merges it into the newer lines
+  (`mergeLines`; both changed one amount or tick: the phone's counts).
+  Every step after an `await` checks the same account is still signed in
+  (`session`), a list's unsent edits go only once
+  its delete succeeded, and a trip budget that can't be saved goes back to
+  the last saved one with an alert (`ShoppingList.context.sync.ts`).
+  `ShoppingList.context.provider.spec.tsx` runs the provider against a fake
+  server (late and lost answers, sign-outs); add a case when fixing one. The
   List tab (signed in) shows Continue shopping, the lists (`ListBook`, "Shop
   several lists" opens Shopping, Combine merges, copies or moves; no trip
   mode), the open list's lines and "Shop now" (`/shop?list=<id>`); lists have
@@ -316,8 +331,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   Me > Town. The place and prefs are `useUserSettings`' `shop` (the
   account's, else `smetka.shop.prefs`); a town saved before prefs existed
   still counts. With none saved, Shopping plans from the quiet position
-  like Home, for that visit only (`withoutQuietPlace` keeps it out of
-  saves). `hooks/use-shop-plan` asks `POST /shop/plan` for every
+  like Home, for that visit only. `useUserSettings().update({ shop })`
+  takes only the prefs that change and puts them on the saved ones (read
+  first if they haven't loaded), since the API replaces `shop` whole;
+  a save checks `SessionServices.currentSession()` after each wait, so it
+  never reaches the next account. `hooks/use-shop-prefs` shows a change while it's being saved, and the
+  saved ones again after. `hooks/use-shop-plan` asks `POST /shop/plan` for every
   line, ticked ones too (quantities settle 600 ms; the lines are debounced
   as one string, never a fresh array, or it would re-render forever), and
   `recommendedPlan` picks the one answer (a preferred chain: the account's
@@ -364,9 +383,26 @@ When the app asks for permission:
   in): On asks too.
 
 It never asks at launch. While notifications are on and someone is signed
-in, the token and the app's language go to `POST /push/token` on launch,
-on sign-in and on a language change. Sign-out clears the token on the
-server first; the phone keeps its choice. A tap opens the notification's
+in, the token and the app's language go to `POST /push/token` on sign-in,
+and to `POST /push/token/renew` on launch and on a language change. A
+renewal never makes a registration: when the server no longer has this
+phone for the account (turned off, or another phone took over; it keeps one
+phone per account), the choice becomes Off. A sign-in or turning on has
+an `attemptId`, kept in the list until confirmed and repeated until then
+(also when the phone's token couldn't be had yet); the server takes each
+once, so an old one can't undo an Off. The accounts it was registered for
+are kept in `smetka.push.registrations` (`Push.context.registrations.ts`)
+until `POST /push/token/remove` confirms they're off: after Off or a
+sign-out, again on each launch and return to the app. That call needs no
+sign-in and names the account, so sign-out never waits for it and it can't
+touch the next account. Requests go one at a time, and a registration
+checks the choice, account and live session when its turn comes and right
+before the request. An Off that can't be written removes the saved On; if
+that fails too, Me says so with a retry. Nothing is
+registered that the phone couldn't note there. No list at all means an app
+from before it: the signed-in account goes on it without a token, which is
+looked up when it has to be removed. The phone keeps
+its choice on sign-out. A tap opens the notification's
 `data.url`. Android uses the `default` channel.
 
 **Needs the owner's accounts:** an EAS project id (`expo.extra.eas.projectId`
@@ -504,7 +540,9 @@ needs two photos isn't supported yet (one photo per receipt).
 
 ## Tests
 
-`vitest` runs `src/**/*.spec.ts` in plain Node: pure helpers and the
-capture reducer only, nothing that imports `react-native`. There's no
+`vitest` runs `src/**/*.spec.{ts,tsx}` in plain Node: pure helpers, the
+capture reducer, and the shopping list, push and auth providers and
+`use-shop-prefs` (`react-native` mocked,
+`react-test-renderer`). There's no
 component/screen test setup (`jest-expo` + React Native Testing Library
 would be the next step if one is needed).

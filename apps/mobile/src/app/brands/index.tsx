@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 
 import { useBrandDirectoryInfiniteQuery } from '@/api/queries/landing/landing.queries';
 import { BrandRowCard } from '@/components/cards/brand-row-card/brand-row-card.component';
+import { RowSkeleton } from '@/components/indicators/row-skeleton/row-skeleton.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
@@ -19,7 +20,8 @@ const BrandsScreen = () => {
   const q = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
   const brandsQuery = useBrandDirectoryInfiniteQuery(q);
   const brands = useMemo(() => brandsQuery.data?.pages.flatMap((page) => page.items) ?? [], [brandsQuery.data]);
-  const total = brandsQuery.data?.pages[0]?.total;
+  // while a search is refined the last rows stay up, but not their count
+  const total = brandsQuery.isPlaceholderData ? undefined : brandsQuery.data?.pages[0]?.total;
 
   const handleEndReached = () => {
     if (brandsQuery.hasNextPage && !brandsQuery.isFetchingNextPage) void brandsQuery.fetchNextPage();
@@ -41,14 +43,16 @@ const BrandsScreen = () => {
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}
         ListFooterComponent={
-          brandsQuery.isLoading || brandsQuery.isFetchingNextPage ? <ActivityIndicator className="py-6 text-teal" /> : null
+          brandsQuery.isFetchingNextPage ? <ActivityIndicator className="py-6 text-teal" /> : null
         }
         ListEmptyComponent={
           brandsQuery.isError ? (
             <FormBanner tone="error">{t('unavailable')}</FormBanner>
-          ) : !brandsQuery.isLoading ? (
+          ) : brandsQuery.isLoading ? (
+            <RowSkeleton photoSize={48} />
+          ) : (
             <Text className="py-6 text-base text-slate">{q ? t('noMatch', { q }) : t('empty')}</Text>
-          ) : null
+          )
         }
       />
     </SafeAreaView>

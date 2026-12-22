@@ -8,6 +8,7 @@ import {
   useWatchlistIdsQuery,
   useWatchlistQuietQuery,
 } from '@/api/queries/watchlist/watchlist.queries';
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
@@ -56,6 +57,14 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
   ].filter(({ active }) => active);
   const status = [t('actions', { name }), ...indicators.map(({ label }) => label)].join(' · ');
 
+  // not known whether it's followed (or its bell on): the buttons stay off, or
+  // a tap could undo what's saved
+  const isUnknown = !ids.data || (saved && !quiet.data);
+  const isLoadFailed = isUnknown && (ids.isError || quiet.isError);
+  const retryLoad = () => {
+    if (!ids.data) void ids.refetch();
+    if (saved && !quiet.data) void quiet.refetch();
+  };
   const busy = follow.isPending || notify.isPending;
   const label = t(saved ? 'remove' : 'add');
   const bellLabel = t(!saved ? 'both' : enabled ? 'disable' : 'enable');
@@ -116,7 +125,7 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={label + ' · ' + name}
-            accessibilityState={{ selected: saved }}
+            accessibilityState={{ selected: saved, disabled: busy || !ids.data }}
             disabled={busy || !ids.data}
             onPress={() => follow.mutate({ goldProductId, follow: !saved, notify: false })}
             className="min-h-12 flex-row items-center gap-2 rounded-xl border border-line px-3 py-3"
@@ -138,8 +147,8 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
           <Pressable
             accessibilityRole="switch"
             accessibilityLabel={bellLabel + ' · ' + name}
-            accessibilityState={{ checked: enabled }}
-            disabled={busy || !ids.data || (saved && !quiet.data)}
+            accessibilityState={{ checked: enabled, disabled: busy || isUnknown }}
+            disabled={busy || isUnknown}
             onPress={toggleAlerts}
             className="min-h-12 flex-row items-center gap-2 rounded-xl border border-line px-3 py-3"
           >
@@ -157,11 +166,18 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
               {bellLabel}
             </Text>
           </Pressable>
-          {(follow.isError || notify.isError || ids.isError || (saved && quiet.isError)) && (
+          {isLoadFailed ? (
+            <>
+              <Text accessibilityRole="alert" className="text-danger">
+                {t('loadError')}
+              </Text>
+              <ActionButton variant="secondary" label={t('retry')} onPress={retryLoad} />
+            </>
+          ) : follow.isError || notify.isError ? (
             <Text accessibilityRole="alert" className="text-danger">
               {t('error')}
             </Text>
-          )}
+          ) : null}
         </>
       )}
     </View>

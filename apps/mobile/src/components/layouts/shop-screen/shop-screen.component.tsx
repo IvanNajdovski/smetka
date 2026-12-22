@@ -8,6 +8,7 @@ import { withByWeight } from '@smetka/api-client';
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
@@ -41,7 +42,7 @@ import { ShopStepEnum, type IShopScreenProps } from './shop-screen.types';
 export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   const t = useTranslations('Shop');
   const listT = useTranslations('List');
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isUserFailed } = useAuth();
   const { locale } = useLocale();
   const { isLoadFailed, retryLoad, lists, saveState } = useShoppingList();
   const navigation = useNavigation();
@@ -228,6 +229,12 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [session.isReady, listId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (isUserFailed)
+    return (
+      <View className="flex-1 bg-background px-5 py-4">
+        <AccountError />
+      </View>
+    );
   if (!session.isReady && !isLoadFailed) return <ScreenLoader />;
 
   return (

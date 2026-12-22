@@ -29,12 +29,18 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
   // genuinely authenticated state
   const isAuthenticated = Boolean(accessToken) && Boolean(meQuery.data);
 
+  // stays true while asking again, so a retry doesn't take the app back to
+  // its first loader (and lose the screen)
+  const isUserFailed = Boolean(accessToken) && !meQuery.data && meQuery.errorUpdateCount > 0;
+  const { refetch: refetchUser } = meQuery;
+  const retryUser = useCallback(() => void refetchUser(), [refetchUser]);
+
   const setSession = useCallback(
     async (tokens: IAuthTokens) => {
       // drop a previous account's /auth/me result (or its 401) so the new
       // session is checked from scratch
       queryClient.removeQueries({ queryKey: ME_QUERY_KEY });
-      await SessionServices.setTokens(tokens);
+      await SessionServices.start(tokens);
     },
     [queryClient],
   );
@@ -83,7 +89,10 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
         setSession,
         signOut,
         user: meQuery.data,
-        isUserLoading: meQuery.isLoading,
+        isUserLoading: meQuery.isLoading && !isUserFailed,
+        isUserFailed,
+        isUserRetrying: isUserFailed && meQuery.isFetching,
+        retryUser,
         isAuthenticated,
         isHydrated,
       }}

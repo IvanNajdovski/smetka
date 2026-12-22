@@ -166,6 +166,45 @@ describe('ApiClient session refresh', () => {
     expect(fetchMock.mock.calls.filter(([url]) => (url as string).endsWith('/auth/refresh'))).toHaveLength(1);
   });
 
+  const accessOf = (sub: string, version = 1) =>
+    `h.${Buffer.from(JSON.stringify({ sub, version })).toString('base64url')}.s`;
+
+  it("a request refused after another account signed in isn't repeated as that account", async () => {
+    tokens = { accessToken: accessOf('ana'), refreshToken: 'refresh-ana' };
+    stub(() => {
+      tokens = { accessToken: accessOf('bo'), refreshToken: 'refresh-bo' };
+      return jsonResponse({}, 401);
+    });
+    await expect(client.updateUserSettings({ town: 'Битола' })).rejects.toMatchObject({ status: 401 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(tokens.refreshToken).toBe('refresh-bo');
+  });
+
+  it('a request refused after another one refreshed the same account is repeated', async () => {
+    tokens = { accessToken: accessOf('ana'), refreshToken: 'refresh-1' };
+    stub((_url, init) => {
+      if (auth(init) === `Bearer ${accessOf('ana', 2)}`) return jsonResponse({ id: 'ana' });
+      tokens = { accessToken: accessOf('ana', 2), refreshToken: 'refresh-2' };
+      return jsonResponse({}, 401);
+    });
+    await expect(client.getMe()).resolves.toEqual({ id: 'ana' });
+  });
+
+  it.each([
+    ['another account signed in', { accessToken: accessOf('bo'), refreshToken: 'refresh-bo' }],
+    ['a sign-out', {}],
+  ])('a refresh answered after %s leaves that alone', async (_, next) => {
+    tokens = { accessToken: accessOf('ana'), refreshToken: 'refresh-ana' };
+    stub((url) => {
+      if (!url.endsWith('/auth/refresh')) return jsonResponse({}, 401);
+      tokens = next;
+      return jsonResponse({ accessToken: accessOf('ana', 2), refreshToken: 'refresh-ana-2' });
+    });
+    await expect(client.getMe()).rejects.toMatchObject({ status: 401 });
+    expect(tokens).toEqual(next);
+    expect(cleared).toBe(0);
+  });
+
   it('a refused refresh clears the tokens and the 401 reaches the caller', async () => {
     stub(() => jsonResponse({}, 401));
     await expect(client.getMe()).rejects.toMatchObject({ status: 401 });

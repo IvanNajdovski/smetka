@@ -475,8 +475,18 @@ overwritten and keep them until rescanned.
 
 `POST /push/token {token, locale}` stores the app's Expo push token in
 `app_users.push_token` and the language to write in, `push_locale`. A
-token moves to the account that registered it last. `DELETE /push/token`
-clears it, when notifications are turned off or the user signs out. It
+token moves to the account that registered it last. The app sends that only
+when notifications are turned on or someone signs in; on launch it sends
+`POST /push/token/renew {token, locale, previousTokens?}`, which updates a
+registration that's still there and answers `{registered}`, so an old
+"on" kept on a phone can't undo an Off. Each turning on or sign-in carries
+an `attemptId`, which registers once (`push_attempts`, migration 0116):
+repeated, it only renews. `POST /push/token/withdraw {attemptId}` uses one
+up when it's turned off before being confirmed. `POST
+/push/token/remove {token, userId}` clears it when notifications are turned
+off or the user signs out, only while that account still has that token. It
+takes no sign-in (the token is the proof), so the app can retry it later.
+`DELETE /push/token` is for app builds from before it. It
 runs in the API and the public API (`PushModule`).
 
 The sender is `PushSenderModule` (worker, and `node dist/push-send

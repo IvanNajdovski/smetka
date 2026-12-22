@@ -1,4 +1,4 @@
-import { ShopPreferenceEnum, type IShopPrefs } from '@smetka/shared-types';
+import { ShopPreferenceEnum } from '@smetka/shared-types';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,33 +22,28 @@ import type { IShopPrefsSheetProps } from './shop-prefs-sheet.types';
 export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: IShopPrefsSheetProps) => {
   const t = useTranslations('ShopPrefs');
   const directory = useChainDirectoryQuery();
-  const [draft, setDraft] = useState<IShopPrefs>(prefs);
   const [budgetText, setBudgetText] = useState(budget ? String(budget) : '');
   const [locating, setLocating] = useState<'idle' | 'locating' | 'unavailable'>('idle');
-  const place = draft.place;
+  const place = prefs.place;
   const isTown = !!place && 'town' in place;
   const towns = useShopTownsQuery(locating === 'unavailable' || isTown);
 
   const chains = (directory.data?.chains ?? []).map((c) => c.chain);
-  const excluded = new Set(draft.excludedChainIds ?? []);
+  const excluded = new Set(prefs.excludedChainIds ?? []);
   // the multiselect holds the markets picked; none picked = all
   const included = excluded.size ? chains.filter((c) => !excluded.has(c.id)).map((c) => c.id) : [];
   const nearby = !!place && 'lat' in place;
 
-  const change = (next: IShopPrefs) => {
-    setDraft(next);
-    onChange(next);
-  };
   const locate = async () => {
     setLocating('locating');
     const result = await LocationServices.getCurrentPosition();
     if (result.status === LocationResultEnum.Ok) {
       setLocating('idle');
-      change({ ...draft, place: { lat: result.lat, lng: result.lng, label: 'gps' } });
+      onChange({ place: { lat: result.lat, lng: result.lng, label: 'gps' } });
     } else setLocating('unavailable');
   };
   const pickMarkets = (ids: string[]) =>
-    change({ ...draft, excludedChainIds: ids.length ? chains.filter((c) => !ids.includes(c.id)).map((c) => c.id) : [] });
+    onChange({ excludedChainIds: ids.length ? chains.filter((c) => !ids.includes(c.id)).map((c) => c.id) : [] });
   const changeBudget = (text: string) => {
     const digits = text.replace(/[^0-9]/g, '');
     const value = Number(digits);
@@ -78,7 +73,7 @@ export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: I
                       key={town.town}
                       label={town.town}
                       active={isTown && 'town' in place && place.town === town.town}
-                      press={() => change({ ...draft, place: { town: town.town } })}
+                      press={() => onChange({ place: { town: town.town } })}
                     />
                   ))}
                 </ScrollView>
@@ -92,15 +87,15 @@ export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: I
               <View className="flex-row flex-wrap gap-2">
                 <Choice
                   label={t('sheetAny')}
-                  active={draft.maxKm === undefined}
-                  press={() => change({ ...draft, maxKm: undefined })}
+                  active={prefs.maxKm === undefined}
+                  press={() => onChange({ maxKm: undefined })}
                 />
                 {SHOP_PREFS_KM.map((km) => (
                   <Choice
                     key={km}
                     label={`${km} km`}
-                    active={draft.maxKm === km}
-                    press={() => change({ ...draft, maxKm: km })}
+                    active={prefs.maxKm === km}
+                    press={() => onChange({ maxKm: km })}
                   />
                 ))}
               </View>
@@ -118,13 +113,13 @@ export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: I
           <View className="gap-2">
             <Text className="font-semibold text-foreground">{t('sheetPreference')}</Text>
             {SHOP_PREFS_PREFERENCES.map((p) => {
-              const on = (draft.preference ?? ShopPreferenceEnum.Balanced) === p.value;
+              const on = (prefs.preference ?? ShopPreferenceEnum.Balanced) === p.value;
               return (
                 <Pressable
                   key={p.value}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on }}
-                  onPress={() => change({ ...draft, preference: p.value })}
+                  onPress={() => onChange({ preference: p.value })}
                   className={`gap-0.5 rounded-xl border p-3 ${on ? 'border-teal bg-teal-soft' : 'border-line'}`}
                 >
                   <Text className="font-semibold text-foreground">{t(p.label)}</Text>

@@ -8,10 +8,10 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { AppSettings } from '@/components/layouts/app-settings/app-settings.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
-import { usePush } from '@/context/push/usePush.hook';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
@@ -21,8 +21,7 @@ import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 // the same lists on smetka.mk, shared from there). Receipts and Spending
 // only show while receipts are on (RECEIPTS_ENABLED).
 const MeScreen = () => {
-  const { isAuthenticated, user, signOut } = useAuth();
-  const { forgetAccount } = usePush();
+  const { isAuthenticated, isUserFailed, user, signOut } = useAuth();
   const { items, isSaved, lists, currentListId } = useShoppingList();
   const t = useTranslations('Me');
   const tList = useTranslations('List');
@@ -86,6 +85,8 @@ const MeScreen = () => {
               ))}
             </View>
           </View>
+        ) : isUserFailed ? (
+          <AccountError />
         ) : (
           <View className="gap-4">
             {listsSummary}
@@ -101,15 +102,8 @@ const MeScreen = () => {
         <ChainRail edit />
         <AppSettings />
 
-        {isAuthenticated ? (
-          <ActionButton
-            label={t('signOut')}
-            variant="secondary"
-            onPress={() => {
-              // this account stops getting notifications on this phone
-              void forgetAccount().finally(() => void signOut());
-            }}
-          />
+        {isAuthenticated || isUserFailed ? (
+          <ActionButton label={t('signOut')} variant="secondary" onPress={() => void signOut()} />
         ) : null}
       </ScrollView>
     </ScreenShell>

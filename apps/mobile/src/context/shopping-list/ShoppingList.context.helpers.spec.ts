@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SHOPPING_LIST_MAX_ITEMS } from './ShoppingList.context.constants';
 import {
+  mergeLines,
   restoreUnsaved,
   addItem,
   localizeListName,
@@ -58,6 +59,22 @@ describe('localizeListName', () => {
   });
 });
 
+describe('mergeLines', () => {
+  const at = (id: string, qty = 1, checked = false) => ({ id, name: id, qty, checked, addedAt: 1 });
+
+  it.each([
+    ['both added', [at('a'), at('web')], [at('a')], [at('a'), at('mine')], [at('a'), at('web'), at('mine')]],
+    ['a tick there, an amount here', [at('a', 1, true)], [at('a')], [at('a', 3)], [at('a', 3, true)]],
+    ['one amount changed on both: the phone', [at('a', 2)], [at('a')], [at('a', 3)], [at('a', 3)]],
+    ['taken off here', [at('a'), at('web')], [at('a')], [], [at('web')]],
+    ['taken off there', [], [at('a')], [at('a')], []],
+    ['taken off here, changed there: stays', [at('a', 1, true)], [at('a')], [], [at('a', 1, true)]],
+    ['taken off there, changed here: stays', [], [at('a')], [at('a', 3)], [at('a', 3)]],
+  ])('%s', (_, server, base, mine, merged) => {
+    expect(mergeLines(server, base, mine)).toEqual(merged);
+  });
+});
+
 describe('restoreUnsaved', () => {
   const line = { id: 'a', name: 'Млеко', qty: 2, checked: true, addedAt: 1 };
   const lists = [
@@ -74,6 +91,15 @@ describe('restoreUnsaved', () => {
     expect(next[0].items).toEqual([line]);
     expect(next[1].items).toEqual([]);
     expect([...restored.keys()]).toEqual(['l1']);
+  });
+
+  it('merges into a list changed elsewhere, and restores nothing already there', () => {
+    const tea = { ...line, id: 'b' };
+    const server = [{ id: 'l', updatedAt: 't2', items: [tea] }];
+    const { lists: merged, restored } = restoreUnsaved(server, { l: { items: [line], base: 't1', baseItems: [] } });
+    expect(merged[0].items).toEqual([tea, line]);
+    expect(restored.size).toBe(1);
+    expect(restoreUnsaved(server, { l: { items: [tea], base: 't1', baseItems: [] } }).restored.size).toBe(0);
   });
 
   it('ignores nothing or junk', () => {

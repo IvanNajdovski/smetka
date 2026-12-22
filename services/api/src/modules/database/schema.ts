@@ -1468,6 +1468,21 @@ export const authTokens = pgTable(
 // only hashes are stored. previousHash is the token just replaced: seeing it
 // again means a copy is in use, and the session ends. Access tokens carry the
 // session id (`sid`), and JwtAuthGuard refuses one whose session has ended.
+/** each turning on or sign-in that registered a phone for push, or was turned
+ *  off before it could: an attempt registers once (migration 0116) */
+export const pushAttempts = pgTable(
+  'push_attempts',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => appUsers.id, { onDelete: 'cascade' }),
+    /** made up by the phone */
+    attemptId: varchar('attempt_id', { length: 64 }).notNull(),
+    ...createdAt,
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.attemptId] })],
+);
+
 export const authSessions = pgTable(
   'auth_sessions',
   {

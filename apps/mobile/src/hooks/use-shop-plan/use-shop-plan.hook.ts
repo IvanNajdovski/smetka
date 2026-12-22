@@ -3,9 +3,9 @@ import { ShopPreferenceEnum, type IShopPrefs, type TShopPlace } from '@smetka/sh
 import { useEffect, useMemo, useState } from 'react';
 
 import { useShopPlanQuery } from '@/api/queries/shop/shop.queries';
-import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
+import { useShopPrefs } from '@/hooks/use-shop-prefs/use-shop-prefs.hook';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
-import { savedShopPlace, withoutQuietPlace } from '@/utils/helpers/shop-place.helpers';
+import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
 import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
 
 import { recommendedPlan } from './use-shop-plan.helpers';
@@ -19,10 +19,7 @@ export const useShopPlan = (
   enabled: boolean,
   preferredChainIds: readonly string[],
 ) => {
-  const settings = useUserSettings();
-  const [override, setOverride] = useState<IShopPrefs>();
-
-  const current = override ?? settings.shop;
+  const { settings, current, savePrefs } = useShopPrefs();
   // the town saved before prefs existed counts as the place
   const savedPlace = current.place;
   const saved = useMemo(() => savedShopPlace({ place: savedPlace }, settings.town), [savedPlace, settings.town]);
@@ -72,18 +69,12 @@ export const useShopPlan = (
     [query.data, preference, preferredChainIds],
   );
 
-  // every change is saved at once (the sheet has no Apply)
-  const savePrefs = (next: IShopPrefs) => {
-    const toSave = withoutQuietPlace(next, quiet?.place);
-    setOverride(toSave);
-    if (settings.ready) settings.update({ shop: toSave });
-  };
-
   return {
     prefs,
     place,
     preference,
     isLoaded: isSettled && !needsQuiet,
+    /** saves what changes at once (the sheet has no Apply) */
     savePrefs,
     result: query.data,
     isLoading: query.isFetching && !query.data,
@@ -95,9 +86,9 @@ export const useShopPlan = (
     fixes: {
       widen:
         place && 'lat' in place && current.maxKm !== undefined && current.maxKm < 10
-          ? () => savePrefs({ ...prefs, maxKm: 10 })
+          ? () => savePrefs({ maxKm: 10 })
           : undefined,
-      allMarkets: current.excludedChainIds?.length ? () => savePrefs({ ...prefs, excludedChainIds: [] }) : undefined,
+      allMarkets: current.excludedChainIds?.length ? () => savePrefs({ excludedChainIds: [] }) : undefined,
     },
   };
 };
