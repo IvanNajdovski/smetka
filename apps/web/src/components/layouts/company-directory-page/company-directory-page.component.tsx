@@ -60,7 +60,9 @@ export const CompanyDirectoryPage = ({ initialPage }: ICompanyDirectoryPageProps
     // not before the address was read, or it would be wiped
     if (urlQRef.current === undefined || urlQRef.current === debounced) return;
     urlQRef.current = debounced;
-    window.history.replaceState(window.history.state, '', urlWith({ q: debounced }));
+    // null, not history.state: Next ignores a write that carries its own state,
+    // and Back would then leave the old search in the box
+    window.history.replaceState(null, '', urlWith({ q: debounced }));
   }, [debounced]);
   const pickDepartment = (id: string | undefined) => {
     setDepartmentId(id);
