@@ -2,6 +2,7 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
   Optional,
   ServiceUnavailableException,
@@ -23,7 +24,7 @@ import type {
 } from '@smetka/shared-types';
 import type { TCostOverTimeQuery, TListReceiptsQuery, TMatchReceiptLineInput, TUploadReceipt } from '@smetka/validation';
 import { ConfigService } from '@nestjs/config';
-import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, gte, sql } from 'drizzle-orm';
 
 import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
@@ -123,8 +124,13 @@ const FUZZY_DAYS_AFTER = 4;
 const SPENDING_MONTHS = 12;
 const SPENDING_TOP_PRODUCTS = 10;
 
+// what the stats need of the database: itself or a transaction
+type TStatsDb = Pick<TDrizzleDB, 'select' | 'insert' | 'update' | 'delete'>;
+
 @Injectable()
 export class ReceiptsService {
+  private readonly logger = new Logger(ReceiptsService.name);
+
   constructor(
     @Inject('DRIZZLE_DB') private readonly db: TDrizzleDB,
     // RECEIPTS_ALLOW_RESCAN=true (local testing only): scanning a receipt
@@ -285,12 +291,13 @@ export class ReceiptsService {
     const countedBefore = existing?.parseStatus === ReceiptParseStatusEnum.Ok && existing.saved !== false;
     if (!draft && parseStatus === ReceiptParseStatusEnum.Ok && !countedBefore) {
       await this.recomputeStats(
+        this.db,
         userId,
         resolvedLines.filter(
           (l): l is typeof l & { goldProductId: string } => l.goldProductId != null,
         ),
         receipt.purchasedAt,
-      ).catch(() => undefined);
+      ).catch(this.onStatsFailed);
     }
 
     return toReceipt(receipt);
@@ -334,7 +341,7 @@ export class ReceiptsService {
    */
   async remove(userId: string, receiptId: string): Promise<void> {
     const [receipt] = await this.db
-      .select({ id: receipts.id })
+      .select({ id: receipts.id, parseStatus: receipts.parseStatus, saved: receipts.saved, createdAt: receipts.createdAt })
       .from(receipts)
       .where(and(eq(receipts.id, receiptId), eq(receipts.userId, userId)));
     if (!receipt) {
@@ -346,54 +353,14 @@ export class ReceiptsService {
       .where(and(eq(receiptLines.receiptId, receiptId), isNotNull(receiptLines.goldProductId)));
     const goldIds = touched.map((t) => t.goldProductId).filter((id): id is string => id != null);
 
+    // a draft or an unchecked receipt never reached the stats: rebuilding
+    // would only drop products the user follows by hand
+    const isCounted = receipt.saved && receipt.parseStatus === ReceiptParseStatusEnum.Ok;
     await this.db.transaction(async (tx) => {
       await tx.delete(receiptLines).where(eq(receiptLines.receiptId, receiptId));
       await tx.delete(receipts).where(eq(receipts.id, receiptId));
+      if (isCounted && goldIds.length > 0) await this.rebuildStats(tx, userId, goldIds, receipt.createdAt);
     });
-    if (goldIds.length === 0) return;
-
-    // stats are kept incrementally, so a removed purchase can't be
-    // subtracted: drop the rows and replay what's left, oldest first
-    const mutedRows = await this.db
-      .select({ goldProductId: userProductStats.goldProductId })
-      .from(userProductStats)
-      .where(
-        and(
-          eq(userProductStats.userId, userId),
-          inArray(userProductStats.goldProductId, goldIds),
-          eq(userProductStats.muted, true),
-        ),
-      );
-    await this.db
-      .delete(userProductStats)
-      .where(and(eq(userProductStats.userId, userId), inArray(userProductStats.goldProductId, goldIds)));
-    const remaining = await this.db
-      .select({ line: receiptLines, purchasedAt: receipts.purchasedAt })
-      .from(receiptLines)
-      .innerJoin(receipts, eq(receipts.id, receiptLines.receiptId))
-      .where(
-        and(
-          eq(receipts.userId, userId),
-          eq(receipts.parseStatus, ReceiptParseStatusEnum.Ok),
-          eq(receipts.saved, true),
-          inArray(receiptLines.goldProductId, goldIds),
-        ),
-      )
-      .orderBy(asc(receipts.purchasedAt));
-    for (const r of remaining) {
-      await this.recomputeStats(
-        userId,
-        [{ ...toParsedLine(r.line), goldProductId: r.line.goldProductId as string }],
-        r.purchasedAt,
-      );
-    }
-    const muted = mutedRows.map((m) => m.goldProductId);
-    if (muted.length > 0) {
-      await this.db
-        .update(userProductStats)
-        .set({ muted: true })
-        .where(and(eq(userProductStats.userId, userId), inArray(userProductStats.goldProductId, muted)));
-    }
   }
 
   /** One receipt with its lines. 404 (not 403) for someone else's receipt, so ids can't be probed. */
@@ -627,7 +594,8 @@ export class ReceiptsService {
   /**
    * The user's pick from a line's suggestions. The line gets that listing's
    * gold product, and the chain's code printed on the receipt is written
-   * onto the listing, so the next receipt with it matches by code.
+   * onto the listing, so the next receipt with it matches by code. A line
+   * already matched takes the new product instead (Change product).
    */
   async matchLine(
     userId: string,
@@ -673,19 +641,26 @@ export class ReceiptsService {
       }
     }
 
-    const wasUnmatched = line.goldProductId == null;
+    const previousGoldId = line.goldProductId;
     // priced from the archive like an automatic match
     const priced = await this.withDatabasePrice(toParsedLine(line), silver.id, {
       storeId: receipt.storeId ?? undefined,
       purchasedAt: receipt.purchasedAt,
     });
-    await this.db
-      .update(receiptLines)
-      .set({
-        goldProductId: link.goldProductId,
-        listedPrice: priced.listedPrice?.toFixed(2) ?? null,
-      })
-      .where(eq(receiptLines.id, line.id));
+    const isCounted = receipt.saved && receipt.parseStatus === ReceiptParseStatusEnum.Ok;
+    // both or neither: a changed product also moves its purchase in the stats
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(receiptLines)
+        .set({
+          goldProductId: link.goldProductId,
+          listedPrice: priced.listedPrice?.toFixed(2) ?? null,
+        })
+        .where(eq(receiptLines.id, line.id));
+      if (isCounted && previousGoldId != null && previousGoldId !== link.goldProductId) {
+        await this.rebuildStats(tx, userId, [previousGoldId, link.goldProductId], receipt.createdAt);
+      }
+    });
 
     // (prices are never changed, so this only settles a receipt whose read
     // lines already add up) — kept for receipts stored before 0088:
@@ -707,14 +682,14 @@ export class ReceiptsService {
       });
     }
 
-    // a line that was unmatched never reached the stats; count it now (a
-    // re-pick of an already matched line would count it twice)
-    if (receipt.saved && wasUnmatched && receipt.parseStatus === ReceiptParseStatusEnum.Ok) {
+    // a line that was unmatched never reached the stats: count it now
+    if (isCounted && previousGoldId == null) {
       await this.recomputeStats(
+        this.db,
         userId,
         [{ ...toParsedLine(line), goldProductId: link.goldProductId }],
         receipt.purchasedAt,
-      ).catch(() => undefined);
+      ).catch(this.onStatsFailed);
     }
 
     return toReceiptLine({
@@ -803,12 +778,13 @@ export class ReceiptsService {
       .returning();
     if (parseStatus === ReceiptParseStatusEnum.Ok) {
       await this.recomputeStats(
+        this.db,
         userId,
         lines
           .filter((l) => l.goldProductId != null)
           .map((l) => ({ ...toParsedLine(l), goldProductId: l.goldProductId as string })),
         receipt.purchasedAt,
-      ).catch(() => undefined);
+      ).catch(this.onStatsFailed);
     }
     return toReceipt(updated);
   }
@@ -829,12 +805,13 @@ export class ReceiptsService {
       })
       .where(eq(receipts.id, receipt.id));
     await this.recomputeStats(
+      this.db,
       userId,
       lines
         .filter((l) => l.goldProductId != null)
         .map((l) => ({ ...toParsedLine(l), goldProductId: l.goldProductId as string })),
       receipt.purchasedAt,
-    ).catch(() => undefined);
+    ).catch(this.onStatsFailed);
     return true;
   }
 
@@ -890,6 +867,7 @@ export class ReceiptsService {
         purchasedAt: receipts.purchasedAt,
         parseStatus: receipts.parseStatus,
         saved: receipts.saved,
+        createdAt: receipts.createdAt,
       })
       .from(receipts)
       .leftJoin(stores, eq(stores.id, receipts.storeId))
@@ -1012,7 +990,7 @@ export class ReceiptsService {
         where r.user_id = ${userId} and r.saved ${receiptIds ? sql`` : sql`and r.parse_status = ${ReceiptParseStatusEnum.Ok}`} ${only}
       ),
       lines as (
-        select o.id,
+        select o.id, rl.gold_product_id as gold,
                rl.line_total::float8 as paid,
                rl.qty::float8 * t.price as at_chain,
                rl.qty::float8 * c.price as at_cheapest
@@ -1023,10 +1001,10 @@ export class ReceiptsService {
       )
       select o.id, o.total, (select day::text from latest) as day,
              coalesce(sum(l.at_chain - l.paid) filter (where l.at_chain is not null), 0) as chain_delta,
-             count(l.at_chain)::int as chain_lines,
+             count(distinct l.gold) filter (where l.at_chain is not null)::int as chain_lines,
              coalesce(sum(l.at_cheapest - l.paid) filter (where l.at_cheapest is not null), 0) as cheapest_delta,
-             count(l.at_cheapest)::int as cheapest_lines,
-             count(l.id)::int as matched_lines
+             count(distinct l.gold) filter (where l.at_cheapest is not null)::int as cheapest_lines,
+             count(distinct l.gold)::int as matched_lines
       from own o
       left join lines l on l.id = o.id
       group by o.id, o.total
@@ -1054,14 +1032,17 @@ export class ReceiptsService {
         )
         select r.id, ch.id as chain_id, ch.name, ch.slug, ch.logo_url, ch.logo_on_dark,
                r.total::float8 + sum(rl.qty::float8 * t.price - rl.line_total::float8) as total,
-               count(*)::int as found
+               count(distinct rl.gold_product_id)::int as found,
+               coalesce(sum(rl.qty::float8 * (own.price - t.price)), 0) as saving,
+               count(distinct own.gold_product_id)::int as compared
         from receipts r
         join receipt_lines rl on rl.receipt_id = r.id and rl.gold_product_id is not null
         join today t on t.gold_product_id = rl.gold_product_id
         join chains ch on ch.id = t.chain_id
+        left join today own on own.gold_product_id = rl.gold_product_id and own.chain_id = r.chain_id
         where r.user_id = ${userId} and r.saved ${only} and t.chain_id is distinct from r.chain_id
         group by r.id, r.total, ch.id, ch.name, ch.slug, ch.logo_url, ch.logo_on_dark
-      `)) as unknown as { id: string; chain_id: string; name: string; slug: string; logo_url: string | null; logo_on_dark: boolean; total: number; found: number }[];
+      `)) as unknown as { id: string; chain_id: string; name: string; slug: string; logo_url: string | null; logo_on_dark: boolean; total: number; found: number; saving: number; compared: number }[];
       for (const c of chainRows) {
         const list = perChain.get(c.id) ?? [];
         list.push({
@@ -1072,6 +1053,8 @@ export class ReceiptsService {
           ...(c.logo_on_dark ? { logoOnDark: true } : {}),
           total: round(Number(c.total)),
           found: Number(c.found),
+          saving: round(Number(c.saving)),
+          compared: Number(c.compared),
         });
         perChain.set(c.id, list);
       }
@@ -1690,13 +1673,76 @@ export class ReceiptsService {
     return prices;
   }
 
+  /** Counting a receipt's products is best effort: the receipt stands without it. */
+  private readonly onStatsFailed = (error: unknown): void => {
+    this.logger.error('Product stats were not updated', error instanceof Error ? error.stack : String(error));
+  };
+
+  /**
+   * Stats are kept incrementally, so a purchase can't be subtracted: the
+   * products' counts start over and the user's ok receipts are replayed,
+   * oldest first. The rows keep their mute and alerts. One no receipt holds
+   * any more goes only if the receipt itself brought it (made since
+   * `receiptAddedAt`, no alert set): an older one was followed by hand.
+   * Run it in the transaction that changes the lines, so both or neither
+   * happen.
+   */
+  private async rebuildStats(db: TStatsDb, userId: string, goldIds: string[], receiptAddedAt: Date): Promise<void> {
+    // first, as it also locks the rows against another change of them
+    await db
+      .update(userProductStats)
+      .set({ purchaseCount: 0, avgIntervalDays: null, lastPurchasedAt: null, avgPricePaid: null })
+      .where(and(eq(userProductStats.userId, userId), inArray(userProductStats.goldProductId, goldIds)));
+    const remaining = await db
+      .select({ line: receiptLines, purchasedAt: receipts.purchasedAt })
+      .from(receiptLines)
+      .innerJoin(receipts, eq(receipts.id, receiptLines.receiptId))
+      .where(
+        and(
+          eq(receipts.userId, userId),
+          eq(receipts.parseStatus, ReceiptParseStatusEnum.Ok),
+          eq(receipts.saved, true),
+          inArray(receiptLines.goldProductId, goldIds),
+        ),
+      )
+      .orderBy(asc(receipts.purchasedAt));
+    for (const r of remaining) {
+      await this.recomputeStats(
+        db,
+        userId,
+        [{ ...toParsedLine(r.line), goldProductId: r.line.goldProductId as string }],
+        r.purchasedAt,
+      );
+    }
+    const held = new Set(remaining.map((r) => r.line.goldProductId));
+    const gone = goldIds.filter((id) => !held.has(id));
+    if (gone.length > 0) {
+      await db
+        .delete(userProductStats)
+        .where(
+          and(
+            eq(userProductStats.userId, userId),
+            inArray(userProductStats.goldProductId, gone),
+            gte(userProductStats.createdAt, receiptAddedAt),
+            eq(userProductStats.muted, false),
+            eq(userProductStats.alertWeekly, false),
+            isNull(userProductStats.alertTarget),
+            isNull(userProductStats.alertChain),
+            isNull(userProductStats.alertStore),
+            isNull(userProductStats.availabilityAlert),
+          ),
+        );
+    }
+  }
+
   private async recomputeStats(
+    db: TStatsDb,
     userId: string,
     lines: (IParsedReceiptLine & { goldProductId: string })[],
     purchasedAt: Date,
   ): Promise<void> {
     for (const line of lines) {
-      const [existing] = await this.db
+      const [existing] = await db
         .select()
         .from(userProductStats)
         .where(
@@ -1707,7 +1753,7 @@ export class ReceiptsService {
         );
 
       if (!existing) {
-        await this.db.insert(userProductStats).values({
+        await db.insert(userProductStats).values({
           userId,
           goldProductId: line.goldProductId,
           purchaseCount: 1,
@@ -1736,7 +1782,7 @@ export class ReceiptsService {
           ? line.unitPrice
           : (priorAvgPrice * priorCount + line.unitPrice) / newCount;
 
-      await this.db
+      await db
         .update(userProductStats)
         .set({
           purchaseCount: newCount,

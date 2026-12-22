@@ -62,7 +62,8 @@ export const useUploadReceiptMutation = () => {
 };
 
 // the user's pick: the line takes that product straight away in the cached
-// receipt, then the lists refresh their matched counts
+// receipt, then everything worked out from the match (today's prices, the
+// spending, My products) is asked for again
 export const useMatchLineMutation = (receiptId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -74,7 +75,11 @@ export const useMatchLineMutation = (receiptId: string) => {
         const lines = receipt.lines.map((l) => (l.id === line.id ? line : l));
         return { ...receipt, lines, matchedCount: lines.filter((l) => l.goldProductId).length };
       });
+      queryClient.invalidateQueries({ queryKey: receiptKey(receiptId) });
       queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'spending'] });
+      queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'cost'] });
+      queryClient.invalidateQueries({ queryKey: ['watchlist'] });
     },
   });
 };

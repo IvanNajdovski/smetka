@@ -1,5 +1,3 @@
-import type { IReceiptLineWithProduct } from '@smetka/shared-types';
-import { SHOPPING_LIST_MAX_ITEMS, SHOPPING_LIST_MAX_QTY } from '@/context/shopping-list/ShoppingList.context.constants';
 import type { IShoppingListItem } from '@/context/shopping-list/ShoppingList.context.types';
 
 export const unitCost = (price: number, size?: { value: number; unit: string; packageSize: number }) => {
@@ -27,32 +25,6 @@ export const listEstimate = (items: IShoppingListItem[], prices: Map<string, num
     if (item.checked) basket += price * item.qty;
   }
   return { basket, total, missing, done };
-};
-
-// Only whole quantities fit the shopping-list format. Keep existing lines intact.
-export const receiptAdditions = (lines: IReceiptLineWithProduct[], items: IShoppingListItem[]) => {
-  const existing = new Set(items.map((i) => i.id));
-  const additions = new Map<string, IShoppingListItem>();
-  for (const line of lines) {
-    const id = line.goldProductId;
-    if (!id || existing.has(id) || !Number.isInteger(line.qty) || line.qty <= 0) continue;
-    const qty = (additions.get(id)?.qty ?? 0) + line.qty;
-    if (qty > SHOPPING_LIST_MAX_QTY) {
-      existing.add(id);
-      additions.delete(id);
-      continue;
-    }
-    additions.set(id, {
-      id,
-      name: line.productName ?? line.rawString,
-      nameEn: line.productNameEn,
-      imageUrl: line.productImageUrl,
-      qty,
-      checked: false,
-      addedAt: Date.now(),
-    });
-  }
-  return [...additions.values()].slice(0, Math.max(0, SHOPPING_LIST_MAX_ITEMS - items.length));
 };
 
 // Only suggest regular purchases, and stop suggesting after two missed cycles.

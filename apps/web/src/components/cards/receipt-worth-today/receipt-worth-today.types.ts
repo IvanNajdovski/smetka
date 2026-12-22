@@ -8,4 +8,6 @@ export interface IReceiptWorthTodayProps {
   isSummary?: boolean;
   /** a receipt page's panel, with the other chains */
   isDetail?: boolean;
+  /** what the paid total is, when it isn't "You paid" (an estimated one) */
+  paidLabel?: string;
 }

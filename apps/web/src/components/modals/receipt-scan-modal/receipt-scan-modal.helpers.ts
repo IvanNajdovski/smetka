@@ -27,6 +27,8 @@ export const receiptScanReducer = (state: TReceiptScanState, action: TReceiptSca
       };
     case 'uploaded':
       return { step: ReceiptScanStepEnum.Result, receipt: action.receipt };
+    case 'loadFailed':
+      return { step: ReceiptScanStepEnum.Result, receipt: action.receipt, isLoadFailed: true };
     case 'failed':
       return { step: ReceiptScanStepEnum.Pick, error: action.error };
     case 'reset':

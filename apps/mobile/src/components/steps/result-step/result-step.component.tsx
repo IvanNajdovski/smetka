@@ -1,3 +1,4 @@
+import { ReceiptTotalKindEnum, receiptTotalKind } from '@smetka/api-client';
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import { useMemo, useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
@@ -9,7 +10,7 @@ import { ReceiptLineCard } from '@/components/cards/receipt-line-card/receipt-li
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
-import { formatDate, formatDenars } from '@/utils/helpers/format.helpers';
+import { formatDate, formatDenars, receiptPlace, TOTAL_LABEL_KEYS } from '@/utils/helpers/format.helpers';
 
 import type { IResultStepProps } from './result-step.types';
 
@@ -54,6 +55,8 @@ export const ResultStep = ({ receipt, isSaving, hasSaveError, onSave, onSaved, o
     );
   }
 
+  const totalKind = receiptTotalKind(detail);
+
   return (
     <View className="flex-1">
       <FlatList
@@ -64,13 +67,18 @@ export const ResultStep = ({ receipt, isSaving, hasSaveError, onSave, onSaved, o
           <View className="gap-3 pb-2">
             <View className="gap-1">
               <Text className="text-lg font-medium text-foreground">
-                {[detail.chainName, detail.storeName].filter(Boolean).join(' · ') || tReceipts('unknownStore')}
+                {receiptPlace(detail) ?? tReceipts('unknownStore')}
               </Text>
               <Text className="text-sm text-slate">
                 {formatDate(detail.purchasedAt)} · {tReceipts('receiptNumber', { number: detail.receiptNumber })}
               </Text>
             </View>
-            <Text className="text-3xl font-semibold text-foreground">{formatDenars(detail.total, locale)}</Text>
+            <View className="gap-1">
+              <Text className="text-xs uppercase tracking-wide text-slate">{tReceipts(TOTAL_LABEL_KEYS[totalKind])}</Text>
+              {totalKind === ReceiptTotalKindEnum.Unknown ? null : (
+                <Text className="text-3xl font-semibold text-foreground">{formatDenars(detail.total, locale)}</Text>
+              )}
+            </View>
             {receipt.saved ? (
               <FormBanner tone="success">{t('savedBefore')}</FormBanner>
             ) : !isOk ? (
@@ -84,7 +92,7 @@ export const ResultStep = ({ receipt, isSaving, hasSaveError, onSave, onSaved, o
           <ReceiptLineCard
             line={item}
             receiptId={detail.id}
-            canMatch={Boolean(detail.storeId)}
+            canMatch={Boolean(detail.chainName)}
             isSelected={item.goldProductId ? !unticked.includes(item.goldProductId) : undefined}
             onToggleSelected={item.goldProductId ? () => toggle(item.goldProductId as string) : undefined}
           />

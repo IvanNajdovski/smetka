@@ -135,6 +135,8 @@
     "me": "Me"
   },
   "Today": {
+    "saving": "Today the same products cost {amount} less at {store} than at {own}.",
+    "savingBasis": "Based on the {compared} of {total} matched products both markets price today, at each one’s lowest price.",
     "restock": "Time to restock?",
     "interval": "Usually every {days} days, based on receipts",
     "moves": "Shelf prices down and up",
@@ -338,6 +340,11 @@
     "receiptNumber": "receipt {number}",
     "total": "Total",
     "printedTotal": "Printed total (not checked)",
+    "estimatedTotal": "Estimated total",
+    "unknownTotal": "Total not read",
+    "changeProduct": "Change product",
+    "weighedLeftOut": "Items sold by weight aren’t added.",
+    "monthReceipts": "{count, plural, one {{count} receipt} other {{count} receipts}}",
     "vatIncluded": "incl. VAT {amount}",
     "notCountedBanner": "This receipt didn't pass the total check, so it isn't counted in your spending. Scan it again to replace it.",
     "scanAgain": "Scan again",

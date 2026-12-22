@@ -15,24 +15,26 @@ import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
 import type { IReceiptLineSuggestionsProps } from './receipt-line-suggestions.types';
 
-// an unmatched line's possible products: the chain's listings whose name
+// a line's possible products (an unmatched one, or a matched one being
+// changed: its present product isn't offered): the chain's listings whose name
 // starts with what the till printed, closest price first. Picking one gives
 // the line that product (and teaches the chain's code for next time); a
 // listing that isn't in the catalog yet can't be picked. The search box
 // looks through the store's products by name when no suggestion fits.
-export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggestionsProps) => {
+export const ReceiptLineSuggestions = ({ receiptId, line, onMatched }: IReceiptLineSuggestionsProps) => {
   const t = useTranslations('Receipts');
   const locale = useLocale();
   const localName = useLocalName();
   const [query, setQuery] = useState('');
   const search = useDebounce(query.trim(), 300);
   const isSearch = search.length >= 2;
-  const { data, isLoading, isError, isFetching } = useLineSuggestionsQuery(
+  const { data: found, isLoading, isError, isFetching } = useLineSuggestionsQuery(
     receiptId,
     line.id,
     true,
     isSearch ? search : undefined,
   );
+  const data = found?.filter((s) => !line.goldProductId || s.goldProductId !== line.goldProductId);
   const match = useMatchLineMutation(receiptId);
 
   const searchBox = (
@@ -112,7 +114,9 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
               <button
                 type="button"
                 disabled={!canPick || match.isPending}
-                onClick={() => match.mutate({ lineId: line.id, silverProductId: s.silverProductId })}
+                onClick={() =>
+                  match.mutate({ lineId: line.id, silverProductId: s.silverProductId }, { onSuccess: () => onMatched?.() })
+                }
                 className="shrink-0 rounded-control border border-line px-3 py-1.5 text-sm font-medium text-foreground hover:bg-ink-2/5 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
               >
                 {t('thisOne')}

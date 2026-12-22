@@ -21,6 +21,12 @@ export const formatLongDay = (iso: string, locale: string): string => {
   return `${day} ${months[month - 1]}`;
 };
 
+/** "2026-12" -> "December 2026" / "декември 2026" / "dhjetor 2026" */
+export const formatMonth = (month: string, locale: string): string => {
+  const [year, number] = month.split('-').map(Number);
+  return `${MONTHS_LONG[(locale in MONTHS_LONG ? locale : 'mk') as TLocale][number - 1]} ${year}`;
+};
+
 /** "19 Nov 2026" / "19 ное 2026" / "19 nën 2026" */
 export const formatDay = (iso: string, locale: string): string => {
   const [year, month, day] = iso.split('-').map(Number);

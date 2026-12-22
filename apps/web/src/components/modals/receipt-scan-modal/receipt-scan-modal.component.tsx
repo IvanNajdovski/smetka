@@ -1,13 +1,15 @@
 'use client';
 
-import { useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/20/solid';
 import { CameraIcon, PhotoIcon, QrCodeIcon } from '@heroicons/react/24/outline';
 import { FormBanner, Skeleton } from '@smetka/ui';
+import { ReceiptTotalKindEnum, receiptTotalKind } from '@smetka/api-client';
 import type { IReceipt } from '@smetka/shared-types';
+import type { TUploadReceiptInput } from '@smetka/validation';
 
 import { useRouter } from '@/i18n/navigation';
 import {
@@ -21,7 +23,7 @@ import { useFollowManyMutation } from '@/api/queries/watchlist/watchlist.queries
 import { RECEIPT_PHOTO_READ_ENABLED } from '@/utils/constants/features.constants';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { LocalStorageService } from '@/utils/services/local-storage.services';
-import { ReceiptOcrServices } from '@/utils/services/receipt-ocr.services';
+import { ReceiptOcrServices, type ReceiptOcrStageEnum } from '@/utils/services/receipt-ocr.services';
 
 import { ReceiptSummaryCard } from '@/components/cards/receipt-summary-card/receipt-summary-card.component';
 import { ReceiptLineList } from '@/components/lists/receipt-line-list/receipt-line-list.component';
@@ -46,7 +48,8 @@ const SECONDARY_BUTTON =
 
 // "Scan receipt": a photo of a fiscal receipt is read in the browser (code +
 // text), sent as text like the phone app does, and the result lists what
-// we matched and, for the rest, the products the line could be.
+// we matched and, for the rest, the products the line could be. It can be
+// cancelled or closed at any point: nothing is kept without Save.
 // Rendered by ModalRenderer only while open (openModal(ModalTypeEnum.ReceiptScan, {})).
 export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const t = useTranslations('Receipts');
@@ -57,6 +60,12 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const closeUpFileInput = useRef<HTMLInputElement>(null);
   const [state, dispatch] = useReducer(receiptScanReducer, { step: ReceiptScanStepEnum.Pick });
   const [isDragging, setIsDragging] = useState(false);
+  // the unsaved draft's id, deleted when the user leaves without Save
+  const draftIdRef = useRef<string>(undefined);
+  // bumped by every new scan and every cancel: a reading, upload or matching
+  // of an older one then stops instead of acting on this one
+  const runRef = useRef(0);
+  const isStale = (run: number) => runRef.current !== run;
   // "Let Gemini read the photo": the photo goes to the server (and Google)
   // instead of being read in the browser; remembered between scans
   const [photoConsent, setPhotoConsent] = useState(
@@ -75,9 +84,14 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  const receiptId = state.step === ReceiptScanStepEnum.Result ? state.receipt.id : undefined;
-  const { data: receipt, isLoading: isReceiptLoading } = useReceiptQuery(receiptId);
+  const uploadedReceipt = state.step === ReceiptScanStepEnum.Result ? state.receipt : undefined;
+  const receiptId = uploadedReceipt?.id;
+  const isLoadFailed = state.step === ReceiptScanStepEnum.Result && Boolean(state.isLoadFailed);
+  const { data: receipt, isError: isReceiptError, refetch: refetchReceipt } = useReceiptQuery(receiptId, !isLoadFailed);
   // the total the lines add up to, within the server's 0.50 tolerance
+  // (with no printed total read, `total` is their own sum: nothing to check)
+  const totalKind = receipt && receiptTotalKind(receipt);
+  const isTotalUnread = totalKind === ReceiptTotalKindEnum.Estimated || totalKind === ReceiptTotalKindEnum.Unknown;
   const addsUp =
     !receipt || Math.abs(receipt.lines.reduce((acc, l) => acc + l.lineTotal, 0) - receipt.total) <= 0.5;
   const tickedIds = [
@@ -92,8 +106,16 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   // Save: the receipt is stored, then the ticked products are followed
   const save = async () => {
     if (!receiptId) return;
+    // from here on it's no longer a draft to throw away
+    const draftId = draftIdRef.current;
+    draftIdRef.current = undefined;
     try {
       await saveReceipt.mutateAsync(receiptId);
+    } catch {
+      draftIdRef.current = draftId;
+      return; // shown under the lines; Save can be pressed again
+    }
+    try {
       await followMany.mutateAsync(tickedIds);
     } catch {
       return; // shown under the lines; Save can be pressed again
@@ -102,12 +124,23 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     router.push(tickedIds.length > 0 ? '/my-products' : `/receipts/${receiptId}`);
   };
 
-  // closing without Save throws the draft away (a receipt saved before stays)
+  // leaving without Save (cancel, close, another page) stops the scan and
+  // throws its draft away; a receipt saved before stays
+  const discard = useCallback(() => {
+    runRef.current += 1;
+    const draftId = draftIdRef.current;
+    draftIdRef.current = undefined;
+    if (draftId) void receiptsService.deleteReceipt(draftId).catch(() => undefined);
+  }, []);
+  useEffect(() => discard, [discard]);
+
   const close = () => {
-    if (receipt && !receipt.saved && !saveReceipt.isSuccess) {
-      void receiptsService.deleteReceipt(receipt.id).catch(() => undefined);
-    }
+    discard();
     onClose();
+  };
+  const cancel = () => {
+    discard();
+    dispatch({ type: 'reset' });
   };
 
   const isBusy =
@@ -117,17 +150,20 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
 
   // the draft's lines, matched one at a time so the modal can say which
   // product it's on; a line that fails stays unmatched
-  const matchLines = async (uploaded: IReceipt) => {
+  const matchLines = async (uploaded: IReceipt, run: number) => {
     if (uploaded.saved) return dispatch({ type: 'uploaded', receipt: uploaded });
+    draftIdRef.current = uploaded.id;
     let draft;
     try {
       draft = await receiptsService.getReceipt(uploaded.id);
     } catch {
-      return dispatch({ type: 'uploaded', receipt: uploaded });
+      if (!isStale(run)) dispatch({ type: 'loadFailed', receipt: uploaded });
+      return;
     }
     const pending = draft.lines.filter((l) => !l.goldProductId);
     const lines = [...draft.lines];
     for (const [index, line] of pending.entries()) {
+      if (isStale(run)) return;
       dispatch({ type: 'matching', receipt: uploaded, done: index, total: pending.length, current: line.rawString });
       try {
         const resolved = await receiptsService.resolveLine(uploaded.id, line.id);
@@ -136,6 +172,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
         // left for the suggestions
       }
     }
+    if (isStale(run)) return;
     queryClient.setQueryData(receiptKey(uploaded.id), {
       ...draft,
       lines,
@@ -144,75 +181,104 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     dispatch({ type: 'uploaded', receipt: uploaded });
   };
 
+  const uploadDraft = async (input: TUploadReceiptInput, run: number) => {
+    let uploaded;
+    try {
+      uploaded = await upload.mutateAsync(input);
+    } catch (error) {
+      if (!isStale(run)) {
+        dispatch({ type: 'failed', error: ErrorHelpers.getApiErrorMessage(error, t(UPLOAD_FAILED_KEY)) });
+      }
+      return;
+    }
+    // cancelled while it uploaded: the draft goes too
+    if (isStale(run)) {
+      if (!uploaded.saved) void receiptsService.deleteReceipt(uploaded.id).catch(() => undefined);
+      return;
+    }
+    await matchLines(uploaded, run);
+  };
+
+  // the stored receipt didn't load: a draft is loaded and matched again
+  const retryLoad = () => {
+    if (!uploadedReceipt) return;
+    if (!isLoadFailed) return void refetchReceipt();
+    dispatch({ type: 'read' });
+    void matchLines(uploadedReceipt, runRef.current);
+  };
+
+  const startRun = () => {
+    dispatch({ type: 'start' });
+    runRef.current += 1;
+    return runRef.current;
+  };
+  const progressOf = (run: number) => (stage: ReceiptOcrStageEnum, share: number) => {
+    if (!isStale(run)) dispatch({ type: 'progress', stage, share });
+  };
+
   // the photo itself to the server, which has Gemini read it
-  const uploadPhoto = async (receiptPhoto: File, qrPayloadBase64: string) => {
+  const uploadPhoto = async (receiptPhoto: File, qrPayloadBase64: string, run: number) => {
     setLastScan({ receiptPhoto, qrPayloadBase64, viaPhoto: true });
     let photoJpegBase64;
     try {
       photoJpegBase64 = await ReceiptOcrServices.toJpegBase64(receiptPhoto);
     } catch {
-      return dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
+      if (!isStale(run)) dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
+      return;
     }
+    if (isStale(run)) return;
     dispatch({ type: 'read', viaPhoto: true });
-    upload.mutate(
-      { qrPayloadBase64, photoJpegBase64, draft: true },
-      {
-        onSuccess: (uploaded) => void matchLines(uploaded),
-        onError: (error) =>
-          dispatch({ type: 'failed', error: ErrorHelpers.getApiErrorMessage(error, t(UPLOAD_FAILED_KEY)) }),
-      },
-    );
+    await uploadDraft({ qrPayloadBase64, photoJpegBase64, draft: true }, run);
   };
 
-  const readTextAndUpload = async (receiptPhoto: File, qrPayloadBase64: string) => {
-    if (photoConsent) return uploadPhoto(receiptPhoto, qrPayloadBase64);
+  const readTextAndUpload = async (receiptPhoto: File, qrPayloadBase64: string, run: number) => {
+    if (photoConsent) return uploadPhoto(receiptPhoto, qrPayloadBase64, run);
     setLastScan({ receiptPhoto, qrPayloadBase64, viaPhoto: false });
     let lines;
     try {
-      lines = await ReceiptOcrServices.readText(receiptPhoto, (stage, share) => dispatch({ type: 'progress', stage, share }));
+      lines = await ReceiptOcrServices.readText(receiptPhoto, progressOf(run));
     } catch {
-      return dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
+      if (!isStale(run)) dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
+      return;
     }
+    if (isStale(run)) return;
     if (lines.length === 0) return dispatch({ type: 'failed', error: t(NO_TEXT_KEY) });
     dispatch({ type: 'read' });
-    upload.mutate(
-      { qrPayloadBase64, ocrLines: lines, draft: true },
-      {
-        onSuccess: (uploaded) => void matchLines(uploaded),
-        onError: (error) =>
-          dispatch({ type: 'failed', error: ErrorHelpers.getApiErrorMessage(error, t(UPLOAD_FAILED_KEY)) }),
-      },
-    );
+    await uploadDraft({ qrPayloadBase64, ocrLines: lines, draft: true }, run);
   };
 
   // the whole receipt: its code, then its text
   const scan = async (file: File | undefined) => {
     if (!file || !file.type.startsWith('image/')) return;
-    dispatch({ type: 'start' });
+    const run = startRun();
     let code;
     try {
-      code = await ReceiptOcrServices.readCode(file, (stage, share) => dispatch({ type: 'progress', stage, share }));
+      code = await ReceiptOcrServices.readCode(file, progressOf(run));
     } catch {
-      return dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
+      if (!isStale(run)) dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
+      return;
     }
+    if (isStale(run)) return;
     // a whole-receipt photo often has too few pixels on the code: keep the
     // photo for its text and ask for the code alone
     if (!code) return dispatch({ type: 'needCloseUp', receiptPhoto: file });
-    await readTextAndUpload(file, code);
+    await readTextAndUpload(file, code, run);
   };
 
   // a close-up of the code; the text still comes from the receipt photo
   const scanCloseUp = async (closeUp: File | undefined, receiptPhoto: File) => {
     if (!closeUp || !closeUp.type.startsWith('image/')) return;
-    dispatch({ type: 'start' });
+    const run = startRun();
     let code;
     try {
-      code = await ReceiptOcrServices.readCode(closeUp, (stage, share) => dispatch({ type: 'progress', stage, share }));
+      code = await ReceiptOcrServices.readCode(closeUp, progressOf(run));
     } catch {
-      return dispatch({ type: 'needCloseUp', receiptPhoto, error: t(READ_FAILED_KEY) });
+      if (!isStale(run)) dispatch({ type: 'needCloseUp', receiptPhoto, error: t(READ_FAILED_KEY) });
+      return;
     }
+    if (isStale(run)) return;
     if (!code) return dispatch({ type: 'needCloseUp', receiptPhoto, error: t(CLOSE_UP_FAILED_KEY) });
-    await readTextAndUpload(receiptPhoto, code);
+    await readTextAndUpload(receiptPhoto, code, run);
   };
 
   const onPicked = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -226,6 +292,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   };
 
   return (
+    // a stray click or Escape doesn't stop a scan; Cancel and the X do
     <Dialog open onClose={isBusy || isSaving ? () => undefined : close} className="relative z-50">
       <DialogBackdrop transition className="fixed inset-0 bg-ink/50 transition-opacity duration-200 data-closed:opacity-0" />
       <div className="fixed inset-0 flex items-end justify-center p-0 sm:items-center sm:p-4">
@@ -236,7 +303,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
           <button
             type="button"
             onClick={close}
-            disabled={isBusy || isSaving}
+            disabled={isSaving}
             aria-label={t('close')}
             className="absolute top-3 right-3 rounded-control p-1.5 text-slate hover:bg-background hover:text-foreground disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-teal"
           >
@@ -366,21 +433,38 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
             </div>
           ) : null}
 
+          {isBusy ? (
+            <div className="flex justify-end">
+              <button type="button" onClick={cancel} className={SECONDARY_BUTTON}>
+                {t('cancelScan')}
+              </button>
+            </div>
+          ) : null}
+
           {state.step === ReceiptScanStepEnum.Result ? (
             <div className="mt-4 flex flex-col gap-5">
-              {isReceiptLoading || !receipt ? (
+              {!receipt && (isLoadFailed || isReceiptError) ? (
+                <div className="flex flex-col items-start gap-3">
+                  <FormBanner tone="error">{t('scanLoadFailed')}</FormBanner>
+                  <button type="button" onClick={retryLoad} className={SECONDARY_BUTTON}>
+                    {t('tryAgain')}
+                  </button>
+                </div>
+              ) : !receipt ? (
                 <Skeleton className="h-48 rounded-card" />
               ) : (
                 <>
                   <ReceiptSummaryCard receipt={receipt} />
                   {receipt.saved ? (
                     <FormBanner tone="success">{t('savedBefore')}</FormBanner>
+                  ) : isTotalUnread ? (
+                    <FormBanner tone="error">{t('scanNoTotal')}</FormBanner>
                   ) : !addsUp ? (
                     <FormBanner tone="error">
                       {t('scanMismatch')}
                     </FormBanner>
                   ) : null}
-                  {!receipt.saved && !addsUp && RECEIPT_PHOTO_READ_ENABLED && lastScan && !lastScan.viaPhoto ? (
+                  {!receipt.saved && (isTotalUnread || !addsUp) && RECEIPT_PHOTO_READ_ENABLED && lastScan && !lastScan.viaPhoto ? (
                     <div className="flex flex-col items-start gap-1.5">
                       <button
                         type="button"
@@ -388,8 +472,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                           const scanned = lastScan;
                           if (!scanned) return;
                           changePhotoConsent(true);
-                          dispatch({ type: 'start' });
-                          void uploadPhoto(scanned.receiptPhoto, scanned.qrPayloadBase64);
+                          void uploadPhoto(scanned.receiptPhoto, scanned.qrPayloadBase64, startRun());
                         }}
                         className={SECONDARY_BUTTON}
                       >
