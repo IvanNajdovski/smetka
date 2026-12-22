@@ -1,3 +1,5 @@
+import { ReceiptTotalKindEnum } from '@smetka/api-client';
+
 // By hand, not Intl: Hermes' Intl data is thin, and the app must print
 // prices exactly as apps/web does (its price.helpers.ts / date.helpers.ts).
 // Macedonian and Albanian group with a dot and use a decimal comma
@@ -33,9 +35,23 @@ export const formatDate = (iso: string): string => {
   return `${dd}.${mm}.${date.getFullYear()}`;
 };
 
+/** message keys (the Receipts namespace) for what a receipt's total is */
+export const TOTAL_LABEL_KEYS = {
+  [ReceiptTotalKindEnum.Paid]: 'total',
+  [ReceiptTotalKindEnum.Printed]: 'printedTotal',
+  [ReceiptTotalKindEnum.Estimated]: 'estimatedTotal',
+  [ReceiptTotalKindEnum.Unknown]: 'unknownTotal',
+} as const satisfies Record<ReceiptTotalKindEnum, string>;
+
 /** "КАМ · Аеродром"; the chain alone when its branch isn't known, undefined when neither is. */
 export const receiptPlace = (receipt: { chainName?: string; storeName?: string }): string | undefined =>
   [receipt.chainName, receipt.storeName].filter(Boolean).join(' · ') || undefined;
+
+/** the calendar month of a timestamp, "2026-12", in the device's time zone like formatDate */
+export const monthOf = (iso: string): string => {
+  const date = new Date(iso);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+};
 
 /** "2026-09" -> "Септември 2026" / "September 2026" / "Shtator 2026". */
 export const formatMonth = (month: string, locale = 'mk'): string => {

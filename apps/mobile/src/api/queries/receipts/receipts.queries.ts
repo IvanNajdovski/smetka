@@ -46,15 +46,16 @@ export const useReceiptLineSuggestionsQuery = (receiptId: string, lineId: string
     enabled,
   });
 
-/** The user's pick for a line: refreshes the receipt and the spending summary it now counts in. */
+/** The user's pick for a line (unmatched, or changed): refreshes the receipts, the spending it counts in and My products. */
 export const useMatchReceiptLineMutation = (receiptId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ lineId, silverProductId }: { lineId: string; silverProductId: string }) =>
       receiptsService.matchReceiptLine(receiptId, lineId, { silverProductId }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...RECEIPTS_QUERY_KEY, receiptId] });
+      void queryClient.invalidateQueries({ queryKey: RECEIPTS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: SPENDING_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ['watchlist'] });
     },
   });
 };

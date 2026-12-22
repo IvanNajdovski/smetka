@@ -168,7 +168,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   spending. An unmatched line on the receipt screen has "Choose product"
   (`components/lists/receipt-line-suggestions`): suggestions load on open,
   a pick invalidates that receipt and spending. It needs only the chain, so
-  it shows with the branch unknown too. Public data:
+  it shows with the branch unknown too; on a matched line it reads "Change
+  product". The list groups receipts by month; totals are labelled by
+  `receiptTotalKind()`. Public data:
   `['products', 'search', q]` (infinite, 24 a page), `['products', id]`,
   `['products', id, 'stores']` (loaded when a chain's Stores opens),
   `['products', 'list', ids]` (the list's prices, one request),

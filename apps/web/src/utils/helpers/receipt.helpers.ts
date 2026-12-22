@@ -1,4 +1,18 @@
+import { ReceiptTotalKindEnum } from '@smetka/api-client';
+
 import { formatDay } from '@/utils/helpers/date.helpers';
+
+/** message keys (the Account namespace) for what a receipt's total is */
+export const TOTAL_LABEL_KEYS = {
+  [ReceiptTotalKindEnum.Paid]: 'worthPaid',
+  [ReceiptTotalKindEnum.Printed]: 'totalPrinted',
+  [ReceiptTotalKindEnum.Estimated]: 'totalEstimated',
+  [ReceiptTotalKindEnum.Unknown]: 'totalUnknown',
+} as const satisfies Record<ReceiptTotalKindEnum, string>;
+
+/** the Skopje calendar month of a purchase, "2026-12" (the API's spending months) */
+export const purchaseMonth = (iso: string): string =>
+  new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/Skopje' }).slice(0, 7);
 
 /** A purchase time as the Skopje calendar day ("28 Nov 2026"); receipts are Skopje wall time. */
 export const formatPurchaseDay = (iso: string, locale: string): string =>

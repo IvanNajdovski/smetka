@@ -1,11 +1,17 @@
 'use client';
 
 import { Skeleton } from '@smetka/ui';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
+import { ChevronDownIcon } from '@heroicons/react/20/solid';
+import { groupReceiptsByMonth } from '@smetka/api-client';
 import { DocumentTextIcon } from '@heroicons/react/24/outline';
 
 import { useCostOverTimeQuery, useReceiptsQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { formatMonth } from '@/utils/helpers/date.helpers';
+import { formatDenars } from '@/utils/helpers/price.helpers';
+import { purchaseMonth } from '@/utils/helpers/receipt.helpers';
 
 import { ReceiptSummaryCard } from '@/components/cards/receipt-summary-card/receipt-summary-card.component';
 import { CostOverTimeChart } from '@/components/charts/cost-over-time-chart/cost-over-time-chart.component';
@@ -13,9 +19,11 @@ import { ReceiptWorthToday } from '@/components/cards/receipt-worth-today/receip
 import { ScanReceiptButton } from '@/components/buttons/scan-receipt-button/scan-receipt-button.component';
 import { AccountShell } from '@/components/layouts/account-shell/account-shell.component';
 
-// /receipts: what all the receipts would cost today, then everything the
-// user scanned, newest first, 20 at a time; Scan receipt stays on top
+// /receipts: what all the receipts would cost today (the chart over time
+// opens on demand), then everything the user scanned, newest first under its
+// month with that month's checked spending, 20 at a time; Scan receipt stays on top
 export const ReceiptsPage = () => {
+  const locale = useLocale();
   const t = useTranslations('Account');
   const tr = useTranslations('Receipts');
   const { isAuthenticated } = useAuth();
@@ -24,6 +32,8 @@ export const ReceiptsPage = () => {
   const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useReceiptsQuery(isAuthenticated);
 
   const receipts = data?.pages.flatMap((p) => p.items) ?? [];
+  const months = groupReceiptsByMonth(receipts, (r) => purchaseMonth(r.purchasedAt));
+  const spentIn = new Map((spending.data?.months ?? []).map((m) => [m.month, m]));
 
   return (
     <AccountShell
@@ -61,19 +71,44 @@ export const ReceiptsPage = () => {
               </h2>
               <ReceiptWorthToday worth={spending.data.worthToday} isSummary />
               {cost.data && cost.data.weeks.length > 1 ? (
-                <div className="mt-5 border-t border-line pt-4">
-                  <CostOverTimeChart data={cost.data} title={t('costTitleAll')} />
-                </div>
+                <Disclosure as="div" className="mt-4 border-t border-line pt-3">
+                  <DisclosureButton className="group flex w-full items-center justify-between gap-2 rounded-control py-1 text-left text-sm font-medium text-teal focus-visible:outline-2 focus-visible:outline-teal">
+                    {t('costTitleAll')}
+                    <ChevronDownIcon aria-hidden className="size-5 transition-transform group-data-open:rotate-180" />
+                  </DisclosureButton>
+                  <DisclosurePanel className="pt-3">
+                    <CostOverTimeChart data={cost.data} title={t('costTitleAll')} />
+                  </DisclosurePanel>
+                </Disclosure>
               ) : null}
             </section>
           ) : null}
-          <ul className="flex flex-col gap-3">
-            {receipts.map((receipt) => (
-              <li key={receipt.id}>
-                <ReceiptSummaryCard receipt={receipt} href={`/receipts/${receipt.id}`} />
-              </li>
-            ))}
-          </ul>
+          {months.map(({ month, data: inMonth }) => {
+            const spent = spentIn.get(month);
+            return (
+              <section key={month} aria-labelledby={`month-${month}`} className="mt-2">
+                <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
+                  <h2 id={`month-${month}`} className="text-sm font-semibold text-foreground first-letter:uppercase">
+                    {formatMonth(month, locale)}
+                  </h2>
+                  {/* the server's sum over the whole month's checked receipts, not just the loaded ones */}
+                  {spent ? (
+                    <p className="text-sm text-slate" title={t('monthSpentHint')}>
+                      <span className="font-semibold tabular-nums text-foreground">{formatDenars(spent.total, locale)}</span>{' '}
+                      · {t('monthReceipts', { count: spent.receiptCount })}
+                    </p>
+                  ) : null}
+                </div>
+                <ul className="flex flex-col gap-3">
+                  {inMonth.map((receipt) => (
+                    <li key={receipt.id}>
+                      <ReceiptSummaryCard receipt={receipt} href={`/receipts/${receipt.id}`} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
           {hasNextPage ? (
             <button
               type="button"

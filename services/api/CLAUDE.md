@@ -390,10 +390,14 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   writes the receipt's code onto the listing when it has none, and counts an
   `ok` receipt's line in `userProductStats` if it was unmatched. Same-price
   flavours (Stobi Antigona, Nimm2) can only be told apart this way.
-- `DELETE /receipts/:id` removes the receipt and its lines, then rebuilds
-  `userProductStats` for the products it had by replaying the user's other
-  `ok` receipts (muted rows stay muted). A product followed by hand that was
-  also on the deleted receipt loses its row (it's rebuilt from receipts only).
+- `DELETE /receipts/:id` removes the receipt and its lines. If it counted
+  (saved and `ok`), `rebuildStats()` starts its products' `userProductStats`
+  over and replays the user's other `ok` receipts; the rows keep their mute
+  and alerts, and a product no receipt holds any more loses its row, also
+  one followed by hand. A draft never touches the stats.
+- `POST .../match` on an already matched line changes its product ("Change
+  product") and moves the purchase with the same `rebuildStats()`. It
+  doesn't unlearn a code the old listing already has.
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,
   ISO timestamps). `spending` is declared before `:id`.
 - `receipt_lines` has no position column, so `GET /receipts/:id` doesn't
@@ -437,7 +441,9 @@ priced weekly at the median of that chain's `price_stores` spans
 at all at either end are dropped).
 A listed or single receipt also gets `chains`: the receipt at every other
 chain today (lines it lacks at what was paid), only chains carrying at
-least half the matched lines, cheapest first. `GET /receipts/:id` carries
+least half the matched lines, cheapest first; `saving`/`compared` cover only
+the lines both that chain and the receipt's own price today (today against
+today, what the apps show). `GET /receipts/:id` carries
 `worthToday` too, and the ok-status filter applies only to the all-receipts
 figure (one receipt shows even when total_mismatch).
 `usuallyCheaperCount` (list and one receipt) and each line's `cheaperAt`

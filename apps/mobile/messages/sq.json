@@ -135,6 +135,8 @@
     "me": "Profili"
   },
   "Today": {
+    "saving": "Sot të njëjtat produkte kushtojnë {amount} më pak te {store} sesa te {own}.",
+    "savingBasis": "Sipas {compared} nga {total} produkte të njohura që kanë çmim sot në të dy marketet, me çmimin më të ulët të secilit.",
     "restock": "Koha për t’u furnizuar?",
     "interval": "Zakonisht çdo {days} ditë, sipas faturave",
     "moves": "Ulje dhe rritje të çmimeve",
@@ -338,6 +340,10 @@
     "receiptNumber": "fatura {number}",
     "total": "Totali",
     "printedTotal": "Totali i shtypur (i pakontrolluar)",
+    "estimatedTotal": "Totali i vlerësuar",
+    "unknownTotal": "Totali nuk u lexua",
+    "changeProduct": "Ndrysho produktin",
+    "monthReceipts": "{count, plural, one {{count} faturë} other {{count} fatura}}",
     "vatIncluded": "me TVSH {amount}",
     "notCountedBanner": "Kjo faturë nuk e kaloi kontrollin e totalit, prandaj nuk llogaritet te shpenzimet. Skanojeni sërish për ta zëvendësuar.",
     "scanAgain": "Skano sërish",

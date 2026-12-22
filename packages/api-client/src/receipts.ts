@@ -35,16 +35,29 @@ export const receiptTotalKind = (
 };
 
 /**
- * The one other chain where the receipt's products cost the least today
- * against its own chain today (never against what was paid then). Only
- * products both price count, and they must be at least half the matched
- * ones, else the claim would rest on a few lines.
+ * The receipt at the other chains today against its own chain today, cheapest
+ * first: `base` is what it costs at its own chain, a chain's `total` is that
+ * less its `saving`, so a product one of the two doesn't price changes
+ * nothing. Only chains sharing at least half the matched products, else a
+ * total rests on a few lines. With no price at its own chain today (or no
+ * known chain) the comparison is with what was paid (`isAgainstPaid`).
  */
+export const receiptChainsToday = (
+  worth: IReceiptWorthToday | undefined,
+): { base: number; isAgainstPaid: boolean; chains: IReceiptChainToday[] } => {
+  if (!worth) return { base: 0, isAgainstPaid: true, chains: [] };
+  if (worth.atChainLines === 0) return { base: worth.paid, isAgainstPaid: true, chains: worth.chains ?? [] };
+  const chains = (worth.chains ?? [])
+    .filter((c) => c.compared > 0 && c.compared * 2 >= (worth.matchedLines ?? 0))
+    .map((c) => ({ ...c, total: Math.round((worth.atChain - c.saving) * 100) / 100 }))
+    .sort((a, b) => a.total - b.total || b.compared - a.compared);
+  return { base: worth.atChain, isAgainstPaid: false, chains };
+};
+
+/** The other chain where the receipt costs the least today, when it's at least 1 den less than at its own chain today. */
 export const bestReceiptSaving = (worth: IReceiptWorthToday | undefined): IReceiptChainToday | undefined => {
-  const matched = worth?.matchedLines ?? 0;
-  return (worth?.chains ?? [])
-    .filter((c) => c.saving >= 1 && c.compared > 0 && c.compared * 2 >= matched)
-    .sort((a, b) => b.saving - a.saving || b.compared - a.compared)[0];
+  const { isAgainstPaid, chains } = receiptChainsToday(worth);
+  return !isAgainstPaid && chains[0]?.saving >= 1 ? chains[0] : undefined;
 };
 
 /** Receipts (newest first) under their months, `monthOf` giving "YYYY-MM". */

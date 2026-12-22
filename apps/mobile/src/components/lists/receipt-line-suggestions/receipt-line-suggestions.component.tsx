@@ -9,7 +9,7 @@ import { formatDenars } from '@/utils/helpers/format.helpers';
 
 import type { IReceiptLineSuggestionsProps } from './receipt-line-suggestions.types';
 
-export const ReceiptLineSuggestions = ({ receiptId, lineId, onMatched }: IReceiptLineSuggestionsProps) => {
+export const ReceiptLineSuggestions = ({ receiptId, lineId, currentProductId, onMatched }: IReceiptLineSuggestionsProps) => {
   const { locale } = useLocale();
   const t = useTranslations('Receipts');
   const suggestionsQuery = useReceiptLineSuggestionsQuery(receiptId, lineId, true);
@@ -22,7 +22,10 @@ export const ReceiptLineSuggestions = ({ receiptId, lineId, onMatched }: IReceip
     return <FormBanner tone="error">{t('suggestionsError')}</FormBanner>;
   }
 
-  const suggestions = suggestionsQuery.data ?? [];
+  // changing a match: the product it has now isn't a choice
+  const suggestions = (suggestionsQuery.data ?? []).filter(
+    (s) => !currentProductId || s.goldProductId !== currentProductId,
+  );
   if (suggestions.length === 0) {
     return <Text className="py-2 text-sm text-slate">{t('suggestionsEmpty')}</Text>;
   }

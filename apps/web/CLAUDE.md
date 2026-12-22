@@ -277,7 +277,16 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `cards/receipt-worth-today`, with the whole history's version on top
   (`worthToday` from the API). A receipt's name is chain · store · date, time
   (`receiptTitle`), with the chain's logo (`indicators/chain-mark`); its page
-  shows `receipt-worth-today` with `isDetail` and a line's chain list price
+  header has the total, "Add to list" (`buttons/receipt-list-button`: any of
+  the lists or a new one, weighed goods left out) and `buttons/receipt-menu`
+  (Remove), then the best saving today, the lines, and last
+  `receipt-worth-today` with `isDetail` and the chart. The total is labelled
+  by `receiptTotalKind()` (`@smetka/api-client`): with no printed total read
+  the API stores the lines' sum, which must never read "You paid". Other
+  chains are compared with the receipt's own chain today
+  (`receiptChainsToday()`), not with what was paid then. Receipts groups the
+  cards by month with the month's checked spending and keeps the chart
+  closed until asked. A line shows the chain list price
   when it differs from the printed one. Products another chain usually sells
   cheaper (`usuallyCheaperCount`, `cheaperAt`) get a teal chip on the card, a
   callout on the page and a chip per cheaper chain on the line. No "cheapest
@@ -332,7 +341,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   leaves the device. The result lists Matched lines (follow heart, link to
   the product) and Not matched ones, each opening
   `lists/receipt-line-suggestions` (pick = `POST .../match`, the line moves
-  over). `tesseract.js` is `false` in `pnpm-workspace.yaml` `allowBuilds`
+  over); a matched line has "Change product", which opens the same
+  suggestions. Cancel or the X stops a scan at any point and deletes its
+  draft (`runRef` makes a late reading, upload or match stop).
+  `tesseract.js` is `false` in `pnpm-workspace.yaml` `allowBuilds`
   (its postinstall is only a donation message).
 
 ## Structure

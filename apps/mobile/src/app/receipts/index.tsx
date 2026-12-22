@@ -1,21 +1,29 @@
+import { groupReceiptsByMonth } from '@smetka/api-client';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, SectionList, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { useReceiptsInfiniteQuery } from '@/api/queries/receipts/receipts.queries';
+import { useReceiptsInfiniteQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ReceiptCard } from '@/components/cards/receipt-card/receipt-card.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
+import { useLocale } from '@/context/locale/useLocale.hook';
+import { formatDenars, formatMonth, monthOf } from '@/utils/helpers/format.helpers';
 
+// every scanned receipt under its month, with what that month's checked
+// receipts come to (the server's sum, not just the loaded ones)
 const ReceiptsScreen = () => {
+  const { locale } = useLocale();
   const t = useTranslations('Receipts');
   const receiptsQuery = useReceiptsInfiniteQuery();
+  const spendingQuery = useSpendingQuery();
 
-  const receipts = useMemo(
-    () => receiptsQuery.data?.pages.flatMap((page) => page.items) ?? [],
+  const sections = useMemo(
+    () =>
+      groupReceiptsByMonth(receiptsQuery.data?.pages.flatMap((page) => page.items) ?? [], (r) => monthOf(r.purchasedAt)),
     [receiptsQuery.data],
   );
 
@@ -40,8 +48,24 @@ const ReceiptsScreen = () => {
           <FormBanner tone="error">{t('loadError')}</FormBanner>
         </View>
       ) : null}
-      <FlatList
-        data={receipts}
+      <SectionList
+        sections={sections}
+        stickySectionHeadersEnabled={false}
+        renderSectionHeader={({ section }) => {
+          const spent = spendingQuery.data?.months.find((m) => m.month === section.month);
+          return (
+            <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 pt-1">
+              <Text accessibilityRole="header" className="text-base font-semibold text-foreground">
+                {formatMonth(section.month, locale)}
+              </Text>
+              {spent ? (
+                <Text className="text-sm text-slate">
+                  {formatDenars(spent.total, locale)} · {t('monthReceipts', { count: spent.receiptCount })}
+                </Text>
+              ) : null}
+            </View>
+          );
+        }}
         keyExtractor={(receipt) => receipt.id}
         contentContainerClassName="flex-grow gap-3 px-5 py-4"
         renderItem={({ item }) => (
@@ -52,7 +76,10 @@ const ReceiptsScreen = () => {
         refreshControl={
           <RefreshControl
             refreshing={receiptsQuery.isRefetching && !receiptsQuery.isFetchingNextPage}
-            onRefresh={() => void receiptsQuery.refetch()}
+            onRefresh={() => {
+              void receiptsQuery.refetch();
+              void spendingQuery.refetch();
+            }}
           />
         }
         ListFooterComponent={

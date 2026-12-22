@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { receiptChainsToday } from '@smetka/api-client';
 import { ArrowTrendingDownIcon, ArrowTrendingUpIcon } from '@heroicons/react/20/solid';
 
 import { formatDenars } from '@/utils/helpers/price.helpers';
@@ -14,11 +15,12 @@ const round = (n: number) => Math.round(n * 100) / 100;
 
 // what a receipt (or all of them) would cost today at the same chain, with
 // the change from what was paid (amber up, green down), and (one receipt)
-// the whole receipt at every other chain, as bars against what was paid.
+// the whole receipt at every other chain, as bars against the receipt's own
+// chain today (receiptChainsToday).
 // Products with no price today count at what was paid, so every total
 // covers the whole receipt. Three sizes: a card's footer line, a receipt
 // page's panel (isDetail) and the all-receipts summary (isSummary).
-export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IReceiptWorthTodayProps) => {
+export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail, paidLabel }: IReceiptWorthTodayProps) => {
   const t = useTranslations('Account');
   const locale = useLocale();
   const diff = round(worth.atChain - worth.paid);
@@ -27,7 +29,7 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
   const tone = diff > 0 ? 'bg-amber-soft text-foreground' : diff < 0 ? 'bg-teal-soft text-teal' : 'bg-background text-slate';
   const Icon = diff >= 0 ? ArrowTrendingUpIcon : ArrowTrendingDownIcon;
   const day = formatShortDay(worth.day, locale);
-  const chains = worth.chains ?? [];
+  const { base, isAgainstPaid, chains } = receiptChainsToday(worth);
   const pill = (
     <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${tone}`}>
       <Icon aria-hidden className="size-3.5" />
@@ -35,7 +37,7 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
     </span>
   );
   const versus = (total: number) => {
-    const d = round(total - worth.paid);
+    const d = round(total - base);
     return d === 0 ? t('worthSame') : `${d > 0 ? '+' : '−'}${formatDenars(Math.abs(d), locale)}`;
   };
 
@@ -44,14 +46,15 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
   }
 
   if (isSummary || isDetail) {
-    // bars share one scale: the largest of what was paid and every total
-    const scale = Math.max(worth.paid, worth.atChain, ...chains.map((c) => c.total)) || 1;
-    const paidAt = `${(worth.paid / scale) * 100}%`;
+    // bars share one scale: the largest of what they're compared with and
+    // every total
+    const scale = Math.max(base, ...chains.map((c) => c.total)) || 1;
+    const baseAt = `${(base / scale) * 100}%`;
     return (
       <div className="flex flex-col gap-5">
         <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <div className="rounded-control border border-line bg-surface p-2.5 sm:p-3">
-            <p className="text-xs text-slate">{t('worthPaid')}</p>
+            <p className="text-xs text-slate">{paidLabel ?? t('worthPaid')}</p>
             <p className="mt-1 text-lg font-semibold tabular-nums sm:text-2xl">{formatDenars(worth.paid, locale)}</p>
           </div>
           <div className="rounded-control border border-line bg-surface p-2.5 sm:p-3">
@@ -69,12 +72,12 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
               <p className="text-sm font-semibold text-foreground">{t('worthOtherChains')}</p>
               <p className="flex shrink-0 items-center gap-1.5 text-xs text-slate">
                 <span aria-hidden className="h-3 w-0.5 rounded-full bg-ink-2/60" />
-                {t('worthPaidMark')}
+                {isAgainstPaid ? t('worthPaidMark') : t('worthTodayMark', { store: chainName ?? '' })}
               </p>
             </div>
             <ul className="mt-2 flex flex-col gap-3">
               {chains.map((chain) => {
-                const isCheaper = chain.total < worth.paid;
+                const isCheaper = chain.total < base;
                 return (
                   <li key={chain.chainId} className="flex items-center gap-3">
                     <ChainMark logoUrl={chain.logoUrl} logoOnDark={chain.logoOnDark} name={chain.name} size="sm" />
@@ -83,7 +86,10 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
                         <span className="min-w-0 font-medium text-foreground">
                           <span className="block truncate sm:inline">{chain.name}</span>
                           <span className="block text-xs font-normal text-slate sm:ml-2 sm:inline">
-                            {t('worthChainFound', { found: chain.found, total: worth.matchedLines ?? chain.found })}
+                            {t('worthChainFound', {
+                              found: isAgainstPaid ? chain.found : chain.compared,
+                              total: worth.matchedLines ?? chain.found,
+                            })}
                           </span>
                         </span>
                         <span className="shrink-0 tabular-nums">
@@ -96,7 +102,7 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
                           className={`h-full rounded-full ${isCheaper ? 'bg-teal' : 'bg-ink-2/25'}`}
                           style={{ width: `${(chain.total / scale) * 100}%` }}
                         />
-                        <span aria-hidden className="absolute -top-1 h-3.5 w-0.5 rounded-full bg-ink-2/60" style={{ left: paidAt }} />
+                        <span aria-hidden className="absolute -top-1 h-3.5 w-0.5 rounded-full bg-ink-2/60" style={{ left: baseAt }} />
                       </div>
                     </div>
                   </li>
@@ -113,6 +119,7 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
               ? t('worthSummaryDown', { amount: formatDenars(-diff, locale), pct })
               : t('worthSummarySame')}{' '}
           {t('worthMissingNote')}
+          {isDetail && chains.length > 0 && !isAgainstPaid ? ` ${t('worthChainsNote', { store: chainName ?? '' })}` : null}
         </p>
       </div>
     );

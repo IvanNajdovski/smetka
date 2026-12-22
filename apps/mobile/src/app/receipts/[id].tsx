@@ -1,5 +1,5 @@
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
-import { receiptAdditions } from '@smetka/api-client';
+import { receiptAdditions, ReceiptTotalKindEnum, receiptTotalKind } from '@smetka/api-client';
 import { WorthToday } from '@/components/discovery/worth-today';
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -15,7 +15,7 @@ import { ParseStatusBadge } from '@/components/indicators/parse-status-badge/par
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
-import { formatDate, formatDenars, receiptPlace } from '@/utils/helpers/format.helpers';
+import { formatDate, formatDenars, receiptPlace, TOTAL_LABEL_KEYS } from '@/utils/helpers/format.helpers';
 
 const ReceiptDetailScreen = () => {
   const { locale } = useLocale();
@@ -41,6 +41,7 @@ const ReceiptDetailScreen = () => {
   }
 
   const additions = receiptAdditions(receipt.lines, list.items);
+  const totalKind = receiptTotalKind(receipt);
   const isOk = receipt.parseStatus === ReceiptParseStatusEnum.Ok;
 
   // a wrong scan: the receipt and its lines go, and spending is rebuilt
@@ -68,16 +69,20 @@ const ReceiptDetailScreen = () => {
             <View className="flex-row items-end justify-between">
               <View className="gap-1">
                 <Text className="text-xs uppercase tracking-wide text-slate">
-                  {isOk ? t('total') : t('printedTotal')}
+                  {t(TOTAL_LABEL_KEYS[totalKind])}
                 </Text>
-                <Text className="text-3xl font-semibold text-foreground">{formatDenars(receipt.total, locale)}</Text>
-                <Text className="text-xs text-slate">
-                  {t('vatIncluded', { amount: formatDenars(receipt.vatTotal, locale) })}
-                </Text>
+                {totalKind === ReceiptTotalKindEnum.Unknown ? null : (
+                  <>
+                    <Text className="text-3xl font-semibold text-foreground">{formatDenars(receipt.total, locale)}</Text>
+                    <Text className="text-xs text-slate">
+                      {t('vatIncluded', { amount: formatDenars(receipt.vatTotal, locale) })}
+                    </Text>
+                  </>
+                )}
               </View>
               <ParseStatusBadge status={receipt.parseStatus} />
             </View>
-            {isOk ? <WorthToday worth={receipt.worthToday} /> : null}
+            {isOk ? <WorthToday worth={receipt.worthToday} chainName={receipt.chainName} /> : null}
             {isOk && list.isSaved && additions.length ? (
               <ActionButton
                 label={today('restore', { count: additions.length })}

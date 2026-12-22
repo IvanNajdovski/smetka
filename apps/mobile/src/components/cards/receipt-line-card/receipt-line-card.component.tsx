@@ -17,8 +17,9 @@ export const ReceiptLineCard = ({ line, receiptId, canMatch, isSelected, onToggl
   const tFollow = useTranslations('Follow');
 
   const [isPicking, setIsPicking] = useState(false);
-  // a register cuts long names short; the user can pick which listing it was
-  const canPick = canMatch && !line.goldProductId;
+  // a register cuts long names short; the user can pick which listing it was,
+  // or change a wrong match
+  const pickLabel = line.goldProductId ? t('changeProduct') : t('chooseProduct');
 
   return (
     <View className="border-b border-ink-2 py-3">
@@ -30,9 +31,11 @@ export const ReceiptLineCard = ({ line, receiptId, canMatch, isSelected, onToggl
           <Text className="text-sm text-slate">
             {formatQty(line.qty, locale)} × {formatDenars(line.unitPrice, locale)}
           </Text>
-          {canPick ? (
+          {canMatch ? (
             <Pressable onPress={() => setIsPicking((open) => !open)} hitSlop={8}>
-              <Text className="text-sm font-medium text-teal">{isPicking ? t('closeChoice') : t('chooseProduct')}</Text>
+              <Text className={`text-sm font-medium ${line.goldProductId ? 'text-slate underline' : 'text-teal'}`}>
+                {isPicking ? t('closeChoice') : pickLabel}
+              </Text>
             </Pressable>
           ) : null}
         </View>
@@ -63,8 +66,13 @@ export const ReceiptLineCard = ({ line, receiptId, canMatch, isSelected, onToggl
           ) : null}
         </View>
       </View>
-      {canPick && isPicking ? (
-        <ReceiptLineSuggestions receiptId={receiptId} lineId={line.id} onMatched={() => setIsPicking(false)} />
+      {canMatch && isPicking ? (
+        <ReceiptLineSuggestions
+          receiptId={receiptId}
+          lineId={line.id}
+          currentProductId={line.goldProductId}
+          onMatched={() => setIsPicking(false)}
+        />
       ) : null}
     </View>
   );
