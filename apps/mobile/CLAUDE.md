@@ -177,7 +177,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['shop', 'towns']`; the plan is a mutation (`POST /shop/plan`).
   `['products', 'page', filter]` is every paged product list (search `q`
   with Search's `departmentId`/`categoryId`, a brand's
-  `brandId`/`categoryId`, a chain's `chain` slug);
+  `brandId`/`categoryId`, a chain's `chain` slug); the last results stay up
+  only while a search is refined (`canKeepPreviousProducts`), a new category
+  starts from the loader;
   `['products', 'categories', department]` is Search's chips (from
   `GET /landing/products/rows`, an hour); `['deals']`,
   `['deals', 'page', department, size]`, `['brands', 'directory', q]`,

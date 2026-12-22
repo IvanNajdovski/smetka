@@ -9,6 +9,8 @@ export interface IProductGridProps {
   /** the first page is still loading: skeleton cards */
   isLoading: boolean;
   isError: boolean;
+  /** "Try again" under the error, when nothing is listed */
+  onRetry: () => void;
   /** an older result stays up while a new filter or search loads */
   isStale?: boolean;
   /** every product in the filter, every page */

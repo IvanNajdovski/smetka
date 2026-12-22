@@ -1031,6 +1031,7 @@
     "noMatch": "Asgjë nuk përputhet me “{q}”.",
     "empty": "Sot nuk ka asgjë për të krahasuar këtu.",
     "unavailable": "Produktet nuk u ngarkuan. Provoni përsëri pas pak.",
+    "retry": "Provo përsëri",
     "metaTitle": "Produkte dhe çmime në markete · Сметка",
     "metaDescription": "Çdo produkt që shesin marketet në Maqedoninë e Veriut, sipas reparteve, me çmimin e sotëm në çdo market: gjeni më të lirin.",
     "categoryMetaTitle": "{name}: çmimet në çdo market · Сметка",

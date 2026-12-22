@@ -157,6 +157,7 @@ export const ProductsSection = () => {
           label={gridLabel}
           isLoading={active.isPending}
           isError={active.isError}
+          onRetry={() => void active.refetch()}
           isStale={active.isPlaceholderData}
           total={active.data?.pages[0]?.total ?? 0}
           hasNextPage={active.hasNextPage}

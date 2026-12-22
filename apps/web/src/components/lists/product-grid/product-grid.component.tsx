@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { ProductCard } from '@/components/cards/product-card/product-card.component';
 import { ProductListSkeleton } from '@/components/indicators/product-list-skeleton/product-list-skeleton.component';
+import { ProductsLoadFailed } from '@/components/indicators/products-load-failed/products-load-failed.component';
 import { ProductListSkeletonVariantEnum } from '@/components/indicators/product-list-skeleton/product-list-skeleton.constants';
 
 import type { IProductGridProps } from './product-grid.types';
@@ -16,6 +17,7 @@ export const ProductGrid = ({
   label,
   isLoading,
   isError,
+  onRetry,
   isStale = false,
   total,
   hasNextPage,
@@ -30,7 +32,7 @@ export const ProductGrid = ({
   if (isLoading) {
     return <ProductListSkeleton variant={ProductListSkeletonVariantEnum.Grid} />;
   }
-  if (isError) return <p className="text-slate">{t('error')}</p>;
+  if (isError && !products.length) return <ProductsLoadFailed onRetry={onRetry} />;
   if (!products.length) return <p className="text-slate">{emptyText}</p>;
 
   return (
@@ -50,6 +52,12 @@ export const ProductGrid = ({
         <p className="text-xs text-slate" aria-live="polite">
           {tc('showing', { shown: products.length, total })}
         </p>
+        {/* the next page failed: the cards stay, and "Load more" tries again */}
+        {isError ? (
+          <p role="alert" className="text-sm text-slate">
+            {t('error')}
+          </p>
+        ) : null}
         {hasNextPage ? (
           <button
             type="button"

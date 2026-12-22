@@ -54,6 +54,8 @@ export default function ScanScreen() {
             isLoading={query.isPending || query.isPlaceholderData}
             isError={query.isError}
             errorText={t('Search.loadError')}
+            retry={{ label: t('Search.retry'), onPress: () => void query.refetch() }}
+            isNextPageError={query.isFetchNextPageError}
             emptyText={t('Search.noResults', { q: code })}
             hasNextPage={query.hasNextPage}
             isFetchingNextPage={query.isFetchingNextPage}

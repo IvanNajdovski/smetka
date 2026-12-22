@@ -5,7 +5,7 @@ import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carou
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import {
@@ -13,8 +13,10 @@ import {
   useProductCategoriesQuery,
   useProductsInfiniteQuery,
 } from '@/api/queries/landing/landing.queries';
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { BrowseLinkButton } from '@/components/buttons/browse-link-button/browse-link-button.component';
 import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.component';
+import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
@@ -90,7 +92,7 @@ const SearchScreen = () => {
             isSmall
           />
         ) : null}
-        {isListing && !searchQuery.isLoading && !searchQuery.isError ? (
+        {isListing && searchQuery.isSuccess && !searchQuery.isPlaceholderData ? (
           <Text className="px-5 text-sm text-slate">{t('Search.results', { total })}</Text>
         ) : null}
       </View>
@@ -100,6 +102,8 @@ const SearchScreen = () => {
           isLoading={searchQuery.isLoading}
           isError={searchQuery.isError}
           errorText={t('Search.loadError')}
+          retry={{ label: t('Search.retry'), onPress: () => void searchQuery.refetch() }}
+          isNextPageError={searchQuery.isFetchNextPageError}
           emptyText={q ? t('Search.noResults', { q }) : t('Search.noProducts')}
           hasNextPage={searchQuery.hasNextPage}
           isFetchingNextPage={searchQuery.isFetchingNextPage}
@@ -126,6 +130,17 @@ const SearchScreen = () => {
           ) : null}
           <ChainRail />
           <Text className="text-xl font-semibold text-foreground">{t('Search.departments')}</Text>
+          {departmentsQuery.isLoading ? <ActivityIndicator className="py-6 text-teal" /> : null}
+          {departmentsQuery.isError && !departmentsQuery.data ? (
+            <View className="gap-2">
+              <FormBanner tone="error">{t('Search.departmentsError')}</FormBanner>
+              <ActionButton
+                label={t('Search.retry')}
+                variant="secondary"
+                onPress={() => void departmentsQuery.refetch()}
+              />
+            </View>
+          ) : null}
           <View className="flex-row flex-wrap justify-between gap-y-3">
             {departmentsQuery.data?.map((c) => (
               <Pressable

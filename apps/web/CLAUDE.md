@@ -470,12 +470,15 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   sold products on a `highlight-product-list` with every chain's price); a
   department chip (or a row's "View all") swaps the rows for its
   subcategories and adds a subcategory chip row; a subcategory or a search
-  shows the `product-grid` for it (`GET /landing/products`). The picked
+  shows the `product-grid` for it (`GET /landing/products`). A search shows
+  the department chips in both views, without counts (they'd be the
+  department's total, not the matches). The picked
   department and subcategory live in the URL: `/categories/<department>[/<subcategory>]`
   (`app/[locale]/categories/[...slug]`, slugs from the English names,
   `utils/helpers/category-path.helpers.ts`; unknown slug → 404) renders the
   same layout opened there. A chip or "View all" (a real `<a>`) calls
-  `history.pushState`, so the search stays and Back works; the layout reads
+  `history.pushState` with the current `?q=` (without it the search would be
+  cleared), so the search stays and Back works; the layout reads
   the category from `usePathname()`, never from local state. `/chains` (`layouts/chain-directory-page`, `GET
   /landing/chains`) is every chain as a full-width `cards/chain-stores-card`:
   counts, links, a row of its products at its own price (promotions first),

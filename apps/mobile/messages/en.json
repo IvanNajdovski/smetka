@@ -491,6 +491,8 @@
     "hint": "Type at least 2 letters: a product or brand, in Cyrillic or Latin. Or pick a category.",
     "noResults": "No products match \"{q}\".",
     "loadError": "Couldn't search. Check your connection and try again.",
+    "departmentsError": "Couldn't load the categories.",
+    "retry": "Try again",
     "results": "{total, plural, one {{total} product} other {{total} products}}",
     "all": "All",
     "departments": "Categories",

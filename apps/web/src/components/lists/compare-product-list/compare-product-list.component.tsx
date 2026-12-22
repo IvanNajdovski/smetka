@@ -38,7 +38,7 @@ export const CompareProductList = ({
   const [debounced, setDebounced] = useState('');
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
   const gridOn = !rowsView || !showRows || Boolean(q);
-  const { data, isLoading, isError, isPlaceholderData, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } =
+  const { data, isLoading, isError, isPlaceholderData, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage, refetch } =
     useLandingProductsInfiniteQuery({ departmentId, chain, brandId, companyId, categoryId, collection, q, followed, enabled: gridOn });
 
   const products = useMemo(() => (data?.pages ?? []).flatMap((p) => p.items), [data]);
@@ -66,6 +66,7 @@ export const CompareProductList = ({
             label={label}
             isLoading={isLoading}
             isError={isError}
+            onRetry={() => void refetch()}
             isStale={isPlaceholderData}
             total={total}
             hasNextPage={hasNextPage}

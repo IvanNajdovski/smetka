@@ -158,6 +158,7 @@ export const CompanyPage = ({ companyId, initialData }: ICompanyPageProps) => {
             label={t('dealsLabel', { company: name })}
             isLoading={deals.isLoading}
             isError={deals.isError}
+            onRetry={() => void deals.refetch()}
             total={dealTotal}
             hasNextPage={deals.hasNextPage}
             isFetchingNextPage={deals.isFetchingNextPage}

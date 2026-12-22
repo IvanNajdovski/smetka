@@ -1031,6 +1031,7 @@
     "noMatch": "Nothing matches “{q}”.",
     "empty": "Nothing to compare here today.",
     "unavailable": "Products couldn’t be loaded. Try again in a moment.",
+    "retry": "Try again",
     "metaTitle": "Products and prices · Сметка",
     "metaDescription": "Every product the chains in North Macedonia sell, by department, with each chain's price today: find the cheapest.",
     "categoryMetaTitle": "{name}: prices at every chain · Сметка",
