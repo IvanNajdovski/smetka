@@ -4,7 +4,7 @@ import { ProductActions } from '@/components/buttons/product-actions/product-act
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions, Select } from '@headlessui/react';
-import { ChevronDownIcon, MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/20/solid';
+import { CheckIcon, ChevronDownIcon, MagnifyingGlassIcon, PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { Skeleton } from '@smetka/ui';
 import type { ILandingBrandRef } from '@smetka/shared-types';
 
@@ -26,8 +26,9 @@ const FIELD =
 
 // the shopping list's "Add products": the catalog searched by name,
 // narrowed by department, category and brand. List changes use the product menu.
-export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductSearchProps) => {
+export const ShopProductSearch = ({ onDone, initialDepartmentId, has, onToggle, title }: IShopProductSearchProps) => {
   const t = useTranslations('ShopPlan');
+  const tl = useTranslations('Shop');
   const locale = useLocale();
   const localName = useLocalName();
   const list = useShoppingList();
@@ -68,7 +69,7 @@ export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductS
   return (
     <div className="mt-4 flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-foreground">{t('addTitle')}</p>
+        <p className="text-sm font-medium text-foreground">{title ?? t('addTitle')}</p>
         <button
           type="button"
           onClick={onDone}
@@ -196,7 +197,7 @@ export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductS
           <ul className={`flex flex-col divide-y divide-line rounded-card border border-line ${results.isFetching ? 'opacity-70' : ''}`}>
             {items.map((p) => {
               const name = localName({ mk: p.name, en: p.nameEn });
-              const isOn = list.has(p.goldProductId);
+              const isOn = (has ?? list.has)(p.goldProductId);
               return (
                 <li
                   key={p.goldProductId}
@@ -217,7 +218,22 @@ export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductS
                       </span>
                     </span>
                   </div>
-                  <ProductActions from="search" details={p} goldProductId={p.goldProductId} name={name} />
+                  {onToggle ? (
+                    // /shop: straight onto the trip, or off it again
+                    <button
+                      type="button"
+                      aria-pressed={isOn}
+                      aria-label={tl(isOn ? 'removeNamed' : 'addNamed', { name })}
+                      onClick={() => onToggle({ id: p.goldProductId, name: p.name, nameEn: p.nameEn, imageUrl: p.imageUrl })}
+                      className={`flex size-9 shrink-0 items-center justify-center rounded-control border transition-colors focus-visible:outline-2 focus-visible:outline-teal ${
+                        isOn ? 'border-teal bg-teal text-paper' : 'border-line text-teal hover:bg-teal-soft'
+                      }`}
+                    >
+                      {isOn ? <CheckIcon aria-hidden className="size-5" /> : <PlusIcon aria-hidden className="size-5" />}
+                    </button>
+                  ) : (
+                    <ProductActions from="search" details={p} goldProductId={p.goldProductId} name={name} />
+                  )}
                 </li>
               );
             })}

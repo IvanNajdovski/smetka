@@ -22,6 +22,7 @@ import { useAuth } from '@/context/auth/useAuth.hook';
 import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
 import { AnalyticsServices } from '@/utils/services/analytics.services';
 import { ACCOUNTS_ENABLED } from '@/utils/constants/features.constants';
+import { useGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
 import type { IProductActionsProps } from './product-actions.types';
 
 export const ProductActions = ({ cardHeader, goldProductId, name, details, from }: IProductActionsProps) => {
@@ -30,15 +31,19 @@ export const ProductActions = ({ cardHeader, goldProductId, name, details, from 
   const signedIn = ACCOUNTS_ENABLED && auth.isAuthenticated;
   const t = useTranslations('ProductActions');
   const { has, toggle, isSaved, isHydrated, lists, currentListId } = useShoppingList();
-  const ready = auth.isHydrated && isHydrated && (auth.accessToken ? signedIn && isSaved : !isSaved);
+  const guest = useGuestFavourites();
+  // logged out there are no lists: the heart (kept in this browser) and /shop
+  const isGuest = auth.isHydrated && !auth.accessToken;
+  const ready = auth.isHydrated && isHydrated && signedIn && isSaved;
   const onList = ready && has(goldProductId);
+  const product = { id: goldProductId, name: details?.name ?? name, nameEn: details?.nameEn, imageUrl: details?.imageUrl };
   const listLabel = t(onList ? 'listRemove' : 'listAdd');
   const toggleList = () => {
     if (from && !onList) AnalyticsServices.track(AnalyticsEventEnum.AddToList, { from });
-    toggle({ id: goldProductId, name: details?.name ?? name, nameEn: details?.nameEn, imageUrl: details?.imageUrl });
+    toggle(product);
   };
   const ids = useWatchlistIdsQuery(signedIn);
-  const saved = signedIn && !!ids.data?.includes(goldProductId);
+  const saved = signedIn ? !!ids.data?.includes(goldProductId) : isGuest && guest.has(goldProductId);
   const quiet = useWatchlistQuietQuery(saved);
   const follow = useToggleFollowMutation();
   const notify = useSetNotifyMutation();
@@ -62,16 +67,29 @@ export const ProductActions = ({ cardHeader, goldProductId, name, details, from 
   const bellLabel = t(!saved ? 'both' : enabled ? 'disable' : 'enable');
   const actions = (
     <>
-      <button
-        type="button"
-        aria-pressed={onList}
-        disabled={!ready}
-        onClick={toggleList}
-        className="flex min-h-10 w-full items-center gap-2 rounded-control p-2 hover:bg-teal-soft disabled:opacity-50"
-      >
-        <ShoppingCartIcon aria-hidden className="size-5 shrink-0 text-teal" />
-        {listLabel}
-      </button>
+      {isGuest ? (
+        <button
+          type="button"
+          aria-label={label + ' · ' + name}
+          aria-pressed={saved}
+          className={`flex min-h-10 w-full items-center justify-start gap-2 rounded-control p-2 hover:bg-teal-soft ${saved ? 'text-teal' : 'text-foreground'}`}
+          onClick={() => guest.toggle(product)}
+        >
+          <Heart aria-hidden className="size-5 shrink-0" />
+          {label}
+        </button>
+      ) : (
+        <button
+          type="button"
+          aria-pressed={onList}
+          disabled={!ready}
+          onClick={toggleList}
+          className="flex min-h-10 w-full items-center gap-2 rounded-control p-2 hover:bg-teal-soft disabled:opacity-50"
+        >
+          <ShoppingCartIcon aria-hidden className="size-5 shrink-0 text-teal" />
+          {listLabel}
+        </button>
+      )}
       {signedIn && (
         <>
           <button

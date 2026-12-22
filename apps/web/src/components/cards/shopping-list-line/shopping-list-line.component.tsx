@@ -29,18 +29,22 @@ export const ShoppingListLine = ({
   missingAt,
   showUnavailable = false,
   isReadOnly = false,
+  actions,
+  isTickHidden = false,
 }: IShoppingListLineProps) => {
   const t = useTranslations('ShoppingList');
   const locale = useLocale();
   const localName = useLocalName();
-  const { setQty, toggleChecked, remove } = useShoppingList();
+  const list = useShoppingList();
+  // /shop passes its own: the line is the trip's, not the open list's
+  const { setQty, toggleChecked, remove } = actions ?? list;
   const name = localName({ mk: item.name, en: item.nameEn });
   const isNoPrice = price === undefined && !isPriceLoading;
   const isUnavailable = isNoPrice && showUnavailable;
 
   return (
     <div className={`flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 ${item.checked ? 'bg-background' : ''}`}>
-      {isReadOnly ? null : (
+      {isReadOnly || isTickHidden ? null : (
       <button
         type="button"
         role="checkbox"

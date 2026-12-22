@@ -48,11 +48,15 @@ kind-by-kind to what each app actually ends up needing):
   brand of the home brand section, summary card plus products row;
   `home-about`: the home page's pitch beside its features printed as a
   receipt; `app-teaser`: the coming app on the dark brand band;
-  `shopping-list`: the `/list` page, its lines grouped by department in
-  accordions (one line is `cards/shopping-list-line`); `shop-plan-header`: its "Where to buy" place
-  and store tabs, in the list page's Where to buy tab; `shop-plan-panel`: the picked tab's trip
-  (both fed by `hooks/use-shop-plan`); `cards/shop-plan-trip-bar`: the answer's bar and
-  store chips;
+  `shopping-list`: a saved list's `/list/<id>` page, its lines grouped by department in
+  accordions (one line is `cards/shopping-list-line`) with "Shop now";
+  `shop-page`: `/shop`, one trip in three steps (`navigation/stepper`,
+  `steps/shop-*-step`, fed by `hooks/use-shop-session` and `hooks/use-shop-plan`);
+  `shop-location-bar`: where and how we shop in one line, beside `/shop`'s title (and on the shared
+  list), opening `modals/shop-prefs-sheet`; `shop-plan-header`: the "Where to shop" step's
+  one answer, its alternative and the other stores; `shop-plan-panel`: the picked tab's trip;
+  `cards/shop-plan-trip-bar`: the answer's bar and store chips;
+  `cards/shop-recommendation-card`: the first step's suggested trip;
   `modals/confirm-modal`: yes/no for anything irreversible (red when deleting);
   `modals/rename-list-modal`; `modals/share-list-modal`: a list's read-only link on or off, sent or copied; `shared-list`: the `/list/shared/<token>` page; `charts/cost-over-time-chart`: receipts over time;
   `cards/shopping-list-summary-card`: a saved list on `/lists`; `cards/receipt-worth-today`:
@@ -70,7 +74,9 @@ kind-by-kind to what each app actually ends up needing):
 - `components/forms/` — full composed forms (one per user-facing form; web
   `product-alerts-form`: a followed product's alert settings)
 - `components/indicators/` — loaders, skeletons, and other status/progress
-  indicators (web `diet-badges`: the product page's known diet facts as
+  indicators (web `save-status-icon`: whether the account's lists are
+  saved, one icon (tick, turning arrows, a warning that retries), beside
+  `/shop`'s location line; `diet-badges`: the product page's known diet facts as
   token-colored badges; admin `ingest-status-legend`: what every ingest
   status means, on the Runs board and the Chains page, from the same `hint`s
   the badges show as tooltips)
@@ -137,7 +143,9 @@ kind-by-kind to what each app actually ends up needing):
   `label`, the brand section's), every chain as a
   logo tile (ARIA tabs with arrow keys) on a row that scrolls between two
   arrow buttons, the selected tile underlined in teal; the hero never
-  turns by itself (user rule: an automatic turn moved the content below); `shop-store-tabs`: the
+  turns by itself (user rule: an automatic turn moved the content below); `stepper`: a
+  multi-step flow's numbered steps in one row, done ones ticked, later
+  ones disabled until reachable; `shop-store-tabs`: the
   shopping list's stores as ARIA tabs, each with its total, found meter and
   price badge, on a sideways-scrolling row; the mix tab's stop logos take
   turns in one logo's room, flipping in (`logo-flip` in `globals.css`), still
@@ -152,6 +160,10 @@ kind-by-kind to what each app actually ends up needing):
   sizes its row to the shown slide with a ResizeObserver, and has no
   autoplay: slides differ in height, so turning by itself moved the page
   under the reader); don't hand-roll transforms and swipe handlers.
+- `components/steps/` — one step of a multi-step flow, driven by its page's
+  state (web `shop-products-step`, `shop-where-step`, `shop-trip-step`, the
+  three steps of `/shop`; mobile's are below). The page owns the step and the
+  shared hooks; a step only renders and calls back.
 - `components/modals/` — Headless UI `Dialog`s (web `report-problem-modal`:
   a product's or brand's report form, a bottom sheet on phones;
   `request-chain-modal`: a shopper's or owner's chain request;
@@ -309,10 +321,19 @@ Same kinds as `apps/web` (`buttons`, `inputs`, `layouts`, `forms`,
   `hooks/use-capture-flow`). Not a form (no schema submit) and not a
   layout (it doesn't wrap other screens).
 
+Shopping (`app/shop.tsx`) mirrors the site's `/shop`: `layouts/shop-screen`
+owns the step and the hooks, `steps/shop-products-step`,
+`steps/shop-where-step` and `steps/shop-trip-step` render the three steps,
+`navigation/stepper` (a new kind here: the step row) switches them,
+`layouts/shop-location-bar` is the one-line summary opening
+`lists/shop-prefs-sheet`, `cards/shop-recommendation-card` closes step 1,
+`lists/shop-product-search` adds products, `inputs/multi-select` picks the
+markets and `modals/save-list-modal` names "Save as list".
+
 `components/layouts/` also holds the navigation pieces: `root-navigator`
 (the `Stack.Protected` guards and the native-header theme), `app-tab-bar`
 (custom tab bar: Home · Search · Scan button · List · Me),
-`camera-permission-gate`, `app-settings` (Me's language, theme and town)
+`camera-permission-gate`, `app-settings` (Me's language and theme)
 and `notification-settings` (Me's notifications switch, signed in).
 `components/icons/app-icon` draws the tab icons (Heroicons outline paths,
 colored by a theme token read with `useUnstableNativeVariable`);

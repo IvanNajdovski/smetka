@@ -199,14 +199,15 @@ export class ShoppingListsService {
       const save = saver(tx, userId, changes);
       const first = sources[0];
       if (input.mode === 'finish') {
-        if (!first.tripSources?.length || first.archived) throw new BadRequestException('Not an active trip');
+        // a trip started from searched products alone has no sources
+        if (!first?.tripSources || first.archived) throw new BadRequestException('Not an active trip');
         await finishTrip(first, lists, save, true);
         return changes.reverse();
       }
       if (input.mode === 'reopen') {
         // a finish's Undo: the trip is active again and the lines that finish
         // ticked are unticked, so history keeps no entry for it
-        if (!first.tripSources?.length || !first.archived) throw new BadRequestException('Not a finished trip');
+        if (!first?.tripSources || !first.archived) throw new BadRequestException('Not a finished trip');
         for (const [listId, ids] of Object.entries(input.ticked ?? {})) {
           if (!first.tripSources.some((s) => s.id === listId)) continue;
           const list = lists.find((l) => l.id === listId);
@@ -227,6 +228,7 @@ export class ShoppingListsService {
       for (const list of sources) {
         for (const item of list.items) {
           if (split ? !chosen.has(item.id) : item.checked) continue;
+          if (input.mode === 'trip' && input.excluded?.includes(item.id)) continue;
           const previous = items.get(item.id);
           if (previous?.checked) throw new ConflictException('Destination already has a completed line');
           items.set(item.id, { ...item, qty: item.qty + (previous?.qty ?? 0), checked: false });
@@ -234,6 +236,9 @@ export class ShoppingListsService {
       }
       if (split && [...chosen].some((id) => !first.items.some((item) => item.id === id)))
         throw new ConflictException('Missing product');
+      if (input.mode === 'trip')
+        for (const extra of input.extras ?? [])
+          if (!items.has(extra.id)) items.set(extra.id, { ...extra, checked: false });
       if (!split) for (const item of items.values()) item.qty = input.quantities?.[item.id] ?? item.qty;
       const lines = [...items.values()];
       if (!lines.length || lines.length > SHOPPING_LIST_MAX_LINES || lines.some((i) => i.qty > 99))
@@ -245,7 +250,8 @@ export class ShoppingListsService {
       else {
         if (lists.filter((l) => !l.tripSources).length >= SHOPPING_LISTS_MAX && input.mode !== 'trip')
           throw new BadRequestException('List limit');
-        if (input.mode === 'trip' && lists.filter((l) => l.tripSources).length >= SHOPPING_LISTS_MAX)
+        // finished trips stay as history; only the ones under way count
+        if (input.mode === 'trip' && lists.filter((l) => l.tripSources && !l.archived).length >= SHOPPING_LISTS_MAX)
           throw new BadRequestException('Trip limit');
         const tripSources =
           input.mode === 'trip'
@@ -263,6 +269,7 @@ export class ShoppingListsService {
             items: lines,
             tripSources,
             icon: tripSources ? '🛒' : split ? first.icon : '🧺',
+            budget: input.mode === 'trip' ? (input.budget ?? null) : null,
             accent: split ? first.accent : null,
           })
           .returning(listColumns);
@@ -299,7 +306,7 @@ export class ShoppingListsService {
       const save = saver(tx, userId, []);
       for (const id of ids ?? []) {
         const trip = lists.find((l) => l.id === id);
-        if (!trip?.tripSources?.length || trip.archived) continue;
+        if (!trip?.tripSources || trip.archived) continue;
         await finishTrip(trip, lists, save, false);
         // dated when it expired: 24 h after the last activity, not now
         await tx

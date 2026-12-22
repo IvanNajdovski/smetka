@@ -4,7 +4,7 @@ import {listAccent} from '@smetka/api-client';
 import {ListLabel} from '@/components/lists/list-book/list-book';
 import { useLocale, useTranslations } from 'next-intl';
 import { ShoppingBagIcon } from '@heroicons/react/24/outline';
-import { ChevronRightIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { ChevronRightIcon, ShoppingCartIcon, TrashIcon } from '@heroicons/react/20/solid';
 
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
@@ -25,6 +25,7 @@ import type { IShoppingListSummaryCardProps } from './shopping-list-summary-card
 export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady, onDuplicate, onDelete }: IShoppingListSummaryCardProps) => {
   const t = useTranslations('Account');
   const tl = useTranslations('ShoppingList');
+  const ts = useTranslations('Shop');
   const locale = useLocale();
   const localName = useLocalName();
   const photos = list.items.filter((i) => i.imageUrl);
@@ -105,7 +106,6 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
           </Link>
         ) : null}
       </div>
-      {list.budget?<p className="px-4 pb-2 text-sm text-slate">{formatDenars(estimate,locale)} / {formatDenars(list.budget,locale)}</p>:null}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5">
         <span className="text-sm">
           {pricesReady && estimate > 0 ? (
@@ -116,7 +116,16 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
           ) : null}
           {pricesReady && priced < left.length && <span className="block text-xs text-slate">{tl('partialPrices', {priced, total:left.length})}</span>}
         </span>
-        <button type="button" className="ml-auto px-2 py-1 text-xs font-medium text-teal" onClick={onDuplicate}>{tl('duplicate')}</button>
+        {left.length > 0 ? (
+          <Link
+            href={`/shop?list=${list.id}`}
+            className="ml-auto inline-flex items-center gap-1 rounded-control bg-teal px-2.5 py-1 text-xs font-medium text-paper hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          >
+            <ShoppingCartIcon aria-hidden className="size-3.5" />
+            {ts('shopNow')}
+          </Link>
+        ) : null}
+        <button type="button" className={`${left.length > 0 ? '' : 'ml-auto '}px-2 py-1 text-xs font-medium text-teal`} onClick={onDuplicate}>{tl('duplicate')}</button>
         <button
           type="button"
           onClick={onDelete}

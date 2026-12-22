@@ -5,10 +5,10 @@ import { ContinueShopping } from '@/components/lists/continue-shopping/continue-
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import { HeartIcon, PlusIcon } from '@heroicons/react/20/solid';
+import { HeartIcon, PlusIcon, ShoppingCartIcon } from '@heroicons/react/20/solid';
 import { Skeleton } from '@smetka/ui';
 
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
 import { useModal } from '@/context/modal/useModal.hook';
 import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
@@ -26,18 +26,10 @@ import type { IShoppingListSummary } from '@/context/shopping-list/ShoppingList.
 // estimate); a card opens it on /list to add, remove and shop (the list page
 // also has a switcher); a new list starts
 // empty or from the favourites, named first
-const filters = ['active', 'pinned', 'shopping', 'history', 'archived', 'all'] as const;
+// trips aren't lists: /shop shows the one under way (`trip`), never here
+const filters = ['active', 'pinned', 'archived', 'all'] as const;
 const matches = (l: IShoppingListSummary, key: string) =>
-  key === 'all' ||
-  (key === 'pinned'
-    ? l.pinned && !l.archived
-    : key === 'history'
-      ? l.archived && l.tripSources
-      : key === 'archived'
-        ? l.archived && !l.tripSources
-        : key === 'shopping'
-          ? l.tripSources && !l.archived
-          : !l.archived);
+  key === 'all' || (key === 'pinned' ? l.pinned && !l.archived : key === 'archived' ? l.archived : !l.archived);
 export const ListsPage = () => {
   const labels = useTranslations('Organizer');
   const [filter, setFilter] = useState<(typeof filters)[number]>('active');
@@ -47,6 +39,7 @@ export const ListsPage = () => {
   const router = useRouter();
   const { lists, currentListId, isSaved, isLoadFailed, retryLoad, createList, importList, deleteList } =
     useShoppingList();
+  const torg = useTranslations('Organizer');
   const { openModal } = useModal();
   const [isBusy, setIsBusy] = useState(false);
 
@@ -145,8 +138,15 @@ export const ListsPage = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+            {/* several lists are picked on /shop's first step */}
+            <Link
+              href="/shop"
+              className="inline-flex items-center gap-1.5 rounded-control bg-foreground px-4 py-2 text-sm font-semibold text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              <ShoppingCartIcon aria-hidden className="size-4" />
+              {torg('shopSeveral')}
+            </Link>
             <Combine />
-            <Combine kind="manage" />
           </div>
           <div className="flex flex-wrap gap-2">
             {filters.map((key) => (

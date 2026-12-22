@@ -546,6 +546,15 @@ fills it from the user's un-muted `user_product_stats`, released gold only,
 at most 60), `PATCH /:id` (name and/or every line, written whole),
 `DELETE /:id`. Lines are one jsonb array in the web's list shape
 (`IShoppingListLine`, `shoppingListLineSchema`); at most 20 lists a user.
+Trips (`trip_sources`, the website's /shop): `POST
+/shopping-lists/organize` mode `trip` makes a list row holding the picked
+lists' lines to buy (summed per product, `quantities` applied) minus
+`excluded`, plus `extras` (products no list has; a trip may have no lists
+at all), with its `budget` and a snapshot of every source line (so left-out
+products can be put back); finishing, Undo and expiry are below (a trip
+with no lists finishes too: nothing to tick). Only unfinished trips count
+toward the 20-trip limit. The website
+and the app show only the newest unfinished trip and never list trips.
 Read-only sharing (migration 0095, `share_token`): `POST /:id/share` turns
 the link on (keeps the code while it's on) and `DELETE /:id/share` turns it
 off, so turning it on again makes a new code and old links stay dead.
@@ -556,7 +565,8 @@ or unknown code is a 404.
 
 Trips (`trip_sources` set) are finished through `POST /shopping-lists/organize`
 (docs/shopping-flow.md section 5): `finish` ticks the trip's ticked lines on
-the lists they came from and archives the trip (history); `reopen` is its
+the lists they came from (409 when such a line changed there since) and
+archives the trip (history); `reopen` is its
 Undo, with `ticked` (per list, the lines the finish ticked:
 `finishTicks()` in `@smetka/api-client`, worked out before finishing),
 which unticks only those and makes the trip active again. A trip left 24 h

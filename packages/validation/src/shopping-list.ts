@@ -64,14 +64,21 @@ export const organizeListsSchema = z.object({
   sources: z.array(z.object({
     id: z.string().uuid(),
     lines: z.array(shoppingListLineSchema.pick({id:true,qty:true,checked:true,addedAt:true})).max(SHOPPING_LIST_MAX_LINES),
-  })).min(1).max(SHOPPING_LISTS_MAX),
+  })).max(SHOPPING_LISTS_MAX),
   selected: z.array(z.string().uuid()).min(1).max(SHOPPING_LIST_MAX_LINES).optional(),
   quantities: z.record(z.string().uuid(), z.number().int().min(1).max(99)).optional(),
   archiveSources: z.boolean().optional(),
   destination: z.string().uuid().optional(),
+  // a trip only: products added that no picked list has, the picked lists'
+  // products left out of this trip (the lists keep them), and its budget
+  extras: z.array(shoppingListLineSchema).max(SHOPPING_LIST_MAX_LINES).optional(),
+  excluded: z.array(z.string().uuid()).max(SHOPPING_LIST_MAX_LINES).optional(),
+  budget: z.number().int().min(1).max(9999999).nullable().optional(),
   // reopen (a finish's Undo): per source list, the lines that finish ticked
   ticked: z.record(z.string().uuid(), z.array(z.string().uuid()).max(SHOPPING_LIST_MAX_LINES)).optional(),
 }).refine(v=>new Set(v.sources.map(s=>s.id)).size===v.sources.length)
+  .refine(v=>v.mode==='trip'||v.sources.length>=1)
+  .refine(v=>v.mode==='trip'||(!v.extras&&!v.excluded&&v.budget===undefined))
   .refine(v=>v.mode==='finish' || v.mode==='reopen' || !!v.name || !!v.destination)
   .refine(v=>v.mode==='trip'||v.mode==='merge'||v.sources.length===1)
   .refine(v=>v.mode!=='move'&&v.mode!=='copy'||!!v.selected)

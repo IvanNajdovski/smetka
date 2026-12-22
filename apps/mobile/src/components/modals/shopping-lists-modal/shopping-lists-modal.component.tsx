@@ -27,7 +27,8 @@ export const ShoppingListsModal = ({ isOpen, onClose, startNew }: IShoppingLists
   const [pinned, setPinned] = useState(false);
   const [archived, setArchived] = useState(false);
   const [search, setSearch] = useState('');
-  const filters = ['all', 'active', 'pinned', 'shopping', 'history', 'archived'] as const;
+  // trips aren't lists (Shopping shows the one under way)
+  const filters = ['all', 'active', 'pinned', 'archived'] as const;
   const [filter, setFilter] = useState<(typeof filters)[number]>('all');
   const [example, setExample] = useState<(typeof templates)[number][1]>();
   const [expanded, setExpanded] = useState(false);
@@ -95,8 +96,6 @@ export const ShoppingListsModal = ({ isOpen, onClose, startNew }: IShoppingLists
                     l.name.toLowerCase().includes(search.trim().toLowerCase()) &&
                     (filter === 'all' ||
                       (filter === 'active' && !l.archived) ||
-                      (filter === 'shopping' && l.tripSources && !l.archived) ||
-                      (filter === 'history' && l.tripSources && l.archived) ||
                       (filter === 'archived' && l.archived) ||
                       (filter === 'pinned' && l.pinned)),
                 )

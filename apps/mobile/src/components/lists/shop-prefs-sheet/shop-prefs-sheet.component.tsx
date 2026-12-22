@@ -7,63 +7,58 @@ import { useTranslations } from 'use-intl';
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { MultiSelect } from '@/components/inputs/multi-select/multi-select.component';
 import { Choice } from '@/components/lists/list-book/combine';
 import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
 
-const KM = [1, 3, 5, 10] as const;
-const PREFERENCES = [
-  { value: ShopPreferenceEnum.Balanced, label: 'prefBalanced', hint: 'prefBalancedHint' },
-  { value: ShopPreferenceEnum.Cheapest, label: 'prefCheapest', hint: 'prefCheapestHint' },
-  { value: ShopPreferenceEnum.Closest, label: 'prefClosest', hint: 'prefClosestHint' },
-] as const;
-
-interface IProps {
-  prefs: IShopPrefs;
-  /** the list's budget, when the list can hold one */
-  budget?: number | null;
-  onApply: (prefs: IShopPrefs, budget: number | null) => void;
-  onClose: () => void;
-}
+import { SHOP_PREFS_KM, SHOP_PREFS_PREFERENCES } from './shop-prefs-sheet.constants';
+import type { IShopPrefsSheetProps } from './shop-prefs-sheet.types';
 
 // Where and how the shopper shops, as one bottom sheet (docs/shopping-flow.md,
-// section 3): location (here or a town), distance, markets, shopping
-// preference and the list's budget. A draft until Apply; closing drops it.
-export const ShopPrefsSheet = ({ prefs, budget, onApply, onClose }: IProps) => {
+// section 3; apps/web's shop-prefs-sheet): location, distance, markets,
+// shopping preference and, from Shopping, the trip's budget. Every change is
+// saved at once; Done closes. The app has no pin map, so a town list shows
+// only when the location can't be had.
+export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: IShopPrefsSheetProps) => {
   const t = useTranslations('ShopPrefs');
+  const directory = useChainDirectoryQuery();
   const [draft, setDraft] = useState<IShopPrefs>(prefs);
   const [budgetText, setBudgetText] = useState(budget ? String(budget) : '');
   const [locating, setLocating] = useState<'idle' | 'locating' | 'unavailable'>('idle');
-  const towns = useShopTownsQuery(true);
-  const directory = useChainDirectoryQuery();
+  const place = draft.place;
+  const isTown = !!place && 'town' in place;
+  const towns = useShopTownsQuery(locating === 'unavailable' || isTown);
+
   const chains = (directory.data?.chains ?? []).map((c) => c.chain);
   const excluded = new Set(draft.excludedChainIds ?? []);
-  const place = draft.place;
+  // the multiselect holds the markets picked; none picked = all
+  const included = excluded.size ? chains.filter((c) => !excluded.has(c.id)).map((c) => c.id) : [];
   const nearby = !!place && 'lat' in place;
 
+  const change = (next: IShopPrefs) => {
+    setDraft(next);
+    onChange(next);
+  };
   const locate = async () => {
     setLocating('locating');
     const result = await LocationServices.getCurrentPosition();
     if (result.status === LocationResultEnum.Ok) {
       setLocating('idle');
-      setDraft((d) => ({ ...d, place: { lat: result.lat, lng: result.lng, label: 'gps' } }));
+      change({ ...draft, place: { lat: result.lat, lng: result.lng, label: 'gps' } });
     } else setLocating('unavailable');
   };
-  const toggleChain = (id: string) => {
-    const next = new Set(excluded);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    if (chains.length > 0 && next.size >= chains.length) return;
-    setDraft((d) => ({ ...d, excludedChainIds: [...next] }));
-  };
-  const apply = () => {
-    const value = Number(budgetText);
-    onApply(draft, budgetText.trim() && value > 0 ? Math.round(value) : null);
-    onClose();
+  const pickMarkets = (ids: string[]) =>
+    change({ ...draft, excludedChainIds: ids.length ? chains.filter((c) => !ids.includes(c.id)).map((c) => c.id) : [] });
+  const changeBudget = (text: string) => {
+    const digits = text.replace(/[^0-9]/g, '');
+    const value = Number(digits);
+    setBudgetText(digits);
+    onBudget?.(digits && value > 0 ? value : null);
   };
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable accessibilityLabel={t('sheetCancel')} onPress={onClose} className="flex-1 bg-black/40" />
+      <Pressable accessibilityLabel={t('sheetDone')} onPress={onClose} className="flex-1 bg-black/40" />
       <SafeAreaView edges={['bottom']} className="max-h-[85%] rounded-t-3xl bg-background">
         <Text className="border-b border-line px-5 py-4 text-lg font-semibold text-foreground">{t('sheetTitle')}</Text>
         <ScrollView contentContainerClassName="gap-5 p-5" keyboardShouldPersistTaps="handled">
@@ -74,58 +69,62 @@ export const ShopPrefsSheet = ({ prefs, budget, onApply, onClose }: IProps) => {
               active={nearby}
               press={() => void locate()}
             />
-            {locating === 'unavailable' ? <Text className="text-sm text-amber">{t('sheetNoLocation')}</Text> : null}
-            <Text className="text-sm text-slate">{t('sheetTown')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
-              {(towns.data ?? []).map((town) => (
-                <Choice
-                  key={town.town}
-                  label={town.town}
-                  active={!!place && 'town' in place && place.town === town.town}
-                  press={() => setDraft((d) => ({ ...d, place: { town: town.town } }))}
-                />
-              ))}
-            </ScrollView>
+            {locating === 'unavailable' || isTown ? (
+              <>
+                {locating === 'unavailable' ? <Text className="text-sm text-amber">{t('sheetNoLocation')}</Text> : null}
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+                  {(towns.data ?? []).map((town) => (
+                    <Choice
+                      key={town.town}
+                      label={town.town}
+                      active={isTown && 'town' in place && place.town === town.town}
+                      press={() => change({ ...draft, place: { town: town.town } })}
+                    />
+                  ))}
+                </ScrollView>
+              </>
+            ) : null}
           </View>
 
           {nearby ? (
             <View className="gap-2">
               <Text className="font-semibold text-foreground">{t('sheetDistance')}</Text>
               <View className="flex-row flex-wrap gap-2">
-                <Choice label={t('sheetAny')} active={draft.maxKm === undefined} press={() => setDraft((d) => ({ ...d, maxKm: undefined }))} />
-                {KM.map((km) => (
-                  <Choice key={km} label={`${km} km`} active={draft.maxKm === km} press={() => setDraft((d) => ({ ...d, maxKm: km }))} />
+                <Choice
+                  label={t('sheetAny')}
+                  active={draft.maxKm === undefined}
+                  press={() => change({ ...draft, maxKm: undefined })}
+                />
+                {SHOP_PREFS_KM.map((km) => (
+                  <Choice
+                    key={km}
+                    label={`${km} km`}
+                    active={draft.maxKm === km}
+                    press={() => change({ ...draft, maxKm: km })}
+                  />
                 ))}
               </View>
             </View>
           ) : null}
 
-          <View className="gap-2">
-            <View className="flex-row items-center justify-between">
-              <Text className="font-semibold text-foreground">{t('sheetMarkets')}</Text>
-              {excluded.size > 0 ? (
-                <Pressable onPress={() => setDraft((d) => ({ ...d, excludedChainIds: [] }))}>
-                  <Text className="font-medium text-teal">{t('sheetAllMarkets')}</Text>
-                </Pressable>
-              ) : null}
-            </View>
-            <View className="flex-row flex-wrap gap-2">
-              {chains.map((chain) => (
-                <Choice key={chain.id} label={chain.name} active={!excluded.has(chain.id)} press={() => toggleChain(chain.id)} />
-              ))}
-            </View>
-          </View>
+          <MultiSelect
+            label={t('sheetMarkets')}
+            allLabel={t('sheetAllMarkets')}
+            options={chains.map((c) => ({ id: c.id, label: c.name }))}
+            value={included}
+            onChange={pickMarkets}
+          />
 
           <View className="gap-2">
             <Text className="font-semibold text-foreground">{t('sheetPreference')}</Text>
-            {PREFERENCES.map((p) => {
+            {SHOP_PREFS_PREFERENCES.map((p) => {
               const on = (draft.preference ?? ShopPreferenceEnum.Balanced) === p.value;
               return (
                 <Pressable
                   key={p.value}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on }}
-                  onPress={() => setDraft((d) => ({ ...d, preference: p.value }))}
+                  onPress={() => change({ ...draft, preference: p.value })}
                   className={`gap-0.5 rounded-xl border p-3 ${on ? 'border-teal bg-teal-soft' : 'border-line'}`}
                 >
                   <Text className="font-semibold text-foreground">{t(p.label)}</Text>
@@ -135,29 +134,23 @@ export const ShopPrefsSheet = ({ prefs, budget, onApply, onClose }: IProps) => {
             })}
           </View>
 
-          {budget !== undefined ? (
+          {onBudget ? (
             <View className="gap-1">
               <Text className="font-semibold text-foreground">{t('sheetBudget')}</Text>
               <TextInput
                 accessibilityLabel={t('sheetBudget')}
                 keyboardType="number-pad"
-                placeholder="—"
                 maxLength={7}
                 value={budgetText}
-                onChangeText={(text) => setBudgetText(text.replace(/[^0-9]/g, ''))}
-                className="w-32 rounded-xl border border-line p-3 text-foreground"
+                onChangeText={changeBudget}
+                className="w-full rounded-control border border-line bg-surface p-3 text-foreground"
               />
               <Text className="text-xs text-slate">{t('sheetBudgetHint')}</Text>
             </View>
           ) : null}
         </ScrollView>
-        <View className="flex-row gap-3 border-t border-line p-4">
-          <View className="flex-1">
-            <ActionButton label={t('sheetCancel')} variant="secondary" onPress={onClose} />
-          </View>
-          <View className="flex-1">
-            <ActionButton label={t('sheetApply')} onPress={apply} />
-          </View>
+        <View className="border-t border-line p-4">
+          <ActionButton label={t('sheetDone')} onPress={onClose} />
         </View>
       </SafeAreaView>
     </Modal>

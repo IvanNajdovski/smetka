@@ -1,5 +1,4 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
-import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { ShopPlanAreaEnum } from '@smetka/shared-types';
 import { shopOptions, shareOut } from '@smetka/api-client';
 import { useMemo, useState } from 'react';
@@ -13,15 +12,26 @@ import { localName } from '@/utils/helpers/locale-name.helpers';
 
 import type { IShopPlanResultProps } from './shop-plan-result.types';
 
-export const ShopPlanResult = ({ result, locale, total, start, preference, budget, fixes }: IShopPlanResultProps) => {
+export const ShopPlanResult = ({
+  result,
+  locale,
+  total,
+  start,
+  preference,
+  budget,
+  fixes,
+  items,
+  preferredChainIds = [],
+  picked,
+  onPick,
+}: IShopPlanResultProps) => {
   const tp = useTranslations('ShopPrefs');
   const t = useTranslations('Plan');
   const today = useTranslations('Today');
-  const { items, lists, currentListId } = useShoppingList();
-  const preferredId = lists.find((l) => l.id === currentListId)?.preferredChainId;
   const labels = useTranslations('ListBook');
-  const [selected, setSelected] = useState<string>();
-  const [only, setOnly] = useState<boolean>();
+  // the option picked before (kept on the phone), else the one answer
+  const [selected, setSelected] = useState<string | undefined>(picked?.id);
+  const [only, setOnly] = useState<boolean | undefined>(picked?.only);
   const [showOptions, setShowOptions] = useState(false);
   const { mix, primary, stores, options, addsProducts, mixRecommended, alternative, single: one, distanceUnknown } =
     useMemo(() => shopOptions(result, preference), [result, preference]);
@@ -32,7 +42,7 @@ export const ShopPlanResult = ({ result, locale, total, start, preference, budge
       return { id: store.storeId, title: store.chain.name, store, trip, canLimit: trip.stores.length > 1 };
     }),
   ];
-  const preferred = stores.find((s) => s.chain.id === preferredId);
+  const preferred = stores.find((s) => preferredChainIds.includes(s.chain.id));
   // the one answer (docs/shopping-flow.md, section 2): the split only when
   // shopOptions' travel rule picks it, else one store with all of the list
   const defaultId = preferred?.storeId ?? (mixRecommended ? 'mix' : primary?.storeId);
@@ -85,14 +95,18 @@ export const ShopPlanResult = ({ result, locale, total, start, preference, budge
           travel,
         ].join(' · ')
       : undefined;
+  // a pick is the trip the Shopping step groups by
+  const pick = (id: string, isOnly: boolean) => {
+    setSelected(id);
+    setOnly(isOnly);
+    onPick?.({ id, only: isOnly });
+  };
   const pickAlternative = () => {
     if (!alternative || !primary) return;
     if (alternative.kind === 'single') {
-      setSelected(primary.storeId);
-      setOnly(true);
+      pick(primary.storeId, true);
     } else {
-      setSelected('mix');
-      setOnly(false);
+      pick('mix', false);
     }
   };
   const shown = showOptions ? choices : choices.filter((c) => c.id === choice?.id);
@@ -117,7 +131,7 @@ export const ShopPlanResult = ({ result, locale, total, start, preference, budge
           ? t('nearby', { km: result.radiusKm ?? 0 })
           : t('inTown', { town: result.town ?? '' })}
       </Text>
-      {preferredId && !preferred && <Text className="text-sm text-slate">{labels('unavailable')}</Text>}
+      {preferredChainIds.length > 0 && !preferred && <Text className="text-sm text-slate">{labels('unavailable')}</Text>}
         <>
           <ScrollView horizontal contentContainerClassName="gap-2 pb-2" showsHorizontalScrollIndicator={false}>
             {shown.map((option) => {
@@ -129,8 +143,7 @@ export const ShopPlanResult = ({ result, locale, total, start, preference, budge
                   accessibilityRole="tab"
                   accessibilityState={{ selected: active }}
                   onPress={() => {
-                    setSelected(option.id);
-                    setOnly(false);
+                    pick(option.id, false);
                   }}
                   className={`w-48 gap-1 rounded-card border p-3 ${active ? 'border-teal bg-surface' : 'border-line'}`}
                 >
@@ -156,7 +169,7 @@ export const ShopPlanResult = ({ result, locale, total, start, preference, budge
               <Switch
                 accessibilityLabel={t('shopOnlyAt', { store: choice.store.chain.name })}
                 value={!!limited}
-                onValueChange={setOnly}
+                onValueChange={(value) => choice && pick(choice.id, value)}
               />
             </View>
           ) : null}

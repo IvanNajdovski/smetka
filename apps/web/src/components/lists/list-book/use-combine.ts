@@ -2,19 +2,17 @@ import { useState } from 'react';
 import { prepareTrip } from '@smetka/api-client';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
-export const modes = ['trip', 'merge', 'copy', 'move'] as const;
+// shopping several lists together is /shop's first step, not a mode here
+export const modes = ['merge', 'copy', 'move'] as const;
 type Mode = (typeof modes)[number];
-// Shopping several lists is its own entry point with no choices to make
-// (docs/shopping-flow.md, section 1); merge, copy and move are list
-// management. Quantities are always summed and edited on the line.
-export type TCombineKind = 'shop' | 'manage';
-export const modesFor = (kind: TCombineKind): readonly Mode[] =>
-  kind === 'shop' ? ['trip'] : ['merge', 'copy', 'move'];
+// merge, copy and move are list management; quantities are always summed
+// and edited on the line
+export const modesFor = (): readonly Mode[] => modes;
 const flip = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
-export function useCombine(initialName: string, onSaved: (id: string) => void, kind: TCombineKind = 'shop') {
+export function useCombine(initialName: string, onSaved: (id: string) => void) {
   const { lists, currentListId, organize } = useShoppingList();
   const available = lists.filter((l) => !l.archived && !l.tripSources);
-  const [mode, setMode] = useState<Mode>(modesFor(kind)[0]);
+  const [mode, setMode] = useState<Mode>(modesFor()[0]);
   const [ids, setIds] = useState<string[]>([
     available.find((l) => l.id === currentListId)?.id ?? available[0]?.id ?? '',
   ]);

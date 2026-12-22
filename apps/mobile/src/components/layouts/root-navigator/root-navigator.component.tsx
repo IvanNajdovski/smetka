@@ -32,7 +32,7 @@ export const RootNavigator = () => {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="products/[id]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="scan" options={{ headerShown: true, title: t('Tabs.scan') }} />
-        <Stack.Screen name="shop-plan" options={{ headerShown: true, title: t('Plan.title') }} />
+        <Stack.Screen name="shop" options={{ headerShown: true, title: t('Shop.title') }} />
         <Stack.Screen name="deals" options={{ headerShown: true, title: t('Browse.deals') }} />
         <Stack.Screen name="brands/index" options={{ headerShown: true, title: t('Browse.brands') }} />
         <Stack.Screen name="brands/[id]" options={{ headerShown: true, title: '' }} />

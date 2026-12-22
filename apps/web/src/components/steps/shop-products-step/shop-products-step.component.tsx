@@ -1,0 +1,205 @@
+'use client';
+
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
+import { ArrowUturnLeftIcon, BookmarkIcon, CheckIcon, ChevronDownIcon, HeartIcon, PlusIcon } from '@heroicons/react/20/solid';
+import { ShoppingCartIcon } from '@heroicons/react/24/outline';
+
+import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
+import { ShopRecommendationCard } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.component';
+import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
+import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
+import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
+import { Link } from '@/i18n/navigation';
+
+import type { IShopProductsStepProps } from './shop-products-step.types';
+
+const CHIP =
+  'inline-flex max-w-full items-center gap-1.5 rounded-chip border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-teal disabled:cursor-default';
+
+// /shop's first step: what to buy. Signed in, the lists to shop from (any
+// number; a product on two of them once, quantities added up); logged out,
+// the favourites kept in this browser. Products can be added by search, and
+// one left out goes to "Left out" (its list keeps it) to put back. At the
+// end, the trip we'd suggest, with Start shopping and Other options.
+export const ShopProductsStep = ({
+  session,
+  shop,
+  priceOf,
+  isPriceLoading,
+  favourites,
+  onStart,
+  onOptions,
+  startLabel,
+  isStartDisabled,
+  onSaveAsList,
+}: IShopProductsStepProps) => {
+  const t = useTranslations('Shop');
+  const localName = useLocalName();
+  const [isAdding, setIsAdding] = useState(false);
+
+  const isTrip = session.mode === 'trip';
+  const newFavourites = favourites.filter((f) => !session.has(f.id));
+  const actions = { setQty: session.setQty, toggleChecked: session.toggleChecked, remove: session.remove };
+
+  return (
+    <div className="flex flex-col gap-4">
+      {session.mode !== 'guest' ? (
+        <section aria-labelledby="shop-from" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="shop-from" className="text-sm font-semibold text-foreground">
+              {t('shopFrom')}
+            </h2>
+            {isTrip ? (
+              <ConfirmButton className="text-xs" onConfirm={() => void session.startOver()} confirmLabel={t('startOverConfirm')}>
+                {t('startOver')}
+              </ConfirmButton>
+            ) : null}
+          </div>
+          {session.sources.length === 0 ? (
+            <p className="text-sm text-slate">
+              {t.rich('noLists', {
+                link: (chunks) => (
+                  <Link href="/lists" className="font-medium text-teal hover:underline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {session.sources.map((source) => (
+                <button
+                  key={source.id}
+                  type="button"
+                  aria-pressed={source.isPicked}
+                  disabled={isTrip}
+                  onClick={() => session.toggleSource(source.id)}
+                  className={`${CHIP} ${
+                    source.isPicked ? 'border-teal bg-teal-soft text-teal' : 'border-line bg-surface text-ink-2 hover:border-teal hover:text-teal'
+                  }`}
+                >
+                  {source.isPicked ? <CheckIcon aria-hidden className="size-4 shrink-0" /> : null}
+                  <span className="truncate">{source.name}</span>
+                  <span className="shrink-0 text-xs opacity-70 tabular-nums">{source.count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {isTrip ? <p className="text-xs text-slate">{t('listsFixed')}</p> : null}
+        </section>
+      ) : null}
+
+      <div className="flex flex-wrap gap-2">
+        {isAdding ? null : (
+          <button
+            type="button"
+            onClick={() => setIsAdding(true)}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-card border border-dashed border-teal bg-teal-soft/40 px-4 py-2.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+          >
+            <PlusIcon aria-hidden className="size-5" />
+            {t('addProducts')}
+          </button>
+        )}
+        {session.mode === 'guest' && newFavourites.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => newFavourites.forEach(session.add)}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-card border border-line bg-surface px-4 py-2.5 text-sm font-medium text-foreground hover:border-teal hover:text-teal focus-visible:outline-2 focus-visible:outline-teal"
+          >
+            <HeartIcon aria-hidden className="size-4 text-teal" />
+            {t('addFavourites', { count: newFavourites.length })}
+          </button>
+        ) : null}
+      </div>
+      {isAdding ? (
+        <div className="rounded-card border border-line bg-surface p-4">
+          <ShopProductSearch
+            title={t('addProducts')}
+            onDone={() => setIsAdding(false)}
+            has={session.has}
+            onToggle={(product) => (session.has(product.id) ? session.remove(product.id) : session.add(product))}
+          />
+        </div>
+      ) : null}
+
+      {session.items.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line px-6 py-10 text-center">
+          <ShoppingCartIcon aria-hidden className="size-10 text-slate" />
+          <p className="font-medium text-foreground">{t('emptyTitle')}</p>
+          <p className="max-w-sm text-sm text-slate">{t(session.mode === 'guest' ? 'emptyGuest' : 'emptySignedIn')}</p>
+        </div>
+      ) : (
+        <section aria-labelledby="shop-items" className="rounded-card border border-line bg-surface">
+          <div className="flex items-center gap-2 border-b border-line px-3 py-2.5 sm:px-4">
+            <h2 id="shop-items" className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+              {t('itemsTitle', { count: session.items.length })}
+            </h2>
+            {onSaveAsList ? (
+              <button
+                type="button"
+                onClick={onSaveAsList}
+                className="inline-flex shrink-0 items-center gap-1 rounded-control px-2 py-1 text-xs font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+              >
+                <BookmarkIcon aria-hidden className="size-3.5" />
+                {t('saveAsList')}
+              </button>
+            ) : null}
+          </div>
+          <ul className="divide-y divide-line">
+            {session.items.map((item) => (
+              <li key={item.id}>
+                <ShoppingListLine
+                  item={item}
+                  price={priceOf(item.id)}
+                  isPriceLoading={isPriceLoading}
+                  showUnavailable
+                  actions={actions}
+                  isTickHidden
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {session.removed.length > 0 ? (
+        <Disclosure as="section" className="rounded-card border border-line bg-surface">
+          <DisclosureButton className="group flex w-full items-center gap-2 rounded-card px-3 py-2.5 text-left text-sm hover:bg-background focus-visible:outline-2 focus-visible:outline-teal sm:px-4">
+            <span className="min-w-0 flex-1 font-medium text-ink-2">{t('leftOut', { count: session.removed.length })}</span>
+            <ChevronDownIcon aria-hidden className="size-5 shrink-0 text-slate transition-transform group-data-open:rotate-180" />
+          </DisclosureButton>
+          <DisclosurePanel as="ul" className="divide-y divide-line border-t border-line">
+            {session.removed.map((item) => (
+              <li key={item.id} className="flex items-center gap-3 px-3 py-2 sm:px-4">
+                <span className="min-w-0 flex-1 truncate text-sm text-slate line-through">
+                  {localName({ mk: item.name, en: item.nameEn })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => session.restore(item.id)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-control px-2 py-1 text-xs font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+                >
+                  <ArrowUturnLeftIcon aria-hidden className="size-3.5" />
+                  {t('putBack')}
+                </button>
+              </li>
+            ))}
+          </DisclosurePanel>
+        </Disclosure>
+      ) : null}
+
+      {session.items.length > 0 ? (
+        <ShopRecommendationCard
+          shop={shop}
+          budget={session.budget}
+          onStart={onStart}
+          onOptions={onOptions}
+          isStartDisabled={isStartDisabled}
+          startLabel={startLabel}
+        />
+      ) : null}
+    </div>
+  );
+};

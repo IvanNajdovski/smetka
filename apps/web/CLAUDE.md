@@ -149,138 +149,137 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   privacy text must name Google as a recipient. Locally set all three in `.env.local`; production
   sets only accounts. Account pages are out of robots and analytics
   (`robots.ts`, `UNTRACKED_PATHS`).
-- **Shopping list** (`/list`; logged out it's one list in the browser, never shared): `context/shopping-list`
-  keeps `{id, qty, checked, name, nameEn, imageUrl, addedAt}` lines in
-  localStorage (`smetka.list.v1`, at most 60, read after mount so the first
-  paint matches the server; other tabs follow via the `storage` event).
-  Signed in, the same context loads the account's shopping lists instead
-  (`/shopping-lists`; edits show at once and are written whole after 600 ms,
-  and on tab hide): the first sign-in moves the browser's list into the
-  account, or starts "Shopping list" from the favourites; the open list is
-  `smetka.list.current`. There is no list switcher on the list page: lists
-  are picked as cards on `/lists`, and "New shopping list" there (empty or
-  from the favourites) asks for the name first (`modals/rename-list-modal`
-  with `isNew`), then opens the list. The list page has "← My lists" above
-  the name, with Share, Rename and Delete as icons beside it. Share opens
-  `modals/share-list-modal`: "Create link", then the phone's share sheet
-  (`navigator.share`) or Copy link, and Stop sharing (the icon is teal
-  while shared). The link, `/list/shared/<token>` (`layouts/shared-list`,
-  `noindex`, no referrer), is open to anyone: the name, read-only lines
-  (`ShoppingListLine` `isReadOnly`: no tick, no − qty +), today's prices and
-  the same store tabs and trip (`useShopPlan`, from where the viewer is);
-  signed in, "Copy to my lists" saves a copy (`importList`) and opens it. Each department group has "Clear"
-  and the list "Clear all", both two-tap `buttons/confirm-button` (no
-  browser dialogs).
-  Signed in, each list has its own page `/list/<id>` (`/list` goes to the
-  open one): the name is the title, Rename opens `modals/rename-list-modal`,
-  Delete (red) asks in `modals/confirm-modal` (the site's yes/no dialog,
-  `ModalTypeEnum.Confirm`; never browser `confirm()`). Receipts and a
-  receipt page draw `charts/cost-over-time-chart` (hand-written SVG, one
-  teal line, dashed "paid" line, crosshair tooltip, sr-only table) from
-  `GET /receipts/cost-over-time`.
-  Logged out, the shopping list still works: the header button, every "Add
-  to list" and `/list` use the one browser list (no /lists, Share, Rename or
-  Delete; the intro adds "Log in to keep several lists and share them" while
-  sign-up is on, like the header's Log in). `/list/<id>` sends a logged-out visitor to `/list`; a
-  shared link shows Log in instead of "Copy to my lists".
-  The header's list button (`buttons/list-link-button`, after the theme
-  toggle, beside the account menu) is a cart button (square corners, like the rest), teal while the list has
-  products or you're on it. Scan receipt is only in the account menu (and
-  the empty Receipts page). A receipt's name is chain · store · date, time
-  (`receiptTitle`), with the chain's logo (`indicators/chain-mark`) on its
-  card and page title; its page shows `receipt-worth-today` with `isDetail`
-  (paid vs today at its chain, then every other chain as bars against what
-  was paid) and a line's chain list price when it differs from the printed
-  one. Products another chain usually sells cheaper (`usuallyCheaperCount`,
-  `cheaperAt`) get a teal chip on the card, a callout on the page and, on
-  the line, a chip per cheaper chain (logo, name, saving), listed first. No "cheapest mix" and no total-mismatch flag on cards or the page
-  (the user found both distracting); only the scan dialog still warns. List cards' "N other chains"
-  opens the same panel in a Popover. The `ProductActions` three-dot
-  menu toggles list membership for everyone. Signed-in shoppers can also
-  manage favourites and alerts.
-  Active alerts link to the detailed rule editor.
-  A product with no price at any chain today
-  gets `indicators/unavailable-badge` ("Not sold today", amber) on receipt
-  lines and list lines (from `useListProductsQuery`: missing = unpriced).
-  Lines the "Where to buy" trip can't buy get "Not at {store}" (one stop)
-  or "No price at these stores" (never "not sold": we can't know), counted on each department accordion's header,
-  and the lines show the picked tab's prices ("Today at X" as the total).
-  Where and how they shop is `hooks/use-shop-prefs` (`IShopPrefs`: place,
-  distance, markets left out, Balanced / Cheapest basket / Closest market;
-  the account's when signed in, else `smetka.shopPrefs` in the browser,
-  which takes over the old `smetka.shopPin`/`smetka.shopKm` once). The
-  browser's location is asked for only while no place is saved. The tab
-  row shows it as one line (`layouts/shop-location-bar`, "Скопје · 3 km ·
-  16 markets") that opens `modals/shop-prefs-sheet` (a draft: Apply saves,
-  closing drops it; the list's budget is edited there too). An empty
-  answer offers "Show stores up to 10 km" and "Include all markets".
-  All of "Where to buy" lives in `hooks/use-shop-plan` (`useShopPlan`, called
-  once by the list layout). The page has two Headless UI tabs
-  (`ShoppingListTabEnum`): **List** (the lines to tick off, with the count
-  left) and **Where to buy** (a "Where to buy · 12 products" header with a
-  back arrow; `layouts/shop-plan-header`: the one answer from
-  `shopOptions` as a single card, one tappable line under it for the
-  alternative (`alternativeLine`: the split it passed over, or one store
-  back) and every other store behind "Other options"
-  (`navigation/shop-store-tabs`); then `layouts/shop-plan-panel`: the trip, the map folded behind "Show route",
-  stops and what the picked store lacks; an amber count on the tab when it
-  lacks some). The plan is computed in the list layout either way, so the
-  List tab prices lines at the picked store and marks the missing ones; the
-  total card (the trip's chain logos from `tripSummary.chains`, its total,
-  what the store lacks, progress) has "Change store" / "Pick a store" for
-  the second tab, which ends with "Back to the list". The tab bar is sticky
-  while the list scrolls; the open tab is kept as `#where`
-  (`SHOPPING_LIST_WHERE_HASH`) so a reload mid-shopping stays put. The
-  Where to buy panel remounts on each visit, so the map sizes itself. The
-  panel's summary box (total, coverage, `cards/shop-plan-trip-bar`) shows
-  only for a split trip: a single store's total and coverage are on its
-  picked store tab already.
-  The plan covers the whole list, ticked lines too, so ticking one in a shop
-  never re-plans the rest onto other stores. A split trip (2+ stops) turns
-  the List tab from departments into one section per stop ("Buy at Vero",
-  its store, subtotal, count; `tripSummary.chains[].productIds`), what no
-  stop has last; its card's logos take turns with
-  `indicators/flip-logos`, the same component as the mix's store tab.
-  The account tabs
-  are Lists · Receipts · My products: `/lists` (`layouts/lists-page`) shows
-  each saved list as `cards/shopping-list-summary-card` (every photo in
-  `carousels/scroll-row`, which moves on arrows like the category chips;
-  count and progress bar, today's estimate, red Delete) and opens it on `/list`; Receipts' cards
-  carry a red Remove (confirm modal) and `cards/receipt-worth-today`, with the whole
-  history's version on top (`worthToday` from the API).
-  `buttons/list-link-button` in the header shows
-  the count left. `layouts/shopping-list`: the lines grouped by department
-  in Headless UI `Disclosure` accordions (department from
-  `GET /landing/products?ids=`, kept on the list item so groups show at
-  once; none known → "Other", last), each with today's lowest price,
-  − qty +, tap to tick off (ticked lines sink in their group, "Clear ticked"), and `lists/shop-product-search` behind "Add
-  products". `useShopPlan` answers "where to buy" for the
-  unticked lines (`POST /shop/plan`, quantities debounced 600 ms): the
-  start is the browser's location (asked when the panel opens, sent rounded
-  to 3 decimals) or a pin the visitor dropped (`modals/shop-pin-modal`, a
-  MapLibre map: tap, drag, "Use this pin"; kept in `smetka.shopPin` and
-  used over the location until "Use my location"). No town picker: with
-  neither, the panel asks for one. `layouts/shop-location-bar` holds the
-  two bare buttons and the km switch, at the end of the list's tab row
-  (in the shared list's header). With a start, a 1 / 3 / 5 km switch (default 3,
-  `smetka.shopKm`) is sent as `maxKm`: no store beyond it is shown. The
-  answer is a row of store tabs (ARIA tabs, swiped sideways): the cheapest
-  single store ("Best"), then every other chain's store (`others`,
-  most of the list first, then cheapest for the same products), each with
-  its total, a found meter and a teal/amber "N den less/more for the same N"
-  badge (`compareTrips`), and first of all a "Cheapest mix" tab, shown only when the
-  API's split finds more products or saves at least 10% and 100 den against the cheapest store
-  (`bestSplit`). Chain tabs add stops for exclusive items (up to three stores total), with a switch to shop only at the selected chain. The picked tab is the trip: `cards/shop-plan-trip-bar`
-  (in the answer card) draws it as one bar split per stop by item count,
-  with a chip per store (count, subtotal) and a savings pill. Stops render as
-  `cards/shop-plan-store-card`s (quantities shown as "2 ×") with the
-  Closest toggle, `cards/shop-plan-missing-card` for what no store has, and
-  `maps/shop-route-map` draws them: the rounded start, numbered stops
-  (exact pins only) and the car route from `useShopRouteQuery`
-  (`POST /shop/route`, our own OSRM), else a dashed straight line in the
-  shortest straight-line order (`routeOrder`); the cards follow the shown
-  order. "Route in Google Maps" links every stop with no `origin`, so our
-  location never goes in a URL. The page is `noindex`.
+- **Shopping lists** (`/list`, `/lists`; signed in only): `context/shopping-list`
+  loads the account's lists (`/shopping-lists`; edits show at once and are
+  written whole after 600 ms, and on tab hide); the open list is
+  `smetka.list.current`, never a trip. Logged out, the same context keeps one
+  browser session in localStorage (`smetka.list.v1`, at most 60 lines, read
+  after mount; other tabs follow via `storage`): that is /shop's session, not
+  a list. The first sign-in moves it into the account as a list (or starts
+  "Shopping list" from the favourites) and follows the browser's favourites.
+  Lists are picked as cards on `/lists` (`cards/shopping-list-summary-card`:
+  photos in `carousels/scroll-row`, count, progress, today's estimate, "Shop
+  now", Duplicate, red Delete); "New shopping list" (empty or from the
+  favourites) asks for the name first (`modals/rename-list-modal` `isNew`).
+  `/lists` shows Continue shopping while a trip is under way, "Shop several
+  lists" (to `/shop`, where lists are picked) and Combine
+  (`lists/list-book/combine`: merge, copy, move; no trip mode).
+  A list's page `/list/<id>` (`layouts/shopping-list`; `/list` goes to the
+  open one, logged out and a trip's id go to `/shop`): "← My lists", the name,
+  Share / Rename / Delete icons, `ListRail`, today's lowest estimate with
+  "Shop now" (`/shop?list=<id>`), `cards/weekly-savings-card`, "Add products"
+  (`lists/shop-product-search`), and the lines by department in `Disclosure`
+  accordions (department from `GET /landing/products?ids=`, kept on the line;
+  none known → "Other", last), each `cards/shopping-list-line` (photo, name
+  link, today's lowest, − qty +, tick; ticked lines sink). Each group has
+  "Clear" and the list "Clear all", two-tap `buttons/confirm-button`. A
+  list's preferred store is kept; its budget isn't (budgets are per trip).
+  Share opens `modals/share-list-modal`: "Create link", the phone's share
+  sheet (`navigator.share`) or Copy link, and Stop sharing. The link,
+  `/list/shared/<token>` (`layouts/shared-list`, `noindex`, no referrer), is
+  open to anyone: the name, read-only lines (`ShoppingListLine`
+  `isReadOnly`), today's prices and the store tabs and trip (`useShopPlan`);
+  signed in, "Copy to my lists" saves a copy (`importList`). Delete asks in
+  `modals/confirm-modal` (never browser `confirm()`).
+- **Shopping** (`/shop`, `layouts/shop-page`, `noindex`): one trip in three
+  steps on `navigation/stepper`, the step in the hash (`#where`,
+  `#shopping`) so a reload in the store stays put; each step change is a
+  history entry (`pushState`, read back on `popstate`), so Back goes a step
+  back before leaving; a trip under way opens on Shopping. Title "Shopping", never a list name: no rename, share or delete.
+  Everything it shops for is `hooks/use-shop-session` (`useShopSession`):
+  - logged out: the browser session above; the favourites are the guest's
+    own, kept in this browser (`hooks/use-guest-favourites`,
+    `smetka.favourites.v1`, the heart in `ProductActions`, which shows no
+    "Add to list" to guests), added in one tap;
+  - signed in, before "Start shopping": a draft in this browser
+    (`smetka.shop.draft.<user id>`: lists picked, products left out or
+    added, quantities, budget), by default the open list;
+  - signed in, shopping: the trip, a `shopping_lists` row with
+    `tripSources` (`POST /shopping-lists/organize` mode `trip` with
+    `extras`, `excluded`, `budget`), so the phone picks it up. The context
+    keeps trips off `lists` and exposes the newest unfinished one as
+    `trip`; `editList` writes its lines. Its lists are fixed (Start over
+    deletes it and picks again); Finish (mode `finish`) ticks what was
+    bought on its lists ("Trip finished · Undo" for 8 s: mode `reopen`
+    unticks exactly those lines and brings the trip back), and when a list
+    changed meanwhile and that is refused, "End the trip anyway" deletes it.
+    A trip left 24 hours without an edit is finished on the next load
+    (the API's `TRIP_EXPIRY_HOURS`). `lists/continue-shopping` ("Continue
+    shopping · 7 of 17", home and `/lists`) opens `/shop`.
+  A list's "Shop now" (`/shop?list=<id>`) always opens step 1 with only
+  that list (nothing left out or added); a trip on other lists is never
+  replaced silently: a banner asks first (its added products, quantities
+  and ticks would go).
+  Saving shows as `indicators/save-status-icon` beside the settings, not
+  as `ListStatus`'s "Saved" line (that keeps only conflicts and undo there).
+  Beside the title, `layouts/shop-location-bar` sums up where and how we
+  shop in one line ("Скопје · 3 km · 16 markets · Budget 2,000 den") and
+  opens `modals/shop-prefs-sheet` (a side panel on desktop, a bottom sheet
+  on a phone; each change saves at once, Done closes; no town picker):
+  place (location or pin), distance, markets (`inputs/multi-select`, "All
+  markets" when none picked; stored as the ones left out), Balanced /
+  Cheapest basket / Closest market
+  (`hooks/use-shop-prefs`: the account's when signed in, else
+  `smetka.shopPrefs`; the location is asked for only while no place is
+  saved) and, from `/shop`, the trip's budget (`onBudget`, full width).
+  The account's favourite chains (`hooks/use-shop-chains`, Account
+  settings, which has no town) are preferred in the suggestion. **1 Products****1 Products**
+  (`steps/shop-products-step`): signed in, list chips (several; a product on
+  two lists once, quantities added up); add by search (`ShopProductSearch`
+  with `has`/`onToggle`: a +/✓ button); a line taken off goes to "Left out"
+  to put back (its list keeps it); "Save as list" (signed in, named in the
+  rename modal); then `cards/shop-recommendation-card`: the trip we'd
+  suggest (`useShopPlan`'s `preferredChainIds`: the settings' chains, else
+  the picked lists' preferred stores; the preferred store with most of the
+  list, cheapest first), its total against the budget, Start shopping and
+  Other options. **2 Where to shop** (`steps/shop-where-step`):
+  `ShopPlanHeader`, the one answer from `shopOptions` as a card, one line
+  for the alternative (`alternativeLine`: the split it passed over, or one
+  store back) and every other store behind "Other options"
+  (`navigation/shop-store-tabs`; the picked one kept in `smetka.shop.tab`),
+  then `ShopPlanPanel` (the map folded behind "Show route", stops, what the
+  picked store lacks: "No price at …", never "not sold"). **3 Shopping**
+  (`steps/shop-trip-step`): the products by stop (`groupByStop`: one
+  section per chain with its store and subtotal, what no stop has last),
+  ticked off as they go in the basket, total against the budget, Finish.
+  The header's cart (`buttons/list-link-button`) opens `/shop` with the
+  count left (guest session, or the trip).
+  All of "Where to buy" lives in `hooks/use-shop-plan` (`useShopPlan`):
+  `POST /shop/plan` for the lines (quantities debounced 600 ms; the plan
+  covers ticked lines too, so ticking one never re-plans the rest); the
+  start is the saved place: the browser's location (sent rounded to 3
+  decimals), a pin (`modals/shop-pin-modal`) or a town, with the saved
+  distance sent as `maxKm`; an empty answer offers "Show stores up to
+  10 km" and "Include all markets". The answer is a row of store
+  tabs (`navigation/shop-store-tabs`: the cheapest single store, every other
+  chain's store with its total, found meter and "N den less/more" badge
+  (`compareTrips`), and a "Cheapest mix" tab when the API's split finds more
+  products or saves at least 10% and 100 den (`bestSplit`)); chain tabs add
+  stops for exclusive items (up to three stores), with a switch to shop only
+  at that chain. The picked tab is the trip: `cards/shop-plan-trip-bar`,
+  `cards/shop-plan-store-card`s (Closest toggle), `cards/shop-plan-missing-card`
+  and `maps/shop-route-map` (numbered stops, the car route from
+  `POST /shop/route`, our own OSRM, else a dashed straight line;
+  "Route in Google Maps" without `origin`, so our location never goes in a
+  URL).
+  Receipts and a receipt page draw `charts/cost-over-time-chart` (hand-written
+  SVG, one teal line, dashed "paid" line, crosshair tooltip, sr-only table)
+  from `GET /receipts/cost-over-time`. A product with no price at any chain
+  today gets `indicators/unavailable-badge` ("Not sold today", amber) on
+  receipt and list lines. The account tabs are Lists · Receipts · My
+  products; Receipts' cards carry a red Remove (confirm modal) and
+  `cards/receipt-worth-today`, with the whole history's version on top
+  (`worthToday` from the API). A receipt's name is chain · store · date, time
+  (`receiptTitle`), with the chain's logo (`indicators/chain-mark`); its page
+  shows `receipt-worth-today` with `isDetail` and a line's chain list price
+  when it differs from the printed one. Products another chain usually sells
+  cheaper (`usuallyCheaperCount`, `cheaperAt`) get a teal chip on the card, a
+  callout on the page and a chip per cheaper chain on the line. No "cheapest
+  mix" and no total-mismatch flag on receipt cards or the page (the user
+  found both distracting); only the scan dialog still warns. The
+  `ProductActions` three-dot menu toggles list membership (signed in) and
+  the favourite heart (everyone); signed in, alerts too, and active alerts
+  link to the detailed rule editor.
 - **Notifications** (signed in, accounts on): no bell in the header (the
   user asked to drop it, 2026-12-17); the user menu's avatar carries the
   unread count and links `/notifications` (`layouts/notifications-page`,

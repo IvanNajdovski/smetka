@@ -1,5 +1,4 @@
 import { usePhoneSettings, useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
-import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -67,16 +66,6 @@ export const AppSettings = () => {
         />
       </View>
       {isAuthenticated ? <NotificationSettings /> : null}
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push('/town')}
-        className="flex-row items-center justify-between rounded-card border border-line px-4 py-4 active:bg-surface"
-      >
-        <Text className="text-base text-foreground">{t('town')}</Text>
-        <Text className="text-base text-slate">
-          {town ?? t('townNone')} ›
-        </Text>
-      </Pressable>
       {error ? <Text className="text-danger">{t('settingsError')}</Text> : null}
       {canImport && phone && (phone.town || phone.favoriteChainIds.length > 0) ? (
         <Pressable accessibilityRole="button" onPress={() => importPhone(phone)} className="py-2">

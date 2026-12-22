@@ -8,4 +8,7 @@ export interface IShopPrefsSheetProps {
   /** leave for the pin map */
   onPin: () => void;
   onClose: () => void;
+  /** /shop: the trip's budget, edited here too (no field without onBudget) */
+  budget?: number | null;
+  onBudget?: (value: number | null) => void;
 }

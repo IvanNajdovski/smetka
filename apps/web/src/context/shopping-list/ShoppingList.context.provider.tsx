@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { IListPreferences, ILandingDepartmentRef, ISavedShoppingList } from '@smetka/shared-types';
@@ -13,6 +14,7 @@ import {
 } from '@/api/services/shopping-lists/shopping-lists.service';
 import { apiClient } from '@/api/api-client';
 import { followListMerges } from './list-merges';
+import { clearGuestFavourites, readGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
 import { AnalyticsServices } from '@/utils/services/analytics.services';
@@ -44,6 +46,7 @@ type TChange = (current: IShoppingListItem[]) => IShoppingListItem[];
 export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) => {
   const t = useTranslations('ShoppingList');
   const { isAuthenticated, user, accessToken } = useAuth();
+  const queryClient = useQueryClient();
   const userId = isAuthenticated ? user?.id : undefined;
 
   const [guestItems, setGuestItems] = useState<IShoppingListItem[]>([]);
@@ -111,6 +114,19 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     let active = true;
     const load = async () => {
       if (!userId || !isHydrated || !active) return;
+      // the favourites kept in this browser while logged out are followed on
+      // the account (before a first list is started from the favourites)
+      const favourites = readGuestFavourites();
+      if (favourites.length > 0) {
+        try {
+          await Promise.all(favourites.map((p) => apiClient.followProduct(p.id)));
+          clearGuestFavourites();
+          void queryClient.invalidateQueries({ queryKey: ['watchlist'] });
+        } catch {
+          // kept here; the next sign-in tries again
+        }
+      }
+      if (!active) return;
       let lists = await getShoppingLists();
       if (!active) return;
       const local = parseShoppingList(LocalStorageService.get(SHOPPING_LIST_STORAGE_KEY));
@@ -122,19 +138,23 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         LocalStorageService.delete(SHOPPING_LIST_STORAGE_KEY);
         guest.current = [];
         setGuestItems([]);
-      } else if (!lists.length) {
+      } else if (!lists.some((l) => !l.tripSources)) {
         lists = [await createShoppingList({ name: defaultName, fromFavourites: true })];
       }
       if (!active) return;
       const remembered = LocalStorageService.get(SHOPPING_LIST_CURRENT_KEY);
       setIsLoadFailed(false);
       setOwner(userId);
-      setCurrentListId(lists.some((l) => l.id === remembered) ? remembered : lists[0]?.id);
+      // a trip is never the open list: /shop shows it
+      const plain = lists.filter((l) => !l.tripSources);
+      setCurrentListId(plain.some((l) => l.id === remembered) ? remembered : plain[0]?.id);
       sync.current = new ListSync(userId, lists, (rows, state, issue) => {
         setSaved(rows);
         setSaveState(state);
         setConflictId(issue);
-        setCurrentListId((id) => (rows.some((row) => row.id === id) ? id : rows[0]?.id));
+        setCurrentListId((id) =>
+          rows.some((row) => row.id === id && !row.tripSources) ? id : rows.find((row) => !row.tripSources)?.id,
+        );
       });
     };
     // Serialize first login across tabs so only one imports the browser list.
@@ -158,7 +178,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       sync.current?.dispose();
       sync.current = undefined;
     };
-  }, [userId, isHydrated, loadAttempt, defaultName]);
+  }, [userId, isHydrated, loadAttempt, defaultName, queryClient]);
 
   const retryLoad = useCallback(() => {
     setIsLoadFailed(false);
@@ -327,7 +347,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       await deleteShoppingList(id);
       AnalyticsServices.track(AnalyticsEventEnum.ListDelete);
       if (sync.current !== store) return undefined;
-      let rest = store.remove(id);
+      let rest = store.remove(id).filter((l) => !l.tripSources);
       if (rest.length === 0) {
         const list = await createShoppingList({ name: defaultName });
         if (sync.current !== store) return undefined;
@@ -340,6 +360,17 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       return open;
     },
     [currentListId, saved, defaultName],
+  );
+
+  // the trip under way (/shop): the newest unfinished one
+  const activeTrip = useMemo(
+    () =>
+      isSaved
+        ? saved
+            .filter((l) => l.tripSources && !l.archived)
+            .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
+        : undefined,
+    [isSaved, saved],
   );
 
   const value = useMemo<IShoppingListContextValue>(() => {
@@ -355,7 +386,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       isSaved,
       isLoadFailed: !!userId && isLoadFailed,
       retryLoad,
-      lists: (isSaved ? saved : []).map((l) => ({
+      lists: (isSaved ? saved : []).filter((l) => !l.tripSources).map((l) => ({
         id: l.id,
         name: localizeListName(l.name, t('defaultListName'), (number) => t('newListName', { number })),
         icon: l.icon,
@@ -372,6 +403,8 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         ...(l.shareToken ? { shareToken: l.shareToken } : {}),
       })),
       currentListId: isSaved ? currentListId : undefined,
+      trip: activeTrip,
+      editList: (id, change) => sync.current?.edit(id, change),
       organize: async (input) => {
         const store = sync.current;
         if (!store || saveState !== 'saved') throw new Error('Saving');
@@ -400,6 +433,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     };
   }, [
     items,
+    activeTrip,
     userId,
     ready,
     saveState,

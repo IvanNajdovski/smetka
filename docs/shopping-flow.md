@@ -101,17 +101,21 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
 ### 3. Ask once, remember
 
 - Ask only for location when none is saved. Offer current location or a
-  town without GPS. Include all markets by default and skip the market
+  pin on the map without GPS (the website has no town picker: the owner
+  dropped it on 2026-12-22). Include all markets by default and skip the market
   picker. Remember location and later market edits in the account when
   signed in, locally on the device otherwise.
 - After that the location bar is one line, **Karpoš · 3 km · 6 markets**,
   and opens only when tapped: current location, saved places, pin, distance,
   markets, all in one sheet (a bottom sheet on mobile, a side panel on
-  desktop). **Apply** saves and refreshes; closing it discards the edits.
+  desktop). Each change saves and refreshes at once and **Done** closes it
+  (the owner's call on 2026-12-22: edits held back for an Apply button were
+  lost when the sheet was closed). Markets are one multi-select field,
+  "All markets" until some are picked.
 - Put **Shopping preference** inside the sheet. Default to **Balanced**
   (section 2); the other two are **Cheapest basket** and **Closest
   market**. (A fourth, "fewest stops", was dropped: Balanced already
-  prefers one store, so the two almost always agreed.) Never require a choice before shopping. Apply and remember
+  prefers one store, so the two almost always agreed.) Never require a choice before shopping. Save and remember
   changes like location edits. Changing preference leaves market exclusions,
   the distance filter and the basket intact.
   - **Cheapest basket** picks the lowest total for identical coverage and
@@ -178,10 +182,16 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
 
 ## Not in the main path
 
-The step indicator (Prepare → Compare → Shop), a separate map step
-and a per-market "finish this market" dialog are left out: each adds a
-decision or a screen most trips don't need. Revisit them only if usage shows
-a need (for example, many trips with three stops).
+A per-market "finish this market" dialog is left out: it adds a decision
+most trips don't need. Both apps' Shopping (the website's `/shop`, the
+app's `/shop` screen) do use a step indicator
+(Products → Where to shop → Shopping, the owner's call on 2026-12-22): the
+answer sits at the end of the first step, so "Start shopping" still goes
+straight to the store screen and the second step (every option, the map) is
+only for those who want it. The app has no pin map, so there a town list
+shows only when the phone's location can't be had (the owner's call on
+2026-12-22); Me > Town is gone, while Home keeps `/town` as its own place
+picker.
 
 ## Order of work
 
@@ -210,9 +220,9 @@ a need (for example, many trips with three stops).
 3. A complete basket at 1,400 den beside a partial one at 1,100 den: the
    answer is the complete one, the partial shows **covers 15 of 17**, and no
    savings line claims 300 den.
-4. Deny location: the town picker works and the trip completes without GPS.
-   Open the location sheet, change the distance and close it: nothing
-   changes; change it and Apply: the answer refreshes.
+4. Deny location: a pin works and the trip completes without GPS.
+   Open the location sheet and change the distance: the answer refreshes
+   at once, and closing the sheet keeps the change.
 5. Exclude Ramstore: no plan uses it, and the next visit remembers.
 6. Tick 5 of 17 lines, close the app, reopen: **Continue shopping · 5 of
    17**, the same stops, the ticks kept.
@@ -252,8 +262,8 @@ a need (for example, many trips with three stops).
 17. A nearby store costs 1,050 den, a farther one 1,000 den and a split
     960 den for the same basket. The split adds 1 km. Balanced chooses the
     1,000 den store, Closest market picks the nearby one
-    and Cheapest basket picks the split. Verify Apply survives reopening
-    and dismissing an edit keeps the previous preference.
+    and Cheapest basket picks the split. Verify a change survives
+    reopening the sheet.
 18. For both guests and signed-in shoppers, refresh after 23 hours and
     reopen after 25 hours. Close the trip once as of hour 24. Repeat with
     a product tick at hour 23 and verify the trip stays active at hour 25.

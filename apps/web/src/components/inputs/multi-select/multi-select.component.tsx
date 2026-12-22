@@ -24,7 +24,7 @@ export function MultiSelect<T extends string>({ label, allLabel, options, value,
         aria-label={`${label}, ${selected.join(', ') || allLabel}`}
         className="group flex min-h-10 w-full items-center justify-center gap-1 rounded-control border border-line bg-surface px-1 text-xs @[12rem]:gap-2 @[12rem]:px-3 @[12rem]:text-sm font-medium hover:border-teal focus-visible:outline-teal"
       >
-        <span className="hidden truncate @[10rem]:inline">{first ?? label}</span>
+        <span className="hidden truncate @[10rem]:inline">{first ?? allLabel}</span>
         <span className="hidden @[6.5rem]:inline @[10rem]:hidden">{label}</span>
         <FunnelIcon aria-hidden className="size-4 shrink-0 @[6.5rem]:hidden" />
         {first && (
@@ -50,7 +50,7 @@ export function MultiSelect<T extends string>({ label, allLabel, options, value,
       </PopoverButton>
       <PopoverPanel
         anchor={{ to: 'bottom start', gap: 6, padding: 10 }}
-        className="z-50 w-64 max-w-[90vw] rounded-card border border-line bg-surface p-1 text-sm shadow-lg"
+        className="z-50 max-h-80 w-(--button-width) min-w-64 max-w-[90vw] overflow-y-auto rounded-card border border-line bg-surface p-1 text-sm shadow-lg"
       >
         <fieldset>
           <legend className="sr-only">{label}</legend>

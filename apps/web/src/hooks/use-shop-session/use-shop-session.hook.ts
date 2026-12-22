@@ -1,0 +1,331 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { combineLines, finishTicks, snapshot } from '@smetka/api-client';
+
+import { useAuth } from '@/context/auth/useAuth.hook';
+import { SHOPPING_LIST_MAX_ITEMS } from '@/context/shopping-list/ShoppingList.context.constants';
+import { clampQty } from '@/context/shopping-list/ShoppingList.context.helpers';
+import type { ISavedShoppingList } from '@smetka/shared-types';
+import type { IShoppingListItem, TShoppingListProduct } from '@/context/shopping-list/ShoppingList.context.types';
+import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
+import { LocalStorageService } from '@/utils/services/local-storage.services';
+
+import { EMPTY_SHOP_DRAFT, SHOP_DRAFT_STORAGE_PREFIX, SHOP_GUEST_BUDGET_STORAGE_KEY } from './use-shop-session.constants';
+import { parseShopDraft } from './use-shop-session.helpers';
+import type { IShopDraft, IShopSession, IShopSessionSource } from './use-shop-session.types';
+
+// What /shop shops for, behind one interface whoever the shopper is:
+// - logged out: the browser's one session (the shopping list context's guest
+//   lines), started from the favourites or searched products;
+// - signed in, before "Start shopping": a draft kept in this browser (lists
+//   picked, products left out or added, quantities, budget);
+// - signed in, shopping: the trip, a list row with `tripSources` that the
+//   account keeps (so the phone picks it up), never shown among the lists.
+//   Its lists are fixed (Start over picks again); leaving a product out takes
+//   it off the trip only, and Finish ticks what was bought on its lists.
+export const useShopSession = (): IShopSession => {
+  const t = useTranslations('Shop');
+  const list = useShoppingList();
+  const { user, isHydrated: isAuthHydrated, accessToken } = useAuth();
+  const { trip, lists, editList, organize, deleteList, importList } = list;
+
+  const [draft, setDraft] = useState<IShopDraft>(EMPTY_SHOP_DRAFT);
+  const [draftOwner, setDraftOwner] = useState<string>();
+  // the trip just finished, kept for Undo
+  const [finished, setFinished] = useState<{ trip: ISavedShoppingList; ticked: Record<string, string[]> }>();
+  // a guest's products taken off this session, to put back (this visit only)
+  const [guestRemoved, setGuestRemoved] = useState<IShoppingListItem[]>([]);
+  const [guestBudget, setGuestBudget] = useState<number | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+
+  const isGuest = isAuthHydrated && !accessToken;
+  const draftKey = user ? SHOP_DRAFT_STORAGE_PREFIX + user.id : undefined;
+  const isDraftReady = !!draftKey && draftOwner === draftKey;
+  const isReady = list.isHydrated && (isGuest || (list.isSaved && isDraftReady));
+  const plainLists = useMemo(() => lists.filter((l) => !l.archived), [lists]);
+
+  // signed in, no trip: the picked lists' lines to buy (a product on two
+  // lists once, quantities added up), minus the left-out ones, plus the added
+  const draftView = useMemo(() => {
+    const picked = plainLists.filter((l) => draft.listIds.includes(l.id));
+    const combined = combineLines(picked);
+    const left = new Set(draft.excluded);
+    const items: IShoppingListItem[] = [
+      ...combined
+        .filter((i) => !left.has(i.id))
+        .map((i) => ({ ...i, qty: draft.qty[i.id] ?? i.qty })),
+      ...draft.extras.filter((e) => !combined.some((i) => i.id === e.id)),
+    ];
+    return { items, removed: combined.filter((i) => left.has(i.id)) };
+  }, [plainLists, draft]);
+
+  // the trip's left-out products: on its lists when it started, not on it now
+  const tripRemoved = useMemo(() => {
+    if (!trip?.tripSources) return [];
+    const onTrip = new Set(trip.items.map((i) => i.id));
+    const seen = new Set<string>();
+    return trip.tripSources.flatMap((source) =>
+      source.lines.flatMap((line) => {
+        if (onTrip.has(line.id) || seen.has(line.id)) return [];
+        seen.add(line.id);
+        const item = lists.find((l) => l.id === source.id)?.items.find((i) => i.id === line.id);
+        return item ? [{ ...item, qty: line.qty, checked: false }] : [];
+      }),
+    );
+  }, [trip, lists]);
+
+  const mode = isGuest ? 'guest' : trip ? 'trip' : 'draft';
+  const items = mode === 'guest' ? list.items : mode === 'trip' ? trip!.items : draftView.items;
+  const removed = mode === 'guest' ? guestRemoved : mode === 'trip' ? tripRemoved : draftView.removed;
+  const budget = mode === 'guest' ? guestBudget : mode === 'trip' ? (trip!.budget ?? null) : draft.budget;
+
+  const sources: IShopSessionSource[] =
+    mode === 'trip'
+      ? (trip!.tripSources ?? []).map((s) => ({
+          id: s.id,
+          name: lists.find((l) => l.id === s.id)?.name ?? s.name,
+          count: s.lines.length,
+          isPicked: true,
+        }))
+      : mode === 'draft'
+        ? plainLists.map((l) => ({
+            id: l.id,
+            name: l.name,
+            count: l.items.filter((i) => !i.checked).length,
+            isPicked: draft.listIds.includes(l.id),
+          }))
+        : [];
+
+  const changeDraft = useCallback((change: (d: IShopDraft) => IShopDraft) => setDraft((d) => change(d)), []);
+  const changeTrip = useCallback(
+    (change: (items: IShoppingListItem[]) => IShoppingListItem[]) => {
+      if (trip) editList(trip.id, { items: change(trip.items) });
+    },
+    [trip, editList],
+  );
+
+  const add = (product: TShoppingListProduct) => {
+    if (items.some((i) => i.id === product.id) || items.length >= SHOPPING_LIST_MAX_ITEMS) return;
+    const line: IShoppingListItem = { ...product, qty: 1, checked: false, addedAt: Date.now() };
+    if (mode === 'guest') list.add(product);
+    else if (mode === 'trip') changeTrip((current) => [...current, line]);
+    else
+      changeDraft((d) =>
+        // a picked list's product left out earlier comes back rather than twice
+        draftView.removed.some((i) => i.id === product.id)
+          ? { ...d, excluded: d.excluded.filter((id) => id !== product.id) }
+          : { ...d, extras: [...d.extras, line] },
+      );
+  };
+
+  const remove = (id: string) => {
+    const item = items.find((i) => i.id === id);
+    if (!item) return;
+    if (mode === 'guest') {
+      setGuestRemoved((r) => [...r.filter((i) => i.id !== id), item]);
+      list.remove(id);
+    } else if (mode === 'trip') changeTrip((current) => current.filter((i) => i.id !== id));
+    else
+      changeDraft((d) =>
+        d.extras.some((e) => e.id === id)
+          ? { ...d, extras: d.extras.filter((e) => e.id !== id) }
+          : { ...d, excluded: [...d.excluded, id] },
+      );
+  };
+
+  const restore = (id: string) => {
+    const item = removed.find((i) => i.id === id);
+    if (!item) return;
+    if (mode === 'guest') {
+      setGuestRemoved((r) => r.filter((i) => i.id !== id));
+      list.add(item);
+      if (item.qty > 1) list.setQty(id, item.qty);
+    } else if (mode === 'trip') changeTrip((current) => [...current, { ...item, checked: false }]);
+    else changeDraft((d) => ({ ...d, excluded: d.excluded.filter((x) => x !== id) }));
+  };
+
+  const setQty = (id: string, qty: number) => {
+    if (mode === 'guest') list.setQty(id, qty);
+    else if (mode === 'trip') changeTrip((current) => current.map((i) => (i.id === id ? { ...i, qty: clampQty(qty) } : i)));
+    else
+      changeDraft((d) =>
+        d.extras.some((e) => e.id === id)
+          ? { ...d, extras: d.extras.map((e) => (e.id === id ? { ...e, qty: clampQty(qty) } : e)) }
+          : { ...d, qty: { ...d.qty, [id]: clampQty(qty) } },
+      );
+  };
+
+  const toggleChecked = (id: string) => {
+    if (mode === 'guest') list.toggleChecked(id);
+    else if (mode === 'trip') changeTrip((current) => current.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i)));
+  };
+
+  const toggleSource = (id: string) => {
+    if (mode !== 'draft') return;
+    changeDraft((d) => ({
+      ...d,
+      listIds: d.listIds.includes(id) ? d.listIds.filter((x) => x !== id) : [...d.listIds, id],
+    }));
+  };
+
+  const pickOnly = useCallback(
+    (id: string) => setDraft((d) => ({ ...EMPTY_SHOP_DRAFT, budget: d.budget, listIds: [id] })),
+    [],
+  );
+
+  const setBudget = (value: number | null) => {
+    if (mode === 'guest') {
+      setGuestBudget(value);
+      if (value) LocalStorageService.set(SHOP_GUEST_BUDGET_STORAGE_KEY, String(value));
+      else LocalStorageService.delete(SHOP_GUEST_BUDGET_STORAGE_KEY);
+    } else if (mode === 'trip') editList(trip!.id, { budget: value });
+    else changeDraft((d) => ({ ...d, budget: value }));
+  };
+
+  // signed in: the draft becomes the account's trip
+  const start = async () => {
+    if (mode !== 'draft') return true;
+    if (items.length === 0) return false;
+    setIsBusy(true);
+    try {
+      const picked = plainLists.filter((l) => draft.listIds.includes(l.id));
+      const onLists = new Set(picked.flatMap((l) => l.items.filter((i) => !i.checked).map((i) => i.id)));
+      await organize({
+        mode: 'trip',
+        name: t('tripName'),
+        sources: picked.map(snapshot),
+        quantities: Object.fromEntries(Object.entries(draft.qty).filter(([id]) => onLists.has(id))),
+        excluded: draft.excluded.filter((id) => onLists.has(id)),
+        extras: draft.extras.map(({ id, qty, checked, name, nameEn, imageUrl, addedAt, department }) => ({
+          id, qty, checked, name, nameEn, imageUrl, addedAt, department,
+        })),
+        budget: draft.budget,
+      });
+      setDraft((d) => ({ ...EMPTY_SHOP_DRAFT, listIds: d.listIds }));
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  // what was bought: ticked on its lists (signed in), off the session (guest)
+  const finish = async () => {
+    if (mode === 'guest') {
+      list.clearChecked();
+      setGuestRemoved([]);
+      // the budget was this trip's
+      setGuestBudget(null);
+      LocalStorageService.delete(SHOP_GUEST_BUDGET_STORAGE_KEY);
+      return true;
+    }
+    if (mode !== 'trip') return true;
+    setIsBusy(true);
+    try {
+      // what finish ticks on the lists, so Undo can untick exactly that
+      const ticked = finishTicks(trip!, lists);
+      await organize({ mode: 'finish', sources: [snapshot(trip!)] });
+      setFinished({ trip: trip!, ticked });
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  // a finish's Undo (docs/shopping-flow.md section 5): the trip is back as it
+  // was and the lines finish ticked on its lists are unticked
+  const undoFinish = async () => {
+    if (!finished) return false;
+    setIsBusy(true);
+    try {
+      await organize({ mode: 'reopen', sources: [snapshot(finished.trip)], ticked: finished.ticked });
+      setFinished(undefined);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  // signed in: the trip goes and its lists are picked again as a draft
+  const startOver = async () => {
+    if (mode !== 'trip') return;
+    setIsBusy(true);
+    try {
+      const listIds = (trip!.tripSources ?? []).map((s) => s.id);
+      await deleteList(trip!.id);
+      setDraft({ ...EMPTY_SHOP_DRAFT, listIds, budget: trip!.budget ?? null });
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  // ends a trip whose lists changed since it started (Finish refuses then):
+  // nothing is ticked on them
+  const discard = async () => {
+    if (mode !== 'trip') return;
+    setIsBusy(true);
+    try {
+      await deleteList(trip!.id);
+      setDraft({ ...EMPTY_SHOP_DRAFT });
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const saveAsList = (name: string) => importList(name, items);
+
+  // the draft, per account, read once the account is known and kept on change
+  useEffect(() => {
+    if (!draftKey) return;
+    const saved = parseShopDraft(LocalStorageService.get(draftKey));
+    // nothing saved: the list open on /list, if any
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft(saved ?? { ...EMPTY_SHOP_DRAFT, listIds: list.currentListId ? [list.currentListId] : [] });
+    setDraftOwner(draftKey);
+  }, [draftKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (draftKey && draftOwner === draftKey) LocalStorageService.set(draftKey, JSON.stringify(draft));
+  }, [draft, draftKey, draftOwner]);
+  useEffect(() => {
+    if (!isGuest) return;
+    const saved = Number(LocalStorageService.get(SHOP_GUEST_BUDGET_STORAGE_KEY));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setGuestBudget(Number.isInteger(saved) && saved > 0 ? saved : null);
+  }, [isGuest]);
+
+  return {
+    mode,
+    isReady,
+    isBusy,
+    // edits not on the server yet: starting and finishing wait for them
+    isSaving: mode !== 'guest' && list.saveState !== 'saved',
+    items,
+    removed,
+    sources,
+    budget,
+    add,
+    remove,
+    restore,
+    setQty,
+    toggleChecked,
+    toggleSource,
+    pickOnly,
+    setBudget,
+    start,
+    finish,
+    undoFinish,
+    canUndoFinish: Boolean(finished),
+    forgetFinish: () => setFinished(undefined),
+    startOver,
+    discard,
+    saveAsList,
+    has: (id: string) => items.some((i) => i.id === id),
+  };
+};
