@@ -357,7 +357,7 @@ narrower row (Search's subcategories); `buttons/browse-link-button` a
 row that opens a browse screen; `indicators/brand-logo` the square brand
 logo on its plate.
 `indicators/chain-logo` puts a chain's logo on its `logo-plate`.
-`carousels/season-carousel` is Home's "In season" row of
+`carousels/season-carousel` is Search's "In season" row of
 `cards/collection-tile-card`s, hidden when nothing is in season.
 Home's personal pieces: `carousels/my-deals-carousel`,
 `cards/month-compare-card`,
