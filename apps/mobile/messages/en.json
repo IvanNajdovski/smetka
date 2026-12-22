@@ -760,6 +760,14 @@
     "estimateLabel": "Today, at the lowest prices",
     "finishOffline": "No connection: your ticks are kept on this phone. Finish once you're back online.",
     "notSaved": "Not saved yet (no connection?). Your changes are kept on this phone and sent when it's back.",
-    "basketCount": "{done} of {total} in the basket"
+    "basketCount": "{done} of {total} in the basket",
+    "reasonPreferred": "Your preferred chain",
+    "reasonSplitSave": "Saves {amount} with a second stop",
+    "reasonSplitMore": "{count, plural, one {Finds {count} more product} other {Finds {count} more products}} with a second stop",
+    "reasonKm": "{km} km farther",
+    "reasonClosest": "The closest store with most of your products",
+    "reasonComplete": "Has everything, the lowest price in one stop",
+    "reasonFullest": "Has the most of your products, at the lowest price",
+    "reasonKmShorter": "{km} km shorter"
   }
 }

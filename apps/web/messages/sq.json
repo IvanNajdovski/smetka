@@ -1659,7 +1659,15 @@
     "done": "Gati",
     "undo": "Zhbëj",
     "finishOffline": "Jeni pa internet. Shenjat ruhen; përfundoni kur të ktheheni në internet.",
-    "basketCount": "{done} nga {total} në shportë"
+    "basketCount": "{done} nga {total} në shportë",
+    "reasonPreferred": "Zinxhiri juaj i preferuar",
+    "reasonSplitSave": "Kurseni {amount} me një dyqan tjetër",
+    "reasonSplitMore": "{count, plural, one {Gjen edhe {count} produkt} other {Gjen edhe {count} produkte}} me një dyqan tjetër",
+    "reasonKm": "{km} km më larg",
+    "reasonClosest": "Dyqani më i afërt me shumicën e produkteve tuaja",
+    "reasonComplete": "Ka gjithçka, çmimi më i ulët në një dyqan",
+    "reasonFullest": "Ka më shumë nga produktet tuaja, me çmimin më të ulët",
+    "reasonKmShorter": "{km} km më shkurt"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",

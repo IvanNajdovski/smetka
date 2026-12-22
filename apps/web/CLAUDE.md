@@ -239,7 +239,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   rename modal); then `cards/shop-recommendation-card`: the trip we'd
   suggest (`useShopPlan`'s `preferredChainIds`: the settings' chains, else
   the picked lists' preferred stores; the preferred store with most of the
-  list, cheapest first), its total against the budget, and
+  list, cheapest first), its total against the budget, why it's the one
+  (`ReasonNote` from `@smetka/api-client`'s `shopReason`: preferred chain,
+  the split's saving or extra products with its extra km, closest, has
+  everything, or has the most), the other way to shop in one line (the
+  Where step's `alternativeLine`; a tap picks it and opens Where), and
   Other options. **2 Where to shop** (`steps/shop-where-step`):
   `ShopPlanHeader`, the one answer from `shopOptions` as a card, one line
   for the alternative (`alternativeLine`: the split it passed over, or one

@@ -297,7 +297,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`lists/shop-product-search`, + / ✓), the lines (`cards/list-line-card`
   with the session's `actions`, no tick), "Left out" to put back, "Save as
   list" (`modals/save-list-modal`), then `cards/shop-recommendation-card`
-  (asks for the location first when none is saved). **2 Where to shop**
+  (asks for the location first when none is saved; says why with
+  `ReasonNote` from `shopReason`, and the other way to shop in one line,
+  `alternativeText`/`alternativeChoice` from `lists/shop-plan-result`'s
+  helpers, which a tap picks before opening Where). **2 Where to shop**
   (`steps/shop-where-step`): `lists/shop-plan-result` (the answer, its
   alternative, Other options, the route, what the stores lack), which opens
   on the kept pick (`picked`) and reports a new one (`onPick`). **3 Shopping** (`steps/shop-trip-step`):

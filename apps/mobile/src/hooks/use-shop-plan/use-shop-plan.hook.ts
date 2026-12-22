@@ -1,3 +1,4 @@
+import { shopReason } from '@smetka/api-client';
 import { ShopPreferenceEnum, type IShopPrefs, type TShopPlace } from '@smetka/shared-types';
 import { useMemo, useState } from 'react';
 
@@ -50,6 +51,11 @@ export const useShopPlan = (
     () => (query.data ? recommendedPlan(query.data, preference, preferredChainIds) : undefined),
     [query.data, preference, preferredChainIds],
   );
+  // why the suggested trip is the one (one line on the suggestion card)
+  const reason = useMemo(
+    () => (query.data ? shopReason(query.data, preference, preferredChainIds) : undefined),
+    [query.data, preference, preferredChainIds],
+  );
 
   // every change is saved at once (the sheet has no Apply)
   const savePrefs = (next: IShopPrefs) => {
@@ -68,6 +74,7 @@ export const useShopPlan = (
     isError: query.isError,
     retry: () => void query.refetch(),
     recommended,
+    reason,
     /** an empty answer's fixes, offered in place */
     fixes: {
       widen:

@@ -1659,7 +1659,15 @@
     "done": "Готово",
     "undo": "Врати",
     "finishOffline": "Без интернет сте. Штиклирањата се чуваат; завршете кога ќе се вратите на интернет.",
-    "basketCount": "{done} од {total} во кошничката"
+    "basketCount": "{done} од {total} во кошничката",
+    "reasonPreferred": "Вашиот омилен синџир",
+    "reasonSplitSave": "Заштедувате {amount} со уште една продавница",
+    "reasonSplitMore": "{count, plural, one {Наоѓа уште {count} производ} other {Наоѓа уште {count} производи}} со уште една продавница",
+    "reasonKm": "{km} км подалеку",
+    "reasonClosest": "Најблиската продавница со најмногу од вашите производи",
+    "reasonComplete": "Има сè, најниска цена во една продавница",
+    "reasonFullest": "Има најмногу од вашите производи, по најниска цена",
+    "reasonKmShorter": "{km} км пократко"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} км · {markets, plural, one {# маркет} other {# маркети}}",
