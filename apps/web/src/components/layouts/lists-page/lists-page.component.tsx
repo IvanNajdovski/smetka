@@ -96,7 +96,7 @@ export const ListsPage = () => {
     });
 
   const newListMenu = (
-    <Menu as="div" className="relative">
+    <Menu as="div" className="relative shrink-0">
       <MenuButton
         disabled={isBusy || !isSaved}
         className="inline-flex items-center gap-1.5 rounded-control bg-teal px-3 py-2 text-sm sm:px-4 font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
@@ -136,17 +136,17 @@ export const ListsPage = () => {
   );
 
   const actions = (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex max-w-full min-w-0 items-center gap-2">
       {newListMenu}
-      {/* several lists are picked on /shop's first step; no icon on a phone,
-          so both buttons fit one row at 360px in Macedonian */}
+      {/* several lists are picked on /shop's first step; one row always:
+          no icon on a phone, and the label truncates when it's still too long */}
       {isSaved && activeLists.length > 1 ? (
         <Link
           href="/shop"
-          className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          className="inline-flex min-w-0 items-center gap-1.5 rounded-control border border-line bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
         >
-          <ShoppingCartIcon aria-hidden className="size-4 text-teal max-sm:hidden" />
-          {labels('shopSeveral')}
+          <ShoppingCartIcon aria-hidden className="size-4 shrink-0 text-teal max-sm:hidden" />
+          <span className="truncate">{labels('shopSeveral')}</span>
         </Link>
       ) : null}
     </div>
