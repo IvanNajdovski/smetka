@@ -5,7 +5,7 @@ import { ContinueShopping } from '@/components/lists/continue-shopping/continue-
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import { HeartIcon, PlusIcon, ShoppingCartIcon, Square2StackIcon } from '@heroicons/react/20/solid';
+import { ArrowsRightLeftIcon, HeartIcon, PlusIcon, ShoppingCartIcon } from '@heroicons/react/20/solid';
 import { Skeleton } from '@smetka/ui';
 
 import { Link, useRouter } from '@/i18n/navigation';
@@ -174,7 +174,7 @@ export const ListsPage = () => {
                 onClick={() => setIsCombining(true)}
                 className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-control border border-line bg-surface text-sm font-medium text-slate hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal sm:px-3"
               >
-                <Square2StackIcon aria-hidden className="size-5" />
+                <ArrowsRightLeftIcon aria-hidden className="size-5" />
                 <span className="max-sm:sr-only">{labels('organize')}</span>
               </button>
             ) : null}
