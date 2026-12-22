@@ -21,17 +21,25 @@ import { ShoppingListContext } from './ShoppingList.context';
 import {
   SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE,
   SHOPPING_LIST_MAX_ITEMS,
+  SHOPPING_LIST_RETRY_MS,
   SHOPPING_LIST_SAVE_DELAY_MS,
+  SHOPPING_LIST_UNSAVED_STORAGE_PREFIX,
 } from './ShoppingList.context.constants';
 import {
   addItem,
   localizeListName,
   parseStoredItems,
   removeItem,
+  restoreUnsaved,
   setItemQty,
   toggleItemChecked,
 } from './ShoppingList.context.helpers';
-import type { IShoppingListItem, IShoppingListProviderProps, TShoppingListProduct } from './ShoppingList.context.types';
+import type {
+  IShoppingListItem,
+  IShoppingListProviderProps,
+  TListSaveState,
+  TShoppingListProduct,
+} from './ShoppingList.context.types';
 
 type TChange = (current: IShoppingListItem[]) => IShoppingListItem[];
 
@@ -66,31 +74,67 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // the user whose lists are loaded (or loading): once per sign-in
   const loadedFor = useRef<string | undefined>(undefined);
+  // each list's updatedAt on the server as last seen: an unsaved edit kept
+  // on the phone is put back after a restart only on that version
+  const serverStamp = useRef(new Map<string, string>());
+  const unsavedKey = useRef<string | undefined>(undefined);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [saveState, setSaveState] = useState<TListSaveState>('saved');
 
   // shown for any list still named a default; created lists get the stored name
   const defaultName = t('defaultListName');
   const newListName = SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE[locale] ?? SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE.mk;
 
-  // writes every list edited since the last save
-  const flush = useCallback(() => {
-    clearTimeout(timer.current);
-    const writes = [...pending.current];
-    pending.current.clear();
-    for (const [id, items] of writes) {
-      unsaved.current.set(id, items);
-      const previous = saving.current.get(id) ?? Promise.resolve();
-      const write = previous
-        .then(() => updateShoppingList(id, { items }))
-        .then(() => {
-          if (unsaved.current.get(id) === items) unsaved.current.delete(id);
-        })
-        .catch(() => undefined)
-        .finally(() => {
-          if (saving.current.get(id) === write) saving.current.delete(id);
-        });
-      saving.current.set(id, write);
-    }
+  // what the account hasn't got yet, kept on the phone (per account) so a
+  // restart or a dead battery in the store loses nothing
+  const persistUnsaved = useCallback(() => {
+    const key = unsavedKey.current;
+    if (!key) return;
+    const entries = [...unsaved.current].flatMap(([id, items]) => {
+      const base = serverStamp.current.get(id);
+      return base ? [[id, { items, base }] as const] : [];
+    });
+    if (entries.length) void StorageServices.set(key, Object.fromEntries(entries));
+    else void StorageServices.delete(key);
   }, []);
+
+  // writes every list edited since the last save; `requeue` sends the
+  // unsaved ones again (a retry). A failed write is retried every 15 s.
+  const flush = useCallback(
+    function flushNow(requeue = false) {
+      clearTimeout(timer.current);
+      clearTimeout(retryTimer.current);
+      if (requeue === true)
+        for (const [id, items] of unsaved.current)
+          if (!saving.current.has(id) && !pending.current.has(id)) pending.current.set(id, items);
+      const writes = [...pending.current];
+      pending.current.clear();
+      if (writes.length === 0) return;
+      setSaveState('saving');
+      for (const [id, items] of writes) {
+        unsaved.current.set(id, items);
+        const previous = saving.current.get(id) ?? Promise.resolve();
+        const write = previous
+          .then(() => updateShoppingList(id, { items }))
+          .then((row) => {
+            serverStamp.current.set(id, row.updatedAt);
+            if (unsaved.current.get(id) === items) unsaved.current.delete(id);
+          })
+          .catch(() => {
+            clearTimeout(retryTimer.current);
+            retryTimer.current = setTimeout(() => flushNow(true), SHOPPING_LIST_RETRY_MS);
+          })
+          .finally(() => {
+            if (saving.current.get(id) === write) saving.current.delete(id);
+            persistUnsaved();
+            if (saving.current.size === 0) setSaveState(unsaved.current.size ? 'failed' : 'saved');
+          });
+        saving.current.set(id, write);
+      }
+      persistUnsaved();
+    },
+    [persistUnsaved],
+  );
 
   const rememberCurrent = (id: string) => void StorageServices.set(SHOPPING_LIST_CURRENT_STORAGE_KEY, id);
 
@@ -155,7 +199,9 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       if (lines) writeList(id, () => lines);
       if (budget !== undefined) {
         setSaved((lists) => lists?.map((list) => (list.id === id ? { ...list, budget } : list)));
-        void updateShoppingList(id, { budget }).catch(() => undefined);
+        void updateShoppingList(id, { budget })
+          .then((row) => serverStamp.current.set(id, row.updatedAt))
+          .catch(() => undefined);
       }
     },
     [writeList],
@@ -163,6 +209,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
 
   const importList = useCallback(async (name: string, lines: IShoppingListItem[]) => {
     const list = toSavedList(await createShoppingList({ name: name.trim().slice(0, 60), items: lines }));
+    serverStamp.current.set(list.id, list.updatedAt);
     setSaved((lists) => [list, ...(lists ?? [])]);
     return list.id;
   }, []);
@@ -186,6 +233,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     async (name: string, fromFavourites: boolean, preferences?: IListPreferences) => {
       flush();
       const list = toSavedList(await createShoppingList({ name, fromFavourites, ...preferences }));
+      serverStamp.current.set(list.id, list.updatedAt);
       setSaved((lists) => [list, ...(lists ?? [])]);
       setCurrentListId(list.id);
       rememberCurrent(list.id);
@@ -235,7 +283,11 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     if (!userId || !isHydrated) {
       loadedFor.current = undefined;
       unsaved.current.clear();
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- signed out: back to the phone's list (as apps/web)
+      unsavedKey.current = undefined;
+      serverStamp.current.clear();
+      clearTimeout(retryTimer.current);
+      // signed out: back to the phone's list (as apps/web)
+      setSaveState('saved');
       setSaved(undefined);
       setCurrentListId(undefined);
       return;
@@ -260,9 +312,18 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       }
       if (loadedFor.current !== userId) return;
       const remembered = await StorageServices.get<string>(SHOPPING_LIST_CURRENT_STORAGE_KEY);
+      // edits the account didn't get before the app closed, put back
+      unsavedKey.current = SHOPPING_LIST_UNSAVED_STORAGE_PREFIX + userId;
+      lists.forEach((list) => serverStamp.current.set(list.id, list.updatedAt));
+      const back = restoreUnsaved(lists, await StorageServices.get<unknown>(unsavedKey.current));
+      if (loadedFor.current !== userId) return;
+      lists = back.lists;
+      for (const [id, lines] of back.restored) pending.current.set(id, lines);
       // a trip is never the open list: the Shopping screen shows it
       const plain = lists.filter((list) => !list.tripSources);
       setSaved(lists);
+      if (back.restored.size) flush();
+      else void StorageServices.delete(unsavedKey.current);
       setCurrentListId(plain.some((list) => list.id === remembered) ? (remembered ?? undefined) : plain[0]?.id);
     })().catch(() => {
       loadedFor.current = undefined;
@@ -278,12 +339,16 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     if (!isSaved || !userId) return;
     let active = true;
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state !== 'active' || pending.current.size || unsaved.current.size) return;
+      if (state !== 'active') return;
+      // back in the foreground: send what didn't get through first
+      if (unsaved.current.size) return flush(true);
+      if (pending.current.size) return;
       void getShoppingLists()
         .then((rows) => {
           if (!active || !rows.length || pending.current.size || unsaved.current.size || loadedFor.current !== userId)
             return;
           const next = rows.map(toSavedList);
+          next.forEach((row) => serverStamp.current.set(row.id, row.updatedAt));
           setSaved(next);
           const plain = next.filter((row) => !row.tripSources);
           if (plain.length && !plain.some((row) => row.id === currentListId)) {
@@ -297,7 +362,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       active = false;
       subscription.remove();
     };
-  }, [currentListId, isSaved, saved, userId]);
+  }, [currentListId, isSaved, saved, userId, flush]);
 
   // Flush pending writes on background and unmount.
   useEffect(() => {
@@ -351,6 +416,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         retryLoad,
         lists,
         trip: isSaved ? trip : undefined,
+        saveState,
         editList,
         importList,
         clearChecked,
@@ -369,6 +435,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
           if (pending.current.size || unsaved.current.size) throw new Error('Saving');
           const changed = (await listApi.organizeLists(input)).map(toSavedList);
           if (loadedFor.current !== userId) throw new Error('Account changed');
+          changed.forEach((row) => serverStamp.current.set(row.id, row.updatedAt));
           setSaved((old) => [...changed, ...(old ?? []).filter((l) => !changed.some((row) => row.id === l.id))]);
           // a trip (started, finished or reopened) never becomes the open list
           if (!changed[0].tripSources) switchList(changed[0].id);

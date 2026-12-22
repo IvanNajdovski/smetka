@@ -187,7 +187,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   steps on `navigation/stepper`, the step in the hash (`#where`,
   `#shopping`) so a reload in the store stays put; each step change is a
   history entry (`pushState`, read back on `popstate`), so Back goes a step
-  back before leaving; a trip under way opens on Shopping. Title "Shopping", never a list name: no rename, share or delete.
+  back before leaving; a step that isn't open (Shopping after Finish, Where
+  with nothing to buy) shows Products instead; a trip under way opens on
+  Shopping. Offline (`hooks/use-online`), the save icon is a crossed-out
+  signal (edits wait in the browser, `ListSync` sends them on `online`), and
+  signed in, Start shopping and Finish wait for the connection. Title "Shopping", never a list name: no rename, share or delete.
   Everything it shops for is `hooks/use-shop-session` (`useShopSession`):
   - logged out: the browser session above; the favourites are the guest's
     own, kept in this browser (`hooks/use-guest-favourites`,

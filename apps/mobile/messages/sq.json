@@ -757,6 +757,8 @@
     "where": "Ku të blesh",
     "buyAt": "Bli te {store}",
     "notAtStops": "Nuk gjenden në këto dyqane",
-    "estimateLabel": "Sot, me çmimet më të ulëta"
+    "estimateLabel": "Sot, me çmimet më të ulëta",
+    "finishOffline": "Pa lidhje: shenjat ruhen në telefon. Përfundoni kur të ktheheni në internet.",
+    "notSaved": "Ende e paruajtur (pa lidhje?). Ndryshimet ruhen në telefon dhe dërgohen kur të kthehet."
   }
 }

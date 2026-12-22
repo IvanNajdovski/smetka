@@ -51,3 +51,27 @@ export const localizeListName = (
   }
   return name;
 };
+
+/** edits not yet on the server, kept on the phone per list: the lines and
+ *  the list's server `updatedAt` they were made on */
+export type TUnsavedLists = Record<string, { items: IShoppingListItem[]; base: string }>;
+
+/** the account's lists with the phone's unsaved edits put back, only where
+ *  the list hasn't changed on the server since (else the server wins: the
+ *  website or another phone edited it meanwhile) */
+export const restoreUnsaved = <T extends { id: string; updatedAt: string; items: IShoppingListItem[] }>(
+  lists: T[],
+  stored: unknown,
+): { lists: T[]; restored: Map<string, IShoppingListItem[]> } => {
+  const restored = new Map<string, IShoppingListItem[]>();
+  if (!stored || typeof stored !== 'object') return { lists, restored };
+  const edits = stored as Partial<TUnsavedLists>;
+  const next = lists.map((list) => {
+    const edit = edits[list.id];
+    if (!edit || edit.base !== list.updatedAt) return list;
+    const items = parseStoredItems(edit.items);
+    restored.set(list.id, items);
+    return { ...list, items };
+  });
+  return { lists: next, restored };
+};

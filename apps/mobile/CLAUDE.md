@@ -223,7 +223,14 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   list (or starts one from My products when there's none), edits show at
   once and are written whole 600 ms after the last one and when the app
   goes to the background; the open list is `smetka.list.current`, never a
-  trip. The context keeps trips off `lists` and exposes the newest
+  trip. A write that fails (no network module: offline is a failed write)
+  stays unsaved: kept on the phone per account
+  (`smetka.list.unsaved.<user id>`, the lines plus the list's server
+  `updatedAt`), retried every 15 s and on returning to the foreground, and
+  put back after a restart only if the list hasn't changed on the server
+  since (`restoreUnsaved`, tested), else the server wins. `saveState`
+  (saved / saving / failed) holds Shopping's Start and Finish, with a
+  "Not saved yet" line. The context keeps trips off `lists` and exposes the newest
   unfinished one as `trip`; `editList` writes any list's lines or budget
   (the trip's), `importList` makes a new list without opening it. The first
   sign-in also follows the phone's favourites (below) and forgets them. The

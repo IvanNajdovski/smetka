@@ -38,7 +38,7 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   const t = useTranslations('Shop');
   const listT = useTranslations('List');
   const { isAuthenticated } = useAuth();
-  const { isLoadFailed, retryLoad, lists } = useShoppingList();
+  const { isLoadFailed, retryLoad, lists, saveState } = useShoppingList();
   const navigation = useNavigation();
   const session = useShopSession();
   const settings = useUserSettings();
@@ -78,7 +78,7 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   const open = step ?? ShopStepEnum.Products;
   const isUnderWay = session.mode === 'trip' || (session.mode === 'guest' && session.items.some((i) => i.checked));
   const startLabel = isUnderWay ? t('continueShopping') : t('startShopping');
-  const isStartDisabled = session.isBusy || session.items.length === 0;
+  const isStartDisabled = session.isBusy || session.isSaving || session.items.length === 0;
   const pickedTrip = useMemo(
     () => (picked && shop.result ? planForChoice(shop.result, shop.preference, picked) : undefined),
     [picked, shop.result, shop.preference],
@@ -198,6 +198,11 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
               {t('guestHint')} <Text className="font-medium text-teal">{t('logIn')} →</Text>
             </Text>
           </Pressable>
+        ) : null}
+        {session.mode !== 'guest' && saveState === 'failed' ? (
+          <Text accessibilityRole="alert" className="rounded-control bg-amber-soft p-3 text-sm text-foreground">
+            {t('notSaved')}
+          </Text>
         ) : null}
         {isLoadFailed ? (
           <View className="gap-2">

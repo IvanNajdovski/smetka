@@ -29,6 +29,10 @@ export interface IShoppingListSummary extends IListPreferences {
   shareToken?: string;
 }
 
+/** signed in: edits sent, being sent, or not got through (kept on the
+ *  phone and retried; usually no connection) */
+export type TListSaveState = 'saved' | 'saving' | 'failed';
+
 export interface IShoppingListContextValue {
   /** the open list's lines: the account's open list signed in, else the phone's */
   items: IShoppingListItem[];
@@ -44,6 +48,7 @@ export interface IShoppingListContextValue {
   /** signed in: the trip under way (a list row with tripSources, kept off
    *  `lists`; the Shopping screen shows it), the newest unfinished one */
   trip?: IShoppingListSummary;
+  saveState: TListSaveState;
   /** writes lines or the budget of any of the account's lists (the trip too) */
   editList: (id: string, patch: { items?: IShoppingListItem[]; budget?: number | null }) => void;
   /** a new list holding these lines (not opened); resolves to its id */
