@@ -144,3 +144,14 @@ alternatives to what a user buys): `docs/healthier-alternatives.md`.
 - Show a per-receipt score, a monthly trend, or both.
 - Store per-barcode history of nutrient values, or only the latest copy
   (latest is enough unless we want to show reformulations).
+
+## Sightings (barcode_sightings, migration 0114)
+
+Every code we find is kept with where it was found and what it seemed to
+be, so a product is never searched twice and two sources naming different
+products show up as a conflict instead of the first one winning.
+`gold_product_barcodes` stays the confirmed list; codes reach it only
+through `services/ingest/barcode_sightings.py promote`, which needs one
+checked Macedonian source or two agreeing ones (Serbian/Croatian matches and
+image reads are leads until then). Rules and commands: `services/ingest/CLAUDE.md`,
+"Barcode sightings".

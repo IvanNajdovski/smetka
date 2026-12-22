@@ -822,6 +822,44 @@ export const goldProductBarcodes = pgTable(
   (table) => [index('gold_product_barcodes_gold_product_id_idx').on(table.goldProductId)],
 );
 
+// every barcode we find, where, and what it seemed to belong to (migration
+// 0114): evidence for gold_product_barcodes, which only
+// services/ingest/barcode_sightings.py's promotion rule fills from here.
+// `gtin14` is the code zero-padded, so one code matches however written.
+export const barcodeSightings = pgTable(
+  'barcode_sightings',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    barcode: varchar('barcode', { length: 14 }).notNull(),
+    gtin14: char('gtin14', { length: 14 }).notNull(),
+    checksumOk: boolean('checksum_ok').notNull(),
+    // chain_feed, retailer_page, maker_site, gs1_mk, label, regional,
+    // open_food_facts, image_read, search_index, manual
+    kind: varchar('kind', { length: 20 }).notNull(),
+    source: varchar('source', { length: 60 }).notNull(),
+    sourceUrl: varchar('source_url', { length: 1000 }),
+    productText: varchar('product_text', { length: 400 }),
+    silverProductId: uuid('silver_product_id').references(() => silverProducts.id, { onDelete: 'set null' }),
+    goldProductId: uuid('gold_product_id').references(() => goldProducts.id, { onDelete: 'set null' }),
+    // lead, confirmed, rejected, conflict
+    status: varchar('status', { length: 12 }).notNull().default('lead'),
+    confidence: numeric('confidence', { precision: 4, scale: 3 }),
+    note: varchar('note', { length: 400 }),
+    firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    seenAt: timestamp('seen_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('barcode_sightings_key').on(
+      table.gtin14,
+      table.source,
+      sql`coalesce(${table.sourceUrl}, '')`,
+      sql`coalesce(${table.silverProductId}, '00000000-0000-0000-0000-000000000000'::uuid)`,
+    ),
+    index('barcode_sightings_gold_product_id_idx').on(table.goldProductId),
+    index('barcode_sightings_silver_product_id_idx').on(table.silverProductId),
+  ],
+);
+
 // several images per gold product, in display order. gold_products.image_url
 // stays as the primary (position 0) and is kept in sync with this table by
 // the API and services/ingest/gold_images.py. `source`: legacy (before this
