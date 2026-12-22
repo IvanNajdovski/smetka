@@ -207,12 +207,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   A department resets the subcategory; the typed text narrows within
   both. With nothing typed or picked it shows Browse: Promotions
   (`/deals`), Brands, Chains.
-- **Home** (`(tabs)/index`) is kept to about one screen: town, search and
+- **Home** (`(tabs)/index`) is kept short: town, search and
   the way to Shopping (`buttons/shop-button`, the site header's cart with
   its count), the trip under way (`continue-shopping`), four shortcuts
-  (Deals, Map, Favourites, Chains), one row of promotions and the markets
-  nearby. No list card: lists are on List, and departments, collections and
-  price moves on Search. Add something here only by taking something out.
+  (Deals, Map, Favourites, Chains), one row of promotions, the collections
+  in season (nothing out of season) and the markets nearby. No list card:
+  lists are on List, and departments and price moves on Search. Add something here only by taking something out.
   The parts:
   - `carousels/my-deals-carousel`: promotions on followed or bought
     products at chains the latest receipts come from. This is the first 60
@@ -247,7 +247,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   With saved receipts the restock card, the month and inflation come last;
   with receipts on and none saved, the scan invitation. The sums are in
   `utils/helpers/home.helpers.ts` (unit-tested).
-- **Seasonal collections**: Search's `carousels/season-carousel` ("In
+- **Seasonal collections**: Home's and Search's `carousels/season-carousel` ("In
   season", before the promotions) shows every collection the API calls active with
   products, and nothing otherwise; `/collections/[slug]` is its page (a search
   and department chips that stay above the list, the description on two

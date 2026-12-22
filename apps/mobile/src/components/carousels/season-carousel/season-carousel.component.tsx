@@ -4,7 +4,7 @@ import { useTranslations } from 'use-intl';
 import { useCollectionsQuery } from '@/api/queries/landing/landing.queries';
 import { CollectionTileCard } from '@/components/cards/collection-tile-card/collection-tile-card.component';
 
-// Search's "In season": the collections in season today that have products, in
+// Home's and Search's "In season": the collections in season today that have products, in
 // a sideways row (all of them, so there's no "See all"); renders nothing when
 // there are none or they fail to load
 export const SeasonCarousel = () => {

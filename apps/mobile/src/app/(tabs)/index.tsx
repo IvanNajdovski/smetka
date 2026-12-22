@@ -19,15 +19,16 @@ import { MonthCompareCard } from '@/components/cards/month-compare-card/month-co
 import { PersonalInflationCard } from '@/components/cards/personal-inflation-card/personal-inflation-card.component';
 import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
 import { MyDealsCarousel } from '@/components/carousels/my-deals-carousel/my-deals-carousel.component';
+import { SeasonCarousel } from '@/components/carousels/season-carousel/season-carousel.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
 import { compareMonths, INFLATION_MIN_MONTHS, monthsOfReceipts, personalInflation } from '@/utils/helpers/home.helpers';
 
-// About one screen: Shopping in the header (and the trip under way), the
-// shortcuts, one row of promotions, the markets nearby. Lists are on List;
-// departments, collections and the rest are browsed on Search.
+// Kept short: Shopping in the header (and the trip under way), the
+// shortcuts, one row of promotions, what's in season, the markets nearby.
+// Lists are on List; departments and the rest are browsed on Search.
 const HomeScreen = () => {
   const { isAuthenticated } = useAuth();
   const { trip } = useShoppingList();
@@ -81,6 +82,7 @@ const HomeScreen = () => {
         ) : (
           <DealsCarousel />
         )}
+        <SeasonCarousel />
         <ChainRail
           local={local.map((s) => s.chain.id)}
           onSelect={local.length ? (chainId) => setMap({ chainId }) : undefined}
