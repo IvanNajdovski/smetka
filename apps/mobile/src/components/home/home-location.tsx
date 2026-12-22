@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
 import { ShopPlacePicker } from '@/components/lists/shop-place-picker/shop-place-picker.component';
 import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
+import { shopPlacePatch } from '@/utils/helpers/shop-place.helpers';
 import type { Place } from './home-place';
 
 interface Props {
@@ -16,7 +17,9 @@ interface Props {
 }
 export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
   const t = useTranslations();
-  const { update, ready } = useUserSettings();
+  // saved as the one shopping place; not before the settings load, or the
+  // other shopping prefs would be wiped
+  const { update, shop, loaded } = useUserSettings();
   const towns = useShopTownsQuery(true);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<LocationResultEnum>();
@@ -28,7 +31,7 @@ export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
       setError(result.status);
       return;
     }
-    if (ready) update({ town: null });
+    if (loaded) update(shopPlacePatch(shop, { lat: result.lat, lng: result.lng, label: 'gps' }));
     onChoose({ lat: result.lat, lng: result.lng });
   };
   return (
@@ -56,7 +59,7 @@ export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
               locationError={error}
               onUseLocation={locate}
               onPickTown={({ town }) => {
-                if (ready) update({ town });
+                if (loaded) update(shopPlacePatch(shop, { town }));
                 onChoose({ town });
               }}
             />

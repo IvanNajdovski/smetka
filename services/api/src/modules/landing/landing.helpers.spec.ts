@@ -327,8 +327,23 @@ describe('attachBrands', () => {
       { goldProductId: 'a', name: 'a', imageUrls: [], price: 1 },
       { goldProductId: 'b', name: 'b', imageUrls: [], price: 1 },
     ];
-    attachBrands(products, new Map([['a', { id: 'br', name: 'Бимилк', nameEn: 'Bimilk' }]]));
+    attachBrands(products, { own: new Map([['a', { id: 'br', name: 'Бимилк', nameEn: 'Bimilk' }]]) });
     expect(products[0]).toMatchObject({ brand: { nameEn: 'Bimilk' } });
+    expect(products[1]).not.toHaveProperty('brand');
+  });
+
+  it('names the subcategory only where there is no brand', () => {
+    const products: ILandingProduct[] = [
+      { goldProductId: 'a', name: 'a', imageUrls: [], price: 1 },
+      { goldProductId: 'b', name: 'Ананас Свеж', imageUrls: [], price: 1 },
+    ];
+    const category = { id: 'c', name: 'Свежо овошје', department: { id: 'd', name: 'Овошје и зеленчук' } };
+    attachBrands(products, {
+      own: new Map([['a', { id: 'br', name: 'Бимилк' }]]),
+      categories: new Map([['a', category], ['b', category]]),
+    });
+    expect(products[0]).not.toHaveProperty('category');
+    expect(products[1].category).toEqual(category);
     expect(products[1]).not.toHaveProperty('brand');
   });
 });

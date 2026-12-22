@@ -64,7 +64,7 @@ export const BrandDirectoryCard = ({ brand }: IBrandDirectoryCardProps) => {
       </div>
 
       {products.length ? (
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-2 gap-y-6 pt-2 sm:grid-cols-4">
           {products.map((p) => {
             const productName = localName({ mk: p.name, en: p.nameEn });
             return (

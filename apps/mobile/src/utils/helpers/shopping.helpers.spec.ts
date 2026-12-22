@@ -1,6 +1,8 @@
 import type { IReceiptLineWithProduct } from '@smetka/shared-types';
 import { test, expect } from 'vitest';
-import { listEstimate, receiptAdditions, restockInterval, unitCost } from './shopping.helpers';
+import { receiptAdditions } from '@smetka/api-client';
+
+import { listEstimate, restockInterval, unitCost } from './shopping.helpers';
 
 const line = (goldProductId: string, qty: number) =>
   ({ goldProductId, qty, rawString: goldProductId }) as IReceiptLineWithProduct;

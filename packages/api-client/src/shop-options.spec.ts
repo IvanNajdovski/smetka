@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { ShopPlanAreaEnum, ShopPreferenceEnum, type IShopPlan } from '@smetka/shared-types';
 
-import { bestSplit, chainPlans, compareTrips, extraTravel, sharedBasketStore, shareOut, shopOptions } from './shop-options';
+import { bestSplit, chainPlans, compareTrips, extraTravel, sharedBasketStore, shareOut, shopOptions, shopReason } from './shop-options';
 
 const plan = (ids: string[], total: number, missing: string[] = []): IShopPlan => ({
   maxStores: ids.length,
@@ -192,4 +192,45 @@ test('Cheapest basket keeps the 2 km limit, and Closest market without distances
   );
   assert.equal(flat.primary?.storeId, 'Cheap');
   assert.equal(flat.distanceUnknown, true);
+});
+
+test('the suggestion says why it is the one', () => {
+  const kam = store('KAM', { milk: 850, bread: 1000 }, road(0.5));
+  const vero = store('Vero', { milk: 650, bread: 1100 });
+  const one = { maxStores: 1, ...shareOut([kam], basket), trip: road(0.5) };
+  const two = { maxStores: 2, ...shareOut([kam, vero], basket), trip: road(8) };
+  const far = { area: ShopPlanAreaEnum.Nearby, products: basket, plans: [one, two], others: [vero] };
+  // the split is too far: one store with everything
+  assert.deepEqual(shopReason(far), { kind: 'complete' });
+  // within 2 km the split is the answer: what it saves, for how far
+  const near = { ...far, plans: [one, { ...two, trip: road(1.5) }] };
+  assert.deepEqual(shopReason(near), { kind: 'split', saved: 200, extraKm: 1 });
+  // a preferred chain wins, whatever the rule
+  assert.deepEqual(shopReason(near, ShopPreferenceEnum.Balanced, ['Vero']), { kind: 'preferred' });
+  assert.deepEqual(shopReason(far, ShopPreferenceEnum.Closest), { kind: 'closest' });
+  assert.equal(shopReason(undefined), undefined);
+});
+
+test('a split that finds more says how many, and a short store says fullest', () => {
+  const kam = store('KAM', { milk: 850, bread: 1000 }, road(0.5));
+  const vero = store('Vero', { formula: 900 });
+  const products = [...basket, { goldProductId: 'formula', name: 'formula' }];
+  const one = { maxStores: 1, ...shareOut([kam], products), trip: road(0.5) };
+  const two = { maxStores: 2, ...shareOut([kam, vero], products), trip: road(1.5) };
+  const near = { area: ShopPlanAreaEnum.Nearby, products, plans: [one, two], others: [vero] };
+  assert.deepEqual(shopReason(near), { kind: 'split', adds: 1, extraKm: 1 });
+  assert.deepEqual(shopReason({ ...near, plans: [one, { ...two, trip: road(8) }] }), { kind: 'fullest' });
+});
+
+test('a shorter split says shorter, and Closest market without distances never claims closest', () => {
+  const kam = store('KAM', { milk: 850, bread: 1000 }, road(3));
+  const vero = store('Vero', { milk: 650, bread: 1100 });
+  const one = { maxStores: 1, ...shareOut([kam], basket), trip: road(3) };
+  const two = { maxStores: 2, ...shareOut([kam, vero], basket), trip: road(2.5) };
+  const result = { area: ShopPlanAreaEnum.Nearby, products: basket, plans: [one, two], others: [vero] };
+  assert.deepEqual(shopReason(result), { kind: 'split', saved: 200, extraKm: -0.5 });
+  const town = store('Town', { milk: 520, bread: 520 });
+  const unpinned = store('Cheap', { milk: 490, bread: 490 });
+  const flat = { area: ShopPlanAreaEnum.Town, products: basket, plans: [{ maxStores: 1, ...shareOut([unpinned], basket) }], others: [town] };
+  assert.deepEqual(shopReason(flat, ShopPreferenceEnum.Closest), { kind: 'complete' });
 });

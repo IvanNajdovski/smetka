@@ -9,6 +9,7 @@ import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { HighlightProductList } from '@/components/lists/highlight-product-list/highlight-product-list.component';
 import { ProductListSkeleton } from '@/components/indicators/product-list-skeleton/product-list-skeleton.component';
 import { ProductListSkeletonVariantEnum } from '@/components/indicators/product-list-skeleton/product-list-skeleton.constants';
+import { ProductsLoadFailed } from '@/components/indicators/products-load-failed/products-load-failed.component';
 import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
 
 import type { IProductCategoryRowProps } from './product-category-row.types';
@@ -65,8 +66,10 @@ export const ProductCategoryRow = ({ row, hrefOf, onViewAll, subcategoryId, onSu
       ) : null}
       {picked && (sub.isLoading || sub.isPlaceholderData) ? (
         <ProductListSkeleton variant={ProductListSkeletonVariantEnum.Row} />
+      ) : picked && sub.isError && !items.length ? (
+        <ProductsLoadFailed onRetry={() => void sub.refetch()} />
       ) : (
-        <HighlightProductList products={items} showOffers />
+        <HighlightProductList products={items} showOffers currentCategoryId={picked?.category.id ?? row.category.id} />
       )}
     </section>
   );

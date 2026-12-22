@@ -1,10 +1,11 @@
+import { ReceiptTotalKindEnum, receiptTotalKind } from '@smetka/api-client';
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ParseStatusBadge } from '@/components/indicators/parse-status-badge/parse-status-badge.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
-import { formatDate, formatDenars } from '@/utils/helpers/format.helpers';
+import { formatDate, formatDenars, receiptPlace, TOTAL_LABEL_KEYS } from '@/utils/helpers/format.helpers';
 
 import type { IReceiptCardProps } from './receipt-card.types';
 
@@ -12,9 +13,9 @@ export const ReceiptCard = ({ receipt, onPress }: IReceiptCardProps) => {
   const { locale } = useLocale();
   const t = useTranslations('Receipts');
 
-  const storeLabel = receipt.storeName
-    ? [receipt.chainName, receipt.storeName].filter(Boolean).join(' · ')
-    : t('unknownStore');
+  const storeLabel = receiptPlace(receipt) ?? t('unknownStore');
+  const totalKind = receiptTotalKind(receipt);
+  const isTotalUnread = totalKind === ReceiptTotalKindEnum.Estimated || totalKind === ReceiptTotalKindEnum.Unknown;
   const isOk = receipt.parseStatus === ReceiptParseStatusEnum.Ok;
 
   return (
@@ -33,9 +34,14 @@ export const ReceiptCard = ({ receipt, onPress }: IReceiptCardProps) => {
           </Text>
         </View>
         {/* a non-ok total is what the receipt printed, not checked spending — show it muted */}
-        <Text className={`text-base font-semibold ${isOk ? 'text-foreground' : 'text-slate'}`}>
-          {formatDenars(receipt.total, locale)}
-        </Text>
+        <View className="items-end">
+          {totalKind === ReceiptTotalKindEnum.Unknown ? null : (
+            <Text className={`text-base font-semibold ${isOk ? 'text-foreground' : 'text-slate'}`}>
+              {formatDenars(receipt.total, locale)}
+            </Text>
+          )}
+          {isTotalUnread ? <Text className="text-xs text-slate">{t(TOTAL_LABEL_KEYS[totalKind])}</Text> : null}
+        </View>
       </View>
       <ParseStatusBadge status={receipt.parseStatus} />
     </Pressable>

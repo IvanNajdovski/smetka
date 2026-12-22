@@ -8,20 +8,19 @@ import { ListLineCard } from '@/components/cards/list-line-card/list-line-card.c
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
-import { groupByStop } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
+import { basketSpent, groupByStop } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 
 import type { IShopTripStepProps } from './shop-trip-step.types';
 
 // Shopping's third step, in the store (apps/web's shop-trip-step): the
 // products by stop (one section per store of the trip, with its subtotal;
-// what no stop has last), ticked off as they go in the basket. Finish:
-// signed in, what was bought is ticked on the lists it came from.
-export const ShopTripStep = ({ session, trip, priceOf, isPriced, onFinished, onSaveAsList }: IShopTripStepProps) => {
+// what no stop has last), ticked off as they go in the basket. Finish is
+// the screen's action bar; a refused one shows here with "End the trip anyway".
+export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed, onFinished, onSaveAsList }: IShopTripStepProps) => {
   const t = useTranslations('Shop');
   const today = useTranslations('Today');
   const { locale } = useLocale();
-  const [failed, setFailed] = useState(false);
   const [closed, setClosed] = useState<string[]>([]);
 
   const groups = useMemo(() => groupByStop(session.items, trip), [session.items, trip]);
@@ -29,16 +28,10 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, onFinished, onS
     () => new Map(trip?.stores.flatMap((s) => s.items.map((i) => [i.goldProductId, i.price] as const)) ?? []),
     [trip],
   );
-  const done = session.items.filter((i) => i.checked).length;
   const priceFor = (id: string) => storePrice.get(id) ?? priceOf(id);
-  const spent = session.items.filter((i) => i.checked).reduce((sum, i) => sum + (priceFor(i.id) ?? 0) * i.qty, 0);
+  const done = session.items.filter((i) => i.checked).length;
+  const spent = basketSpent(session.items, trip, priceOf);
   const actions = { setQty: session.setQty, toggleChecked: session.toggleChecked, remove: session.remove };
-
-  const finish = async () => {
-    setFailed(false);
-    if (await session.finish()) onFinished();
-    else setFailed(true);
-  };
 
   if (session.items.length === 0)
     return (
@@ -114,7 +107,7 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, onFinished, onS
         );
       })}
 
-      {failed ? (
+      {isFinishFailed ? (
         <View className="gap-2 rounded-control bg-danger-soft p-3">
           <Text accessibilityRole="alert" className="text-sm text-foreground">
             {t(session.mode === 'trip' ? 'finishFailedTrip' : 'finishFailed')}
@@ -129,15 +122,6 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, onFinished, onS
         </View>
       ) : null}
       {onSaveAsList ? <ActionButton label={t('saveAsList')} variant="secondary" onPress={onSaveAsList} /> : null}
-      <ActionButton
-        label={t('finish')}
-        disabled={session.isBusy || done === 0}
-        loading={session.isBusy}
-        onPress={() => void finish()}
-      />
-      <Text className="text-center text-xs text-slate">
-        {t(session.mode === 'trip' ? 'finishHintTrip' : 'finishHint')}
-      </Text>
     </View>
   );
 };

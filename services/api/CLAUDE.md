@@ -390,10 +390,18 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   writes the receipt's code onto the listing when it has none, and counts an
   `ok` receipt's line in `userProductStats` if it was unmatched. Same-price
   flavours (Stobi Antigona, Nimm2) can only be told apart this way.
-- `DELETE /receipts/:id` removes the receipt and its lines, then rebuilds
-  `userProductStats` for the products it had by replaying the user's other
-  `ok` receipts (muted rows stay muted). A product followed by hand that was
-  also on the deleted receipt loses its row (it's rebuilt from receipts only).
+- `DELETE /receipts/:id` removes the receipt and its lines. If it counted
+  (saved and `ok`), `rebuildStats()` starts its products' `userProductStats`
+  over and replays the user's other `ok` receipts, in the same transaction.
+  Rows keep their mute and alerts. A product no receipt holds any more loses
+  its row only if that row is newer than the receipt and has no alert or
+  mute: an older one was followed by hand (nothing records a follow as
+  such, so one made between the scan and a later match still goes). A draft
+  never touches the stats.
+- `POST .../match` on an already matched line changes its product ("Change
+  product") and moves the purchase with the same `rebuildStats()`, both or
+  neither. It doesn't unlearn a code the old listing already has.
+  `receipts-stats.spec.ts` runs both against Postgres (`SAVINGS_TEST_SOCKET`).
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,
   ISO timestamps). `spending` is declared before `:id`.
 - `receipt_lines` has no position column, so `GET /receipts/:id` doesn't
@@ -437,7 +445,10 @@ priced weekly at the median of that chain's `price_stores` spans
 at all at either end are dropped).
 A listed or single receipt also gets `chains`: the receipt at every other
 chain today (lines it lacks at what was paid), only chains carrying at
-least half the matched lines, cheapest first. `GET /receipts/:id` carries
+least half the matched products, cheapest first (all these counts are of
+different products, one printed twice counts once); `saving`/`compared` cover only
+the products both that chain and the receipt's own price today (today against
+today, what the apps show). `GET /receipts/:id` carries
 `worthToday` too, and the ok-status filter applies only to the all-receipts
 figure (one receipt shows even when total_mismatch).
 `usuallyCheaperCount` (list and one receipt) and each line's `cheaperAt`
@@ -1063,7 +1074,8 @@ and the chain's own price (unless it's all the chain has).
 
 Every landing product carries `imageUrls` (`gold_product_images` by
 position, `attachImages()`) and its `brand` (name, English name, logo;
-`attachBrands()`). `GET /landing/products?departmentId=&chain=&q=&page=&pageSize=`
+`attachBrands()`), or, only without a brand, its subcategory with its
+department (`category`: a display fallback, never store it as a brand). `GET /landing/products?departmentId=&chain=&q=&page=&pageSize=`
 is the compare list (`ids=a,b,…`, up to 300: only those, uncached, each with its `department`: the shopping list's lines and groups): every comparable product that day (priced like the
 deals, any department) with every chain's price, paged (24 by default, 60
 max). The query reads every current store price (seconds), so
@@ -1148,8 +1160,10 @@ stores (not `excluded_from_comparison`) with coordinates from
 
 `GET /landing/companies` is the companies directory: every company with a
 page (the same rule as below), most products first, with brand and product
-counts and its top 4 brands, `q` searched in its names and translations,
-paged in SQL, not cached (declared before `companies/:id`).
+counts and its top 6 brands, `q` searched in its names and translations,
+paged in SQL, not cached (declared before `companies/:id`). Its `departments` and
+`countries` chips each count under the search and the other's pick (0 included, the
+web hides those); only the unfiltered counts are cached.
 `GET /landing/companies/:id` is the company page's header: the company
 (name, `nameSq` from `manufacturer_translations`, kind, country, website,
 logo, description), `madeBrands` (`brands.manufacturer_id`) and

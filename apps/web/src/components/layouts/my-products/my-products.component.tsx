@@ -138,7 +138,9 @@ export const MyProducts = () => {
         rowsView={
           <ProductCategoryRows
             rows={departmentId ? subcategoryRows : (departments.data?.rows ?? [])}
-            isLoading={rowsQuery.isLoading}
+            // another department's old rows aren't shown, so its wait is a load, not an empty list
+            isLoading={rowsQuery.isLoading || (Boolean(departmentId) && rowsQuery.isPlaceholderData)}
+            isError={rowsQuery.isError}
             withChips={!departmentId}
             isStale={rowsQuery.isPlaceholderData}
             emptyText={t('myProductsEmpty')}

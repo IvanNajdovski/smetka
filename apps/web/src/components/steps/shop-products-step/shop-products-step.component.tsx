@@ -1,17 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
-import { ArrowUturnLeftIcon, BookmarkIcon, CheckIcon, ChevronDownIcon, HeartIcon, PlusIcon } from '@heroicons/react/20/solid';
+import { ArrowRightIcon, ArrowUturnLeftIcon, BookmarkIcon, CheckIcon, ChevronDownIcon, HeartIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { ShoppingCartIcon } from '@heroicons/react/24/outline';
 
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
+import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
 import { ShopRecommendationCard } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.component';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
+import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
 import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { Link } from '@/i18n/navigation';
+import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import type { IShopProductsStepProps } from './shop-products-step.types';
 
@@ -36,6 +39,7 @@ export const ShopProductsStep = ({
   onSaveAsList,
 }: IShopProductsStepProps) => {
   const t = useTranslations('Shop');
+  const locale = useLocale();
   const localName = useLocalName();
   const [isAdding, setIsAdding] = useState(false);
 
@@ -43,6 +47,7 @@ export const ShopProductsStep = ({
   const newFavourites = favourites.filter((f) => !session.has(f.id));
   const actions = { setQty: session.setQty, toggleChecked: session.toggleChecked, remove: session.remove };
 
+  const total = shop.tripSummary?.total;
   return (
     <div className="flex flex-col gap-4">
       {session.mode !== 'guest' ? (
@@ -191,14 +196,21 @@ export const ShopProductsStep = ({
       ) : null}
 
       {session.items.length > 0 ? (
-        <ShopRecommendationCard
-          shop={shop}
-          budget={session.budget}
-          onStart={onStart}
-          onOptions={onOptions}
-          isStartDisabled={isStartDisabled}
-          startLabel={startLabel}
-        />
+        <>
+          <ShopRecommendationCard shop={shop} budget={session.budget} onOptions={onOptions} />
+          <ShopActionBar
+            summary={
+              total !== undefined
+                ? `${t('itemsTitle', { count: session.items.length })} · ${formatDenars(total, locale)}`
+                : t('itemsTitle', { count: session.items.length })
+            }
+            detail={total !== undefined && session.budget ? <BudgetNote total={total} budget={session.budget} /> : undefined}
+            actionLabel={startLabel}
+            onAction={onStart}
+            isDisabled={isStartDisabled}
+            icon={<ArrowRightIcon aria-hidden className="size-4" />}
+          />
+        </>
       ) : null}
     </div>
   );

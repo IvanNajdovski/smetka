@@ -8,6 +8,7 @@ import { ProductList } from '@/components/lists/product-list/product-list.compon
 // My products: the followed products at today's prices, with the same actions as search
 const FollowedScreen = () => {
   const t = useTranslations('Followed');
+  const ts = useTranslations('Search');
   const productsQuery = useWatchlistProductsInfiniteQuery();
 
   const products = useMemo(() => productsQuery.data?.pages.flatMap((page) => page.items) ?? [], [productsQuery.data]);
@@ -19,6 +20,8 @@ const FollowedScreen = () => {
         isLoading={productsQuery.isLoading}
         isError={productsQuery.isError}
         errorText={t('loadError')}
+        retry={{ label: ts('retry'), onPress: () => void productsQuery.refetch() }}
+        isNextPageError={productsQuery.isFetchNextPageError}
         emptyText={t('empty')}
         hasNextPage={productsQuery.hasNextPage}
         isFetchingNextPage={productsQuery.isFetchingNextPage}

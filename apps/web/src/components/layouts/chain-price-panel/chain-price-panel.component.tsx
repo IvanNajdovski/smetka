@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, ChevronDownIcon, InformationCircleIcon, NewspaperIcon } from '@heroicons/react/20/solid';
+import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, ChevronDownIcon, ChevronRightIcon, InformationCircleIcon, NewspaperIcon } from '@heroicons/react/20/solid';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
@@ -17,7 +17,8 @@ const pctOff = (index: number) => Math.round((index - 1) * 100);
 
 // The hero slide's right-hand panel: how the chain's prices sit against the
 // other chains' (the overall index, then its biggest departments as bars
-// growing left for cheaper, right for dearer), its shelf prices that moved
+// growing left for cheaper, right for dearer, each opening what the chain
+// sells there), its shelf prices that moved
 // this week, and a small link to its flyers. On phones each department's
 // bar goes under its name and percentage, full width. Numbers only, so it doesn't
 // repeat the product cards under the slide.
@@ -50,23 +51,28 @@ export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: I
               const pct = pctOff(d.index);
               const width = `${Math.min(Math.abs(pct) / PRICE_BAR_FULL_PCT, 1) * 50}%`;
               return (
-                <li
-                  key={d.id}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sm sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_3rem]"
-                >
-                  <span className="truncate text-ink-2">{localName({ mk: d.name, en: d.nameEn, sq: d.nameSq })}</span>
-                  <span aria-hidden className="relative col-span-2 row-start-2 h-2 bg-line sm:col-span-1 sm:row-start-auto">
-                    <span className="absolute inset-y-[-3px] left-1/2 w-px bg-ink-2/40" />
-                    {pct !== 0 ? (
-                      <span
-                        className={`absolute inset-y-0 ${pct < 0 ? 'right-1/2 bg-teal' : 'left-1/2 bg-amber'}`}
-                        style={{ width }}
-                      />
-                    ) : null}
-                  </span>
-                  <span className={`text-right font-medium tabular-nums ${pct < 0 ? 'text-teal' : pct > 0 ? 'text-amber' : 'text-slate'}`}>
-                    {pct === 0 ? '0%' : `${pct > 0 ? '+' : '−'}${Math.abs(pct)}%`}
-                  </span>
+                <li key={d.id}>
+                  <Link
+                    href={`/chains/${chainSlug}/${d.id}`}
+                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_3rem]"
+                  >
+                    <span className="flex min-w-0 items-center gap-0.5 text-ink-2 group-hover:text-foreground">
+                      <span className="truncate group-hover:underline">{localName({ mk: d.name, en: d.nameEn, sq: d.nameSq })}</span>
+                      <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-slate" />
+                    </span>
+                    <span aria-hidden className="relative col-span-2 row-start-2 h-2 bg-line sm:col-span-1 sm:row-start-auto">
+                      <span className="absolute inset-y-[-3px] left-1/2 w-px bg-ink-2/40" />
+                      {pct !== 0 ? (
+                        <span
+                          className={`absolute inset-y-0 ${pct < 0 ? 'right-1/2 bg-teal' : 'left-1/2 bg-amber'}`}
+                          style={{ width }}
+                        />
+                      ) : null}
+                    </span>
+                    <span className={`text-right font-medium tabular-nums ${pct < 0 ? 'text-teal' : pct > 0 ? 'text-amber' : 'text-slate'}`}>
+                      {pct === 0 ? '0%' : `${pct > 0 ? '+' : '−'}${Math.abs(pct)}%`}
+                    </span>
+                  </Link>
                 </li>
               );
             })}

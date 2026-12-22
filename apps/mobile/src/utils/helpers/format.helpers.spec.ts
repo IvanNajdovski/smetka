@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatDenars, formatMonth, formatQty, formatSize } from './format.helpers';
+import { formatDate, formatDenars, formatLongDay, formatMonth, formatQty, formatSize, monthOf, receiptPlace } from './format.helpers';
 
 describe('formatDenars', () => {
   it('matches apps/web: whole denars without decimals, mk/sq decimal comma, en decimal point', () => {
@@ -13,9 +13,32 @@ describe('formatDenars', () => {
   });
 });
 
+describe('receiptPlace', () => {
+  it('keeps the chain when only the branch is unknown', () => {
+    expect(receiptPlace({ chainName: 'КАМ', storeName: 'Аеродром' })).toBe('КАМ · Аеродром');
+    expect(receiptPlace({ chainName: 'КАМ' })).toBe('КАМ');
+    expect(receiptPlace({})).toBeUndefined();
+  });
+});
+
+describe('monthOf', () => {
+  it('gives the month formatMonth reads', () => {
+    expect(monthOf(new Date(2026, 0, 31, 23, 30).toISOString())).toBe('2026-01');
+  });
+});
+
 describe('formatDate', () => {
   it('formats as dd.mm.yyyy', () => {
     expect(formatDate(new Date(2026, 7, 28, 14, 35).toISOString())).toBe('28.08.2026');
+  });
+});
+
+describe('formatLongDay', () => {
+  it('prints a calendar day without its year, months lowercase except in English', () => {
+    expect(formatLongDay('2027-01-06')).toBe('6 јануари');
+    expect(formatLongDay('2027-01-06', 'en')).toBe('6 January');
+    expect(formatLongDay('2027-01-06', 'sq')).toBe('6 janar');
+    expect(formatLongDay('garbage')).toBe('garbage');
   });
 });
 

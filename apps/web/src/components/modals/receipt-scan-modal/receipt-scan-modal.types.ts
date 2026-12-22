@@ -27,7 +27,8 @@ export type TReceiptScanState =
   | { step: ReceiptScanStepEnum.CloseUp; receiptPhoto: File; error?: string }
   | { step: ReceiptScanStepEnum.Uploading; viaPhoto?: boolean }
   | { step: ReceiptScanStepEnum.Matching; receipt: IReceipt; done: number; total: number; current?: string }
-  | { step: ReceiptScanStepEnum.Result; receipt: IReceipt };
+  // isLoadFailed: the draft is stored but its lines didn't load (Try again)
+  | { step: ReceiptScanStepEnum.Result; receipt: IReceipt; isLoadFailed?: boolean };
 
 export type TReceiptScanAction =
   | { type: 'start' }
@@ -36,5 +37,6 @@ export type TReceiptScanAction =
   | { type: 'read'; viaPhoto?: boolean }
   | { type: 'matching'; receipt: IReceipt; done: number; total: number; current?: string }
   | { type: 'uploaded'; receipt: IReceipt }
+  | { type: 'loadFailed'; receipt: IReceipt }
   | { type: 'failed'; error: string }
   | { type: 'reset' };

@@ -52,6 +52,8 @@ kind-by-kind to what each app actually ends up needing):
   accordions (one line is `cards/shopping-list-line`) with "Shop now";
   `shop-page`: `/shop`, one trip in three steps (`navigation/stepper`,
   `steps/shop-*-step`, fed by `hooks/use-shop-session` and `hooks/use-shop-plan`);
+  `shop-action-bar`: `/shop`'s one action per step (Start shopping,
+  Finish) with a one-line summary, stuck to the screen's bottom;
   `shop-location-bar`: where and how we shop in one line, beside `/shop`'s title (and on the shared
   list), opening `modals/shop-prefs-sheet`; `shop-plan-header`: the "Where to shop" step's
   one answer, its alternative and the other stores; `shop-plan-panel`: the picked tab's trip;
@@ -76,7 +78,7 @@ kind-by-kind to what each app actually ends up needing):
 - `components/indicators/` — loaders, skeletons, and other status/progress
   indicators (web `save-status-icon`: whether the account's lists are
   saved, one icon (tick, turning arrows, a warning that retries), beside
-  `/shop`'s location line; `diet-badges`: the product page's known diet facts as
+  `/shop`'s location line and `/lists`' search; `diet-badges`: the product page's known diet facts as
   token-colored badges; admin `ingest-status-legend`: what every ingest
   status means, on the Runs board and the Chains page, from the same `hint`s
   the badges show as tooltips)
@@ -327,7 +329,8 @@ owns the step and the hooks, `steps/shop-products-step`,
 `navigation/stepper` (a new kind here: the step row) switches them,
 `layouts/shop-location-bar` is the one-line summary opening
 `lists/shop-prefs-sheet`, `cards/shop-recommendation-card` closes step 1,
-`lists/shop-product-search` adds products, `inputs/multi-select` picks the
+`layouts/shop-action-bar` (under the ScrollView) holds each step's one
+action, `lists/shop-product-search` adds products, `inputs/multi-select` picks the
 markets and `modals/save-list-modal` names "Save as list".
 
 `components/layouts/` also holds the navigation pieces: `root-navigator`
@@ -351,6 +354,8 @@ narrower row (Search's subcategories); `buttons/browse-link-button` a
 row that opens a browse screen; `indicators/brand-logo` the square brand
 logo on its plate.
 `indicators/chain-logo` puts a chain's logo on its `logo-plate`.
+`carousels/season-carousel` is Home's "In season" row of
+`cards/collection-tile-card`s, hidden when nothing is in season.
 Home's personal pieces: `carousels/my-deals-carousel`,
 `cards/month-compare-card`, `cards/home-list-card`,
 `cards/personal-inflation-card`; `indicators/matching-progress` is a

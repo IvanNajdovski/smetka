@@ -1,9 +1,12 @@
+import { shopReason } from '@smetka/api-client';
 import { ShopPreferenceEnum, type IShopPrefs, type TShopPlace } from '@smetka/shared-types';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useShopPlanQuery } from '@/api/queries/shop/shop.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
+import { savedShopPlace, withoutQuietPlace } from '@/utils/helpers/shop-place.helpers';
+import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
 
 import { recommendedPlan } from './use-shop-plan.helpers';
 
@@ -22,10 +25,23 @@ export const useShopPlan = (
   const current = override ?? settings.shop;
   // the town saved before prefs existed counts as the place
   const savedPlace = current.place;
-  const place: TShopPlace | undefined = useMemo(
-    () => savedPlace ?? (settings.town ? { town: settings.town } : undefined),
-    [savedPlace, settings.town],
-  );
+  const saved = useMemo(() => savedShopPlace({ place: savedPlace }, settings.town), [savedPlace, settings.town]);
+  // none saved: the phone's position if location was allowed before (never
+  // asks), as Home plans; used for this visit and never saved by itself
+  const [quiet, setQuiet] = useState<{ place?: TShopPlace }>();
+  const isSettled = settings.loaded || settings.error;
+  const needsQuiet = isSettled && !saved && !quiet;
+  useEffect(() => {
+    if (!needsQuiet) return;
+    let active = true;
+    void LocationServices.getPositionIfAllowed().then((pos) => {
+      if (active) setQuiet(pos.status === LocationResultEnum.Ok ? { place: { lat: pos.lat, lng: pos.lng } } : {});
+    });
+    return () => {
+      active = false;
+    };
+  }, [needsQuiet]);
+  const place = saved ?? quiet?.place;
   const prefs: IShopPrefs = { ...current, place };
   // a string settles (a new array every render would never stop debouncing)
   const linesKey = useDebounce(items.map((i) => `${i.id}:${i.qty}`).join(','), 600);
@@ -50,24 +66,31 @@ export const useShopPlan = (
     () => (query.data ? recommendedPlan(query.data, preference, preferredChainIds) : undefined),
     [query.data, preference, preferredChainIds],
   );
+  // why the suggested trip is the one (one line on the suggestion card)
+  const reason = useMemo(
+    () => (query.data ? shopReason(query.data, preference, preferredChainIds) : undefined),
+    [query.data, preference, preferredChainIds],
+  );
 
   // every change is saved at once (the sheet has no Apply)
   const savePrefs = (next: IShopPrefs) => {
-    setOverride(next);
-    if (settings.ready) settings.update({ shop: next });
+    const toSave = withoutQuietPlace(next, quiet?.place);
+    setOverride(toSave);
+    if (settings.ready) settings.update({ shop: toSave });
   };
 
   return {
     prefs,
     place,
     preference,
-    isLoaded: settings.loaded || settings.error,
+    isLoaded: isSettled && !needsQuiet,
     savePrefs,
     result: query.data,
     isLoading: query.isFetching && !query.data,
     isError: query.isError,
     retry: () => void query.refetch(),
     recommended,
+    reason,
     /** an empty answer's fixes, offered in place */
     fixes: {
       widen:

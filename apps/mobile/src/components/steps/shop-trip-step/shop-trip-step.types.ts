@@ -7,6 +7,9 @@ export interface IShopTripStepProps {
   trip?: TShopTrip;
   priceOf: (id: string) => number | undefined;
   isPriced: boolean;
+  /** Finish was refused: offer "End the trip anyway" */
+  isFinishFailed: boolean;
+  /** the trip is over (finished or ended) */
   onFinished: () => void;
   onSaveAsList?: () => void;
 }

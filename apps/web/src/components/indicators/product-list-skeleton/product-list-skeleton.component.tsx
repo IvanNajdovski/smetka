@@ -6,7 +6,7 @@ import type { IProductListSkeletonProps } from './product-list-skeleton.types';
 // placeholder cards while a product list loads or its view switches (By
 // category | All), shaped like what's coming so the page doesn't jump
 const RowCards = () => (
-  <div className="flex gap-3 overflow-hidden sm:gap-5">
+  <div className="flex gap-3 overflow-hidden pt-2 sm:gap-5">
     {Array.from({ length: 4 }, (_, i) => (
       <Skeleton key={i} className="h-[30rem] w-60 shrink-0 rounded-card sm:w-auto sm:flex-1" />
     ))}
@@ -46,7 +46,7 @@ export const ProductListSkeleton = ({ variant, withChips = true }: IProductListS
     );
   }
   return (
-    <div aria-busy="true" className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+    <div aria-busy="true" className="grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
       {Array.from({ length: 8 }, (_, i) => (
         <Skeleton key={i} className="h-44 rounded-card sm:h-96" />
       ))}

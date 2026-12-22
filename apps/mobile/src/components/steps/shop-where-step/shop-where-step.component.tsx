@@ -17,10 +17,6 @@ export const ShopWhereStep = ({
   preferredChainIds,
   picked,
   onPick,
-  onBack,
-  onStart,
-  startLabel,
-  isStartDisabled,
 }: IShopWhereStepProps) => {
   const t = useTranslations('Shop');
   const plan = useTranslations('Plan');
@@ -53,14 +49,6 @@ export const ShopWhereStep = ({
           onPick={onPick}
         />
       ) : null}
-      <View className="flex-row gap-3">
-        <View className="flex-1">
-          <ActionButton label={t('backToProducts')} variant="secondary" onPress={onBack} />
-        </View>
-        <View className="flex-1">
-          <ActionButton label={startLabel} disabled={isStartDisabled} onPress={onStart} />
-        </View>
-      </View>
     </View>
   );
 };

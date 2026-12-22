@@ -20,7 +20,7 @@ import type { ISimilarProductRowProps } from './similar-product-row.types';
 // processed and less sugar while the label data is on) that show only when
 // they find something; the next page loads at the end of the row, and
 // nothing shows when the product is alone in its subcategory
-export const SimilarProductRow = ({ goldProductId, categoryName }: ISimilarProductRowProps) => {
+export const SimilarProductRow = ({ goldProductId, categoryId, categoryName }: ISimilarProductRowProps) => {
   const t = useTranslations('ProductPage');
   const [by, setBy] = useState<TSimilarBy>('all');
   const options = useSimilarOptionsQuery(goldProductId);
@@ -61,7 +61,7 @@ export const SimilarProductRow = ({ goldProductId, categoryName }: ISimilarProdu
         </div>
       ) : (
         <div aria-busy={isPlaceholderData} className={`transition-opacity ${isPlaceholderData ? 'opacity-60' : ''}`}>
-          <HighlightProductList products={products} showOffers onEndReached={loadMore} />
+          <HighlightProductList products={products} showOffers currentCategoryId={categoryId} onEndReached={loadMore} />
         </div>
       )}
     </section>

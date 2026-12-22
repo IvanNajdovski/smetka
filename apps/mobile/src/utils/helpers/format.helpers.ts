@@ -1,3 +1,5 @@
+import { ReceiptTotalKindEnum } from '@smetka/api-client';
+
 // By hand, not Intl: Hermes' Intl data is thin, and the app must print
 // prices exactly as apps/web does (its price.helpers.ts / date.helpers.ts).
 // Macedonian and Albanian group with a dot and use a decimal comma
@@ -33,11 +35,37 @@ export const formatDate = (iso: string): string => {
   return `${dd}.${mm}.${date.getFullYear()}`;
 };
 
+/** message keys (the Receipts namespace) for what a receipt's total is */
+export const TOTAL_LABEL_KEYS = {
+  [ReceiptTotalKindEnum.Paid]: 'total',
+  [ReceiptTotalKindEnum.Printed]: 'printedTotal',
+  [ReceiptTotalKindEnum.Estimated]: 'estimatedTotal',
+  [ReceiptTotalKindEnum.Unknown]: 'unknownTotal',
+} as const satisfies Record<ReceiptTotalKindEnum, string>;
+
+/** "КАМ · Аеродром"; the chain alone when its branch isn't known, undefined when neither is. */
+export const receiptPlace = (receipt: { chainName?: string; storeName?: string }): string | undefined =>
+  [receipt.chainName, receipt.storeName].filter(Boolean).join(' · ') || undefined;
+
+/** the calendar month of a timestamp, "2026-12", in the device's time zone like formatDate */
+export const monthOf = (iso: string): string => {
+  const date = new Date(iso);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+};
+
 /** "2026-09" -> "Септември 2026" / "September 2026" / "Shtator 2026". */
 export const formatMonth = (month: string, locale = 'mk'): string => {
   const [year, monthNumber] = month.split('-');
   const name = (MONTH_NAMES[locale] ?? MONTH_NAMES.mk)[Number(monthNumber) - 1];
   return name ? `${name} ${year}` : month;
+};
+
+/** "2026-12-02" -> "2 декември" / "2 December" / "2 dhjetor" (no year): a
+ *  calendar day, so no time zone. Only English capitalises months mid-sentence. */
+export const formatLongDay = (iso: string, locale = 'mk'): string => {
+  const [, month, day] = iso.slice(0, 10).split('-').map(Number);
+  const name = (MONTH_NAMES[locale] ?? MONTH_NAMES.mk)[month - 1];
+  return name ? `${day} ${locale === 'en' ? name : name.toLowerCase()}` : iso;
 };
 
 /** 1 -> "1", 0.75 -> "0,75" (weighed items, mk/sq), "0.75" (en). */

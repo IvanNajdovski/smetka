@@ -75,13 +75,13 @@ export interface IReceiptWorthToday {
   paid: number;
   /** at the same chain today */
   atChain: number;
-  /** lines the same chain prices today */
+  /** different products the same chain prices today */
   atChainLines: number;
   /** at the cheapest chain for each line today */
   cheapest: number;
-  /** lines some chain prices today */
+  /** different products some chain prices today */
   cheapestLines: number;
-  /** matched lines on the receipt(s) */
+  /** different matched products on the receipt(s); one printed twice counts once */
   matchedLines?: number;
   /** one receipt: the whole receipt at each other chain today, cheapest
    *  first (lines a chain doesn't price count at what was paid) */
@@ -96,8 +96,14 @@ export interface IReceiptChainToday {
   logoUrl?: string;
   logoOnDark?: boolean;
   total: number;
-  /** matched lines this chain prices today */
+  /** different matched products this chain prices today */
   found: number;
+  /** what the lines both chains price today cost less here than at the
+   *  receipt's own chain today (negative: more); today against today, not
+   *  against what was paid */
+  saving: number;
+  /** different matched products both chains price today */
+  compared: number;
 }
 
 /** `GET /receipts` response — newest first (purchasedAt desc). `hasMore` is true when another page exists past `offset + items.length`. */

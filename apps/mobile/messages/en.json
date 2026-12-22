@@ -97,7 +97,8 @@
     "finishShopping": "Finish shopping",
     "finishStays": "{count, plural, =0 {Everything is ticked} one {# item stays on your lists} other {# items stay on your lists}}",
     "finished": "Trip finished",
-    "undo": "Undo"
+    "undo": "Undo",
+    "noMatch": "No list matches \"{search}\"."
   },
   "ListBook": {
     "title": "My lists",
@@ -134,6 +135,8 @@
     "me": "Me"
   },
   "Today": {
+    "saving": "Today the same products cost {amount} less at {store} than at {own}.",
+    "savingBasis": "Based on the {compared} of {total} matched products both markets price today, at each one’s lowest price.",
     "restock": "Time to restock?",
     "interval": "Usually every {days} days, based on receipts",
     "moves": "Shelf prices down and up",
@@ -276,7 +279,7 @@
     "townNone": "Not set",
     "importPhone": "Copy this phone’s town and favorite markets to my account",
     "settingsError": "Could not sync settings. Please try again.",
-    "townHint": "Used for \"Where to buy\" when location is off.",
+    "townHint": "\"Where to buy\" looks for stores in this town.",
     "notifications": "Notifications",
     "notificationsOn": "On",
     "notificationsOff": "Off",
@@ -337,6 +340,11 @@
     "receiptNumber": "receipt {number}",
     "total": "Total",
     "printedTotal": "Printed total (not checked)",
+    "estimatedTotal": "Estimated total",
+    "unknownTotal": "Total not read",
+    "changeProduct": "Change product",
+    "weighedLeftOut": "Items sold by weight aren’t added.",
+    "monthReceipts": "{count, plural, one {{count} receipt} other {{count} receipts}}",
     "vatIncluded": "incl. VAT {amount}",
     "notCountedBanner": "This receipt didn't pass the total check, so it isn't counted in your spending. Scan it again to replace it.",
     "scanAgain": "Scan again",
@@ -483,6 +491,8 @@
     "hint": "Type at least 2 letters: a product or brand, in Cyrillic or Latin. Or pick a category.",
     "noResults": "No products match \"{q}\".",
     "loadError": "Couldn't search. Check your connection and try again.",
+    "departmentsError": "Couldn't load the categories.",
+    "retry": "Try again",
     "results": "{total, plural, one {{total} product} other {{total} products}}",
     "all": "All",
     "departments": "Categories",
@@ -505,7 +515,8 @@
     "placeholder": "No photo yet"
   },
   "Product": {
-    "loadError": "Couldn't load this product.",
+    "loadError": "Couldn't load this product. Check your connection and try again.",
+    "retry": "Try again",
     "stores": "Stores",
     "hideStores": "Hide stores",
     "atStores": "at {stores} of {of} stores",
@@ -573,6 +584,22 @@
     "header": "{count, plural, one {# product} other {# products}}",
     "headerFromLists": "{count, plural, one {# product} other {# products}} from {lists} lists"
   },
+  "Collections": {
+    "inSeason": "In season",
+    "until": "until {day}",
+    "fromPrice": "from {price}",
+    "products": "{count, plural, one {{count} product} other {{count} products}}",
+    "related": "Also in season",
+    "dietNote": "Picked from each product's ingredients. Where they aren't known, the product isn't listed.",
+    "empty": "No products in this collection today.",
+    "departmentsLabel": "Departments",
+    "all": "All",
+    "offSeason": "This collection is out of season. It comes back on {day}; the products and prices are today’s.",
+    "loadError": "Couldn't load this collection. Check your connection and try again.",
+    "retry": "Try again",
+    "searchLabel": "Search this collection",
+    "noMatch": "Nothing in this collection matches \"{q}\"."
+  },
   "Deals": {
     "all": "All",
     "filterLabel": "Filter deals by department",
@@ -611,7 +638,11 @@
     "similar": "Similar brands",
     "statProducts": "Products",
     "statChains": "Chains",
-    "unavailable": "This brand isn't available."
+    "unavailable": "This brand isn't available.",
+    "loadError": "Couldn't load this brand. Check your connection and try again.",
+    "productsError": "Couldn't load the products. Check your connection and try again.",
+    "retry": "Try again",
+    "search": "Search {brand} products"
   },
   "ChainPage": {
     "stores": "{count, plural, one {{count} store} other {{count} stores}}",
@@ -648,7 +679,7 @@
     "title": "Town",
     "loadError": "Couldn't load the towns.",
     "none": "No towns to choose from yet.",
-    "clear": "No town"
+    "clear": "Clear saved location"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",
@@ -756,6 +787,17 @@
     "where": "Where to shop",
     "buyAt": "Buy at {store}",
     "notAtStops": "Not at these stores",
-    "estimateLabel": "Today, at the lowest prices"
+    "estimateLabel": "Today, at the lowest prices",
+    "finishOffline": "No connection: your ticks are kept on this phone. Finish once you're back online.",
+    "notSaved": "Not saved yet (no connection?). Your changes are kept on this phone and sent when it's back.",
+    "basketCount": "{done} of {total} in the basket",
+    "reasonPreferred": "Your preferred chain",
+    "reasonSplitSave": "Saves {amount} with a second stop",
+    "reasonSplitMore": "{count, plural, one {Finds {count} more product} other {Finds {count} more products}} with a second stop",
+    "reasonKm": "{km} km farther",
+    "reasonClosest": "The closest store with most of your products",
+    "reasonComplete": "Has everything, the lowest price in one stop",
+    "reasonFullest": "Has the most of your products, at the lowest price",
+    "reasonKmShorter": "{km} km shorter"
   }
 }

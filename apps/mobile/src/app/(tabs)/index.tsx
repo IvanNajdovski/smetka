@@ -25,9 +25,11 @@ import { MonthCompareCard } from '@/components/cards/month-compare-card/month-co
 import { PersonalInflationCard } from '@/components/cards/personal-inflation-card/personal-inflation-card.component';
 import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
 import { MyDealsCarousel } from '@/components/carousels/my-deals-carousel/my-deals-carousel.component';
+import { SeasonCarousel } from '@/components/carousels/season-carousel/season-carousel.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
+import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
 import { compareMonths, INFLATION_MIN_MONTHS, monthsOfReceipts, personalInflation } from '@/utils/helpers/home.helpers';
 
 const HomeScreen = () => {
@@ -43,7 +45,7 @@ const HomeScreen = () => {
   const inflation = useMemo(() => personalInflation(costQuery.data?.weeks ?? []), [costQuery.data]);
 
   const { town: savedTown, busy: loadingSettings, shop } = useUserSettings();
-  const savedPlace = shop.place;
+  const savedPlace = savedShopPlace(shop, savedTown);
   // re-run the place lookup only when the saved place itself changes
   const savedPlaceKey = JSON.stringify(savedPlace ?? null);
   const [hour, setHour] = useState(new Date().getHours());
@@ -61,17 +63,13 @@ const HomeScreen = () => {
           setPlace('town' in savedPlace ? { town: savedPlace.town } : { lat: savedPlace.lat, lng: savedPlace.lng });
           return;
         }
-        if (savedTown) {
-          setPlace({ town: savedTown });
-          return;
-        }
         const pos = await LocationServices.getPositionIfAllowed();
         if (active) setPlace(pos.status === LocationResultEnum.Ok ? { lat: pos.lat, lng: pos.lng } : undefined);
       })();
       return () => {
         active = false;
       };
-    }, [savedTown, loadingSettings, savedPlaceKey]), // eslint-disable-line react-hooks/exhaustive-deps
+    }, [loadingSettings, savedPlaceKey]), // eslint-disable-line react-hooks/exhaustive-deps
   );
   const remaining = items.filter((i) => !i.checked);
   const directory = useChainDirectoryQuery();
@@ -112,6 +110,7 @@ const HomeScreen = () => {
         <Shortcuts onMap={showMap} />
         {isAuthenticated ? <MyDealsCarousel withReceipts={hasReceipts} /> : null}
         <DealsCarousel />
+        <SeasonCarousel />
         {hasReceipts ? <Restock products={spendingQuery.data?.topProducts ?? []} /> : null}
         <ChainRail local={local.map((s) => s.chain.id)} />
         {pins.length > 0 && (

@@ -88,7 +88,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   season, nothing shown), the header adds `navigation/season-link` (desktop
   nav and mobile menu) for the first collection in season with `header`,
   and each collection page is `layouts/collection-page`: name, season,
-  description, related collections, then `CompareProductList` with
+  description, related collections (one sideways row below `lg`, so they
+  don't push the products down), then `CompareProductList` with
   `collection` and department chips. Names and descriptions come from the
   API in mk/en/sq (`localName`); UI text is the `Collections` namespace.
   A collection is linked only in its season (user rule): out of season, or
@@ -159,11 +160,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   "Shopping list" from the favourites) and follows the browser's favourites.
   Lists are picked as cards on `/lists` (`cards/shopping-list-summary-card`:
   photos in `carousels/scroll-row`, count, progress, today's estimate, "Shop
-  now", Duplicate, red Delete); "New shopping list" (empty or from the
+  now"; Duplicate and Delete in its "⋯" menu); "New list" (empty or from the
   favourites) asks for the name first (`modals/rename-list-modal` `isNew`).
   `/lists` shows Continue shopping while a trip is under way, "Shop several
-  lists" (to `/shop`, where lists are picked) and Combine
-  (`lists/list-book/combine`: merge, copy, move; no trip mode).
+  lists" (from two active lists; to `/shop`, where lists are picked) and,
+  beside the search, `indicators/save-status-icon` and the button that opens
+  Combine (`lists/list-book/combine`: merge, copy, move; no trip mode). Pinned and Archived chips show only with lists in them.
+  An archived list has no "Shop now" anywhere, since `/shop` leaves it out.
   A list's page `/list/<id>` (`layouts/shopping-list`; `/list` goes to the
   open one, logged out and a trip's id go to `/shop`): "← My lists", the name,
   Share / Rename / Delete icons, `ListRail`, today's lowest estimate with
@@ -185,7 +188,15 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   steps on `navigation/stepper`, the step in the hash (`#where`,
   `#shopping`) so a reload in the store stays put; each step change is a
   history entry (`pushState`, read back on `popstate`), so Back goes a step
-  back before leaving; a trip under way opens on Shopping. Title "Shopping", never a list name: no rename, share or delete.
+  back before leaving; a step that isn't open (Shopping after Finish, Where
+  with nothing to buy) shows Products instead; a trip under way opens on
+  Shopping. Offline (`hooks/use-online`), the save icon is a crossed-out
+  signal (edits wait in the browser, `ListSync` sends them on `online`), and
+  signed in, Start shopping and Finish wait for the connection. Each step
+  ends in `layouts/shop-action-bar`, stuck to the screen's bottom: where the
+  step stands and its one action ("8 products · 883 den" + Start shopping,
+  the picked stores + Start, "3 of 8 in the basket · 240 den" + Finish);
+  the steps have no other Start or Finish button. Title "Shopping", never a list name: no rename, share or delete.
   Everything it shops for is `hooks/use-shop-session` (`useShopSession`):
   - logged out: the browser session above; the favourites are the guest's
     own, kept in this browser (`hooks/use-guest-favourites`,
@@ -231,7 +242,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   rename modal); then `cards/shop-recommendation-card`: the trip we'd
   suggest (`useShopPlan`'s `preferredChainIds`: the settings' chains, else
   the picked lists' preferred stores; the preferred store with most of the
-  list, cheapest first), its total against the budget, Start shopping and
+  list, cheapest first), its total against the budget, why it's the one
+  (`ReasonNote` from `@smetka/api-client`'s `shopReason`: preferred chain,
+  the split's saving or extra products with its extra km, closest, has
+  everything, or has the most), the other way to shop in one line (the
+  Where step's `alternativeLine`; a tap picks it and opens Where), and
   Other options. **2 Where to shop** (`steps/shop-where-step`):
   `ShopPlanHeader`, the one answer from `shopOptions` as a card, one line
   for the alternative (`alternativeLine`: the split it passed over, or one
@@ -267,11 +282,20 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   from `GET /receipts/cost-over-time`. A product with no price at any chain
   today gets `indicators/unavailable-badge` ("Not sold today", amber) on
   receipt and list lines. The account tabs are Lists · Receipts · My
-  products; Receipts' cards carry a red Remove (confirm modal) and
+  products; Scan receipt stays on top of Receipts, whose cards carry
   `cards/receipt-worth-today`, with the whole history's version on top
   (`worthToday` from the API). A receipt's name is chain · store · date, time
   (`receiptTitle`), with the chain's logo (`indicators/chain-mark`); its page
-  shows `receipt-worth-today` with `isDetail` and a line's chain list price
+  header has the total, "Add to list" (`buttons/receipt-list-button`: any of
+  the lists or a new one, weighed goods left out) and `buttons/receipt-menu`
+  (Remove), then the best saving today, the lines, and last
+  `receipt-worth-today` with `isDetail` and the chart. The total is labelled
+  by `receiptTotalKind()` (`@smetka/api-client`): with no printed total read
+  the API stores the lines' sum, which must never read "You paid". Other
+  chains are compared with the receipt's own chain today
+  (`receiptChainsToday()`), not with what was paid then. Receipts groups the
+  cards by month with the month's checked spending and keeps the chart
+  closed until asked. A line shows the chain list price
   when it differs from the printed one. Products another chain usually sells
   cheaper (`usuallyCheaperCount`, `cheaperAt`) get a teal chip on the card, a
   callout on the page and a chip per cheaper chain on the line. No "cheapest
@@ -279,7 +303,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   found both distracting); only the scan dialog still warns. The
   `ProductActions` three-dot menu toggles list membership (signed in) and
   the favourite heart (everyone); signed in, alerts too, and active alerts
-  link to the detailed rule editor.
+  link to the detailed rule editor. On cards (`cardHeader`) the on-list,
+  favourite and alert icons float above the card (absolute, 24 px), so they
+  never move it: a container of cards leaves about 24 px above each row and
+  must not clip upwards (`overflow-x-clip`, not `overflow-hidden`).
 - **Notifications** (signed in, accounts on): no bell in the header (the
   user asked to drop it, 2026-12-17); the user menu's avatar carries the
   unread count and links `/notifications` (`layouts/notifications-page`,
@@ -326,7 +353,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   leaves the device. The result lists Matched lines (follow heart, link to
   the product) and Not matched ones, each opening
   `lists/receipt-line-suggestions` (pick = `POST .../match`, the line moves
-  over). `tesseract.js` is `false` in `pnpm-workspace.yaml` `allowBuilds`
+  over); a matched line has "Change product", which opens the same
+  suggestions. Cancel or the X stops a scan at any point and deletes its
+  draft (`runRef` makes a late reading, upload or match stop).
+  `tesseract.js` is `false` in `pnpm-workspace.yaml` `allowBuilds`
   (its postinstall is only a donation message).
 
 ## Structure
@@ -348,8 +378,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   receipt follows whatever it matched: the API marks them `unlisted`, and
   `product-card` shows them with a photo placeholder and no product link,
   as a receipt line with no photo shows plain text), `receipts-page`
-  (`/receipts`: `cards/receipt-summary-card`s, "Load more") and
-  `receipt-page` (`/receipts/[id]`: `lists/receipt-line-list`, Delete with
+  (`/receipts`: Scan receipt, `cards/receipt-summary-card`s, "Load more") and
+  `receipt-page` (`/receipts/[id]`: the printed total in the header, `lists/receipt-line-list`, Remove (only here) with
   a confirm step), `auth-shell` (log in / sign up, `mode` prop: the form card with Log in / Sign up tabs, language and theme, back to the site; on `lg`+ a panel in the inverse colors (`bg-foreground`/`text-background`) with what an account gives; texts in the `Auth` namespace; the show-password eye is `buttons/password-reveal-button`, passed as `FormField`'s `trailing`).
 - **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the right-hand panel `layouts/chain-price-panel` (price level against the other chains with 4 department bars and a toggle for the rest, teal cheaper / amber dearer, full at ±12%; this week's shelf price moves; the flyers as one "Flyers (n)" link to `/chains/<slug>#flyers`; chains with neither number show the logo there); paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; the home `page.tsx`
   fetches `GET /landing/hero/chains` and `GET /landing/hero` on the server
@@ -388,7 +418,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `site.constants.ts` (also the Organization JSON-LD `sameAs`), language). Nested carousels pass
   `ownDragOnly` (`utils/helpers/carousel.helpers.ts`) as `watchDrag` and mark
   their viewport `data-carousel`, so a drag moves only the innermost one.
-  `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a
+  `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name
+  (without one its subcategory, plain text linking to the category page; left out where the list
+  already names it, `currentCategoryId`, or the product has the same name), a
   `product-actions` menu,
   name, then either one row per chain (deals, `offers`: 3, then "View more"
   opens every chain in a Headless UI popover, so the grid row doesn't
@@ -417,6 +449,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   department's "View all" on a brand page fills the grid with that
   department); a department with one subcategory gets no chips; the picks live in
   `product-category-rows`, so a row scrolled out and back keeps its chip.
+  Pass it the query's `isError`, or a failed request reads as an empty list.
   Each page keeps its old default (/products: By category; My products and
   brands: All). The content follows the toggle through `useDeferredValue`,
   so the buttons flip at once; until the new view has rendered, the list
@@ -443,12 +476,15 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   sold products on a `highlight-product-list` with every chain's price); a
   department chip (or a row's "View all") swaps the rows for its
   subcategories and adds a subcategory chip row; a subcategory or a search
-  shows the `product-grid` for it (`GET /landing/products`). The picked
+  shows the `product-grid` for it (`GET /landing/products`). A search shows
+  the department chips in both views, without counts (they'd be the
+  department's total, not the matches). The picked
   department and subcategory live in the URL: `/categories/<department>[/<subcategory>]`
   (`app/[locale]/categories/[...slug]`, slugs from the English names,
   `utils/helpers/category-path.helpers.ts`; unknown slug → 404) renders the
   same layout opened there. A chip or "View all" (a real `<a>`) calls
-  `history.pushState`, so the search stays and Back works; the layout reads
+  `history.pushState` with the current `?q=` (without it the search would be
+  cleared), so the search stays and Back works; the layout reads
   the category from `usePathname()`, never from local state. `/chains` (`layouts/chain-directory-page`, `GET
   /landing/chains`) is every chain as a full-width `cards/chain-stores-card`:
   counts, links, a row of its products at its own price (promotions first),
@@ -470,8 +506,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   chain with website and store count, the same `chain-price-panel` as its
   hero slide (no flyer link), its hero highlights
   (`lists/chain-highlight-list`, shared with the hero), its stores on
-  `maps/store-map` beside a list with a town filter, everything it
-  sells on the compare list, and its brands. Its flyers sit in the header
+  `maps/store-map` beside a list with a town filter and a directions
+  link per store, its products (`#products`, the header's first button)
+  on the compare list, and its brands. The price panel's departments open
+  `/chains/[slug]/[departmentId]`. Stores stay above the products: the
+  product grid grows with "Load more" and would bury them. Its flyers sit in the header
   under the buttons as `lists/flyer-link-list` rows (small cover, name,
   dates; 2 columns from sm), `#flyers`, where the hero's flyer link lands.
   A row opens the flyer in the site's viewer, `/chains/<slug>/flyers/<id>`
@@ -531,18 +570,19 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   distributor's page; `/companies` (`layouts/company-directory-page`,
   `cards/company-directory-card`: logo, kind and country, a two-line
   description, up to 6 brand logo tiles that link to their brand pages
-  beside the card's own stretched link, counts; name search plus department
+  beside the card's own stretched link ("+N" opens the company's `#brands`), counts; name search plus department
   and country `filter-chip-row`s, where a department narrows the counts and
-  tiles to its products) lists them, linked from the header and
+  tiles to its products, a chip counts what picking it would list (0 is
+  hidden), and all three live in the address: `?q=&departmentId=&country=`) lists them, linked from the header and
   mobile menu as "Companies"; both public: the company page is
   server-rendered like the brand page with an Organization JSON-LD, the
-  directory's list is fetched on the client, and both are in the sitemap;
+  directory's first page too (like `/brands`), and both are in the sitemap;
   countries are stored in English and shown per locale by
   `utils/helpers/country.helpers.ts` (Intl.DisplayNames). Header with kind, country, description, counts and
   website; "Its brands" and "Brands it distributes in North Macedonia" as
-  `cards/company-brand-card`s (a group with none is hidden); its products on
-  promotion today (`GET /landing/companies/:id/deals` on `product-grid`,
-  "No promotions today" when none); then every product on the compare list
+  `cards/company-brand-card`s (a group with none is hidden, past 8 brands the rest wait behind "Show all"); its products on
+  promotion with their price-list day (`GET /landing/companies/:id/deals` on `product-grid`,
+  a short line when none; `product-grid` keeps its products when the next page fails); then every product on the compare list
   (`companyId`) with department chips. `cards/manufacturer-card` links its
   name here, except for an own label or a brand with no products, where the
   page may not exist) and
@@ -551,7 +591,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `indicators/diet-badges`, ingredients, allergens, additives, nutrition and
   the Open Food Facts credit when the API sends `dataCredit`, all hidden
   while `PRODUCT_LABEL_ENABLED` (`features.constants.ts`) is false, as in
-  release 1; under the best price, every chain's price, cheapest first
+  release 1; the best price says at how many of the chain's stores it is when
+  not all, and with only unconfirmed or second-class prices it's never called
+  cheapest; under the best price, every chain's price, cheapest first
   (the cheapest a tinted, teal-bordered card, the others with "+N den"
   against it); for a pack, `lists/pack-contents-list` ("What's in the
   pack", each line linked to its product when it has a page; on an item,

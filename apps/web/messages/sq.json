@@ -46,7 +46,6 @@
     "copy": "Kopjo të zgjedhurat",
     "move": "Zhvendos të zgjedhurat",
     "finish": "Përfundo blerjet",
-    "choose": "Bashko ose ndaj",
     "source": "Zgjidh listat",
     "destination": "Destinacioni",
     "quantities": "Kontrollo sasitë",
@@ -98,7 +97,8 @@
     "finishStays": "{count, plural, =0 {Gjithçka është shënuar} one {# produkt mbetet në listat} other {# produkte mbeten në listat}}",
     "finished": "Blerja përfundoi",
     "finishedEstimate": "Gati · vlerësim {amount}",
-    "undo": "Zhbëj"
+    "undo": "Zhbëj",
+    "noMatch": "Asnjë listë nuk përputhet me \"{search}\"."
   },
   "ListBook": {
     "title": "Listat e mia",
@@ -257,7 +257,9 @@
     "statChains": "Markete",
     "statCategories": "Kategori",
     "comparePrices": "Krahaso çmimet",
-    "showcase": "Produkte të njohura të {brand}"
+    "showcase": "Produkte të njohura të {brand}",
+    "loadError": "Marka nuk u ngarkua. Kontrolloni lidhjen dhe provoni sërish.",
+    "retry": "Provo përsëri"
   },
   "Brands": {
     "onSmetka": "Markat në Сметка",
@@ -322,14 +324,18 @@
     "storeListLabel": "Dyqanet e {chain}",
     "approximate": "Vendndodhje e përafërt",
     "notOnMap": "Ende jo në hartë",
-    "everything": "Gjithçka te {chain}",
     "products": "Produktet te {chain}",
     "empty": "Sot nuk ka çmime për produktet te {chain}.",
     "tagline": "Çmime, oferta dhe dyqane, nga listat ditore të çmimeve të {chain}",
     "statStores": "Dyqane",
     "statTowns": "Qytete",
     "statProducts": "Produkte sot",
-    "viewDeals": "Ofertat e kësaj jave",
+    "viewProducts": "Produktet",
+    "viewThisWeek": "Kjo javë",
+    "allChains": "Të gjithë marketet",
+    "retry": "Provo përsëri",
+    "directions": "Udhëzime",
+    "directionsTo": "Udhëzime për te {store}",
     "findStore": "Gjej një dyqan",
     "flyersTitle": "Fletëpalosjet e {chain}"
   },
@@ -341,7 +347,9 @@
   "Common": {
     "showing": "Shfaqen {shown} nga {total}",
     "loading": "Po ngarkohet…",
-    "loadMore": "Ngarko më shumë"
+    "loadMore": "Ngarko më shumë",
+    "retry": "Provo përsëri",
+    "loadMoreError": "Nuk u ngarkuan më shumë."
   },
   "Compare": {
     "searchLabel": "Kërko {label}",
@@ -598,6 +606,9 @@
     "badgeSaverTitle": "{pct}% nën çmimin mesatar në markete"
   },
   "ProductPage": {
+    "loadError": "Ky produkt nuk u ngarkua. Kontrolloni lidhjen dhe provoni sërish.",
+    "retry": "Provo përsëri",
+    "atStores": "në {stores} nga {of} dyqane",
     "setContents": "Çfarë ka në set",
     "setCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
     "packContents": "Çfarë ka në pako",
@@ -1003,7 +1014,9 @@
     "countriesLabel": "Filtro sipas vendit",
     "allCountries": "Të gjitha vendet",
     "brandsLabel": "Brendet e {company}",
-    "noFilterMatch": "Asnjë kompani nuk përputhet me këto filtra."
+    "noFilterMatch": "Asnjë kompani nuk përputhet me këto filtra.",
+    "clearFilters": "Pastro filtrat",
+    "moreBrands": "Edhe {count, plural, one {{count} markë} other {{count} marka}} të {company}"
   },
   "ProductsPage": {
     "title": "Produktet",
@@ -1078,14 +1091,18 @@
     "madeBrands": "Markat e saj",
     "distributedBrands": "Markat që shpërndan në Maqedoninë e Veriut",
     "brandProducts": "{count, plural, one {{count} produkt} other {{count} produkte}}",
-    "deals": "Në aksion sot",
+    "deals": "Në aksion",
     "dealsLabel": "Produktet e {company} në aksion",
-    "noDeals": "Sot nuk ka aksione.",
+    "noDeals": "Për momentin nuk ka aksione.",
     "products": "Të gjitha produktet e {company}",
     "empty": "Sot nuk ka çmime për produktet e {company}.",
     "departments": "Repartet",
     "filterLabel": "Filtro sipas repartit",
-    "all": "Të gjitha"
+    "all": "Të gjitha",
+    "allCompanies": "Të gjitha kompanitë",
+    "loadError": "Kompania nuk u ngarkua. Kontrolloni lidhjen dhe provoni sërish.",
+    "viewDeals": "Aksionet",
+    "showAllBrands": "Shfaq të gjitha {count} markat"
   },
   "CompanyMeta": {
     "title": "{name}: marka, produkte dhe aksione · Сметка",
@@ -1273,7 +1290,15 @@
     "costWeek": "Java",
     "costTotal": "Kosto",
     "receiptRemoveTitle": "Ta heq këtë faturë?",
-    "receiptRemoveText": "Fatura nga {place} e {day} dhe rreshtat e saj do të hiqen. Kjo nuk mund të zhbëhet.",
+    "receiptMore": "Më shumë",
+    "totalPrinted": "Totali i shtypur",
+    "totalEstimated": "Totali i vlerësuar",
+    "totalUnknown": "Totali nuk u lexua",
+    "totalUnreadHint": "Totali i shtypur nuk u lexua, prandaj fatura nuk llogaritet në shpenzimet tuaja. Skanojeni përsëri për ta zëvendësuar.",
+    "savingToday": "Sot të njëjtat produkte kushtojnë {amount} më pak te {store} sesa te {own}.",
+    "savingBasis": "Sipas {compared} nga {total} produkte të njohura që kanë çmim sot në të dy marketet, me çmimin më të ulët të secilit.",
+    "monthReceipts": "{count, plural, one {# faturë} other {# fatura}}",
+    "monthSpentHint": "Fatura ku artikujt përputhen me totalin",
     "receiptRemoveTextShort": "Fatura dhe rreshtat e saj do të hiqen. Kjo nuk mund të zhbëhet.",
     "cancel": "Anulo",
     "worthTodayTitle": "Sa kushton sot",
@@ -1298,6 +1323,8 @@
     "receiptNotFound": "Kjo faturë nuk ekziston ose nuk është e juaja.",
     "receiptDeleteFailed": "Fatura nuk u fshi. Provoni përsëri.",
     "worthPaidMark": "sa paguat",
+    "worthTodayMark": "sot te {store}",
+    "worthChainsNote": "Në marketet e tjera, produktet pa çmim në të dy llogariten me çmimin e {store}.",
     "usuallyCheaperCount": "{count, plural, one {# produkt zakonisht është më i lirë diku tjetër} other {# produkte zakonisht janë më të lira diku tjetër}}",
     "usuallyCheaperHint": "Në 8 javët e fundit, një market tjetër i shiti më lirë në shumicën e javëve. Janë shënuar më poshtë.",
     "lineUsuallyCheaperHint": "Më lirë atje në {weeks} nga {total} javë, mesatarisht me {amount}",
@@ -1454,7 +1481,8 @@
     "whereToBuyCount": "{count, plural, one {# produkt} other {# produkte}}",
     "whereToBuyFromLists": "{count, plural, one {# produkt} other {# produkte}} nga {lists} lista",
     "showRoute": "Shfaq rrugën",
-    "hideRoute": "Fshih rrugën"
+    "hideRoute": "Fshih rrugën",
+    "offline": "Pa internet. Ndryshimet ruhen në këtë shfletues dhe do të ruhen kur të ktheheni në internet."
   },
   "Receipts": {
     "listIntro": "Çdo faturë që skanuat, me produktet që njohëm.",
@@ -1480,6 +1508,21 @@
     "matching": "Po lidhim produktet…",
     "savedBefore": "E keni ruajtur këtë faturë më parë; Ruaj vetëm përditëson Produktet e mia.",
     "scanMismatch": "Rreshtat nuk përputhen me totalin e faturës. Mund ta ruani gjithsesi, por nuk do të llogaritet në shpenzimet tuaja; një skanim i ri me foto më të qartë e zëvendëson.",
+    "scanNoTotal": "Totali i faturës nuk u lexua, prandaj shuma është mbledhja e artikujve. Mund ta ruani gjithsesi, por nuk do të llogaritet në shpenzimet tuaja; një skanim i ri me foto më të qartë e zëvendëson.",
+    "cancelScan": "Anulo",
+    "changeProduct": "Ndrysho produktin",
+    "changeProductOf": "Ndrysho produktin: {name}",
+    "onReceipt": "Në faturë:",
+    "addToList": "Shto në listë",
+    "newListFromReceipt": "Listë e re",
+    "listGets": "{count, plural, one {# produkt} other {# produkte}}",
+    "listHasAll": "asgjë për të shtuar",
+    "weighedLeftOut": "Produktet me peshë nuk shtohen.",
+    "addedToList": "{count, plural, one {# produkt u shtua} other {# produkte u shtuan}} te {list}.",
+    "openList": "Hap listën",
+    "addToListFailed": "Lista nuk u krijua. Provoni përsëri.",
+    "scanLoadFailed": "Fatura u lexua, por nuk u ngarkua. Kontrolloni lidhjen dhe provoni përsëri.",
+    "tryAgain": "Provo përsëri",
     "saving": "Po ruhet…",
     "save": "Ruaj",
     "saveFollow": "Ruaj · {count} te Produktet e mia",
@@ -1581,6 +1624,7 @@
     "pageMetaTitle": "{name}: çmimet në çdo market",
     "pageMetaDescription": "{tagline}. {count, plural, one {{countText} produkt} other {{countText} produkte}} të krahasuara në çdo market në Maqedoninë e Veriut.",
     "noneInSeason": "Tani nuk ka asnjë koleksion në sezon. Koleksionet shfaqen këtu për festat dhe agjërimet.",
+    "unavailable": "Koleksionet nuk u ngarkuan. Provoni përsëri pas pak.",
     "offSeason": "Ky koleksion është jashtë sezonit. Rikthehet më {day}; produktet dhe çmimet janë të sotme."
   },
   "Shop": {
@@ -1655,7 +1699,17 @@
     "shopNow": "Bli tani",
     "close": "Mbyll",
     "done": "Gati",
-    "undo": "Zhbëj"
+    "undo": "Zhbëj",
+    "finishOffline": "Jeni pa internet. Shenjat ruhen; përfundoni kur të ktheheni në internet.",
+    "basketCount": "{done} nga {total} në shportë",
+    "reasonPreferred": "Zinxhiri juaj i preferuar",
+    "reasonSplitSave": "Kurseni {amount} me një dyqan tjetër",
+    "reasonSplitMore": "{count, plural, one {Gjen edhe {count} produkt} other {Gjen edhe {count} produkte}} me një dyqan tjetër",
+    "reasonKm": "{km} km më larg",
+    "reasonClosest": "Dyqani më i afërt me shumicën e produkteve tuaja",
+    "reasonComplete": "Ka gjithçka, çmimi më i ulët në një dyqan",
+    "reasonFullest": "Ka më shumë nga produktet tuaja, me çmimin më të ulët",
+    "reasonKmShorter": "{km} km më shkurt"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",

@@ -1,8 +1,8 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
-import type { TLandingProductsQuery } from '@smetka/validation';
-
 import * as landingService from '@/api/services/landing/landing.service';
+import { ErrorHelpers } from '@/utils/helpers/error.helpers';
+import { canKeepPreviousProducts, type TProductFilter } from '@/utils/helpers/product-filter.helpers';
 
 export const PRODUCTS_PAGE_SIZE = 24;
 
@@ -10,15 +10,16 @@ export const PRODUCTS_QUERY_KEY = ['products'];
 
 const HOUR_MS = 60 * 60 * 1000;
 
+// a 404 is an answer: asking again only delays it
+const retryUnlessMissing = (failures: number, error: Error) => failures < 3 && !ErrorHelpers.isMissing(error);
+
 const nextPage = (lastPage: { page: number; pageSize: number; total: number }) =>
   (lastPage.page + 1) * lastPage.pageSize < lastPage.total ? lastPage.page + 1 : undefined;
 
 /** products a page at a time: a search (`q`, already debounced), a
- *  department's or subcategory's, a brand's (`brandId`) or a chain's (`chain` slug) */
-export const useProductsInfiniteQuery = (
-  filter: Pick<Partial<TLandingProductsQuery>, 'q' | 'brandId' | 'departmentId' | 'categoryId' | 'chain'>,
-  enabled = true,
-) =>
+ *  department's or subcategory's, a brand's (`brandId`), a chain's (`chain` slug)
+ *  or a seasonal collection's (`collection` slug) */
+export const useProductsInfiniteQuery = (filter: TProductFilter, enabled = true) =>
   useInfiniteQuery({
     queryKey: [...PRODUCTS_QUERY_KEY, 'page', filter],
     initialPageParam: 0,
@@ -26,7 +27,9 @@ export const useProductsInfiniteQuery = (
       landingService.getProducts({ ...filter, page: pageParam, pageSize: PRODUCTS_PAGE_SIZE }),
     getNextPageParam: nextPage,
     enabled,
-    placeholderData: keepPreviousData,
+    // a new category starts from the loader, never the last one's products
+    placeholderData: (previous, previousQuery) =>
+      canKeepPreviousProducts(previousQuery?.queryKey[2] as TProductFilter | undefined, filter) ? previous : undefined,
   });
 
 /** Search's chips: the departments, or with `departmentId` its subcategories */
@@ -45,7 +48,20 @@ export const useProductCategoriesQuery = (departmentId?: string, enabled = true)
   });
 
 export const useProductPageQuery = (id: string) =>
-  useQuery({ queryKey: [...PRODUCTS_QUERY_KEY, id], queryFn: () => landingService.getProductPage(id) });
+  useQuery({
+    queryKey: [...PRODUCTS_QUERY_KEY, id],
+    queryFn: () => landingService.getProductPage(id),
+    retry: retryUnlessMissing,
+  });
+
+/** where a missing product's page went, when it was merged into another */
+export const useProductRedirectQuery = (id: string, enabled: boolean) =>
+  useQuery({
+    queryKey: [...PRODUCTS_QUERY_KEY, id, 'redirect'],
+    queryFn: () => landingService.getProductRedirect(id),
+    retry: retryUnlessMissing,
+    enabled,
+  });
 
 /** each chain's stores listing the product today; loaded when the user opens them */
 export const useProductStoresQuery = (id: string, enabled: boolean) =>
@@ -96,6 +112,15 @@ export const useChainDirectoryQuery = () =>
 
 export const useChainPageQuery = (slug: string) =>
   useQuery({ queryKey: ['chains', slug], queryFn: () => landingService.getChainPage(slug) });
+
+/** the seasonal collections (Home's "In season") */
+export const useCollectionsQuery = () =>
+  useQuery({ queryKey: ['collections'], queryFn: landingService.getCollections, staleTime: HOUR_MS });
+
+/** one collection's header, departments and the others in season; its
+ *  products are `useProductsInfiniteQuery({ collection })` */
+export const useCollectionPageQuery = (slug: string) =>
+  useQuery({ queryKey: ['collections', slug], queryFn: () => landingService.getCollectionPage(slug), staleTime: HOUR_MS });
 
 export const useCheaperQuery = (id: string) =>
   useQuery({ queryKey: ['cheaper', id], queryFn: () => landingService.getCheaper(id), staleTime: HOUR_MS });

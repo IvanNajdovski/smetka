@@ -17,7 +17,8 @@ import type { ICollectionPageProps } from './collection-page.types';
 
 // /collections/<slug> (out of season too, though nothing links to it then,
 // with a line saying when it's back): the collection's name, season and what it holds,
-// the other collections in season, then its products as the compare
+// the other collections in season (one sideways row until lg, so they never
+// push the products down), then its products as the compare
 // list's cards (every chain's price), with department chips and a search
 export const CollectionPage = ({ slug, initialPage }: ICollectionPageProps) => {
   const t = useTranslations('Collections');
@@ -75,21 +76,23 @@ export const CollectionPage = ({ slug, initialPage }: ICollectionPageProps) => {
         </div>
 
         {page.related.length ? (
-          <aside aria-label={t('related')} className="flex shrink-0 flex-col gap-2 lg:w-72">
+          <aside aria-label={t('related')} className="flex min-w-0 shrink-0 flex-col gap-2 lg:w-72">
             <p className="text-xs font-semibold tracking-wider text-slate uppercase">{t('related')}</p>
-            {page.related.map((r) => (
-              <Link
-                key={r.slug}
-                href={`/collections/${r.slug}`}
-                className="flex items-center gap-3 rounded-card border border-line bg-surface p-3 text-foreground hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-              >
-                <CollectionIcon slug={r.slug} className="size-5 shrink-0 text-teal" />
-                <span className="min-w-0 flex-1 font-semibold">{localName(r.name)}</span>
-                <span aria-hidden className="text-teal">
-                  →
-                </span>
-              </Link>
-            ))}
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:overflow-visible lg:p-0 [&::-webkit-scrollbar]:hidden">
+              {page.related.map((r) => (
+                <Link
+                  key={r.slug}
+                  href={`/collections/${r.slug}`}
+                  className="flex shrink-0 items-center gap-2 rounded-card border border-line bg-surface px-3 py-2 text-foreground hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal lg:gap-3 lg:p-3"
+                >
+                  <CollectionIcon slug={r.slug} className="size-5 shrink-0 text-teal" />
+                  <span className="min-w-0 font-semibold whitespace-nowrap lg:flex-1 lg:whitespace-normal">{localName(r.name)}</span>
+                  <span aria-hidden className="hidden text-teal lg:inline">
+                    →
+                  </span>
+                </Link>
+              ))}
+            </div>
           </aside>
         ) : null}
       </div>
