@@ -75,8 +75,10 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  const receiptId = state.step === ReceiptScanStepEnum.Result ? state.receipt.id : undefined;
-  const { data: receipt, isLoading: isReceiptLoading } = useReceiptQuery(receiptId);
+  const uploadedReceipt = state.step === ReceiptScanStepEnum.Result ? state.receipt : undefined;
+  const receiptId = uploadedReceipt?.id;
+  const isLoadFailed = state.step === ReceiptScanStepEnum.Result && Boolean(state.isLoadFailed);
+  const { data: receipt, isError: isReceiptError, refetch: refetchReceipt } = useReceiptQuery(receiptId, !isLoadFailed);
   // the total the lines add up to, within the server's 0.50 tolerance
   const addsUp =
     !receipt || Math.abs(receipt.lines.reduce((acc, l) => acc + l.lineTotal, 0) - receipt.total) <= 0.5;
@@ -102,10 +104,11 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     router.push(tickedIds.length > 0 ? '/my-products' : `/receipts/${receiptId}`);
   };
 
-  // closing without Save throws the draft away (a receipt saved before stays)
+  // closing without Save throws the draft away, loaded or not (a receipt
+  // saved before stays)
   const close = () => {
-    if (receipt && !receipt.saved && !saveReceipt.isSuccess) {
-      void receiptsService.deleteReceipt(receipt.id).catch(() => undefined);
+    if (uploadedReceipt && !uploadedReceipt.saved && !receipt?.saved && !saveReceipt.isSuccess) {
+      void receiptsService.deleteReceipt(uploadedReceipt.id).catch(() => undefined);
     }
     onClose();
   };
@@ -123,7 +126,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     try {
       draft = await receiptsService.getReceipt(uploaded.id);
     } catch {
-      return dispatch({ type: 'uploaded', receipt: uploaded });
+      return dispatch({ type: 'loadFailed', receipt: uploaded });
     }
     const pending = draft.lines.filter((l) => !l.goldProductId);
     const lines = [...draft.lines];
@@ -142,6 +145,14 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
       matchedCount: lines.filter((l) => l.goldProductId).length,
     });
     dispatch({ type: 'uploaded', receipt: uploaded });
+  };
+
+  // the stored receipt didn't load: a draft is loaded and matched again
+  const retryLoad = () => {
+    if (!uploadedReceipt) return;
+    if (!isLoadFailed) return void refetchReceipt();
+    dispatch({ type: 'read' });
+    void matchLines(uploadedReceipt);
   };
 
   // the photo itself to the server, which has Gemini read it
@@ -368,7 +379,14 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
 
           {state.step === ReceiptScanStepEnum.Result ? (
             <div className="mt-4 flex flex-col gap-5">
-              {isReceiptLoading || !receipt ? (
+              {!receipt && (isLoadFailed || isReceiptError) ? (
+                <div className="flex flex-col items-start gap-3">
+                  <FormBanner tone="error">{t('scanLoadFailed')}</FormBanner>
+                  <button type="button" onClick={retryLoad} className={SECONDARY_BUTTON}>
+                    {t('tryAgain')}
+                  </button>
+                </div>
+              ) : !receipt ? (
                 <Skeleton className="h-48 rounded-card" />
               ) : (
                 <>

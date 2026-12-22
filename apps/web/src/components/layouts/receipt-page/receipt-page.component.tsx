@@ -9,6 +9,7 @@ import { useCostOverTimeQuery, useDeleteReceiptMutation, useReceiptQuery } from 
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useModal } from '@/context/modal/useModal.hook';
 import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
+import { formatDenars } from '@/utils/helpers/price.helpers';
 import { receiptTitle } from '@/utils/helpers/receipt.helpers';
 
 import { CostOverTimeChart } from '@/components/charts/cost-over-time-chart/cost-over-time-chart.component';
@@ -20,7 +21,8 @@ import { ReceiptLineList } from '@/components/lists/receipt-line-list/receipt-li
 import type { IReceiptPageProps } from './receipt-page.types';
 
 // /receipts/[id]: one receipt as printed (prices never changed): the
-// chain's logo, chain · date as the title, store and matched count under it, what it costs today at its chain and elsewhere,
+// chain's logo, chain · date as the title, store and matched count under it,
+// the printed total beside them, what it costs today at its chain and elsewhere,
 // over time, its lines, and Delete (red, asks first)
 export const ReceiptPage = ({ receiptId }: IReceiptPageProps) => {
   const router = useRouter();
@@ -54,7 +56,23 @@ export const ReceiptPage = ({ receiptId }: IReceiptPageProps) => {
   );
 
   return (
-    <AccountShell title={receipt ? receiptTitle(receipt, locale, t('unknownStore')) : t('receiptTitle')} icon={receipt ? <ChainMark logoUrl={receipt.chainLogoUrl} logoOnDark={receipt.chainLogoOnDark} name={receipt.chainName} size="xl" /> : null} description={receipt ? [receipt.storeName, t('matchedOf', { matched: receipt.matchedCount, total: receipt.lineCount })].filter(Boolean).join(' · ') : undefined} back={{ href: '/receipts', label: t('receipts') }} actions={receipt ? deleteActions : null}>
+    <AccountShell
+      title={receipt ? receiptTitle(receipt, locale, t('unknownStore')) : t('receiptTitle')}
+      icon={receipt ? <ChainMark logoUrl={receipt.chainLogoUrl} logoOnDark={receipt.chainLogoOnDark} name={receipt.chainName} size="xl" /> : null}
+      description={receipt ? [receipt.storeName, t('matchedOf', { matched: receipt.matchedCount, total: receipt.lineCount })].filter(Boolean).join(' · ') : undefined}
+      back={{ href: '/receipts', label: t('receipts') }}
+      actions={
+        receipt ? (
+          <div className="flex w-full items-end justify-between gap-5 sm:w-auto">
+            <div className="sm:text-right">
+              <p className="text-xs text-slate">{t('worthPaid')}</p>
+              <p className="text-2xl font-semibold tabular-nums text-foreground sm:text-3xl">{formatDenars(receipt.total, locale)}</p>
+            </div>
+            {deleteActions}
+          </div>
+        ) : null
+      }
+    >
       {isLoading ? (
         <Skeleton className="h-96 rounded-card" />
       ) : isError || !receipt ? (

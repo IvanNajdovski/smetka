@@ -4,7 +4,7 @@ import { useTranslations } from 'use-intl';
 
 import { ParseStatusBadge } from '@/components/indicators/parse-status-badge/parse-status-badge.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
-import { formatDate, formatDenars } from '@/utils/helpers/format.helpers';
+import { formatDate, formatDenars, receiptPlace } from '@/utils/helpers/format.helpers';
 
 import type { IReceiptCardProps } from './receipt-card.types';
 
@@ -12,9 +12,7 @@ export const ReceiptCard = ({ receipt, onPress }: IReceiptCardProps) => {
   const { locale } = useLocale();
   const t = useTranslations('Receipts');
 
-  const storeLabel = receipt.storeName
-    ? [receipt.chainName, receipt.storeName].filter(Boolean).join(' · ')
-    : t('unknownStore');
+  const storeLabel = receiptPlace(receipt) ?? t('unknownStore');
   const isOk = receipt.parseStatus === ReceiptParseStatusEnum.Ok;
 
   return (

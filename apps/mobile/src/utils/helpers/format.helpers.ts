@@ -33,6 +33,10 @@ export const formatDate = (iso: string): string => {
   return `${dd}.${mm}.${date.getFullYear()}`;
 };
 
+/** "КАМ · Аеродром"; the chain alone when its branch isn't known, undefined when neither is. */
+export const receiptPlace = (receipt: { chainName?: string; storeName?: string }): string | undefined =>
+  [receipt.chainName, receipt.storeName].filter(Boolean).join(' · ') || undefined;
+
 /** "2026-09" -> "Септември 2026" / "September 2026" / "Shtator 2026". */
 export const formatMonth = (month: string, locale = 'mk'): string => {
   const [year, monthNumber] = month.split('-');

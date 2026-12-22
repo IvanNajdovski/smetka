@@ -15,7 +15,7 @@ import { ParseStatusBadge } from '@/components/indicators/parse-status-badge/par
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
-import { formatDate, formatDenars } from '@/utils/helpers/format.helpers';
+import { formatDate, formatDenars, receiptPlace } from '@/utils/helpers/format.helpers';
 
 const ReceiptDetailScreen = () => {
   const { locale } = useLocale();
@@ -57,9 +57,7 @@ const ReceiptDetailScreen = () => {
             <View className="gap-1">
               <View className="flex-row items-start justify-between gap-3">
                 <Text className="flex-1 text-lg font-medium text-foreground">
-                  {receipt.storeName
-                    ? [receipt.chainName, receipt.storeName].filter(Boolean).join(' · ')
-                    : t('unknownStore')}
+                  {receiptPlace(receipt) ?? t('unknownStore')}
                 </Text>
                 <ConfirmButton label={t('remove')} confirmLabel={t('removeConfirm')} onConfirm={handleRemove} />
               </View>
@@ -99,7 +97,7 @@ const ReceiptDetailScreen = () => {
           </View>
         }
         renderItem={({ item }) => (
-          <ReceiptLineCard line={item} receiptId={receipt.id} canMatch={Boolean(receipt.storeId)} />
+          <ReceiptLineCard line={item} receiptId={receipt.id} canMatch={Boolean(receipt.chainName)} />
         )}
         ListEmptyComponent={<Text className="py-6 text-center text-base text-slate">{t('noItems')}</Text>}
       />

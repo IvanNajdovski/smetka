@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatDenars, formatMonth, formatQty, formatSize } from './format.helpers';
+import { formatDate, formatDenars, formatMonth, formatQty, formatSize, receiptPlace } from './format.helpers';
 
 describe('formatDenars', () => {
   it('matches apps/web: whole denars without decimals, mk/sq decimal comma, en decimal point', () => {
@@ -10,6 +10,14 @@ describe('formatDenars', () => {
     expect(formatDenars(-5)).toBe('-5 ден');
     expect(formatDenars(1234.5, 'en')).toBe('1,234.5 den');
     expect(formatDenars(1234.5, 'sq')).toBe('1.234,5 den');
+  });
+});
+
+describe('receiptPlace', () => {
+  it('keeps the chain when only the branch is unknown', () => {
+    expect(receiptPlace({ chainName: 'КАМ', storeName: 'Аеродром' })).toBe('КАМ · Аеродром');
+    expect(receiptPlace({ chainName: 'КАМ' })).toBe('КАМ');
+    expect(receiptPlace({})).toBeUndefined();
   });
 });
 

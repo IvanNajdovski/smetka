@@ -9,7 +9,7 @@ import { ReceiptLineCard } from '@/components/cards/receipt-line-card/receipt-li
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
-import { formatDate, formatDenars } from '@/utils/helpers/format.helpers';
+import { formatDate, formatDenars, receiptPlace } from '@/utils/helpers/format.helpers';
 
 import type { IResultStepProps } from './result-step.types';
 
@@ -64,7 +64,7 @@ export const ResultStep = ({ receipt, isSaving, hasSaveError, onSave, onSaved, o
           <View className="gap-3 pb-2">
             <View className="gap-1">
               <Text className="text-lg font-medium text-foreground">
-                {[detail.chainName, detail.storeName].filter(Boolean).join(' · ') || tReceipts('unknownStore')}
+                {receiptPlace(detail) ?? tReceipts('unknownStore')}
               </Text>
               <Text className="text-sm text-slate">
                 {formatDate(detail.purchasedAt)} · {tReceipts('receiptNumber', { number: detail.receiptNumber })}
@@ -84,7 +84,7 @@ export const ResultStep = ({ receipt, isSaving, hasSaveError, onSave, onSaved, o
           <ReceiptLineCard
             line={item}
             receiptId={detail.id}
-            canMatch={Boolean(detail.storeId)}
+            canMatch={Boolean(detail.chainName)}
             isSelected={item.goldProductId ? !unticked.includes(item.goldProductId) : undefined}
             onToggleSelected={item.goldProductId ? () => toggle(item.goldProductId as string) : undefined}
           />

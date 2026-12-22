@@ -2,11 +2,9 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
-import { ArrowTrendingDownIcon, BuildingStorefrontIcon, ChevronRightIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { ArrowTrendingDownIcon, BuildingStorefrontIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 
 import { Link } from '@/i18n/navigation';
-import { useModal } from '@/context/modal/useModal.hook';
-import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 import { formatPurchaseDay, formatPurchaseTime } from '@/utils/helpers/receipt.helpers';
 
@@ -18,12 +16,11 @@ import type { IReceiptSummaryCardProps } from './receipt-summary-card.types';
 // one receipt at a glance: the chain's logo, chain, store, date and time,
 // the printed total (never changed) and how many lines we matched (a bar);
 // in a list, under it,
-// what it would cost today, a popup with the receipt at every other chain
-// (the receipt page's panel) and Remove (red, asks first)
-export const ReceiptSummaryCard = ({ receipt, href, onDelete }: IReceiptSummaryCardProps) => {
+// what it would cost today and a popup with the receipt at every other chain
+// (the receipt page's panel). Remove is on the receipt's own page.
+export const ReceiptSummaryCard = ({ receipt, href }: IReceiptSummaryCardProps) => {
   const locale = useLocale();
   const t = useTranslations('Account');
-  const { openModal } = useModal();
   const chain = receipt.chainName ?? t('unknownStore');
   const place = [receipt.chainName, receipt.storeName].filter(Boolean).join(' · ') || t('unknownStore');
   const chainCount = receipt.worthToday?.chains?.length ?? 0;
@@ -64,11 +61,11 @@ export const ReceiptSummaryCard = ({ receipt, href, onDelete }: IReceiptSummaryC
   );
 
   const footer =
-    worth || onDelete ? (
+    worth ? (
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-background/60 px-4 py-2">
-        {worth ? <ReceiptWorthToday worth={worth} chainName={receipt.chainName} /> : null}
+        <ReceiptWorthToday worth={worth} chainName={receipt.chainName} />
         <span className="ml-auto flex items-center gap-1">
-          {worth && chainCount > 0 ? (
+          {chainCount > 0 ? (
             <Popover className="relative">
               <PopoverButton className="inline-flex items-center gap-1 rounded-control px-2 py-1 text-xs font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal data-open:bg-teal-soft">
                 <BuildingStorefrontIcon aria-hidden className="size-3.5" />
@@ -85,25 +82,6 @@ export const ReceiptSummaryCard = ({ receipt, href, onDelete }: IReceiptSummaryC
                 <ReceiptWorthToday worth={worth} chainName={receipt.chainName} isDetail />
               </PopoverPanel>
             </Popover>
-          ) : null}
-          {onDelete ? (
-            <button
-              type="button"
-              onClick={() =>
-                openModal(ModalTypeEnum.Confirm, {
-                  title: t('receiptRemoveTitle'),
-                  text: t('receiptRemoveText', { place, day: formatPurchaseDay(receipt.purchasedAt, locale) }),
-                  confirmLabel: t('receiptRemove'),
-                  cancelLabel: t('cancel'),
-                  isDanger: true,
-                  onConfirm: onDelete,
-                })
-              }
-              className="inline-flex items-center gap-1 rounded-control px-2 py-1 text-xs font-medium text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-danger"
-            >
-              <TrashIcon aria-hidden className="size-3.5" />
-              {t('receiptRemove')}
-            </button>
           ) : null}
         </span>
       </div>

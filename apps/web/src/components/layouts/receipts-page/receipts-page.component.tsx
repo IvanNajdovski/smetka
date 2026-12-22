@@ -4,7 +4,7 @@ import { Skeleton } from '@smetka/ui';
 import { useTranslations } from 'next-intl';
 import { DocumentTextIcon } from '@heroicons/react/24/outline';
 
-import { useCostOverTimeQuery, useDeleteReceiptMutation, useReceiptsQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
+import { useCostOverTimeQuery, useReceiptsQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { useAuth } from '@/context/auth/useAuth.hook';
 
 import { ReceiptSummaryCard } from '@/components/cards/receipt-summary-card/receipt-summary-card.component';
@@ -14,20 +14,28 @@ import { ScanReceiptButton } from '@/components/buttons/scan-receipt-button/scan
 import { AccountShell } from '@/components/layouts/account-shell/account-shell.component';
 
 // /receipts: what all the receipts would cost today, then everything the
-// user scanned, newest first, 20 at a time, each with Remove
+// user scanned, newest first, 20 at a time; Scan receipt stays on top
 export const ReceiptsPage = () => {
   const t = useTranslations('Account');
   const tr = useTranslations('Receipts');
   const { isAuthenticated } = useAuth();
   const spending = useSpendingQuery(isAuthenticated);
   const cost = useCostOverTimeQuery(isAuthenticated);
-  const deleteReceipt = useDeleteReceiptMutation();
   const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useReceiptsQuery(isAuthenticated);
 
   const receipts = data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <AccountShell title={t('receipts')}>
+    <AccountShell
+      title={t('receipts')}
+      actions={
+        isError || receipts.length > 0 ? (
+          <div className="ml-auto">
+            <ScanReceiptButton />
+          </div>
+        ) : null
+      }
+    >
       {isLoading ? (
         <div className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (
@@ -62,11 +70,7 @@ export const ReceiptsPage = () => {
           <ul className="flex flex-col gap-3">
             {receipts.map((receipt) => (
               <li key={receipt.id}>
-                <ReceiptSummaryCard
-                  receipt={receipt}
-                  href={`/receipts/${receipt.id}`}
-                  onDelete={() => deleteReceipt.mutate(receipt.id)}
-                />
+                <ReceiptSummaryCard receipt={receipt} href={`/receipts/${receipt.id}`} />
               </li>
             ))}
           </ul>

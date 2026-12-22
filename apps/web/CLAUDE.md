@@ -273,7 +273,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   from `GET /receipts/cost-over-time`. A product with no price at any chain
   today gets `indicators/unavailable-badge` ("Not sold today", amber) on
   receipt and list lines. The account tabs are Lists · Receipts · My
-  products; Receipts' cards carry a red Remove (confirm modal) and
+  products; Scan receipt stays on top of Receipts, whose cards carry
   `cards/receipt-worth-today`, with the whole history's version on top
   (`worthToday` from the API). A receipt's name is chain · store · date, time
   (`receiptTitle`), with the chain's logo (`indicators/chain-mark`); its page
@@ -354,8 +354,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   receipt follows whatever it matched: the API marks them `unlisted`, and
   `product-card` shows them with a photo placeholder and no product link,
   as a receipt line with no photo shows plain text), `receipts-page`
-  (`/receipts`: `cards/receipt-summary-card`s, "Load more") and
-  `receipt-page` (`/receipts/[id]`: `lists/receipt-line-list`, Delete with
+  (`/receipts`: Scan receipt, `cards/receipt-summary-card`s, "Load more") and
+  `receipt-page` (`/receipts/[id]`: the printed total in the header, `lists/receipt-line-list`, Remove (only here) with
   a confirm step), `auth-shell` (log in / sign up, `mode` prop: the form card with Log in / Sign up tabs, language and theme, back to the site; on `lg`+ a panel in the inverse colors (`bg-foreground`/`text-background`) with what an account gives; texts in the `Auth` namespace; the show-password eye is `buttons/password-reveal-button`, passed as `FormField`'s `trailing`).
 - **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the right-hand panel `layouts/chain-price-panel` (price level against the other chains with 4 department bars and a toggle for the rest, teal cheaper / amber dearer, full at ±12%; this week's shelf price moves; the flyers as one "Flyers (n)" link to `/chains/<slug>#flyers`; chains with neither number show the logo there); paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; the home `page.tsx`
   fetches `GET /landing/hero/chains` and `GET /landing/hero` on the server
