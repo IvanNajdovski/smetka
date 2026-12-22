@@ -13,7 +13,7 @@ import type { ICompanyDirectoryCardProps } from './company-directory-card.types'
 
 // one company on /companies: logo (or an icon), name, kind and country, the
 // description cut to two lines, its top brands as logo tiles (each a link to
-// the brand page, "+N" for the rest) and its brand and product counts. The
+// the brand page, "+N" to the company page's brands) and its brand and product counts. The
 // name is the card's link to the company page, stretched over the card; the
 // brand tiles sit above it so they stay their own links.
 export const CompanyDirectoryCard = ({ company }: ICompanyDirectoryCardProps) => {
@@ -43,10 +43,10 @@ export const CompanyDirectoryCard = ({ company }: ICompanyDirectoryCardProps) =>
           )}
         </span>
         <div className="min-w-0">
-          <h2 className="truncate font-semibold text-foreground">
+          <h2 className="line-clamp-2 font-semibold break-words text-foreground">
             <Link
               href={`/companies/${company.id}`}
-              className="after:absolute after:inset-0 after:rounded-card hover:text-teal focus-visible:outline-none"
+              className="after:absolute after:inset-0 after:rounded-card hover:text-teal focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-teal"
             >
               {name}
             </Link>
@@ -82,8 +82,14 @@ export const CompanyDirectoryCard = ({ company }: ICompanyDirectoryCardProps) =>
             );
           })}
           {moreBrands > 0 ? (
-            <li aria-hidden className="flex size-10 items-center justify-center rounded-control border border-dashed border-line text-xs font-medium text-slate">
-              +{moreBrands}
+            <li>
+              <Link
+                href={`/companies/${company.id}#brands`}
+                aria-label={t('moreBrands', { count: moreBrands, company: name })}
+                className="flex size-10 items-center justify-center rounded-control border border-dashed border-line text-xs font-medium text-slate transition-colors hover:border-teal hover:text-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                +{moreBrands}
+              </Link>
             </li>
           ) : null}
         </ul>

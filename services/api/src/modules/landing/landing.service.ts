@@ -2380,7 +2380,8 @@ export class LandingService implements OnApplicationBootstrap {
    * description, brand and product counts and its top COMPANY_DIRECTORY_BRANDS
    * brands (logos for the card); optionally a name search, a department
    * (counts and brands then cover only that department's products) and a
-   * country. Paged in SQL; the chips (departments, countries) are cached.
+   * country. Paged in SQL; the chips (departments, countries) are cached
+   * while nothing is filtered.
    */
   async companyDirectory(query: TLandingCompanyDirectoryQuery): Promise<ICompanyDirectory> {
     const { page, pageSize } = query;
@@ -2442,7 +2443,10 @@ export class LandingService implements OnApplicationBootstrap {
         top.set(b.company_id, list);
       }
     }
-    const facets = await this.cached(this.companyDirectoryFacetsSlot, () => this.companyDirectoryFacets());
+    const facets =
+      query.q || query.departmentId || query.country
+        ? await this.companyDirectoryFacets(query)
+        : await this.cached(this.companyDirectoryFacetsSlot, () => this.companyDirectoryFacets());
     return {
       items: rows.map((r) => ({
         id: r.id,
@@ -2468,8 +2472,14 @@ export class LandingService implements OnApplicationBootstrap {
 
   /** the /companies chips: departments with how many companies have a
    *  product there (highlight departments first, like /brands), and
-   *  countries with how many companies with a page come from each */
-  private async companyDirectoryFacets(): Promise<Pick<ICompanyDirectory, 'departments' | 'countries'>> {
+   *  countries with how many companies with a page come from each. A chip
+   *  counts what picking it would list, so each row follows the search and
+   *  the other row's pick, not its own. Every chip is returned, at 0 too, in
+   *  the unfiltered order, so the rows don't reshuffle on a pick. */
+  private async companyDirectoryFacets(
+    { q, departmentId, country }: Partial<TLandingCompanyDirectoryQuery> = {},
+  ): Promise<Pick<ICompanyDirectory, 'departments' | 'countries'>> {
+    const nameMatch = q ? companyNameMatch(q) : sql``;
     const links = sql`
       with live as (
         select b.id as brand_id, b.manufacturer_id, d.id as dept_id
@@ -2486,15 +2496,17 @@ export class LandingService implements OnApplicationBootstrap {
         with links as (${links})
         select d.id, d.name, d.name_en,
                (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as name_sq,
-               count(distinct links.company_id)::int as companies
+               count(distinct m.id) filter (where true ${country ? sql`and m.country = ${country}` : sql``} ${nameMatch})::int as companies
         from links join categories d on d.id = links.dept_id
-        group by d.id order by companies desc, d.name`),
+        join manufacturers m on m.id = links.company_id
+        group by d.id order by count(distinct m.id) desc, d.name`),
       this.db.execute<{ country: string; companies: number }>(sql`
         with links as (${links})
-        select m.country, count(distinct m.id)::int as companies
+        select m.country,
+               count(distinct m.id) filter (where true ${departmentId ? sql`and links.dept_id = ${departmentId}::uuid` : sql``} ${nameMatch})::int as companies
         from links join manufacturers m on m.id = links.company_id
         where m.country is not null
-        group by m.country order by companies desc, m.country`),
+        group by m.country order by count(distinct m.id) desc, m.country`),
     ]);
     const rank = (nameEn: string | null) => {
       const i = (HIGHLIGHT_DEPARTMENTS_EN as readonly string[]).indexOf(nameEn ?? '');
@@ -2502,7 +2514,7 @@ export class LandingService implements OnApplicationBootstrap {
     };
     return {
       departments: departments
-        .sort((a, b) => rank(a.name_en) - rank(b.name_en) || b.companies - a.companies)
+        .sort((a, b) => rank(a.name_en) - rank(b.name_en) || 0) // stable: the rest stay in SQL order
         .map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, nameSq: r.name_sq ?? undefined, companyCount: r.companies })),
       countries: countries.map((r) => ({ country: r.country, companyCount: r.companies })),
     };

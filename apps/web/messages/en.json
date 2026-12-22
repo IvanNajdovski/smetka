@@ -347,7 +347,9 @@
   "Common": {
     "showing": "Showing {shown} of {total}",
     "loading": "Loading…",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "retry": "Try again",
+    "loadMoreError": "Couldn't load more."
   },
   "Compare": {
     "searchLabel": "Search {label}",
@@ -1012,7 +1014,9 @@
     "countriesLabel": "Filter by country",
     "allCountries": "All countries",
     "brandsLabel": "{company}'s brands",
-    "noFilterMatch": "No company matches these filters."
+    "noFilterMatch": "No company matches these filters.",
+    "clearFilters": "Clear filters",
+    "moreBrands": "{count, plural, one {{count} more brand} other {{count} more brands}} of {company}"
   },
   "ProductsPage": {
     "title": "Products",
@@ -1031,7 +1035,6 @@
     "noMatch": "Nothing matches “{q}”.",
     "empty": "Nothing to compare here today.",
     "unavailable": "Products couldn’t be loaded. Try again in a moment.",
-    "retry": "Try again",
     "metaTitle": "Products and prices · Сметка",
     "metaDescription": "Every product the chains in North Macedonia sell, by department, with each chain's price today: find the cheapest.",
     "categoryMetaTitle": "{name}: prices at every chain · Сметка",
@@ -1088,14 +1091,18 @@
     "madeBrands": "Its brands",
     "distributedBrands": "Brands it distributes in North Macedonia",
     "brandProducts": "{count, plural, one {{count} product} other {{count} products}}",
-    "deals": "On promotion today",
+    "deals": "On promotion",
     "dealsLabel": "{company} products on promotion",
-    "noDeals": "No promotions today.",
+    "noDeals": "No promotions right now.",
     "products": "All {company} products",
     "empty": "No {company} products are priced today.",
     "departments": "Departments",
     "filterLabel": "Filter by department",
-    "all": "All"
+    "all": "All",
+    "allCompanies": "All companies",
+    "loadError": "Couldn't load this company. Check your connection and try again.",
+    "viewDeals": "Promotions",
+    "showAllBrands": "Show all {count} brands"
   },
   "CompanyMeta": {
     "title": "{name}: Brands, Products and Promotions · Сметка",

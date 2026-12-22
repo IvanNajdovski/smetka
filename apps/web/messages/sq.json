@@ -347,7 +347,9 @@
   "Common": {
     "showing": "Shfaqen {shown} nga {total}",
     "loading": "Po ngarkohet…",
-    "loadMore": "Ngarko më shumë"
+    "loadMore": "Ngarko më shumë",
+    "retry": "Provo përsëri",
+    "loadMoreError": "Nuk u ngarkuan më shumë."
   },
   "Compare": {
     "searchLabel": "Kërko {label}",
@@ -1012,7 +1014,9 @@
     "countriesLabel": "Filtro sipas vendit",
     "allCountries": "Të gjitha vendet",
     "brandsLabel": "Brendet e {company}",
-    "noFilterMatch": "Asnjë kompani nuk përputhet me këto filtra."
+    "noFilterMatch": "Asnjë kompani nuk përputhet me këto filtra.",
+    "clearFilters": "Pastro filtrat",
+    "moreBrands": "Edhe {count, plural, one {{count} markë} other {{count} marka}} të {company}"
   },
   "ProductsPage": {
     "title": "Produktet",
@@ -1031,7 +1035,6 @@
     "noMatch": "Asgjë nuk përputhet me “{q}”.",
     "empty": "Sot nuk ka asgjë për të krahasuar këtu.",
     "unavailable": "Produktet nuk u ngarkuan. Provoni përsëri pas pak.",
-    "retry": "Provo përsëri",
     "metaTitle": "Produkte dhe çmime në markete · Сметка",
     "metaDescription": "Çdo produkt që shesin marketet në Maqedoninë e Veriut, sipas reparteve, me çmimin e sotëm në çdo market: gjeni më të lirin.",
     "categoryMetaTitle": "{name}: çmimet në çdo market · Сметка",
@@ -1088,14 +1091,18 @@
     "madeBrands": "Markat e saj",
     "distributedBrands": "Markat që shpërndan në Maqedoninë e Veriut",
     "brandProducts": "{count, plural, one {{count} produkt} other {{count} produkte}}",
-    "deals": "Në aksion sot",
+    "deals": "Në aksion",
     "dealsLabel": "Produktet e {company} në aksion",
-    "noDeals": "Sot nuk ka aksione.",
+    "noDeals": "Për momentin nuk ka aksione.",
     "products": "Të gjitha produktet e {company}",
     "empty": "Sot nuk ka çmime për produktet e {company}.",
     "departments": "Repartet",
     "filterLabel": "Filtro sipas repartit",
-    "all": "Të gjitha"
+    "all": "Të gjitha",
+    "allCompanies": "Të gjitha kompanitë",
+    "loadError": "Kompania nuk u ngarkua. Kontrolloni lidhjen dhe provoni sërish.",
+    "viewDeals": "Aksionet",
+    "showAllBrands": "Shfaq të gjitha {count} markat"
   },
   "CompanyMeta": {
     "title": "{name}: marka, produkte dhe aksione · Сметка",

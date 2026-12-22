@@ -46,9 +46,9 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
   // land here and a search can be shared. A ?q= that changes from outside
   // (the header, Back) resets the box; the box's own changes only rewrite
   // the address.
-  // `version` remounts the box even when the same ?q= comes back after it was
-  // edited, so the box and the results never disagree
-  const [urlQ, setUrlQ] = useState({ value: '', version: 0 });
+  // `change` remounts the box on every outside change, one to the same text
+  // as the last included (typed since, then Back to no search)
+  const [urlQ, setUrlQ] = useState({ value: '', change: 0 });
   const debouncedRef = useRef(debounced);
   useEffect(() => {
     debouncedRef.current = debounced;
@@ -57,7 +57,7 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
   const onUrlQ = useCallback((value: string) => {
     isUrlRead.current = true;
     if (value === debouncedRef.current) return;
-    setUrlQ((previous) => ({ value, version: previous.version + 1 }));
+    setUrlQ((prev) => ({ value, change: prev.change + 1 }));
     setDebounced(value);
   }, []);
   useEffect(() => {
@@ -66,8 +66,8 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
     if ((url.searchParams.get('q') ?? '') === debounced) return;
     if (debounced) url.searchParams.set('q', debounced);
     else url.searchParams.delete('q');
-    // null, not history.state: Next ignores a call carrying its own state, and
-    // useSearchParams would miss the change (Back would then not restore it)
+    // null, not history.state: Next ignores a write that carries its own state,
+    // and Back would then leave the old search in the box
     window.history.replaceState(null, '', url);
   }, [debounced]);
   const [view, setView] = useState(ProductViewModeEnum.Categories);
@@ -156,7 +156,7 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
         <Suspense fallback={null}>
           <UrlQuerySync param="q" onChange={onUrlQ} />
         </Suspense>
-        <DebouncedSearchInput key={urlQ.version} initialValue={urlQ.value} onSearch={setDebounced} delayMs={SEARCH_DEBOUNCE_MS} label={t('searchLabel')} placeholder={t('searchPlaceholder')} className="min-w-0 max-w-md flex-1" />
+        <DebouncedSearchInput key={urlQ.change} initialValue={urlQ.value} onSearch={setDebounced} delayMs={SEARCH_DEBOUNCE_MS} label={t('searchLabel')} placeholder={t('searchPlaceholder')} className="min-w-0 max-w-md flex-1" />
         <ViewModeToggle value={view} onChange={switchView} />
       </div>
 
@@ -199,6 +199,7 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
             label={t('gridLabel')}
             isLoading={list.isLoading}
             isError={list.isError}
+            isLoadMoreError={list.isFetchNextPageError}
             onRetry={() => void list.refetch()}
             isStale={list.isPlaceholderData}
             total={list.data?.pages[0]?.total ?? 0}

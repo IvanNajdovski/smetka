@@ -106,9 +106,9 @@ export interface ICompanyDirectory {
   total: number;
   page: number;
   pageSize: number;
-  /** the filter chips: departments with companies, each with its company count */
+  /** the filter chips: departments with companies, each with how many match the search and the picked country (0 included) */
   departments: (ILandingDepartmentRef & { companyCount: number })[];
-  /** the filter chips: countries (English names), most companies first */
+  /** the filter chips: countries (English names), most companies first, each with how many match the search and the picked department (0 included) */
   countries: { country: string; companyCount: number }[];
 }
 
