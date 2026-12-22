@@ -9,28 +9,40 @@ import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.compone
 import { Link } from '@/i18n/navigation';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
-export function ListLabel({ list }: { list: IListPreferences }) {
-  const t = useTranslations('Organizer');
+export function ListIcon({ list }: { list: IListPreferences }) {
+  return (
+    <span
+      aria-hidden
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-lg"
+      style={{ backgroundColor: listAccent(list) + '25' }}
+    >
+      {listIcon(list)}
+    </span>
+  );
+}
+
+/** the market a list is meant for, when one is picked */
+export function ListMarket({ list }: { list: IListPreferences }) {
   const { data } = useChainDirectoryQuery();
   const chain = data?.chains.find((row) => row.chain.id === list.preferredChainId)?.chain;
 
+  return chain ? (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <ChainMark {...chain} />
+      <span className="truncate">{chain.name}</span>
+    </span>
+  ) : null;
+}
+
+export function ListLabel({ list }: { list: IListPreferences }) {
+  const t = useTranslations('Organizer');
+
   return (
     <span className="flex items-center gap-1.5 text-xs text-slate">
-      <span
-        className="inline-flex size-8 items-center justify-center rounded-full text-lg"
-        style={{ backgroundColor: listAccent(list) + '25' }}
-      >
-        {listIcon(list)}
-      </span>
+      <ListIcon list={list} />
       {list.pinned ? '★ ' : ''}
       {list.archived ? t('archived') : null}
-      {chain && (
-        <>
-          <span>·</span>
-          <ChainMark {...chain} />
-          <span className="truncate">{chain.name}</span>
-        </>
-      )}
+      <ListMarket list={list} />
     </span>
   );
 }

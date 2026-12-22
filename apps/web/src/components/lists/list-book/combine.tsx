@@ -1,6 +1,5 @@
 'use client';
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
-import { useState } from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { useTranslations } from 'next-intl';
 import { listIcon } from '@smetka/api-client';
@@ -11,7 +10,9 @@ import { modesFor, useCombine } from './use-combine';
 const chip =
   'rounded-card border border-line bg-surface px-3 py-2 text-sm text-foreground aria-pressed:border-teal aria-pressed:bg-teal-soft aria-pressed:text-teal';
 const field = 'block w-full rounded-card border border-line bg-surface p-2 text-foreground';
-function Editor({ close }: { close: () => void }) {
+// list management: merge, copy or move (several lists are shopped on /shop);
+// the caller owns whether it is open
+export function CombineDialog({ close }: { close: () => void }) {
   const t = useTranslations('Organizer');
   const router = useRouter();
   const c = useCombine(t('shopping'), (id) => {
@@ -156,21 +157,5 @@ function Editor({ close }: { close: () => void }) {
         </DialogPanel>
       </div>
     </Dialog>
-  );
-}
-// list management: merge, copy or move (several lists are shopped on /shop)
-export function Combine() {
-  const [open, setOpen] = useState(false);
-  const t = useTranslations('Organizer');
-  return (
-    <>
-      <button
-        className="rounded-control bg-foreground px-4 py-2 text-sm font-semibold text-background"
-        onClick={() => setOpen(true)}
-      >
-        {t('organize')}
-      </button>
-      {open && <Editor close={() => setOpen(false)} />}
-    </>
   );
 }

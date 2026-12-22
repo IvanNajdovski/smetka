@@ -229,7 +229,8 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                   <p className="text-xs text-slate">{t('partialPrices', { priced, total: left.length })}</p>
                 ) : null}
               </div>
-              {left.length > 0 && current ? (
+              {/* archived lists aren't shopped from (Shopping leaves them out) */}
+              {left.length > 0 && current && !current.archived ? (
                 <Link
                   href={`/shop?list=${current.id}`}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-teal px-3 py-2 text-sm font-medium text-paper hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"

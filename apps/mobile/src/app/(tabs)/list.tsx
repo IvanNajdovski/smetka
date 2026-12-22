@@ -54,7 +54,8 @@ const ListScreen = () => {
 
   const isPriced = pricesQuery.isSuccess && !pricesQuery.isPlaceholderData;
   const { done, total, basket, missing } = listEstimate(items, priceById);
-  const title = (isSaved && lists.find((list) => list.id === currentListId)?.name) || t('title');
+  const currentList = isSaved ? lists.find((list) => list.id === currentListId) : undefined;
+  const title = currentList?.name || t('title');
 
   return (
     <ScreenShell
@@ -139,7 +140,8 @@ const ListScreen = () => {
                   </>
                 ) : null}
               </View>
-              {done < items.length ? (
+              {/* archived lists aren't shopped from (Shopping leaves them out) */}
+              {done < items.length && !currentList?.archived ? (
                 <ActionButton
                   label={shopT('shopNow')}
                   onPress={() => router.push(currentListId ? { pathname: '/shop', params: { list: currentListId } } : '/shop')}

@@ -17,11 +17,14 @@ export const HomeListCard = ({ best, mix }: Props) => {
   const { items, isSaved, lists, currentListId } = useShoppingList();
   const t = useTranslations();
   const { locale } = useLocale();
-  const name = (isSaved && lists.find((l) => l.id === currentListId)?.name) || t('List.title');
+  const currentList = isSaved ? lists.find((l) => l.id === currentListId) : undefined;
+  const name = currentList?.name || t('List.title');
   const pending = items.filter((i) => !i.checked);
   const photos = pending.filter((i) => i.imageUrl).slice(0, 3);
   const empty = items.length === 0;
   const complete = !empty && !pending.length;
+  // archived lists aren't shopped from (Shopping leaves them out)
+  const opensList = complete || !!currentList?.archived;
   const priced = best?.stores.length && best.stores.some((s) => s.items.length) ? best : undefined;
   const amount = priced ? formatDenars(priced.total, locale) : null;
   return (
@@ -115,13 +118,13 @@ export const HomeListCard = ({ best, mix }: Props) => {
           <Pressable
             accessibilityRole="button"
             onPress={() =>
-              complete
+              opensList
                 ? router.navigate('/list')
                 : router.push(isSaved && currentListId ? { pathname: '/shop', params: { list: currentListId } } : '/shop')
             }
             className="mt-4 items-center rounded-xl bg-paper py-3 active:opacity-80"
           >
-            <Text className="font-semibold text-ink">{t(complete ? 'Dashboard.open' : 'List.whereToBuy')} →</Text>
+            <Text className="font-semibold text-ink">{t(opensList ? 'Dashboard.open' : 'List.whereToBuy')} →</Text>
           </Pressable>
         </>
       )}
