@@ -39,25 +39,44 @@ const write = (next: TShoppingListProduct[]) => {
   listeners.forEach((listener) => listener(next));
 };
 
-/** Follows the phone's favourites on the account just signed in to; resolves
- *  to how many were. They become that account's at once: one that fails is
- *  kept under its id for the next call, so it's neither lost nor given to
- *  the next account. When the phone can't store that copy, the guest one
- *  stays until every follow got through. `isStale` turns true when the account signs out. */
-export const moveGuestFavourites = async (
+// handing the phone's favourites to an account: one at a time, so two
+// accounts never take the same ones
+let claiming: Promise<unknown> = Promise.resolve();
+// each account's moves, one after the other: a slow one's failures never
+// put back what a later one followed
+const moving = new Map<string, Promise<unknown>>();
+
+/** Makes the phone's favourites this account's to follow; resolves to all it
+ *  has waiting. `isKept` is false when the phone couldn't store them under
+ *  the account: they stay the guest's until followed. */
+const claimFavourites = async (key: string, isStale: () => boolean) => {
+  const guest = await readGuestFavourites();
+  const unmoved = parse(await StorageServices.get<unknown>(key));
+  if (isStale()) return { all: [], isKept: true };
+  const all = [...new Map([...unmoved, ...guest].map((p) => [p.id, p])).values()];
+  if (guest.length === 0) return { all, isKept: true };
+  const isKept = await StorageServices.set(key, all);
+  // even if it signed out meanwhile: they're under its key now. Ones added
+  // since stay the guest's
+  if (isKept) dropGuest(guest);
+  return { all, isKept };
+};
+
+const dropGuest = (gone: TShoppingListProduct[]) => {
+  const ids = new Set(gone.map((p) => p.id));
+  write((cache ?? []).filter((p) => !ids.has(p.id)));
+};
+
+const move = async (
   userId: string,
   follow: (id: string) => Promise<unknown>,
   isStale: () => boolean,
 ): Promise<number> => {
   const key = UNMOVED_FAVOURITES_STORAGE_PREFIX + userId;
-  const guest = await readGuestFavourites();
-  const unmoved = parse(await StorageServices.get<unknown>(key));
-  if (isStale()) return 0;
-  const all = [...new Map([...unmoved, ...guest].map((p) => [p.id, p])).values()];
-  if (all.length === 0) return 0;
-  const isKept = guest.length === 0 || (await StorageServices.set(key, all));
-  if (isStale()) return 0;
-  if (guest.length > 0 && isKept) write([]);
+  const claim = claiming.then(() => claimFavourites(key, isStale));
+  claiming = claim;
+  const { all, isKept } = await claim;
+  if (all.length === 0 || isStale()) return 0;
   const results = await Promise.allSettled(all.map((p) => follow(p.id)));
   const failed = all.filter((_, i) => {
     const result = results[i];
@@ -67,9 +86,23 @@ export const moveGuestFavourites = async (
   // a write that fails here leaves the longer copy: following twice is harmless
   if (failed.length === 0) await StorageServices.delete(key);
   else if (isKept) await StorageServices.set(key, failed);
-  // signed out meanwhile: the guest list may have been edited since
-  if (!isKept && !isStale()) write(failed);
+  if (!isKept) dropGuest(all.filter((p) => !failed.includes(p)));
   return results.filter((result) => result.status === 'fulfilled').length;
+};
+
+/** Follows the phone's favourites on the account just signed in to; resolves
+ *  to how many were. They become that account's at once: one that fails is
+ *  kept under its id for the next call, so it's neither lost nor given to
+ *  the next account. `isStale` turns true when the account signs out. */
+export const moveGuestFavourites = (
+  userId: string,
+  follow: (id: string) => Promise<unknown>,
+  isStale: () => boolean,
+): Promise<number> => {
+  const run = (moving.get(userId) ?? Promise.resolve()).then(() => move(userId, follow, isStale));
+  // follow and storage failures are handled in move; nothing here rejects
+  moving.set(userId, run);
+  return run;
 };
 
 export const useGuestFavourites = () => {

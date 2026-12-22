@@ -1,14 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { laterStamp, saveLatest, type ILatestEdit } from './ShoppingList.context.sync';
-
-describe('laterStamp', () => {
-  it('never goes back when answers arrive out of order', () => {
-    expect(laterStamp(undefined, '2026-12-22T10:00:00.000Z')).toBe('2026-12-22T10:00:00.000Z');
-    expect(laterStamp('2026-12-22T10:00:00.000Z', '2026-12-22T10:00:00.005Z')).toBe('2026-12-22T10:00:00.005Z');
-    expect(laterStamp('2026-12-22T10:00:00.005Z', '2026-12-22T10:00:00.000Z')).toBe('2026-12-22T10:00:00.005Z');
-  });
-});
+import { saveLatest, type ILatestEdit } from './ShoppingList.context.sync';
 
 describe('saveLatest', () => {
   const setup = () => {

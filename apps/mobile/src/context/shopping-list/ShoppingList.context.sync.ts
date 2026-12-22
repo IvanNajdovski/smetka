@@ -1,9 +1,5 @@
 // Writing to the account without losing or undoing a newer edit (unit-tested)
 
-/** the later of two server `updatedAt`s: answers can arrive out of order */
-export const laterStamp = (current: string | undefined, next: string): string =>
-  current && current > next ? current : next;
-
 export interface ILatestEdit<TValue> {
   wanted: TValue;
   /** what the server last said yes to */

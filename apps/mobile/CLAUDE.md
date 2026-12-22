@@ -265,14 +265,15 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (the trip's), `importList` makes a new list without opening it. The first
   sign-in also follows the phone's favourites (below) and forgets them; ones
   that fail wait under that account's key and are tried again on the next
-  load or return to the app (`moveGuestFavourites`). Provider rules: every
-  server answer goes through `stamp`/`acceptRow` (an unsaved edit is kept
-  against the version it was made on), every step after an `await` checks
-  the same account is still signed in, a list's unsent edits go only once
+  load or return to the app (`moveGuestFavourites`). Provider rules: an
+  unsent edit is kept with the server's version and lines it was made on;
+  a save sends that version (`expectedUpdatedAt`), and a 409, a rename's or
+  a budget's answer or a restart merges it into the newer lines
+  (`mergeLines`; both changed one amount or tick: the phone's counts).
+  Every step after an `await` checks the same account is still signed in
+  (`session`), a list's unsent edits go only once
   its delete succeeded, and a trip budget that can't be saved goes back to
-  the last saved one with an alert (`ShoppingList.context.sync.ts`). Updates
-  go through `sendUpdate`: one answered after a sign-out still moves the
-  version of that account's stored edits, and its next load waits for it.
+  the last saved one with an alert (`ShoppingList.context.sync.ts`).
   `ShoppingList.context.provider.spec.tsx` runs the provider against a fake
   server (late and lost answers, sign-outs); add a case when fixing one. The
   List tab (signed in) shows Continue shopping, the lists (`ListBook`, "Shop
@@ -518,7 +519,8 @@ needs two photos isn't supported yet (one photo per receipt).
 
 ## Tests
 
-`vitest` runs `src/**/*.spec.{ts,tsx}` in plain Node: pure helpers and the
-capture reducer only, nothing that imports `react-native`. There's no
+`vitest` runs `src/**/*.spec.{ts,tsx}` in plain Node: pure helpers, the
+capture reducer and the shopping list provider (`react-native` mocked,
+`react-test-renderer`). There's no
 component/screen test setup (`jest-expo` + React Native Testing Library
 would be the next step if one is needed).

@@ -54,30 +54,63 @@ export const localizeListName = (
   return name;
 };
 
-/** edits not yet on the server, kept on the phone per list: the lines and
- *  the list's server `updatedAt` they were made on */
-export type TUnsavedLists = Record<string, { items: IShoppingListItem[]; base: string }>;
+/** what the server last said a list holds: its version and lines */
+export interface IServerLines {
+  updatedAt: string;
+  items: IShoppingListItem[];
+}
 
-/** `stored` after the account's own write of a list was answered too late
- *  (signed out meanwhile): an edit made on top of that write now stands on
- *  its version, one that is that write is done. An edit another device made
- *  later has a newer version still, so it wins as before. */
-export const acknowledgeUnsaved = (
-  stored: unknown,
-  row: { id: string; updatedAt: string },
-  sent?: IShoppingListItem[],
-): TUnsavedLists => {
-  const edits = { ...(stored && typeof stored === 'object' ? (stored as TUnsavedLists) : {}) };
-  const edit = edits[row.id];
-  if (!edit || edit.base >= row.updatedAt) return edits;
-  if (sent && JSON.stringify(sent) === JSON.stringify(edit.items)) delete edits[row.id];
-  else edits[row.id] = { ...edit, base: row.updatedAt };
-  return edits;
+/** edits not yet on the server, kept on the phone per list: the lines, and
+ *  the version and lines of the server's they were made on (`baseItems` is
+ *  missing in ones an older app kept) */
+export type TUnsavedLists = Record<
+  string,
+  { items: IShoppingListItem[]; base: string; baseItems?: IShoppingListItem[] }
+>;
+
+const isLineChanged = (a: IShoppingListItem, b: IShoppingListItem) => a.qty !== b.qty || a.checked !== b.checked;
+
+/** the same products, amounts and ticks, whatever the order */
+export const isSameLines = (a: IShoppingListItem[], b: IShoppingListItem[]): boolean => {
+  const other = new Map(b.map((item) => [item.id, item]));
+  return a.length === b.length && a.every((item) => other.has(item.id) && !isLineChanged(item, other.get(item.id)!));
 };
 
-/** the account's lists with the phone's unsaved edits put back, only where
- *  the list hasn't changed on the server since (else the server wins: the
- *  website or another phone edited it meanwhile) */
+/** Replays this phone's edit (`base` → `mine`) on a list that changed
+ *  elsewhere meanwhile (apps/web's mergeEdit, which asks when both changed
+ *  one amount or tick; here the phone's counts). A line one side took off
+ *  and the other changed stays. */
+export const mergeLines = (
+  server: IShoppingListItem[],
+  base: IShoppingListItem[],
+  mine: IShoppingListItem[],
+): IShoppingListItem[] => {
+  const rows = new Map(server.map((item) => [item.id, item]));
+  const before = new Map(base.map((item) => [item.id, item]));
+  const local = new Map(mine.map((item) => [item.id, item]));
+  for (const [id, old] of before) {
+    const remote = rows.get(id);
+    if (!local.has(id) && remote && !isLineChanged(remote, old)) rows.delete(id);
+  }
+  for (const [id, item] of local) {
+    const old = before.get(id);
+    const remote = rows.get(id);
+    if (!remote) {
+      if (!old || isLineChanged(item, old)) rows.set(id, item);
+    } else {
+      rows.set(id, {
+        ...remote,
+        qty: old && item.qty === old.qty ? remote.qty : item.qty,
+        checked: old && item.checked === old.checked ? remote.checked : item.checked,
+      });
+    }
+  }
+  return [...rows.values()];
+};
+
+/** the account's lists with the phone's unsaved edits put back, merged into
+ *  what changed on the server since. An older app's edit has no lines to
+ *  merge from: only on an unchanged list, else the server wins */
 export const restoreUnsaved = <T extends { id: string; updatedAt: string; items: IShoppingListItem[] }>(
   lists: T[],
   stored: unknown,
@@ -87,8 +120,12 @@ export const restoreUnsaved = <T extends { id: string; updatedAt: string; items:
   const edits = stored as Partial<TUnsavedLists>;
   const next = lists.map((list) => {
     const edit = edits[list.id];
-    if (!edit || edit.base !== list.updatedAt) return list;
-    const items = parseStoredItems(edit.items);
+    if (!edit || (edit.base !== list.updatedAt && !Array.isArray(edit.baseItems))) return list;
+    const mine = parseStoredItems(edit.items);
+    const items =
+      edit.base === list.updatedAt ? mine : mergeLines(list.items, parseStoredItems(edit.baseItems), mine);
+    // it got through after all (its answer was lost)
+    if (isSameLines(items, list.items)) return list;
     restored.set(list.id, items);
     return { ...list, items };
   });

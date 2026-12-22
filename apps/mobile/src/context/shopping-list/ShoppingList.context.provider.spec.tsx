@@ -1,3 +1,4 @@
+import { ApiError } from '@smetka/api-client';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -35,6 +36,8 @@ const server = vi.hoisted(() => {
     clock: 0,
     created: 0,
   };
+  /** throws the API's own error */
+  const refuse = { with: (_status: number): never => { throw new Error(); } };
   const call = async <T,>(name: string, run: (lists: IServerList[]) => T): Promise<T> => {
     const user = phone.userId as string;
     state.log.push(`${user}:${name}`);
@@ -49,11 +52,13 @@ const server = vi.hoisted(() => {
     return row;
   };
   const now = () => new Date(Date.UTC(2026, 0, 1) + ++state.clock).toISOString();
-  const update = (id: string, patch: Partial<IServerList>) =>
-    call('budget' in patch ? 'budget' : 'name' in patch ? 'rename' : 'save', (lists) =>
-      Object.assign(lists.find((l) => l.id === id) as IServerList, patch, { updatedAt: now() }),
-    );
-  return { state, call, now, update };
+  const update = (id: string, { expectedUpdatedAt, ...patch }: Partial<IServerList> & { expectedUpdatedAt?: string }) =>
+    call('budget' in patch ? 'budget' : 'name' in patch ? 'rename' : 'save', (lists) => {
+      const row = lists.find((l) => l.id === id) as IServerList;
+      if (expectedUpdatedAt && expectedUpdatedAt !== row.updatedAt) refuse.with(409);
+      return Object.assign(row, patch, { updatedAt: now() });
+    });
+  return { state, call, now, update, refuse };
 });
 
 vi.mock('react-native', () => ({
@@ -96,6 +101,10 @@ vi.mock('@/api/services/shopping-lists/shopping-lists.service', () => ({
     server.call('delete', (lists) => void lists.splice(lists.findIndex((l) => l.id === id), 1)),
   shareShoppingList: async () => ({}),
 }));
+
+server.refuse.with = (status) => {
+  throw new ApiError(status, 'List changed');
+};
 
 const line = (id: string): IShoppingListItem => ({ id, name: id, qty: 1, checked: false, addedAt: 1 });
 const list = (id: string, items: string[] = [], extra: Partial<IServerList> = {}): IServerList => ({
@@ -146,6 +155,11 @@ describe('ShoppingListProvider', () => {
   };
   const edit = (id: string) => act(async () => value.add({ id, name: id }));
   const shown = () => value.items.map((item) => item.id);
+  /** another device saves these lines */
+  const onWeb = async (id: string, items: string[]) => {
+    const row = server.state.lists.ana.find((l) => l.id === id) as IServerList;
+    Object.assign(row, { items: items.map(line), updatedAt: server.now() });
+  };
   const onServer = (user: string, id: string) =>
     server.state.lists[user].find((l) => l.id === id)?.items.map((item) => item.id);
 
@@ -193,15 +207,61 @@ describe('ShoppingListProvider', () => {
     expect(onServer('ana', 'A')).toEqual(['milk', 'bread']);
   });
 
-  it("another device's later edit still wins over an unsaved one", async () => {
+  it("another device's edit and an unsaved one both survive a restart", async () => {
     await open();
     server.state.isOffline = true;
     await edit('bread');
     await wait(700);
     server.state.isOffline = false;
-    await server.update('A', { items: [line('eggs')] });
+    await onWeb('A', ['milk', 'eggs']);
     await restart();
-    expect(shown()).toEqual(['eggs']);
+    await wait(700);
+    expect(onServer('ana', 'A')).toEqual(['milk', 'eggs', 'bread']);
+    expect(shown()).toEqual(['milk', 'eggs', 'bread']);
+  });
+
+  it("a save on top of another device's edit merges with it", async () => {
+    await open();
+    await onWeb('A', ['milk', 'eggs']);
+    await edit('bread');
+    await wait(1500);
+    expect(onServer('ana', 'A')).toEqual(['milk', 'eggs', 'bread']);
+    expect(shown()).toEqual(['milk', 'eggs', 'bread']);
+    expect(value.saveState).toBe('saved');
+  });
+
+  it.each(['at once', 'after a restart'])(
+    "a rename doesn't pass unsent lines off as based on another device's edit (saved %s)",
+    async (when) => {
+      await open();
+      server.state.failing.add('save');
+      await edit('bread');
+      await wait(700);
+      await onWeb('A', ['milk', 'eggs']);
+      await act(() => value.renameList('Weekly'));
+      server.state.failing.delete('save');
+      if (when === 'after a restart') await restart();
+      await wait(1500);
+      expect(onServer('ana', 'A')).toEqual(['milk', 'eggs', 'bread']);
+      expect(value.saveState).toBe('saved');
+    },
+  );
+
+  it.each(['createList', 'importList'] as const)("%s answered after a switch stays out of the next account", async (name) => {
+    await open();
+    const answer = hold('create');
+    let done: Promise<unknown> | undefined;
+    await act(async () => {
+      done = name === 'createList' ? value.createList('Party', false) : value.importList('Party', [line('cake')]);
+      done.catch(() => undefined);
+    });
+    await signIn(undefined);
+    await signIn('bo');
+    await answer();
+    await expect(done).rejects.toThrow('Account changed');
+    expect(value.lists.map((l) => l.id)).toEqual(['B']);
+    expect(value.currentListId).toBe('B');
+    expect(phone.store.get('smetka.list.current')).not.toBe('"new1"');
   });
 
   it("a failed delete keeps the list's unsent edits", async () => {
@@ -244,7 +304,7 @@ describe('ShoppingListProvider', () => {
     const answer = hold('budget');
     await act(async () => value.editList('T', { budget: 500 }));
     await act(async () => value.editList('T', { items: [{ ...line('milk'), qty: 4 }] }));
-    await wait(700);
+    await wait(1500);
     expect(server.state.lists.ana[1].items[0].qty).toBe(4);
     await answer();
     expect(value.trip?.items[0].qty).toBe(4);
@@ -281,17 +341,24 @@ describe('ShoppingListProvider', () => {
       expect(onServer('ana', 'A')).toEqual(['milk', 'bread', 'eggs']);
     });
 
-    it("keeps it out of the next account, and still lets another device's later edit win", async () => {
+    it("keeps it out of the next account, and another device's later edit too", async () => {
       const answer = await saveThenEdit();
       await signIn('bo');
       await answer();
       expect(shown()).toEqual([]);
       expect(onServer('bo', 'B')).toEqual([]);
-      await signIn('ana-elsewhere');
-      server.state.lists.ana[0] = { ...server.state.lists.ana[0], items: [line('tea')], updatedAt: server.now() };
+      await onWeb('A', ['milk', 'bread', 'tea']);
       await signIn('ana');
       await wait(700);
-      expect(shown()).toEqual(['tea']);
+      expect(shown()).toEqual(['milk', 'bread', 'tea', 'eggs']);
+      expect(onServer('ana', 'A')).toEqual(['milk', 'bread', 'tea', 'eggs']);
+    });
+
+    it('keeps it when the answer never comes', async () => {
+      await saveThenEdit();
+      await restart();
+      await wait(700);
+      expect(onServer('ana', 'A')).toEqual(['milk', 'bread', 'eggs']);
     });
 
     it('keeps an edit made during a rename', async () => {
