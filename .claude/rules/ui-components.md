@@ -321,10 +321,19 @@ Same kinds as `apps/web` (`buttons`, `inputs`, `layouts`, `forms`,
   `hooks/use-capture-flow`). Not a form (no schema submit) and not a
   layout (it doesn't wrap other screens).
 
+Shopping (`app/shop.tsx`) mirrors the site's `/shop`: `layouts/shop-screen`
+owns the step and the hooks, `steps/shop-products-step`,
+`steps/shop-where-step` and `steps/shop-trip-step` render the three steps,
+`navigation/stepper` (a new kind here: the step row) switches them,
+`layouts/shop-location-bar` is the one-line summary opening
+`lists/shop-prefs-sheet`, `cards/shop-recommendation-card` closes step 1,
+`lists/shop-product-search` adds products, `inputs/multi-select` picks the
+markets and `modals/save-list-modal` names "Save as list".
+
 `components/layouts/` also holds the navigation pieces: `root-navigator`
 (the `Stack.Protected` guards and the native-header theme), `app-tab-bar`
 (custom tab bar: Home · Search · Scan button · List · Me),
-`camera-permission-gate`, `app-settings` (Me's language, theme and town)
+`camera-permission-gate`, `app-settings` (Me's language and theme)
 and `notification-settings` (Me's notifications switch, signed in).
 `components/icons/app-icon` draws the tab icons (Heroicons outline paths,
 colored by a theme token read with `useUnstableNativeVariable`);

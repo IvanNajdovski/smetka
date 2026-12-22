@@ -554,8 +554,7 @@ at all), with its `budget` and a snapshot of every source line (so left-out
 products can be put back); finishing, Undo and expiry are below (a trip
 with no lists finishes too: nothing to tick). Only unfinished trips count
 toward the 20-trip limit. The website
-shows only the newest unfinished trip and never lists trips; the app still
-lists them with their history.
+and the app show only the newest unfinished trip and never list trips.
 Read-only sharing (migration 0095, `share_token`): `POST /:id/share` turns
 the link on (keeps the code while it's on) and `DELETE /:id/share` turns it
 off, so turning it on again makes a new code and old links stay dead.

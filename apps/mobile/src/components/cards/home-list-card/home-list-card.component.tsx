@@ -114,7 +114,11 @@ export const HomeListCard = ({ best, mix }: Props) => {
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            onPress={() => (complete ? router.navigate('/list') : router.push('/shop-plan'))}
+            onPress={() =>
+              complete
+                ? router.navigate('/list')
+                : router.push(isSaved && currentListId ? { pathname: '/shop', params: { list: currentListId } } : '/shop')
+            }
             className="mt-4 items-center rounded-xl bg-paper py-3 active:opacity-80"
           >
             <Text className="font-semibold text-ink">{t(complete ? 'Dashboard.open' : 'List.whereToBuy')} →</Text>

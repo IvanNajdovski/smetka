@@ -39,8 +39,15 @@ export interface IShoppingListContextValue {
   /** signed in, but the lists couldn't be loaded; retryLoad tries again */
   isLoadFailed: boolean;
   retryLoad: () => void;
-  /** the account's lists (empty signed out), last changed first */
+  /** the account's lists (empty signed out), last changed first; never trips */
   lists: IShoppingListSummary[];
+  /** signed in: the trip under way (a list row with tripSources, kept off
+   *  `lists`; the Shopping screen shows it), the newest unfinished one */
+  trip?: IShoppingListSummary;
+  /** writes lines or the budget of any of the account's lists (the trip too) */
+  editList: (id: string, patch: { items?: IShoppingListItem[]; budget?: number | null }) => void;
+  /** a new list holding these lines (not opened); resolves to its id */
+  importList: (name: string, items: IShoppingListItem[]) => Promise<string>;
   currentListId?: string;
   setShared: (id: string, enabled: boolean) => Promise<void>;
   organize: (input: import('@smetka/validation').TOrganizeListsInput) => Promise<string>;
@@ -48,8 +55,9 @@ export interface IShoppingListContextValue {
   /** a new list, empty or from the user's favourites, opened at once */
   createList: (name: string, fromFavourites: boolean, preferences?: IListPreferences) => Promise<void>;
   renameList: (name: string, preferences?: IListPreferences) => Promise<void>;
-  /** deletes the open list; the next opens (a new empty one if none is left) */
-  deleteList: () => Promise<void>;
+  /** deletes a list (the open one by default); the next opens (a new empty
+   *  one if none is left) */
+  deleteList: (id?: string) => Promise<void>;
   has: (id: string) => boolean;
   addMany: (items: IShoppingListItem[]) => void;
   add: (product: TShoppingListProduct) => void;
@@ -59,6 +67,8 @@ export interface IShoppingListContextValue {
   setQty: (id: string, qty: number) => void;
   toggleChecked: (id: string) => void;
   clear: () => void;
+  /** takes the ticked lines off (a guest's Finish) */
+  clearChecked: () => void;
 }
 
 export interface IShoppingListProviderProps {

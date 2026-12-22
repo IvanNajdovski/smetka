@@ -13,6 +13,7 @@ import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { usePush } from '@/context/push/usePush.hook';
+import { useGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
 import type { IProductActionsProps } from './product-actions.types';
 
 export const ProductActions = ({ children, goldProductId, name, details }: IProductActionsProps) => {
@@ -28,6 +29,7 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
   const t = useTranslations('ProductActions');
   const common = useTranslations('Common');
   const { askOnce } = usePush();
+  const guest = useGuestFavourites();
   const { has, toggle, isSaved, isHydrated, lists, currentListId } = useShoppingList();
   const ready = auth.isHydrated && isHydrated && (auth.accessToken ? signedIn && isSaved : !isSaved);
   const onList = ready && has(goldProductId);
@@ -35,6 +37,8 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
   const toggleList = () =>
     toggle({ id: goldProductId, name: details?.name ?? name, nameEn: details?.nameEn, imageUrl: details?.imageUrl });
   const ids = useWatchlistIdsQuery(signedIn);
+  // signed out, the heart keeps the product on the phone (Shopping adds them in one tap)
+  const isGuestFavourite = !signedIn && guest.has(goldProductId);
   const saved = signedIn && !!ids.data?.includes(goldProductId);
   const quiet = useWatchlistQuietQuery(saved);
   const follow = useToggleFollowMutation();
@@ -47,7 +51,7 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
   const list = onList ? lists.find((entry) => entry.id === currentListId)?.name : undefined;
   const indicators = [
     { key: 'list', active: onList, label: list ? t('addedTo', { list }) : t('onList'), icon: AppIconEnum.Check },
-    { key: 'favourite', active: saved, label: t('favourite'), icon: AppIconEnum.HeartSolid },
+    { key: 'favourite', active: saved || isGuestFavourite, label: t('favourite'), icon: AppIconEnum.HeartSolid },
     { key: 'notifications', active: enabled, label: t('alertsOn'), icon: AppIconEnum.Bell },
   ].filter(({ active }) => active);
   const status = [t('actions', { name }), ...indicators.map(({ label }) => label)].join(' · ');
@@ -64,6 +68,7 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
   };
   const actions = (
     <View className="gap-2">
+      {signedIn ? (
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: onList, disabled: !ready }}
@@ -81,6 +86,31 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
           {listLabel}
         </Text>
       </Pressable>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t(isGuestFavourite ? 'remove' : 'add') + ' · ' + name}
+          accessibilityState={{ selected: isGuestFavourite }}
+          onPress={() =>
+            void guest.toggle({
+              id: goldProductId,
+              name: details?.name ?? name,
+              nameEn: details?.nameEn,
+              imageUrl: details?.imageUrl,
+            })
+          }
+          className="min-h-12 flex-row items-center gap-2 rounded-xl border border-line px-3 py-3"
+        >
+          <AppIcon
+            name={isGuestFavourite ? AppIconEnum.HeartSolid : AppIconEnum.Heart}
+            token={isGuestFavourite ? 'teal' : 'foreground'}
+            size={20}
+          />
+          <Text numberOfLines={1} className="shrink text-sm font-medium text-foreground">
+            {t(isGuestFavourite ? 'remove' : 'add')}
+          </Text>
+        </Pressable>
+      )}
       {signedIn && (
         <>
           <Pressable

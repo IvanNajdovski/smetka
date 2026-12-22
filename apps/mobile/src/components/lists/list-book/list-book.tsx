@@ -1,5 +1,6 @@
 import { Combine } from './combine';
 import { listIcon, listAccent } from '@smetka/api-client';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -13,6 +14,7 @@ export function ListBook() {
   const { data } = useChainDirectoryQuery();
   const [creating, setCreating] = useState(false);
   const t = useTranslations('ListBook');
+  const o = useTranslations('Organizer');
   if (!isSaved) return null;
   return (
     <View className="gap-2">
@@ -60,8 +62,10 @@ export function ListBook() {
             );
           })}
       </ScrollView>
+      <Pressable accessibilityRole="link" className="py-2" onPress={() => router.push('/shop')}>
+        <Text className="font-semibold text-teal">{o('shopSeveral')}</Text>
+      </Pressable>
       <Combine />
-      <Combine kind="manage" />
       {creating && <ShoppingListsModal isOpen startNew onClose={() => setCreating(false)} />}
     </View>
   );

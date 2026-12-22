@@ -183,11 +183,15 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
 ## Not in the main path
 
 A per-market "finish this market" dialog is left out: it adds a decision
-most trips don't need. The website's `/shop` does use a step indicator
+most trips don't need. Both apps' Shopping (the website's `/shop`, the
+app's `/shop` screen) do use a step indicator
 (Products → Where to shop → Shopping, the owner's call on 2026-12-22): the
 answer sits at the end of the first step, so "Start shopping" still goes
 straight to the store screen and the second step (every option, the map) is
-only for those who want it.
+only for those who want it. The app has no pin map, so there a town list
+shows only when the phone's location can't be had (the owner's call on
+2026-12-22); Me > Town is gone, while Home keeps `/town` as its own place
+picker.
 
 ## Order of work
 

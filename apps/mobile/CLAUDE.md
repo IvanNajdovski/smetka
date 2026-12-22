@@ -103,18 +103,19 @@ src/
     _layout.tsx        Intl polyfills + global.css + Providers + RootNavigator
     (tabs)/            Home (index) · Search · List · Me, custom tab bar
     products/[id].tsx  the product page, native header, open to all
-    shop-plan.tsx      "Where to buy" for the shopping list, native header
+    shop.tsx           Shopping: one trip in three steps, native header ("Shopping")
     deals.tsx          today's promotions, department chips
     brands/, chains/   index (directory) and [id] / [slug] (one brand / chain)
     followed.tsx       My products (signed in): followed products, each with its bell
-    town.tsx           Me > Town, the "Where to buy" fallback
+    town.tsx           Home's place picker (header and route map); not in Me
     login.tsx, register.tsx   modals, signed out only
     receipts/          index (list) and [id] (detail), native header
     spending.tsx       native header
     capture.tsx        the capture flow, full-screen modal
   api/                 api-client instance, services/, queries/ (react-query)
   context/             auth/, theme/, locale/, shopping-list/ (each mirrors apps/web's shape)
-  hooks/               use-form-submit, use-debounce (ports of apps/web's), use-capture-flow
+  hooks/               use-form-submit, use-debounce, use-shop-session, use-shop-plan,
+                       use-guest-favourites (ports of apps/web's), use-capture-flow
   components/          by kind, see .claude/rules/ui-components.md
   utils/               constants/, helpers/ (pure, unit-tested), services/
 messages/              en.json, mk.json, sq.json (UI text, see Languages)
@@ -221,7 +222,16 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`/shopping-lists`); the first sign-in moves the phone's list into a new
   list (or starts one from My products when there's none), edits show at
   once and are written whole 600 ms after the last one and when the app
-  goes to the background; the open list is `smetka.list.current`. The List
+  goes to the background; the open list is `smetka.list.current`, never a
+  trip. The context keeps trips off `lists` and exposes the newest
+  unfinished one as `trip`; `editList` writes any list's lines or budget
+  (the trip's), `importList` makes a new list without opening it. The first
+  sign-in also follows the phone's favourites (below) and forgets them. The
+  List tab (signed in) shows Continue shopping, the lists (`ListBook`, "Shop
+  several lists" opens Shopping, Combine merges, copies or moves; no trip
+  mode), the open list's lines and "Shop now" (`/shop?list=<id>`); lists have
+  no budget (budgets are per trip). Signed out the List tab *is* Shopping:
+  guests have no lists. The List
   tab's Lists button opens `modals/shopping-lists-modal` (open, rename,
   delete with two taps, new empty or from My products). A list is created
   with a fixed per-language name (`SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE`),
@@ -229,17 +239,58 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   its path. Default names show in the app's language (`localizeListName`).
   Pure edits are in `ShoppingList.context.helpers.ts` (unit-tested).
 - **Product actions** (`buttons/product-actions`) open a sheet from the three-dot button.
-  Guests can add and remove products on their local list. Signed-in users
-  also have favourites and alerts. The heart saves with alerts off. The bell
+  Guests get only a heart, kept on the phone (no "Add to list": guests
+  have no lists, they shop from Shopping). Signed-in users have Add to
+  list, favourites and alerts. The heart saves with alerts off. The bell
   can save and enable alerts together or change an existing preference.
   Search and My products share the watchlist queries and optimistic updates.
-- **Where to buy** (`shop-plan`): unbought lines only. Location is asked
-  only when the user taps "Use my location" (`expo-location`, foreground
-  only, `utils/services/location.services.ts`): a last known position under
-  10 min old, else a fix with a 15 s timeout; denied, failed, timed out or
-  outside North Macedonia falls back to the town list (`GET /shop/towns`,
-  the last pick first, `smetka.shop.town`, also set in Me > Town). Coordinates are rounded to
-  3 decimals before they're sent.
+- **Shopping** (`/shop`, `layouts/shop-screen`; apps/web's `/shop`, same
+  steps and wording, the `Shop` messages copied from the site): one trip in
+  three steps on `navigation/stepper`. Title "Shopping", never a list name:
+  no rename, share or delete. A trip under way opens on Shopping; a list's
+  "Shop now" (`?list=<id>`) opens step 1 with that list alone (a trip on
+  other lists is replaced at once while nothing is ticked, else a banner
+  asks first). Everything it shops for is `hooks/use-shop-session`
+  (`useShopSession`, apps/web's):
+  - signed out: the phone's one session (`smetka.list.v1`), with the
+    guest's favourites kept on the phone (`hooks/use-guest-favourites`,
+    `smetka.favourites.v1`: `ProductActions` shows guests a heart instead
+    of "Add to list"), added in one tap;
+  - signed in, before "Start shopping": a draft on the phone
+    (`smetka.shop.draft.<user id>`: lists picked, products left out or
+    added, quantities, budget), by default the open list;
+  - signed in, shopping: the account's trip (`organize` mode `trip`), so the
+    website picks it up. Finish (mode `finish`) ticks what was bought on its
+    lists, "Trip finished · Undo" for 8 s (mode `reopen`); a refused finish
+    offers "End the trip anyway". `lists/continue-shopping` (Home, List
+    tab) opens Shopping.
+  Under the title, `layouts/shop-location-bar` sums up where and how we shop
+  in one line and opens `lists/shop-prefs-sheet`: every change saves at
+  once (Done closes): location, distance, markets (`inputs/multi-select`,
+  "All markets" while none is picked; stored as the ones left out),
+  Balanced / Cheapest basket / Closest market, and the trip's budget. **No
+  pin map in the app, so the town list shows only when the location can't
+  be had** (denied, failed, timed out, outside North Macedonia); there is no
+  Me > Town. The place and prefs are `useUserSettings`' `shop` (the
+  account's, else `smetka.shop.prefs`); a town saved before prefs existed
+  still counts. `hooks/use-shop-plan` asks `POST /shop/plan` for every
+  line, ticked ones too (quantities settle 600 ms; the lines are debounced
+  as one string, never a fresh array, or it would re-render forever), and
+  `recommendedPlan` picks the one answer (a preferred chain: the account's
+  favourite chains, else the picked lists' stores). **1 Products**
+  (`steps/shop-products-step`): list chips (signed in), "Add products"
+  (`lists/shop-product-search`, + / ✓), the lines (`cards/list-line-card`
+  with the session's `actions`, no tick), "Left out" to put back, "Save as
+  list" (`modals/save-list-modal`), then `cards/shop-recommendation-card`
+  (asks for the location first when none is saved). **2 Where to shop**
+  (`steps/shop-where-step`): `lists/shop-plan-result` (the answer, its
+  alternative, Other options, the route, what the stores lack), which
+  reports the trip shown (`onPlan`). **3 Shopping** (`steps/shop-trip-step`):
+  the lines by stop (`groupByStop`), ticked off, total against the budget,
+  Finish. Location is asked only on "Use my location" (`expo-location`,
+  foreground only, `utils/services/location.services.ts`): a last known
+  position under 10 min old, else a fix with a 15 s timeout. Coordinates are
+  rounded to 3 decimals before they're sent.
 - **Data names** (products, brands, categories) go through
   `utils/helpers/locale-name.helpers.ts`'s `localName`, sizes through
   `formatSize`: the site's fallbacks (sq → en → mk).

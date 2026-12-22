@@ -12,6 +12,7 @@ import {
   updateShoppingList,
 } from '@/api/services/shopping-lists/shopping-lists.service';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { clearGuestFavourites, readGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { SHOPPING_LIST_CURRENT_STORAGE_KEY, SHOPPING_LIST_STORAGE_KEY } from '@/utils/constants/storage.constants';
 import { StorageServices } from '@/utils/services/storage.services';
@@ -100,22 +101,29 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   );
   const ids = useMemo(() => new Set(items.map((item) => item.id)), [items]);
 
+  // one of the account's lists (the open one or the trip): shown at once,
+  // written whole after the last edit
+  const writeList = useCallback(
+    (id: string, change: TChange) =>
+      setSaved((lists) =>
+        lists?.map((list) => {
+          if (list.id !== id) return list;
+          const next = change(list.items);
+          if (next === list.items) return list;
+          pending.current.set(id, next);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(flush, SHOPPING_LIST_SAVE_DELAY_MS);
+          return { ...list, items: next, updatedAt: new Date().toISOString() };
+        }),
+      ),
+    [flush],
+  );
+
   // every change goes through here: state and the phone (or the account) together
   const update = useCallback(
     (change: TChange) => {
       if (isSaved) {
-        const id = currentListId;
-        setSaved((lists) =>
-          lists?.map((list) => {
-            if (list.id !== id) return list;
-            const next = change(list.items);
-            if (next === list.items) return list;
-            pending.current.set(id, next);
-            clearTimeout(timer.current);
-            timer.current = setTimeout(flush, SHOPPING_LIST_SAVE_DELAY_MS);
-            return { ...list, items: next, updatedAt: new Date().toISOString() };
-          }),
-        );
+        writeList(currentListId, change);
         return;
       }
       setGuestItems((current) => {
@@ -124,7 +132,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         return next;
       });
     },
-    [isSaved, currentListId, flush],
+    [isSaved, currentListId, writeList],
   );
 
   const add = useCallback((product: TShoppingListProduct) => update((c) => addItem(c, product, Date.now())), [update]);
@@ -139,6 +147,25 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   const setQty = useCallback((id: string, qty: number) => update((c) => setItemQty(c, id, qty)), [update]);
   const toggleChecked = useCallback((id: string) => update((c) => toggleItemChecked(c, id)), [update]);
   const clear = useCallback(() => update(() => []), [update]);
+  const clearChecked = useCallback(() => update((c) => c.filter((item) => !item.checked)), [update]);
+
+  const editList = useCallback(
+    (id: string, patch: { items?: IShoppingListItem[]; budget?: number | null }) => {
+      const { items: lines, budget } = patch;
+      if (lines) writeList(id, () => lines);
+      if (budget !== undefined) {
+        setSaved((lists) => lists?.map((list) => (list.id === id ? { ...list, budget } : list)));
+        void updateShoppingList(id, { budget }).catch(() => undefined);
+      }
+    },
+    [writeList],
+  );
+
+  const importList = useCallback(async (name: string, lines: IShoppingListItem[]) => {
+    const list = toSavedList(await createShoppingList({ name: name.trim().slice(0, 60), items: lines }));
+    setSaved((lists) => [list, ...(lists ?? [])]);
+    return list.id;
+  }, []);
   const has = useCallback((id: string) => ids.has(id), [ids]);
 
   const retryLoad = useCallback(() => {
@@ -177,18 +204,24 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     [currentListId],
   );
 
-  const deleteList = useCallback(async () => {
-    const id = currentListId;
-    if (!id || !saved) return;
-    pending.current.delete(id);
-    unsaved.current.delete(id);
-    await deleteShoppingList(id);
-    let rest = saved.filter((list) => list.id !== id);
-    if (rest.length === 0) rest = [toSavedList(await createShoppingList({ name: newListName }))];
-    setSaved(rest);
-    setCurrentListId(rest[0].id);
-    rememberCurrent(rest[0].id);
-  }, [currentListId, saved, newListName]);
+  const deleteList = useCallback(
+    async (target?: string) => {
+      const id = target ?? currentListId;
+      if (!id || !saved) return;
+      pending.current.delete(id);
+      unsaved.current.delete(id);
+      await deleteShoppingList(id);
+      let rest = saved.filter((list) => list.id !== id);
+      if (!rest.some((list) => !list.tripSources))
+        rest = [toSavedList(await createShoppingList({ name: newListName })), ...rest];
+      setSaved(rest);
+      if (id !== currentListId) return;
+      const next = rest.find((list) => !list.tripSources)!.id;
+      setCurrentListId(next);
+      rememberCurrent(next);
+    },
+    [currentListId, saved, newListName],
+  );
 
   // the phone's list, read once
   useEffect(() => {
@@ -211,18 +244,26 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     loadedFor.current = userId;
     (async () => {
       let lists = (await getShoppingLists()).map(toSavedList);
+      // the phone's favourites (signed out) become followed products
+      const favourites = await readGuestFavourites();
+      if (favourites.length > 0) {
+        await Promise.all(favourites.map((p) => listApi.followProduct(p.id).catch(() => undefined)));
+        clearGuestFavourites();
+      }
       const local = parseStoredItems(await StorageServices.get<unknown>(SHOPPING_LIST_STORAGE_KEY));
       if (local.length > 0) {
         lists = [toSavedList(await createShoppingList({ name: newListName, items: local })), ...lists];
         await StorageServices.delete(SHOPPING_LIST_STORAGE_KEY);
         setGuestItems([]);
-      } else if (lists.length === 0) {
-        lists = [toSavedList(await createShoppingList({ name: newListName, fromFavourites: true }))];
+      } else if (!lists.some((list) => !list.tripSources)) {
+        lists = [toSavedList(await createShoppingList({ name: newListName, fromFavourites: true })), ...lists];
       }
       if (loadedFor.current !== userId) return;
       const remembered = await StorageServices.get<string>(SHOPPING_LIST_CURRENT_STORAGE_KEY);
+      // a trip is never the open list: the Shopping screen shows it
+      const plain = lists.filter((list) => !list.tripSources);
       setSaved(lists);
-      setCurrentListId(lists.some((list) => list.id === remembered) ? (remembered ?? undefined) : lists[0]?.id);
+      setCurrentListId(plain.some((list) => list.id === remembered) ? (remembered ?? undefined) : plain[0]?.id);
     })().catch(() => {
       loadedFor.current = undefined;
       setIsLoadFailed(true);
@@ -244,9 +285,10 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
             return;
           const next = rows.map(toSavedList);
           setSaved(next);
-          if (!next.some((row) => row.id === currentListId)) {
-            setCurrentListId(next[0].id);
-            rememberCurrent(next[0].id);
+          const plain = next.filter((row) => !row.tripSources);
+          if (plain.length && !plain.some((row) => row.id === currentListId)) {
+            setCurrentListId(plain[0].id);
+            rememberCurrent(plain[0].id);
           }
         })
         .catch(() => undefined);
@@ -268,9 +310,8 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     };
   }, [flush]);
 
-  const lists = useMemo(
-    () =>
-      (saved ?? []).map((list) => ({
+  const summarize = useCallback(
+    (list: ISavedList) => ({
         id: list.id,
         name: localizeListName(list.name, defaultName, (number) => t('newListName', { number })),
         icon: list.icon,
@@ -285,9 +326,20 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         count: list.items.length,
         remaining: list.items.filter((line) => !line.checked).length,
         shareToken: list.shareToken,
-      })),
-    [saved, defaultName, t],
+      }),
+    [defaultName, t],
   );
+  const lists = useMemo(
+    () => (saved ?? []).filter((list) => !list.tripSources).map(summarize),
+    [saved, summarize],
+  );
+  // the trip under way: the newest unfinished one
+  const trip = useMemo(() => {
+    const row = (saved ?? [])
+      .filter((list) => list.tripSources && !list.archived)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+    return row ? summarize(row) : undefined;
+  }, [saved, summarize]);
 
   return (
     <ShoppingListContext.Provider
@@ -298,6 +350,10 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         isLoadFailed,
         retryLoad,
         lists,
+        trip: isSaved ? trip : undefined,
+        editList,
+        importList,
+        clearChecked,
         currentListId: isSaved ? currentListId : undefined,
         setShared: async (id, enabled) => {
           const { shareToken } = await shareShoppingList(id, enabled);
@@ -314,7 +370,8 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
           const changed = (await listApi.organizeLists(input)).map(toSavedList);
           if (loadedFor.current !== userId) throw new Error('Account changed');
           setSaved((old) => [...changed, ...(old ?? []).filter((l) => !changed.some((row) => row.id === l.id))]);
-          switchList(changed[0].id);
+          // a trip (started, finished or reopened) never becomes the open list
+          if (!changed[0].tripSources) switchList(changed[0].id);
           return changed[0].id;
         },
         switchList,

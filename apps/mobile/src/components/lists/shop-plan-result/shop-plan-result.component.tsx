@@ -1,8 +1,7 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
-import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { ShopPlanAreaEnum } from '@smetka/shared-types';
 import { shopOptions, shareOut } from '@smetka/api-client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -13,12 +12,21 @@ import { localName } from '@/utils/helpers/locale-name.helpers';
 
 import type { IShopPlanResultProps } from './shop-plan-result.types';
 
-export const ShopPlanResult = ({ result, locale, total, start, preference, budget, fixes }: IShopPlanResultProps) => {
+export const ShopPlanResult = ({
+  result,
+  locale,
+  total,
+  start,
+  preference,
+  budget,
+  fixes,
+  items,
+  preferredChainIds = [],
+  onPlan,
+}: IShopPlanResultProps) => {
   const tp = useTranslations('ShopPrefs');
   const t = useTranslations('Plan');
   const today = useTranslations('Today');
-  const { items, lists, currentListId } = useShoppingList();
-  const preferredId = lists.find((l) => l.id === currentListId)?.preferredChainId;
   const labels = useTranslations('ListBook');
   const [selected, setSelected] = useState<string>();
   const [only, setOnly] = useState<boolean>();
@@ -32,7 +40,7 @@ export const ShopPlanResult = ({ result, locale, total, start, preference, budge
       return { id: store.storeId, title: store.chain.name, store, trip, canLimit: trip.stores.length > 1 };
     }),
   ];
-  const preferred = stores.find((s) => s.chain.id === preferredId);
+  const preferred = stores.find((s) => preferredChainIds.includes(s.chain.id));
   // the one answer (docs/shopping-flow.md, section 2): the split only when
   // shopOptions' travel rule picks it, else one store with all of the list
   const defaultId = preferred?.storeId ?? (mixRecommended ? 'mix' : primary?.storeId);
@@ -40,6 +48,11 @@ export const ShopPlanResult = ({ result, locale, total, start, preference, budge
   const choice = choices.find((c) => c.id === selected) ?? choices.find((c) => c.id === defaultId);
   const limited = (only ?? (isDefault && choice?.id !== 'mix')) && choice?.canLimit;
   const plan = limited && choice ? shareOut([choice.store], result.products) : choice?.trip;
+  // the trip shown, for the Shopping step's stops
+  const planKey = plan ? `${plan.stores.map((s) => s.storeId).join()}|${plan.total}` : '';
+  useEffect(() => {
+    if (plan) onPlan?.(plan);
+  }, [planKey]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!plan || plan.stores.length === 0)
     return (
       <View className="gap-3">
@@ -117,7 +130,7 @@ export const ShopPlanResult = ({ result, locale, total, start, preference, budge
           ? t('nearby', { km: result.radiusKm ?? 0 })
           : t('inTown', { town: result.town ?? '' })}
       </Text>
-      {preferredId && !preferred && <Text className="text-sm text-slate">{labels('unavailable')}</Text>}
+      {preferredChainIds.length > 0 && !preferred && <Text className="text-sm text-slate">{labels('unavailable')}</Text>}
         <>
           <ScrollView horizontal contentContainerClassName="gap-2 pb-2" showsHorizontalScrollIndicator={false}>
             {shown.map((option) => {

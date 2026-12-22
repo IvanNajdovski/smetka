@@ -1,5 +1,7 @@
 import type { IShopPlanResult, ShopPreferenceEnum } from '@smetka/shared-types';
 
+import type { TShopTrip } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
+
 export interface IShopPlanResultProps {
   result: IShopPlanResult;
   locale: string;
@@ -11,4 +13,10 @@ export interface IShopPlanResultProps {
   budget?: number | null;
   /** an empty answer's fixes, offered in place */
   fixes?: { widen?: () => void; allMarkets?: () => void };
+  /** the trip's lines: the ticked ones make the basket */
+  items: { id: string; checked: boolean }[];
+  /** chains to suggest first (the account's favourite chains, else the lists' stores) */
+  preferredChainIds?: readonly string[];
+  /** the trip shown, each time it changes */
+  onPlan?: (plan: TShopTrip) => void;
 }

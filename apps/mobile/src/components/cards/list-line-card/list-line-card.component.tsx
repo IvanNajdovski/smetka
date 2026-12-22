@@ -13,15 +13,16 @@ import type { IListLineCardProps } from './list-line-card.types';
 
 // One shopping list line: tick when bought, photo, name (opens the
 // product), today's lowest price, − qty +, remove
-export const ListLineCard = ({ item, price, isUnpriced }: IListLineCardProps) => {
+export const ListLineCard = ({ item, price, isUnpriced, actions, isTickHidden }: IListLineCardProps) => {
   const { locale } = useLocale();
-  const { setQty, toggleChecked, remove } = useShoppingList();
+  const list = useShoppingList();
+  const { setQty, toggleChecked, remove } = actions ?? list;
   const t = useTranslations('List');
 
   const swipe = PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 22 && Math.abs(g.dx) > 2 * Math.abs(g.dy),
     onPanResponderRelease: (_, g) => {
-      if (Math.abs(g.dx) > 72 && Math.abs(g.dx) > 2 * Math.abs(g.dy)) toggleChecked(item.id);
+      if (!isTickHidden && Math.abs(g.dx) > 72 && Math.abs(g.dx) > 2 * Math.abs(g.dy)) toggleChecked(item.id);
     },
   });
   const name = localName(locale, { mk: item.name, en: item.nameEn });
@@ -31,16 +32,18 @@ export const ListLineCard = ({ item, price, isUnpriced }: IListLineCardProps) =>
       {...swipe.panHandlers}
       className={`flex-row items-center gap-3 border-b border-line py-3 ${item.checked ? 'opacity-50' : ''}`}
     >
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityLabel={item.checked ? t('uncheck') : t('check')}
-        accessibilityState={{ checked: item.checked }}
-        onPress={() => toggleChecked(item.id)}
-        hitSlop={8}
-        className={`h-8 w-8 items-center justify-center rounded-control border ${item.checked ? 'border-teal bg-teal-soft' : 'border-ink-2'}`}
-      >
-        {item.checked ? <Text className="text-sm text-teal">✓</Text> : null}
-      </Pressable>
+      {isTickHidden ? null : (
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel={item.checked ? t('uncheck') : t('check')}
+          accessibilityState={{ checked: item.checked }}
+          onPress={() => toggleChecked(item.id)}
+          hitSlop={8}
+          className={`h-8 w-8 items-center justify-center rounded-control border ${item.checked ? 'border-teal bg-teal-soft' : 'border-ink-2'}`}
+        >
+          {item.checked ? <Text className="text-sm text-teal">✓</Text> : null}
+        </Pressable>
+      )}
       <ProductPhotoButton imageUrl={item.imageUrl} name={name} productId={item.id} size={52} />
       <View className="flex-1 gap-1">
         <Pressable
