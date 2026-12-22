@@ -1690,6 +1690,7 @@
     "closestUnknown": "Distanca e panjohur: po shfaqim më të lirin nga dyqanet me pjesën më të madhe të listës.",
     "budgetPlan": "Vlerësimi {estimate} / {budget}",
     "budgetPriced": "{priced} nga {total} me çmim",
-    "budgetBasket": "Në shportë {basket} / {budget}"
+    "budgetBasket": "Në shportë {basket} / {budget}",
+    "sheetDone": "Gati"
   }
 }

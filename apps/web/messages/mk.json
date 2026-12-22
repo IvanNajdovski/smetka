@@ -1690,6 +1690,7 @@
     "closestUnknown": "Растојанието е непознато: ја прикажуваме најевтината од продавниците што го имаат најголемиот дел од листата.",
     "budgetPlan": "Проценка {estimate} / {budget}",
     "budgetPriced": "{priced} од {total} со цена",
-    "budgetBasket": "Во кошничка {basket} / {budget}"
+    "budgetBasket": "Во кошничка {basket} / {budget}",
+    "sheetDone": "Готово"
   }
 }

@@ -50,7 +50,7 @@ export function MultiSelect<T extends string>({ label, allLabel, options, value,
       </PopoverButton>
       <PopoverPanel
         anchor={{ to: 'bottom start', gap: 6, padding: 10 }}
-        className="z-50 max-h-80 w-64 max-w-[90vw] overflow-y-auto rounded-card border border-line bg-surface p-1 text-sm shadow-lg"
+        className="z-50 max-h-80 w-(--button-width) min-w-64 max-w-[90vw] overflow-y-auto rounded-card border border-line bg-surface p-1 text-sm shadow-lg"
       >
         <fieldset>
           <legend className="sr-only">{label}</legend>

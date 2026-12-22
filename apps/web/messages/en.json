@@ -1690,6 +1690,7 @@
     "closestUnknown": "Distance unknown: showing the cheapest of the stores with the most of your list.",
     "budgetPlan": "Estimated {estimate} / {budget}",
     "budgetPriced": "{priced} of {total} priced",
-    "budgetBasket": "In basket {basket} / {budget}"
+    "budgetBasket": "In basket {basket} / {budget}",
+    "sheetDone": "Done"
   }
 }

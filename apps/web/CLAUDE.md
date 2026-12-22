@@ -213,8 +213,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   Beside the title, `layouts/shop-location-bar` sums up where and how we
   shop in one line ("Скопје · 3 km · 16 markets · Budget 2,000 den") and
   opens `modals/shop-prefs-sheet` (a side panel on desktop, a bottom sheet
-  on a phone; a draft: Apply saves, closing drops it): place, distance,
-  markets left out, Balanced / Cheapest basket / Closest market
+  on a phone; each change saves at once, Done closes; no town picker):
+  place (location or pin), distance, markets (`inputs/multi-select`, "All
+  markets" when none picked; stored as the ones left out), Balanced /
+  Cheapest basket / Closest market
   (`hooks/use-shop-prefs`: the account's when signed in, else
   `smetka.shopPrefs`; the location is asked for only while no place is
   saved) and, from `/shop`, the trip's budget (`onBudget`, full width).

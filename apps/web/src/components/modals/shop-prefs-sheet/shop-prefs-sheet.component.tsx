@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 import { ShopPreferenceEnum, type IShopPrefs } from '@smetka/shared-types';
 
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
-import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
+import { MultiSelect } from '@/components/inputs/multi-select/multi-select.component';
 
 import { GEOLOCATION_OPTIONS, SHOP_MAX_KM_OPTIONS } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
 import { roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
@@ -26,50 +26,49 @@ const chip = (on: boolean) => `${CHIP} ${on ? 'border-teal bg-teal-soft text-tea
 
 // Where and how the shopper shops, in one sheet (docs/shopping-flow.md,
 // section 3): location, distance, markets, shopping preference and, on
-// /shop, the trip's budget (`onBudget`). Edits stay a draft: Apply saves and refreshes, closing
-// throws them away. A side panel on desktop, a bottom sheet on a phone.
+// /shop, the trip's budget (`onBudget`). Each change is saved at once (the
+// user lost edits to the old Apply/Cancel draft); Done only closes. No town
+// picker: the location or a pin. A side panel on desktop, a bottom sheet on a phone.
 // "Drop a pin" leaves the sheet for the map (the pin is saved from there).
 export const ShopPrefsSheet = ({ prefs, onApply, onPin, onClose, budget: savedBudget, onBudget }: IShopPrefsSheetProps) => {
   const t = useTranslations('ShopPrefs');
   const [draft, setDraft] = useState<IShopPrefs>(prefs);
   const [budget, setBudget] = useState<string>(savedBudget ? String(savedBudget) : '');
   const [locating, setLocating] = useState<'idle' | 'locating' | 'unavailable'>('idle');
-  const towns = useShopTownsQuery(true);
   const directory = useChainDirectoryQuery();
   const chains = (directory.data?.chains ?? []).map((c) => c.chain);
   const excluded = new Set(draft.excludedChainIds ?? []);
   const place = draft.place;
   const nearby = !!place && 'lat' in place;
 
+  // saved as it changes, never held back for a button
+  const change = (next: IShopPrefs) => {
+    setDraft(next);
+    onApply(next);
+  };
+  const changeBudget = (text: string) => {
+    setBudget(text);
+    const value = Number(text);
+    const next = text.trim() && value > 0 ? Math.min(Math.round(value), 9999999) : null;
+    if (onBudget && next !== (savedBudget ?? null)) onBudget(next);
+  };
+  // the markets field shows the ones included; none picked = all of them
+  const pickMarkets = (ids: string[]) =>
+    change({ ...draft, excludedChainIds: ids.length ? chains.filter((c) => !ids.includes(c.id)).map((c) => c.id) : [] });
   const locate = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) return setLocating('unavailable');
     setLocating('locating');
     navigator.geolocation.getCurrentPosition(
       (p) => {
         setLocating('idle');
-        setDraft((d) => ({
-          ...d,
+        change({
+          ...draft,
           place: { lat: roundCoordinate(p.coords.latitude), lng: roundCoordinate(p.coords.longitude), label: 'gps' },
-        }));
+        });
       },
       () => setLocating('unavailable'),
       GEOLOCATION_OPTIONS,
     );
-  };
-  const toggleChain = (id: string) => {
-    const next = new Set(excluded);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    // at least one market stays in
-    if (chains.length > 0 && next.size >= chains.length) return;
-    setDraft((d) => ({ ...d, excludedChainIds: [...next] }));
-  };
-  const apply = () => {
-    const value = Number(budget);
-    const nextBudget = budget.trim() && value > 0 ? Math.min(Math.round(value), 9999999) : null;
-    if (onBudget && nextBudget !== (savedBudget ?? null)) onBudget(nextBudget);
-    onApply(draft);
-    onClose();
   };
 
   return (
@@ -92,21 +91,6 @@ export const ShopPrefsSheet = ({ prefs, onApply, onPin, onClose, budget: savedBu
                 </button>
               </div>
               {locating === 'unavailable' ? <p className="text-sm text-amber">{t('sheetNoLocation')}</p> : null}
-              <label className="block text-sm text-slate">
-                {t('sheetTown')}
-                <select
-                  className="mt-1 block w-full rounded-control border border-line bg-surface p-2 text-foreground"
-                  value={place && 'town' in place ? place.town : ''}
-                  onChange={(e) => e.target.value && setDraft((d) => ({ ...d, place: { town: e.target.value } }))}
-                >
-                  <option value="">{t('sheetTownPick')}</option>
-                  {(towns.data ?? []).map((town) => (
-                    <option key={town.town} value={town.town}>
-                      {town.town}
-                    </option>
-                  ))}
-                </select>
-              </label>
             </section>
 
             {nearby ? (
@@ -119,7 +103,7 @@ export const ShopPrefsSheet = ({ prefs, onApply, onPin, onClose, budget: savedBu
                       type="button"
                       role="radio"
                       aria-checked={(draft.maxKm ?? 3) === km}
-                      onClick={() => setDraft((d) => ({ ...d, maxKm: km }))}
+                      onClick={() => change({ ...draft, maxKm: km })}
                       className={chip((draft.maxKm ?? 3) === km)}
                     >
                       {km} km
@@ -130,28 +114,14 @@ export const ShopPrefsSheet = ({ prefs, onApply, onPin, onClose, budget: savedBu
             ) : null}
 
             <section className="space-y-2">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold">{t('sheetMarkets')}</h3>
-                {excluded.size > 0 ? (
-                  <button type="button" onClick={() => setDraft((d) => ({ ...d, excludedChainIds: [] }))} className="text-sm font-medium text-teal">
-                    {t('sheetAllMarkets')}
-                  </button>
-                ) : null}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {chains.map((chain) => (
-                  <button
-                    key={chain.id}
-                    type="button"
-                    aria-pressed={!excluded.has(chain.id)}
-                    onClick={() => toggleChain(chain.id)}
-                    className={chip(!excluded.has(chain.id))}
-                  >
-                    {excluded.has(chain.id) ? '' : '✓ '}
-                    {chain.name}
-                  </button>
-                ))}
-              </div>
+              <h3 className="text-sm font-semibold">{t('sheetMarkets')}</h3>
+              <MultiSelect
+                label={t('sheetMarkets')}
+                allLabel={t('sheetAllMarkets')}
+                options={chains.map((c) => ({ value: c.id, label: c.name }))}
+                value={excluded.size ? chains.filter((c) => !excluded.has(c.id)).map((c) => c.id) : []}
+                onChange={pickMarkets}
+              />
             </section>
 
             <section className="space-y-2">
@@ -165,7 +135,7 @@ export const ShopPrefsSheet = ({ prefs, onApply, onPin, onClose, budget: savedBu
                       type="button"
                       role="radio"
                       aria-checked={on}
-                      onClick={() => setDraft((d) => ({ ...d, preference: p.value }))}
+                      onClick={() => change({ ...draft, preference: p.value })}
                       className={`block w-full rounded-card border p-3 text-left focus-visible:outline-2 focus-visible:outline-teal ${on ? 'border-teal bg-teal-soft/40' : 'border-line hover:bg-background'}`}
                     >
                       <span className="block text-sm font-semibold">{t(p.label)}</span>
@@ -187,19 +157,16 @@ export const ShopPrefsSheet = ({ prefs, onApply, onPin, onClose, budget: savedBu
                   min={0}
                   inputMode="numeric"
                   value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
+                  onChange={(e) => changeBudget(e.target.value)}
                   className="block w-full rounded-control border border-line bg-surface p-2 tabular-nums"
                 />
                 <p className="text-xs text-slate">{t('sheetBudgetHint')}</p>
               </section>
             ) : null}
           </div>
-          <div className="flex gap-2 border-t border-line p-4">
-            <button type="button" onClick={onClose} className="flex-1 rounded-control border border-line px-4 py-2.5 text-sm font-medium">
-              {t('sheetCancel')}
-            </button>
-            <button type="button" onClick={apply} className="flex-1 rounded-control bg-teal px-4 py-2.5 text-sm font-medium text-paper">
-              {t('sheetApply')}
+          <div className="border-t border-line p-4">
+            <button type="button" onClick={onClose} className="w-full rounded-control bg-teal px-4 py-2.5 text-sm font-medium text-paper">
+              {t('sheetDone')}
             </button>
           </div>
         </DialogPanel>
