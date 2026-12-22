@@ -234,7 +234,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     saved with `shopPlacePatch` (`utils/helpers/shop-place.helpers.ts`),
     never as `town` alone, which a saved place would override.
   - Tiles keep a strip above the card for the list, heart and bell marks
-    (`buttons/product-actions`), empty or not, so cards in a row stay level.
+    (`buttons/product-actions`), empty or not, so cards in a row stay level;
+    product rows show them in their bottom right corner (`marks="corner"`).
+  - While promotions load, `indicators/tile-skeleton` holds their place.
   - `cards/month-compare-card`: this month against the last
     (`compareMonths`), kept neutral in colour.
   - `cards/personal-inflation-card`: once receipts span 3 calendar months
@@ -247,8 +249,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `utils/helpers/home.helpers.ts` (unit-tested).
 - **Seasonal collections**: Search's `carousels/season-carousel` ("In
   season", before the promotions) shows every collection the API calls active with
-  products, and nothing otherwise; `/collections/[slug]` is its page (search,
-  department chips, the others in season as one row). Dates, names and
+  products, and nothing otherwise; `/collections/[slug]` is its page (a search
+  and department chips that stay above the list, the description on two
+  lines until tapped, the others in season after the last product). Dates, names and
   products come from the API (`services/api` CLAUDE.md, Seasonal
   collections). The Posno page must keep `dietNote`.
 - **A chain page's products** come from `/landing/products?chain=<slug>`,

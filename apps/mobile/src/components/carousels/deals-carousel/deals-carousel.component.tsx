@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl';
 
 import { useDealsInfiniteQuery } from '@/api/queries/landing/landing.queries';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
+import { TileSkeleton } from '@/components/indicators/tile-skeleton/tile-skeleton.component';
 
 const HOME_DEALS_COUNT = 12;
 
@@ -15,6 +16,7 @@ export const DealsCarousel = () => {
 
   const deals = dealsQuery.data?.pages[0]?.items ?? [];
 
+  if (dealsQuery.isLoading) return <TileSkeleton />;
   if (deals.length === 0) return null;
 
   return (

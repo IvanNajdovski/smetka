@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 import { useReceiptsInfiniteQuery } from '@/api/queries/receipts/receipts.queries';
 import { useWatchlistPromotionsQuery } from '@/api/queries/watchlist/watchlist.queries';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
+import { TileSkeleton } from '@/components/indicators/tile-skeleton/tile-skeleton.component';
 import { pickMyDeals } from '@/utils/helpers/home.helpers';
 
 import { MY_DEALS_COUNT } from './my-deals-carousel.constants';
@@ -30,7 +31,7 @@ export const MyDealsCarousel = ({ withReceipts = true, fallback = null }: { with
   }, [receiptsQuery.data, promotionsQuery.data, withReceipts]);
 
   // wait for both, so the row doesn't swap under a thumb
-  if (receiptsQuery.isLoading || promotionsQuery.isLoading) return null;
+  if (receiptsQuery.isLoading || promotionsQuery.isLoading) return <TileSkeleton />;
   if (deals.length === 0) return fallback;
 
   return (

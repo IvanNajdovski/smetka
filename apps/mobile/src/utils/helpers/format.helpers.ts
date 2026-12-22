@@ -63,9 +63,11 @@ export const formatMonth = (month: string, locale = 'mk'): string => {
 /** "2026-12-02" -> "2 декември" / "2 December" / "2 dhjetor" (no year): a
  *  calendar day, so no time zone. Only English capitalises months mid-sentence. */
 export const formatLongDay = (iso: string, locale = 'mk'): string => {
-  const [, month, day] = iso.slice(0, 10).split('-').map(Number);
+  const [year, month, day] = iso.slice(0, 10).split('-').map(Number);
   const name = (MONTH_NAMES[locale] ?? MONTH_NAMES.mk)[month - 1];
-  return name ? `${day} ${locale === 'en' ? name : name.toLowerCase()}` : iso;
+  // a day the month has: day 0 of the next month is this one's last
+  const isDay = Number.isInteger(day) && day >= 1 && day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return name && isDay ? `${day} ${locale === 'en' ? name : name.toLowerCase()}` : iso;
 };
 
 /** 1 -> "1", 0.75 -> "0,75" (weighed items, mk/sq), "0.75" (en). */

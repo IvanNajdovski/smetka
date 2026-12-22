@@ -38,7 +38,9 @@ describe('formatLongDay', () => {
     expect(formatLongDay('2027-01-06')).toBe('6 јануари');
     expect(formatLongDay('2027-01-06', 'en')).toBe('6 January');
     expect(formatLongDay('2027-01-06', 'sq')).toBe('6 janar');
-    expect(formatLongDay('garbage')).toBe('garbage');
+    expect(formatLongDay('2028-02-29')).toBe('29 февруари');
+    for (const bad of ['garbage', '2027-01', '2027-01-xx', '2027-01-00', '2027-02-29', '2027-13-01'])
+      expect(formatLongDay(bad)).toBe(bad);
   });
 });
 

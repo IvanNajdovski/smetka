@@ -24,7 +24,7 @@ export const ProductRowCard = ({ product }: IProductRowCardProps) => {
 
   return (
     <View className="border-b border-line">
-      <ProductActions details={product} goldProductId={product.goldProductId} name={name}>
+      <ProductActions marks="corner" details={product} goldProductId={product.goldProductId} name={name}>
         <View className="flex-row items-center gap-3 py-3.5 pr-12">
           <View>
             <ProductPhotoButton imageUrl={product.imageUrl} name={name} productId={product.goldProductId} size={72} />

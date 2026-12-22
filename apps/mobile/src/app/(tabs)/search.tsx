@@ -16,6 +16,7 @@ import {
 } from '@/api/queries/landing/landing.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { BrowseLinkButton } from '@/components/buttons/browse-link-button/browse-link-button.component';
+import { ResultCount } from '@/components/indicators/result-count/result-count.component';
 import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
@@ -93,8 +94,8 @@ const SearchScreen = () => {
             isSmall
           />
         ) : null}
-        {isListing && searchQuery.isSuccess && !searchQuery.isPlaceholderData ? (
-          <Text className="px-5 text-sm text-slate">{t('Search.results', { total })}</Text>
+        {isListing && searchQuery.isSuccess ? (
+          <ResultCount isLoading={searchQuery.isPlaceholderData} text={t('Search.results', { total })} />
         ) : null}
       </View>
       {isListing ? (

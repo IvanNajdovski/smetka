@@ -17,7 +17,7 @@ import { usePush } from '@/context/push/usePush.hook';
 import { useGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
 import type { IProductActionsProps } from './product-actions.types';
 
-export const ProductActions = ({ children, goldProductId, name, details }: IProductActionsProps) => {
+export const ProductActions = ({ children, marks = 'above', goldProductId, name, details }: IProductActionsProps) => {
   const auth = useAuth();
   const signedIn = auth.isAuthenticated;
   const [open, setOpen] = useState(false);
@@ -225,8 +225,9 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
   if (!children) return menu;
   return (
     <View>
-      {/* always there, so a marked card stays level with the ones beside it */}
-      <View className="z-20 h-6 flex-row items-center justify-end pr-3">
+      <View
+        className={`z-20 h-6 flex-row items-center justify-end ${marks === 'above' ? 'pr-3' : 'absolute bottom-2 right-1'}`}
+      >
         {indicators.map(({ key, label, icon }) => (
           <Pressable
             key={key}
@@ -243,7 +244,7 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
         {tooltip && (
           <View
             pointerEvents="none"
-            className="absolute right-0 top-full z-30 max-w-full rounded-lg bg-ink px-2.5 py-1.5"
+            className={`absolute right-0 z-30 max-w-full rounded-lg bg-ink px-2.5 py-1.5 ${marks === 'above' ? 'top-full' : 'bottom-full'}`}
           >
             <Text className="text-xs font-medium text-paper">{tooltip}</Text>
           </View>
