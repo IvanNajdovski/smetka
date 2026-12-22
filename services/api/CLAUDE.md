@@ -1159,8 +1159,10 @@ stores (not `excluded_from_comparison`) with coordinates from
 
 `GET /landing/companies` is the companies directory: every company with a
 page (the same rule as below), most products first, with brand and product
-counts and its top 4 brands, `q` searched in its names and translations,
-paged in SQL, not cached (declared before `companies/:id`).
+counts and its top 6 brands, `q` searched in its names and translations,
+paged in SQL, not cached (declared before `companies/:id`). Its `departments` and
+`countries` chips each count under the search and the other's pick (0 included, the
+web hides those); only the unfiltered counts are cached.
 `GET /landing/companies/:id` is the company page's header: the company
 (name, `nameSq` from `manufacturer_translations`, kind, country, website,
 logo, description), `madeBrands` (`brands.manufacturer_id`) and

@@ -561,18 +561,19 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   distributor's page; `/companies` (`layouts/company-directory-page`,
   `cards/company-directory-card`: logo, kind and country, a two-line
   description, up to 6 brand logo tiles that link to their brand pages
-  beside the card's own stretched link, counts; name search plus department
+  beside the card's own stretched link ("+N" opens the company's `#brands`), counts; name search plus department
   and country `filter-chip-row`s, where a department narrows the counts and
-  tiles to its products) lists them, linked from the header and
+  tiles to its products, a chip counts what picking it would list (0 is
+  hidden), and all three live in the address: `?q=&departmentId=&country=`) lists them, linked from the header and
   mobile menu as "Companies"; both public: the company page is
   server-rendered like the brand page with an Organization JSON-LD, the
-  directory's list is fetched on the client, and both are in the sitemap;
+  directory's first page too (like `/brands`), and both are in the sitemap;
   countries are stored in English and shown per locale by
   `utils/helpers/country.helpers.ts` (Intl.DisplayNames). Header with kind, country, description, counts and
   website; "Its brands" and "Brands it distributes in North Macedonia" as
-  `cards/company-brand-card`s (a group with none is hidden); its products on
-  promotion today (`GET /landing/companies/:id/deals` on `product-grid`,
-  "No promotions today" when none); then every product on the compare list
+  `cards/company-brand-card`s (a group with none is hidden, past 8 brands the rest wait behind "Show all"); its products on
+  promotion with their price-list day (`GET /landing/companies/:id/deals` on `product-grid`,
+  a short line when none; `product-grid` keeps its products when the next page fails); then every product on the compare list
   (`companyId`) with department chips. `cards/manufacturer-card` links its
   name here, except for an own label or a brand with no products, where the
   page may not exist) and

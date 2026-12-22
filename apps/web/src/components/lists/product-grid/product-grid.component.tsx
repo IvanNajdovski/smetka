@@ -16,6 +16,8 @@ export const ProductGrid = ({
   label,
   isLoading,
   isError,
+  isLoadMoreError = false,
+  onRetry,
   isStale = false,
   total,
   hasNextPage,
@@ -30,7 +32,18 @@ export const ProductGrid = ({
   if (isLoading) {
     return <ProductListSkeleton variant={ProductListSkeletonVariantEnum.Grid} />;
   }
-  if (isError) return <p className="text-slate">{t('error')}</p>;
+  if (isError && !products.length) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-slate">{t('error')}</p>
+        {onRetry ? (
+          <button type="button" onClick={onRetry} className="rounded-chip border border-line bg-surface px-5 py-2 text-sm font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+            {tc('retry')}
+          </button>
+        ) : null}
+      </div>
+    );
+  }
   if (!products.length) return <p className="text-slate">{emptyText}</p>;
 
   return (
@@ -50,6 +63,9 @@ export const ProductGrid = ({
         <p className="text-xs text-slate" aria-live="polite">
           {tc('showing', { shown: products.length, total })}
         </p>
+        {isLoadMoreError && !isFetchingNextPage ? (
+          <p role="alert" className="text-sm text-slate">{tc('loadMoreError')}</p>
+        ) : null}
         {hasNextPage ? (
           <button
             type="button"
@@ -57,7 +73,7 @@ export const ProductGrid = ({
             disabled={isFetchingNextPage}
             className="rounded-chip border border-line bg-surface px-5 py-2 text-sm font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-60"
           >
-            {isFetchingNextPage ? tc('loading') : tc('loadMore')}
+            {isFetchingNextPage ? tc('loading') : isLoadMoreError ? tc('retry') : tc('loadMore')}
           </button>
         ) : null}
       </div>

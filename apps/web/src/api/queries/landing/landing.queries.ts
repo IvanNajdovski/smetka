@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { IBrandPage, ICollectionList, ICollectionPage, ICompanyPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, ILandingProductsPage, IProductPage, TSimilarBy } from '@smetka/shared-types';
+import type { IBrandPage, ICollectionList, ICollectionPage, ICompanyDirectory, ICompanyPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, ILandingProductsPage, IProductPage, TSimilarBy } from '@smetka/shared-types';
 
 import * as landingService from '@/api/services/landing/landing.service';
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
@@ -237,12 +237,13 @@ export const COMPANY_DIRECTORY_PAGE_SIZE = 30;
 // the /companies page (signed-in users only): every company with a page, a
 // page at a time ("Load more"), optionally a name search; fetched only once
 // the session is known (`enabled`)
-export const useCompanyDirectoryInfiniteQuery = (q: string | undefined, departmentId?: string, country?: string) =>
+export const useCompanyDirectoryInfiniteQuery = (q: string | undefined, departmentId?: string, country?: string, initialPage?: ICompanyDirectory) =>
   useInfiniteQuery({
     queryKey: ['landing', 'companies', 'directory', q ?? '', departmentId ?? '', country ?? ''],
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) => landingService.getCompanyDirectory({ q, departmentId, country, page: pageParam, pageSize: COMPANY_DIRECTORY_PAGE_SIZE }),
     initialPageParam: 0,
+    initialData: !q && !departmentId && !country && initialPage ? { pages: [initialPage], pageParams: [0] } : undefined,
     getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
     staleTime: 10 * 60 * 1000,
   });

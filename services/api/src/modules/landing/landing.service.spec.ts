@@ -85,6 +85,41 @@ describe('LandingService.companyPage', () => {
   });
 });
 
+describe('LandingService.companyDirectory chips', () => {
+  const DEPARTMENT_ID = '22222222-2222-4222-8222-222222222222';
+  const departments = [
+    { id: 'd1', name: 'Друго', name_en: 'Zzz', name_sq: null, companies: 0 },
+    { id: 'd2', name: 'Пијалаци', name_en: 'Beverages', name_sq: null, companies: 3 },
+  ];
+  const countries = [{ country: 'Germany', companies: 0 }];
+
+  it("counts each row under the other row's pick, not its own, and keeps the chips at 0", async () => {
+    // no company matches: the list, then the two chip rows
+    const { db, queries } = createFakeDb([[], departments, countries]);
+    const page = await new LandingService(db).companyDirectory({ page: 0, pageSize: 30, departmentId: DEPARTMENT_ID, country: 'Germany' });
+    expect(page.departments.map((d) => [d.id, d.companyCount])).toEqual([['d2', 3], ['d1', 0]]);
+    expect(page.countries).toEqual([{ country: 'Germany', companyCount: 0 }]);
+    const [, departmentSql, countrySql] = queries;
+    expect(departmentSql).toMatch(/filter \(where true and m\.country = \$1/);
+    expect(departmentSql).not.toContain('links.dept_id = $');
+    expect(countrySql).toMatch(/filter \(where true and links\.dept_id = \$1/);
+    expect(countrySql).not.toContain('m.country = $');
+  });
+
+  it('caches the unfiltered chips only', async () => {
+    const { db, queries } = createFakeDb([[], departments, countries, [], [], departments, countries]);
+    const service = new LandingService(db);
+    await service.companyDirectory({ page: 0, pageSize: 30 });
+    expect(queries).toHaveLength(3);
+    await service.companyDirectory({ page: 0, pageSize: 30 });
+    expect(queries).toHaveLength(4);
+    await service.companyDirectory({ page: 0, pageSize: 30, q: 'вита' });
+    expect(queries).toHaveLength(7);
+    expect(queries[5]).toContain('m.name ilike');
+    expect(queries[6]).toContain('m.name ilike');
+  });
+});
+
 describe('LandingService.companyDeals', () => {
   it("pages the home page's deals of the company's brands", async () => {
     const { db } = createFakeDb([]);
