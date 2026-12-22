@@ -199,9 +199,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   - `cards/month-compare-card`: this month against the last
     (`compareMonths`), kept neutral in colour.
   - `cards/home-list-card`: the open list and its cheapest single store
-    (`useShopPlanQuery`, the 1-store plan). It uses the phone's position
-    only if location was allowed before (`getPositionIfAllowed`, never
-    asks), else the saved town, else it offers Where to buy.
+    (`useShopPlanQuery`, the 1-store plan). It uses the saved shopping
+    place, else the phone's position only if location was allowed before
+    (`getPositionIfAllowed`, never asks), else it offers Where to buy.
+    There is one saved place, `shop.place`: a place picked on Home is
+    saved with `shopPlacePatch` (`utils/helpers/shop-place.helpers.ts`),
+    never as `town` alone, which a saved place would override.
   - `cards/personal-inflation-card`: once receipts span 3 calendar months
     (`monthsOfReceipts`). It compares the latest week of
     `/receipts/cost-over-time?weeks=53` with 13, 26 and 52 weeks before,
@@ -288,7 +291,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   be had** (denied, failed, timed out, outside North Macedonia); there is no
   Me > Town. The place and prefs are `useUserSettings`' `shop` (the
   account's, else `smetka.shop.prefs`); a town saved before prefs existed
-  still counts. `hooks/use-shop-plan` asks `POST /shop/plan` for every
+  still counts. With none saved, Shopping plans from the quiet position
+  like Home, for that visit only (`withoutQuietPlace` keeps it out of
+  saves). `hooks/use-shop-plan` asks `POST /shop/plan` for every
   line, ticked ones too (quantities settle 600 ms; the lines are debounced
   as one string, never a fresh array, or it would re-render forever), and
   `recommendedPlan` picks the one answer (a preferred chain: the account's

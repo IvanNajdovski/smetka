@@ -277,7 +277,7 @@
     "townNone": "Not set",
     "importPhone": "Copy this phone’s town and favorite markets to my account",
     "settingsError": "Could not sync settings. Please try again.",
-    "townHint": "Used for \"Where to buy\" when location is off.",
+    "townHint": "\"Where to buy\" looks for stores in this town.",
     "notifications": "Notifications",
     "notificationsOn": "On",
     "notificationsOff": "Off",

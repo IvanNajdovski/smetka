@@ -6,16 +6,21 @@ import { useTranslations } from 'use-intl';
 
 import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { savedShopPlace, shopPlacePatch } from '@/utils/helpers/shop-place.helpers';
 
-// Me > Town: the town "Where to buy" uses when location is off (the same
-// saved pick the plan screen remembers)
+// Home's place picker: the town is saved as the one shopping place, so it
+// replaces a location saved on Shopping (and Shopping plans from it)
 const TownScreen = () => {
   const t = useTranslations();
   const townsQuery = useShopTownsQuery(true);
 
-  const { town, update, busy } = useUserSettings();
+  const { town: savedTown, shop, loaded, update, busy } = useUserSettings();
+  const place = savedShopPlace(shop, savedTown);
+  const town = place && 'town' in place ? place.town : undefined;
   const handlePick = (next?: string) => {
-    if (!busy) update({ town: next ?? null }, { onSuccess: () => router.back() });
+    // before the settings load, saving would wipe the other shopping prefs
+    if (busy || !loaded) return;
+    update(shopPlacePatch(shop, next ? { town: next } : undefined), { onSuccess: () => router.back() });
   };
 
   return (
