@@ -477,7 +477,7 @@ overwritten and keep them until rescanned.
 `app_users.push_token` and the language to write in, `push_locale`. A
 token moves to the account that registered it last. The app sends that only
 when notifications are turned on or someone signs in; on launch it sends
-`POST /push/token/renew {token, locale, previousToken?}`, which updates a
+`POST /push/token/renew {token, locale, previousTokens?}`, which updates a
 registration that's still there and answers `{registered}`, so an old
 "on" kept on a phone can't undo an Off. Each turning on or sign-in carries
 an `attemptId`, which registers once (`push_attempts`, migration 0116):

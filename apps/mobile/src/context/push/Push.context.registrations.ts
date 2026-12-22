@@ -82,12 +82,14 @@ export const registerPush = ({ userId, input, isWanted, isNew }: IRegisterOption
     if (!isNoted && !(await write([...others, { ...entry, attemptId }])))
       throw new Error('Registration not stored');
     if (!isWanted()) return PushRegisterResultEnum.Unwanted;
-    const previousToken = mine.find((r) => r.token && r.token !== input.token)?.token;
+    // what the server may still have, from before the phone's token changed
+    const previousTokens = mine.flatMap((r) => (r.token && r.token !== input.token ? [r.token] : [])).slice(-10);
     const { registered } = attemptId
-      ? await setPushToken({ ...input, attemptId })
-      : await renewPushToken({ ...input, previousToken });
+      ? await setPushToken({ ...input, attemptId, previousTokens })
+      : await renewPushToken({ ...input, previousTokens });
     if (!registered) {
-      await write(known.filter((r) => r.userId !== userId));
+      // earlier tokens stay listed until each is taken off (releasePush)
+      await write(others);
       return PushRegisterResultEnum.Gone;
     }
     // the server has a token on one account, and one token per account

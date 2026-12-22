@@ -43,12 +43,12 @@ export class PushService {
     return used.length > 0;
   }
 
-  private async renew(db: TDb, userId: string, { token, locale, previousToken }: TRenewPushTokenInput): Promise<boolean> {
+  private async renew(db: TDb, userId: string, { token, locale, previousTokens = [] }: TRenewPushTokenInput): Promise<boolean> {
     const renewed = await db
       .update(appUsers)
       .set({ pushToken: token, pushLocale: locale })
       .where(
-        and(eq(appUsers.id, userId), inArray(appUsers.pushToken, previousToken ? [token, previousToken] : [token])),
+        and(eq(appUsers.id, userId), inArray(appUsers.pushToken, [token, ...previousTokens])),
       )
       .returning({ id: appUsers.id });
     if (renewed.length === 0) return false;

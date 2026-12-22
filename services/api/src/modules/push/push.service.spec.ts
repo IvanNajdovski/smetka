@@ -40,6 +40,18 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('push registrations in Postgre
     expect(await service.setToken(ana, { ...phone, attemptId: 'attempt-2' })).toBe(true);
   });
 
+  it("a repeated attempt follows the phone's changed token, but not after a removal or another phone", async () => {
+    const changed = { token: 'ExponentPushToken[new]', locale: 'mk' as const, attemptId, previousTokens: [phone.token] };
+    await service.setToken(ana, { ...phone, attemptId });
+    expect(await service.setToken(ana, changed)).toBe(true);
+    expect((await tokens())[ana]).toBe(changed.token);
+    await service.removeToken({ token: changed.token, userId: ana });
+    expect(await service.setToken(ana, changed)).toBe(false);
+    await service.setToken(ana, { ...other, attemptId: 'attempt-2' });
+    expect(await service.setToken(ana, changed)).toBe(false);
+    expect((await tokens())[ana]).toBe(other.token);
+  });
+
   it('one withdrawn before it arrived registers nothing, for that account only', async () => {
     await service.withdraw(ana, attemptId);
     await service.withdraw(ana, attemptId);
@@ -64,7 +76,7 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('push registrations in Postgre
   it('a renewal follows a changed phone token and never registers', async () => {
     expect(await service.renewToken(ana, phone)).toBe(false);
     await service.setToken(ana, phone);
-    expect(await service.renewToken(ana, { ...other, previousToken: phone.token })).toBe(true);
+    expect(await service.renewToken(ana, { ...other, previousTokens: ['ExponentPushToken[older]', phone.token] })).toBe(true);
     expect(await tokens()).toEqual({ [ana]: other.token, [bo]: null });
   });
 });

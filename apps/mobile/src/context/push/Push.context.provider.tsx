@@ -112,11 +112,14 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
     const input = { token: result.token, locale: language.current };
     const outcome = await registerPush({ userId: owner, input, isWanted, isNew: !!isNew });
     // not when it was switched meanwhile
-    if (outcome === PushRegisterResultEnum.Gone && isWanted() && attempt.current === started) save(PushSettingEnum.Off);
+    if (outcome === PushRegisterResultEnum.Gone && isWanted() && attempt.current === started) {
+      save(PushSettingEnum.Off);
+      void release();
+    }
     if (outcome !== PushRegisterResultEnum.Registered) return false;
     setProblem(undefined);
     return true;
-  }, [save]);
+  }, [save, release]);
 
   const setOn = useCallback(
     async (on: boolean) => {

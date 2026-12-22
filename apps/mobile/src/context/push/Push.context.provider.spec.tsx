@@ -85,22 +85,22 @@ vi.mock('@/api/services/push/push.service', () => {
     server.registered.forEach((other, id) => other === token && server.registered.delete(id));
     server.registered.set(user, token);
   };
-  const renew = (token: string, previousToken?: string) => {
+  const renew = (token: string, previousTokens: string[]) => {
     const user = phone.user as string;
-    const registered = [token, previousToken].includes(server.registered.get(user) ?? 'none');
+    const registered = [token, ...previousTokens].includes(server.registered.get(user) ?? 'none');
     if (registered) put(user, token);
     return { registered };
   };
   return {
-    setPushToken: ({ token, attemptId }: { token: string; attemptId: string }) =>
+    setPushToken: ({ token, attemptId, previousTokens }: { token: string; attemptId: string; previousTokens: string[] }) =>
       call('set', () => {
-        if (server.attempts.has(attemptId)) return renew(token);
+        if (server.attempts.has(attemptId)) return renew(token, previousTokens);
         server.attempts.add(attemptId);
         put(phone.user as string, token);
         return { registered: true };
       }),
-    renewPushToken: ({ token, previousToken }: { token: string; previousToken?: string }) =>
-      call('renew', () => renew(token, previousToken)),
+    renewPushToken: ({ token, previousTokens }: { token: string; previousTokens: string[] }) =>
+      call('renew', () => renew(token, previousTokens)),
     withdrawPush: ({ attemptId }: { attemptId: string }) => call('withdraw', () => void server.attempts.add(attemptId)),
     removePushToken: ({ userId, token }: { userId: string; token: string }) =>
       call(`remove ${userId}`, () => void (server.registered.get(userId) === token && server.registered.delete(userId))),
@@ -412,6 +412,38 @@ describe('PushProvider', () => {
     await restart();
     expect(registered()).toEqual([]);
     if (how === 'Off') expect(push.isOn).toBe(false);
+  });
+
+  it.each([
+    ['still there: it moves to the new one', TOKEN, 'ExponentPushToken[new]', true],
+    ['taken off since: it stays off', undefined, undefined, false],
+    ["another phone's: it is left alone", 'ExponentPushToken[other]', 'ExponentPushToken[other]', false],
+  ])("the phone's token changed before a registration was confirmed, and the old one is %s", async (_, before, after, isOn) => {
+    const answer = hold();
+    await arrive();
+    phone.isStoreFull = true;
+    answer();
+    await settle();
+    phone.isStoreFull = false;
+    if (before) server.registered.set('ana', before);
+    else server.registered.clear();
+    phone.getToken = async () => ({ status: 'ok', token: 'ExponentPushToken[new]' });
+    await restart();
+    expect(push.isOn).toBe(isOn);
+    expect(server.registered.get('ana')).toBe(after);
+    await act(() => push.setOn(false));
+    await settle();
+    expect(server.registered.get('ana')).toBe(isOn ? undefined : after);
+    expect(phone.store.get('smetka.push.registrations')).toEqual([]);
+  });
+
+  it('every token the phone had is tried, when it changed more than once', async () => {
+    const noted = ['a', 'b', 'c'].map((id) => ({ userId: 'ana', token: `ExponentPushToken[${id}]` }));
+    phone.store.set('smetka.push.registrations', noted);
+    server.registered.set('ana', noted[1].token);
+    await start();
+    expect(push.isOn).toBe(true);
+    expect(server.registered.get('ana')).toBe(TOKEN);
   });
 
   it('switched off and on during a slow renewal ends on', async () => {
