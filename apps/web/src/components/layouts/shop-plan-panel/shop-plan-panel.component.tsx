@@ -1,7 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowTopRightOnSquareIcon } from '@heroicons/react/20/solid';
+import { ArrowTopRightOnSquareIcon, MapIcon } from '@heroicons/react/20/solid';
 
 import { formatDay } from '@/utils/helpers/date.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
@@ -24,6 +25,8 @@ export const ShopPlanPanel = ({ shop }: IShopPlanPanelProps) => {
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
   const { result, plan, trip, savedNote, covered, productCount, stops, start, route, routeLine, offMapNote } = shop;
+  // the map sits in the answer folded (docs/shopping-flow.md, section 2)
+  const [showMap, setShowMap] = useState(false);
   if (!result || !plan || !trip || plan.stores.length === 0) return null;
 
   return (
@@ -54,9 +57,19 @@ export const ShopPlanPanel = ({ shop }: IShopPlanPanelProps) => {
       ) : null}
 
       <div className="isolate flex flex-col gap-2">
-        <ShopRouteMap stores={stops} start={start} path={route?.path} />
+        {showMap ? <ShopRouteMap stores={stops} start={start} path={route?.path} /> : null}
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="text-slate">{routeLine}</span>
+          <span className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-expanded={showMap}
+            onClick={() => setShowMap((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-control px-2 py-1 font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+          >
+            <MapIcon aria-hidden className="size-4" />
+            {showMap ? tl('hideRoute') : tl('showRoute')}
+          </button>
           <a
             href={routeUrl(stops)}
             target="_blank"
@@ -66,6 +79,7 @@ export const ShopPlanPanel = ({ shop }: IShopPlanPanelProps) => {
             {t('googleRoute')}
             <ArrowTopRightOnSquareIcon aria-hidden className="size-4" />
           </a>
+          </span>
         </div>
         {offMapNote ? <p className="text-sm text-slate">{offMapNote}</p> : null}
       </div>

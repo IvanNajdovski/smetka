@@ -18,7 +18,8 @@ type TPlace = { lat: number; lng: number } | { town: string };
 // "Where to buy": the list's unbought lines split over the cheapest 1, 2 or
 // 3 stores near the user, or in a town they pick (POST /shop/plan)
 const ShopPlanScreen = () => {
-  const { items } = useShoppingList();
+  const { items, lists, currentListId } = useShoppingList();
+  const sources = lists.find((l) => l.id === currentListId)?.tripSources;
   const { locale } = useLocale();
   const t = useTranslations('Plan');
   const planMutation = useShopPlanMutation();
@@ -79,6 +80,12 @@ const ShopPlanScreen = () => {
           />
         ) : (
           <>
+            {/* what's being shopped (the screen's back button returns to the list as it was) */}
+            <Text className="text-base text-slate">
+              {sources && sources.length > 1
+                ? t('headerFromLists', { count: lines.length, lists: sources.length })
+                : t('header', { count: lines.length })}
+            </Text>
             <Pressable accessibilityRole="button" onPress={handleChangePlace} hitSlop={6} className="self-start">
               <Text className="text-sm font-medium text-teal">{t('change')}</Text>
             </Pressable>

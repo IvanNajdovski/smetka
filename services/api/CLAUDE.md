@@ -574,8 +574,10 @@ quantity can change which store wins).
   then moves to its chain's nearest store with the same products for no
   more (the shortlist ranks a chain's stores by the whole list).
 - A product goes only to a store whose own list has it on its chain's
-  latest `chain_day_stores` day (`price_stores` spans, like the product
-  page's stores). One-list chains (dm, Eurofarm: `chain_day_stores.stores
+  latest parsed day (`store_days`; `price_stores` spans, like the product
+  page's stores). Not `chain_day_stores`' latest day: `chain_stats.py`
+  copies a chain not parsed yet forward to the day, with no spans behind
+  it, and the chain then dropped out of every plan. One-list chains (dm, Eurofarm: `chain_day_stores.stores
   <= 1`) price their `locator_only` stores from the list store; other
   chains use listed stores only. Google-closed and excluded stores are out.
 - Nearby (the web rounds to ~100 m; POST keeps it out of URLs and logs):
@@ -589,6 +591,15 @@ quantity can change which store wins).
   3 best stores (most products, then nearest/cheapest), then every
   combination: most products covered, then cheapest, then fewer stores,
   then nearer. A store that would get nothing makes it a smaller plan.
+- **Trip distances** (`measureTrips`, docs/shopping-flow.md section 2):
+  with a start point, every plan gets `trip` (the whole trip through its
+  stops, OSRM's trip service through `ShopRouteService.tripKm`) and every
+  store `trip` (start to that store alone, one OSRM table request,
+  `distancesFrom`). One method for the whole answer: if OSRM misses any of
+  them, all are straight lines (`shop-trip.helpers.ts`, shortest of every
+  stop order), `method` says which. Kept to 10 m; the apps subtract before
+  rounding. The answer itself (one store, or a split within 2 km) is the
+  shared `shopOptions` in `packages/api-client`, so web and mobile agree.
 
 **Car route** (`POST /shop/route`, `{ start?, stops }`, 1-3
 pinned stops): `shop-route.service.ts` asks our own OSRM (`OSRM_URL`, the

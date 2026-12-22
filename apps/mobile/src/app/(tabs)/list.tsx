@@ -163,7 +163,7 @@ const ListScreen = () => {
                 ) : null}
               </View>
               {done < items.length ? (
-                <ActionButton label={t('whereToBuy')} onPress={() => router.push('/shop-plan')} />
+                <ActionButton label={t('shopThisList')} onPress={() => router.push('/shop-plan')} />
               ) : null}
               <View className="flex-row items-center justify-between gap-3">
                 <Text className="flex-1 text-sm text-slate">

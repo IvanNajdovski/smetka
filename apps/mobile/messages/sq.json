@@ -90,7 +90,10 @@
       "travel": "Ujë, konserva, pajisje",
       "office": "Kafe, letër, lapsa",
       "baby": "Pelena, peceta, ushqim për foshnja"
-    }
+    },
+    "shopSeveral": "Bli disa lista",
+    "organize": "Bashko, kopjo ose zhvendos",
+    "shopGo": "Bli · {count}"
   },
   "ListBook": {
     "title": "Listat e mia",
@@ -245,7 +248,9 @@
     "deleteList": "Fshi listën",
     "deleteConfirm": "Prekni sërish për ta fshirë",
     "listCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
-    "open": "Hap"
+    "open": "Hap",
+    "continueShopping": "Vazhdo blerjet · {done} nga {total}",
+    "shopThisList": "Bli këtë listë"
   },
   "Me": {
     "title": "Profili",
@@ -521,7 +526,8 @@
     "in": "Zmadho",
     "out": "Zvogëlo",
     "fit": "Shfaq itinerarin",
-    "tiles": "Disa pjesë të hartës nuk u ngarkuan"
+    "tiles": "Disa pjesë të hartës nuk u ngarkuan",
+    "showRoute": "Shfaq rrugën"
   },
   "Plan": {
     "title": "Ku të blej",
@@ -545,11 +551,24 @@
     "shopOnlyAt": "Bli vetëm në {store}",
     "storesTab": "{count, plural, one {1 dyqan} other {{count} dyqane}}",
     "total": "Totali",
-    "found": "{found} nga {total} produkte",
-    "missing": "Nuk gjenden në këto dyqane",
+    "found": "mbulon {found} nga {total} produkte",
+    "missing": "Pa çmim në këto dyqane",
     "away": "{km} km larg",
     "emptyList": "Shtoni fillimisht produkte në listë.",
-    "noStores": "Nuk ka dyqane me këto produkte këtu. Ndryshoni vendin dhe provoni sërish."
+    "noStores": "Nuk ka dyqane me këto produkte këtu. Ndryshoni vendin dhe provoni sërish.",
+    "altSave": "Shto {store} · kurse {amount}",
+    "altMore": "Shto {store} për {count, plural, one {# produkt më shumë} other {# produkte më shumë}}",
+    "altMoreOne": "Shto {store} për {product}",
+    "altSingle": "Vetëm {store} · {amount} më shumë",
+    "altSingleFewer": "Vetëm {store} · {found} nga {total} produkte",
+    "altFarther": "rreth {km} km më larg",
+    "altShorter": "rreth {km} km më shkurt",
+    "altStraight": "vlerësim në vijë të drejtë",
+    "altUnknown": "distanca e panjohur",
+    "otherOptions": "Mundësi të tjera",
+    "hideOptions": "Fshih mundësitë",
+    "header": "{count, plural, one {# produkt} other {# produkte}}",
+    "headerFromLists": "{count, plural, one {# produkt} other {# produkte}} nga {lists} lista"
   },
   "Deals": {
     "all": "Të gjitha",

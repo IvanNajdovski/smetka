@@ -90,7 +90,10 @@
       "travel": "Вода, конзерви, опрема",
       "office": "Кафе, хартија, пенкала",
       "baby": "Пелени, влажни марамчиња, храна за бебиња"
-    }
+    },
+    "shopSeveral": "Пазарувај повеќе листи",
+    "organize": "Спои, копирај или премести",
+    "shopGo": "Пазарувај · {count}"
   },
   "ListBook": {
     "title": "Мои листи",
@@ -245,7 +248,9 @@
     "deleteList": "Избриши листа",
     "deleteConfirm": "Допрете повторно за бришење",
     "listCount": "{count, plural, one {{count} производ} other {{count} производи}}",
-    "open": "Отвори"
+    "open": "Отвори",
+    "continueShopping": "Продолжи со пазарувањето · {done} од {total}",
+    "shopThisList": "Пазарувај ја листата"
   },
   "Me": {
     "title": "Профил",
@@ -521,7 +526,8 @@
     "in": "Зголеми",
     "out": "Намали",
     "fit": "Прикажи ја целата рута",
-    "tiles": "Не се вчитани сите делови од мапата"
+    "tiles": "Не се вчитани сите делови од мапата",
+    "showRoute": "Прикажи маршрута"
   },
   "Plan": {
     "title": "Каде да купам",
@@ -545,11 +551,24 @@
     "shopOnlyAt": "Купувај само во {store}",
     "storesTab": "{count, plural, one {1 продавница} other {{count} продавници}}",
     "total": "Вкупно",
-    "found": "{found} од {total} производи",
-    "missing": "Ги нема во овие продавници",
+    "found": "покрива {found} од {total} производи",
+    "missing": "Нема цена во овие продавници",
     "away": "на {km} км",
     "emptyList": "Прво додајте производи во листата.",
-    "noStores": "Нема продавници со овие производи тука. Сменете го местото и обидете се повторно."
+    "noStores": "Нема продавници со овие производи тука. Сменете го местото и обидете се повторно.",
+    "altSave": "Додај {store} · заштеди {amount}",
+    "altMore": "Додај {store} за {count, plural, one {уште # производ} other {уште # производи}}",
+    "altMoreOne": "Додај {store} за {product}",
+    "altSingle": "Само {store} · {amount} повеќе",
+    "altSingleFewer": "Само {store} · {found} од {total} производи",
+    "altFarther": "околу {km} км подалеку",
+    "altShorter": "околу {km} км пократко",
+    "altStraight": "проценка по права линија",
+    "altUnknown": "растојанието е непознато",
+    "otherOptions": "Други можности",
+    "hideOptions": "Скриј ги можностите",
+    "header": "{count, plural, one {# производ} other {# производи}}",
+    "headerFromLists": "{count, plural, one {# производ} other {# производи}} од {lists} листи"
   },
   "Deals": {
     "all": "Сите",

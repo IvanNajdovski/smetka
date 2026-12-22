@@ -61,6 +61,7 @@ export function ListBook() {
           })}
       </ScrollView>
       <Combine />
+      <Combine kind="manage" />
       {creating && <ShoppingListsModal isOpen startNew onClose={() => setCreating(false)} />}
     </View>
   );

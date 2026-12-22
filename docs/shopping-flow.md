@@ -186,7 +186,7 @@ a need (for example, many trips with three stops).
 ## Order of work
 
 1. Shop button, one answer, Continue shopping (sections 1-2): mostly
-   reorganising what exists.
+   reorganising what exists. **Built** (web and mobile).
 2. Ask once (section 3) with saved shopping preferences, budget, market
    selection and empty-result fixes.
 3. Done and trip history (section 5); the receipt link once receipt scanning

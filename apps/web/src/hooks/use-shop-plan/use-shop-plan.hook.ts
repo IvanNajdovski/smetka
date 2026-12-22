@@ -80,7 +80,7 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
             products,
           ),
         };
-  const { cheapest, others, options, primary, mix, addsProducts } = shopOptions(result);
+  const { cheapest, others, options, primary, mix, addsProducts, mixRecommended, alternative, single } = shopOptions(result);
   for (const [id, choice] of options) {
     if (choice.stores.length > storeLimit) {
       options.set(id, { maxStores: storeLimit, ...shareOut(choice.stores.slice(0, storeLimit), products) });
@@ -89,11 +89,15 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
   const preferred=[cheapest,...others].find(s=>s&&s.chain.id===preferredChainId);
   const activeTab=tabId??preferred?.storeId;
   const viewed = activeTab && activeTab !== MIX_TAB ? others.find((s) => s.storeId === activeTab) : undefined;
-  const mixSelected = mix !== undefined && (tabId === MIX_TAB || (tabId === null && !preferred && addsProducts));
-  const anchor = mixSelected ? primary : viewed ?? cheapest;
+  // until the shopper picks: the one answer (docs/shopping-flow.md, section 2):
+  // the split only when it's worth the stop and the trip (shopOptions'
+  // travel rule), else one store, all of the list there
+  const isDefault = tabId === null;
+  const mixSelected = mix !== undefined && (tabId === MIX_TAB || (isDefault && !preferred && mixRecommended));
+  const anchor = mixSelected ? primary : viewed ?? (isDefault && !preferred ? primary : cheapest);
   const option = anchor && options.get(anchor.storeId);
   const canShopOnly = mixSelected ? addsProducts : (option?.stores.length ?? 0) > 1;
-  const showOnly = (tabId === null && preferred ? true : onlyStore) && canShopOnly;
+  const showOnly = (isDefault ? !mixSelected : onlyStore) && canShopOnly;
   const isMix = mixSelected && !showOnly;
   const plan: IShopPlan | undefined = isMix
     ? mix.plan
@@ -102,7 +106,7 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
       : option;
   const trip = withClosest(plan);
   const toggleOnly = (only: boolean) => {
-    if(tabId === null && preferred) setTabId(preferred.storeId);
+    if (tabId === null && anchor) setTabId(mixSelected ? MIX_TAB : anchor.storeId);
     setOnlyStore(only);
     setClosestChains([]);
   };
@@ -225,7 +229,8 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
             title: cheapest.chain.name,
             ...tabDetails(cheapest),
             productCount,
-            isBest: true,
+            // never "best" for a partial basket (docs/shopping-flow.md, section 2)
+            isBest: tabDetails(cheapest).found === productCount,
           },
           ...others
             .map((store) => ({ store, cmp: compareTrips(tabPlan(store), tabPlan(cheapest)) }))
@@ -255,6 +260,47 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
         ]
       : [];
   const selectedTab = isMix ? MIX_TAB : (anchor?.storeId ?? '');
+
+  // the one line under the answer, while the answer is the recommended one:
+  // the split it passed over (or, when the split is the answer, one store)
+  const km = (v: number) => Math.abs(v).toLocaleString(locale, { maximumFractionDigits: 1 });
+  const travelNote = (extraKm?: number, method?: string) =>
+    extraKm === undefined
+      ? tl('altUnknown')
+      : `${extraKm >= 0 ? tl('altFarther', { km: km(extraKm) }) : tl('altShorter', { km: km(extraKm) })}${
+          method === 'straight' ? ` (${tl('altStraight')})` : ''
+        }`;
+  const splitStore = (p: IShopPlan) => p.stores.find((s) => s.chain.id !== primary?.chain.id)?.chain.name ?? '';
+  const alternativeLine =
+    isDefault && !preferred && alternative && primary
+      ? {
+          text: [
+            alternative.kind === 'single'
+              ? addsProducts && single
+                ? tl('altSingleFewer', { store: primary.chain.name, found: String(productCount - single.missing.length), total: String(productCount) })
+                : tl('altSingle', { store: primary.chain.name, amount: formatDenars(mix?.saved ?? 0, locale) })
+              : alternative.kind === 'more'
+                ? alternative.adds?.length === 1
+                  ? tl('altMoreOne', {
+                      store: splitStore(alternative.plan),
+                      product: locale === 'en' && alternative.adds[0].nameEn ? alternative.adds[0].nameEn : alternative.adds[0].name,
+                    })
+                  : tl('altMore', { store: splitStore(alternative.plan), count: alternative.adds?.length ?? 0 })
+                : tl('altSave', { store: splitStore(alternative.plan), amount: formatDenars(alternative.saved ?? 0, locale) }),
+            travelNote(alternative.extraKm, alternative.method),
+          ].join(' · '),
+          pick: () => {
+            if (alternative.kind === 'single') {
+              setTabId(primary.storeId);
+              setOnlyStore(true);
+            } else {
+              setTabId(MIX_TAB);
+              setOnlyStore(false);
+            }
+            setClosestChains([]);
+          },
+        }
+      : undefined;
 
   // A new location starts from the recommended trip with no switches.
   const resetView = () => {
@@ -354,7 +400,7 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
     },
     location, isNearby, maxKm, start,
     locateMe, placePin, pickKm, isPin,
-    tabs, selectedTab, selectTab, canShopOnly, anchor, showOnly, toggleOnly,
+    tabs, selectedTab, selectTab, canShopOnly, anchor, showOnly, toggleOnly, alternativeLine,
     trip, plan, viewed, isMix, cheapest, covered, savedNote, tripSummary,
     stops, route, routeLine, offMapNote, planStoreOf, closestNote, closestChains, toggleClosest,
   };

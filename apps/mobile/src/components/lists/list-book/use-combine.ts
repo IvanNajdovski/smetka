@@ -4,11 +4,17 @@ import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
 export const modes = ['trip', 'merge', 'copy', 'move'] as const;
 type Mode = (typeof modes)[number];
+// Shopping several lists is its own entry point with no choices to make
+// (docs/shopping-flow.md, section 1); merge, copy and move are list
+// management. Quantities are always summed and edited on the line.
+export type TCombineKind = 'shop' | 'manage';
+export const modesFor = (kind: TCombineKind): readonly Mode[] =>
+  kind === 'shop' ? ['trip'] : ['merge', 'copy', 'move'];
 const flip = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
-export function useCombine(initialName: string, onSaved: (id: string) => void) {
+export function useCombine(initialName: string, onSaved: (id: string) => void, kind: TCombineKind = 'shop') {
   const { lists, currentListId, organize } = useShoppingList();
   const available = lists.filter((l) => !l.archived && !l.tripSources);
-  const [mode, setMode] = useState<Mode>('trip');
+  const [mode, setMode] = useState<Mode>(modesFor(kind)[0]);
   const [ids, setIds] = useState<string[]>([
     available.find((l) => l.id === currentListId)?.id ?? available[0]?.id ?? '',
   ]);
@@ -37,22 +43,12 @@ export function useCombine(initialName: string, onSaved: (id: string) => void) {
     setIds([source?.id ?? available[0]?.id ?? '']);
   };
   const toggleSource = (id: string) => {
-    reset();
+    // combining: a list taken out takes only its own lines; quantities
+    // edited on the lines that stay are kept
+    if (split) reset();
+    else setFailed(false);
     setIds(split ? [id] : flip(ids, id));
   };
-  const highest = () =>
-    setQuantities(
-      Object.fromEntries(
-        rows.map((row) => [
-          row.id,
-          Math.max(
-            ...available
-              .filter((l) => ids.includes(l.id))
-              .flatMap((l) => l.items.filter((i) => !i.checked && i.id === row.id).map((i) => i.qty)),
-          ),
-        ]),
-      ),
-    );
   const save = async () => {
     if (disabled) return;
     setBusy(true);
@@ -82,8 +78,6 @@ export function useCombine(initialName: string, onSaved: (id: string) => void) {
     toggleLine: (id: string) => setSelected(flip(selected, id)),
     rows,
     quantities,
-    highest,
-    sum: () => setQuantities({}),
     quantity: (id: string, n: number) => setQuantities({ ...quantities, [id]: n }),
     archive,
     setArchive,
