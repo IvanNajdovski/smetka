@@ -363,11 +363,18 @@ describe('ReceiptsService.remove', () => {
 
   it('rebuilds the stats of the products the receipt held', async () => {
     const GOLD = '44444444-4444-4444-8444-444444444444';
-    // owned, one matched product, muted rows, delete stats, remaining lines (none)
-    const { db, calls } = createFakeDb([[{ id: RECEIPT_ID }], [{ goldProductId: GOLD }], [], [], []]);
+    // owned, one matched product, delete lines and receipt, remaining lines (none)
+    const { db, calls } = createFakeDb([[receiptRow({ saved: true })], [{ goldProductId: GOLD }], [], [], []]);
     await new ReceiptsService(db).remove(USER_ID, RECEIPT_ID);
     // lines + receipt + the stats rows
     expect(calls.filter((c) => c.method === 'delete')).toHaveLength(3);
+  });
+
+  it("leaves followed products alone when an unsaved draft goes (it never reached the stats)", async () => {
+    const { db, calls } = createFakeDb([[receiptRow({ saved: false })], [{ goldProductId: 'gold-1' }]]);
+    await new ReceiptsService(db).remove(USER_ID, RECEIPT_ID);
+    expect(calls.filter((c) => c.method === 'delete')).toHaveLength(2);
+    expect(calls.some((c) => c.method === 'update')).toBe(false);
   });
 });
 
@@ -427,5 +434,45 @@ describe('ReceiptsService.resolveLine', () => {
 
     expect(line.rawString).toBe('МЛЕКО 1Л');
     expect(calls.some((c) => c.method === 'update')).toBe(false);
+  });
+});
+
+describe('ReceiptsService.matchLine', () => {
+  const OLD = '55555555-5555-4555-8555-555555555555';
+  const NEW = '66666666-6666-4666-8666-666666666666';
+  const owned = { id: RECEIPT_ID, storeId: null, chainId: 'chain-1', purchasedAt: new Date('2026-09-30T10:00:00.000Z'), parseStatus: ReceiptParseStatusEnum.Ok, saved: true };
+  const silver = { id: 'silver-2', chainId: 'chain-1', chainSku: null };
+  const run = async (previous: string, picked: string, left: unknown[]) => {
+    const { db, calls } = createFakeDb([[owned], [lineRow({ goldProductId: previous })], [silver], [{ goldProductId: picked, name: 'Млеко', nameEn: null, imageUrl: null }]]);
+    const service = new ReceiptsService(db);
+    const inner = service as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>;
+    inner.withDatabasePrice = async (line) => line;
+    const counted: unknown[] = [];
+    inner.recomputeStats = async (_user, lines) => void counted.push((lines as { goldProductId: string }[])[0].goldProductId);
+    // the queue is spent by now but for the line's update: feed the replay
+    const select = db.select.bind(db);
+    let selects = 0;
+    (db as unknown as { select: unknown }).select = (...args: unknown[]) => {
+      selects += 1;
+      if (selects <= 4) return (select as (...a: unknown[]) => unknown)(...args);
+      return createFakeDb([left]).db.select();
+    };
+    const line = await service.matchLine(USER_ID, RECEIPT_ID, lineRow().id, { silverProductId: silver.id });
+    return { line, calls, counted };
+  };
+
+  it('moves the purchase when a matched line gets another product', async () => {
+    const { line, calls, counted } = await run(OLD, NEW, [{ line: lineRow({ goldProductId: NEW }), purchasedAt: owned.purchasedAt }]);
+    expect(line.goldProductId).toBe(NEW);
+    // counts start over, the new product is counted once, the old row goes
+    expect(calls.filter((c) => c.method === 'set').map((c) => c.args[0])).toContainEqual(expect.objectContaining({ purchaseCount: 0 }));
+    expect(counted).toEqual([NEW]);
+    expect(calls.filter((c) => c.method === 'delete')).toHaveLength(1);
+  });
+
+  it('counts nothing again when the same product is picked', async () => {
+    const { calls, counted } = await run(NEW, NEW, []);
+    expect(counted).toEqual([]);
+    expect(calls.some((c) => c.method === 'delete')).toBe(false);
   });
 });

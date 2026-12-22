@@ -98,6 +98,12 @@ export interface IReceiptChainToday {
   total: number;
   /** matched lines this chain prices today */
   found: number;
+  /** what the lines both chains price today cost less here than at the
+   *  receipt's own chain today (negative: more); today against today, not
+   *  against what was paid */
+  saving: number;
+  /** matched lines both chains price today */
+  compared: number;
 }
 
 /** `GET /receipts` response — newest first (purchasedAt desc). `hasMore` is true when another page exists past `offset + items.length`. */

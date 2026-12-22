@@ -1,5 +1,5 @@
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
-import { receiptAdditions } from '@/utils/helpers/shopping.helpers';
+import { receiptAdditions } from '@smetka/api-client';
 import { WorthToday } from '@/components/discovery/worth-today';
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import { router, useLocalSearchParams } from 'expo-router';
