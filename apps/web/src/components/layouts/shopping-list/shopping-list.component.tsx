@@ -264,7 +264,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
           </span>
         ) : null}
       </div>
-      {isSaved && <><ListRail/>{current?.tripSources?<TripSummary/>:<Combine/>}</>}
+      {isSaved && <><ListRail/>{current?.tripSources?<TripSummary estimate={inBasket || undefined}/>:<Combine/>}</>}
       {shop.result && current?.preferredChainId && !shop.preferred && <p className="text-sm text-slate">{labels('unavailable')}</p>}
       <ListStatus />
       {!isSaved ? (

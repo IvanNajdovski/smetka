@@ -93,7 +93,12 @@
     },
     "shopSeveral": "Bli disa lista",
     "organize": "Bashko, kopjo ose zhvendos",
-    "shopGo": "Bli · {count}"
+    "shopGo": "Bli · {count}",
+    "finishShopping": "Përfundo blerjet",
+    "finishStays": "{count, plural, =0 {Gjithçka është shënuar} one {# produkt mbetet në listat} other {# produkte mbeten në listat}}",
+    "finished": "Blerja përfundoi",
+    "finishedEstimate": "Gati · vlerësim {amount}",
+    "undo": "Zhbëj"
   },
   "ListBook": {
     "title": "Listat e mia",
