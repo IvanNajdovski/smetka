@@ -1,0 +1,3 @@
+export const COLLECTION_TILE_WIDTH = 250;
+export const COLLECTION_TILE_PHOTO_HEIGHT = 84;
+export const COLLECTION_TILE_PHOTOS = 3;

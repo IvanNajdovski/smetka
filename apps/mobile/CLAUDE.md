@@ -106,6 +106,7 @@ src/
     shop.tsx           Shopping: one trip in three steps, native header ("Shopping")
     deals.tsx          today's promotions, department chips
     brands/, chains/   index (directory) and [id] / [slug] (one brand / chain)
+    collections/[slug].tsx  one seasonal collection (no directory: Home shows them all)
     followed.tsx       My products (signed in): followed products, each with its bell
     town.tsx           Home's place picker (header and route map); not in Me
     login.tsx, register.tsx   modals, signed out only
@@ -177,14 +178,14 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['shop', 'towns']`; the plan is a mutation (`POST /shop/plan`).
   `['products', 'page', filter]` is every paged product list (search `q`
   with Search's `departmentId`/`categoryId`, a brand's
-  `brandId`/`categoryId`, a chain's `chain` slug); the last results stay up
+  `brandId`/`categoryId`, a chain's `chain` slug, a `collection` slug); the last results stay up
   only while a search is refined (`canKeepPreviousProducts`), a new category
   starts from the loader;
   `['products', 'categories', department]` is Search's chips (from
   `GET /landing/products/rows`, an hour); `['deals']`,
   `['deals', 'page', department, size]`, `['brands', 'directory', q]`,
-  `['brands', id]`, `['chains']`, `['chains', slug]`. Deals and the chain
-  directory stay fresh for an hour (prices change once a day).
+  `['brands', id]`, `['chains']`, `['chains', slug]`, `['collections']`,
+  `['collections', slug]`. Deals, collections and the chain directory stay fresh for an hour (prices change once a day).
 - **Product page** (`products/[id]`): a merged product (404) opens the one
   it went to (`useProductRedirectQuery`), a gone one says so, any other
   failure offers "Try again" (`ErrorHelpers.isMissing`). Unconfirmed and
@@ -232,6 +233,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   New or signed out, Home shows the scan invitation, the promotions, the
   list card and Brands/Chains. The sums are in
   `utils/helpers/home.helpers.ts` (unit-tested).
+- **Seasonal collections**: Home's `carousels/season-carousel` ("In season",
+  after the promotions) shows every collection the API calls active with
+  products, and nothing otherwise; `/collections/[slug]` is its page (search,
+  department chips, the others in season as one row). Dates, names and
+  products come from the API (`services/api` CLAUDE.md, Seasonal
+  collections). The Posno page must keep `dietNote`.
 - **A chain page's products** come from `/landing/products?chain=<slug>`,
   so each row's price is that chain's own; its stores open on demand,
   narrowed by town chips.

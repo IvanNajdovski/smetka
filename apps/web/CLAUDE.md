@@ -88,7 +88,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   season, nothing shown), the header adds `navigation/season-link` (desktop
   nav and mobile menu) for the first collection in season with `header`,
   and each collection page is `layouts/collection-page`: name, season,
-  description, related collections, then `CompareProductList` with
+  description, related collections (one sideways row below `lg`, so they
+  don't push the products down), then `CompareProductList` with
   `collection` and department chips. Names and descriptions come from the
   API in mk/en/sq (`localName`); UI text is the `Collections` namespace.
   A collection is linked only in its season (user rule): out of season, or

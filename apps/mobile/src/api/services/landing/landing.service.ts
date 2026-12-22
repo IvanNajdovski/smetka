@@ -28,5 +28,10 @@ export const getChainDirectory = () => apiClient.getChainDirectory();
 
 export const getChainPage = (slug: string) => apiClient.getChainPage(slug);
 
+/** the seasonal collections, the ones in season first */
+export const getCollections = () => apiClient.getCollections();
+
+export const getCollectionPage = (slug: string) => apiClient.getCollectionPage(slug);
+
 export const getCheaper = (id: string) => apiClient.getLandingSimilarProducts(id, { by: 'cheaper', pageSize: 6 });
 export const getHighlights = () => apiClient.getLandingHero();

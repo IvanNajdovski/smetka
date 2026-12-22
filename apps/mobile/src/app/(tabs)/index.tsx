@@ -25,6 +25,7 @@ import { MonthCompareCard } from '@/components/cards/month-compare-card/month-co
 import { PersonalInflationCard } from '@/components/cards/personal-inflation-card/personal-inflation-card.component';
 import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
 import { MyDealsCarousel } from '@/components/carousels/my-deals-carousel/my-deals-carousel.component';
+import { SeasonCarousel } from '@/components/carousels/season-carousel/season-carousel.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
@@ -109,6 +110,7 @@ const HomeScreen = () => {
         <Shortcuts onMap={showMap} />
         {isAuthenticated ? <MyDealsCarousel withReceipts={hasReceipts} /> : null}
         <DealsCarousel />
+        <SeasonCarousel />
         {hasReceipts ? <Restock products={spendingQuery.data?.topProducts ?? []} /> : null}
         <ChainRail local={local.map((s) => s.chain.id)} />
         {pins.length > 0 && (

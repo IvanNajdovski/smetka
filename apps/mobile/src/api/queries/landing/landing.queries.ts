@@ -17,7 +17,8 @@ const nextPage = (lastPage: { page: number; pageSize: number; total: number }) =
   (lastPage.page + 1) * lastPage.pageSize < lastPage.total ? lastPage.page + 1 : undefined;
 
 /** products a page at a time: a search (`q`, already debounced), a
- *  department's or subcategory's, a brand's (`brandId`) or a chain's (`chain` slug) */
+ *  department's or subcategory's, a brand's (`brandId`), a chain's (`chain` slug)
+ *  or a seasonal collection's (`collection` slug) */
 export const useProductsInfiniteQuery = (filter: TProductFilter, enabled = true) =>
   useInfiniteQuery({
     queryKey: [...PRODUCTS_QUERY_KEY, 'page', filter],
@@ -111,6 +112,15 @@ export const useChainDirectoryQuery = () =>
 
 export const useChainPageQuery = (slug: string) =>
   useQuery({ queryKey: ['chains', slug], queryFn: () => landingService.getChainPage(slug) });
+
+/** the seasonal collections (Home's "In season") */
+export const useCollectionsQuery = () =>
+  useQuery({ queryKey: ['collections'], queryFn: landingService.getCollections, staleTime: HOUR_MS });
+
+/** one collection's header, departments and the others in season; its
+ *  products are `useProductsInfiniteQuery({ collection })` */
+export const useCollectionPageQuery = (slug: string) =>
+  useQuery({ queryKey: ['collections', slug], queryFn: () => landingService.getCollectionPage(slug), staleTime: HOUR_MS });
 
 export const useCheaperQuery = (id: string) =>
   useQuery({ queryKey: ['cheaper', id], queryFn: () => landingService.getCheaper(id), staleTime: HOUR_MS });

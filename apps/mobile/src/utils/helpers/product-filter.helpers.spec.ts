@@ -13,6 +13,7 @@ describe('canKeepPreviousProducts', () => {
     ['another department, same search', { q: 'сок', departmentId: 'dairy' }, { q: 'сок', departmentId: 'drinks' }],
     ['another subcategory', { departmentId: 'dairy', categoryId: 'milk' }, { departmentId: 'dairy', categoryId: 'yogurt' }],
     ["a brand's other category", { brandId: 'b' }, { brandId: 'b', categoryId: 'milk' }],
+    ['another collection, same search', { q: 'сок', collection: 'posno' }, { q: 'сок', collection: 'new-year' }],
     ['the first department picked', {}, { departmentId: 'dairy' }],
     ['the first search typed', {}, { q: 'млеко' }],
     ['nothing before', undefined, { q: 'млеко' }],
