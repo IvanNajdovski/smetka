@@ -305,7 +305,7 @@ React Native `Modal`, with "Open the product page"), the name is a
 `Pressable` that pushes `/products/[id]`, and `buttons/list-button` (+ / ✓)
 is its own target. Rows: `cards/product-row-card` (search, promotions, a
 brand's or a chain's products, all through `lists/product-list`, which
-pages), `cards/list-line-card` (shopping list). Home's promotion tiles
+pages; its first page loads as `indicators/row-skeleton`), `cards/list-line-card` (shopping list). Home's promotion tiles
 (`cards/deal-tile-card`) are whole-tile links, like the site's cards. Both
 follow the site's product card: a promotion's badge sits on the photo
 (solid `amber`, `ink` text), the price is `foreground` with the old one

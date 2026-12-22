@@ -1,10 +1,11 @@
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { router } from 'expo-router';
-import { ActivityIndicator, FlatList, Pressable, Text } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { savedShopPlace, shopPlacePatch } from '@/utils/helpers/shop-place.helpers';
 
@@ -14,12 +15,13 @@ const TownScreen = () => {
   const t = useTranslations();
   const townsQuery = useShopTownsQuery(true);
 
-  const { town: savedTown, shop, loaded, update, busy } = useUserSettings();
+  const { town: savedTown, shop, loaded, update, busy, error, retry } = useUserSettings();
   const place = savedShopPlace(shop, savedTown);
   const town = place && 'town' in place ? place.town : undefined;
+  // before the settings load, saving would wipe the other shopping prefs
+  const isDisabled = busy || !loaded;
   const handlePick = (next?: string) => {
-    // before the settings load, saving would wipe the other shopping prefs
-    if (busy || !loaded) return;
+    if (isDisabled) return;
     update(shopPlacePatch(shop, next ? { town: next } : undefined), { onSuccess: () => router.back() });
   };
 
@@ -33,9 +35,21 @@ const TownScreen = () => {
           <>
             <Text className="py-2 text-sm text-slate">{t('Me.townHint')}</Text>
             {townsQuery.isError ? <FormBanner tone="error">{t('Town.loadError')}</FormBanner> : null}
+            {error && !loaded ? (
+              <View className="gap-3 pb-3">
+                <FormBanner tone="error">{t('Town.settingsError')}</FormBanner>
+                <ActionButton variant="secondary" label={t('Search.retry')} onPress={retry} />
+              </View>
+            ) : null}
             {/* a saved GPS location too: it stays where it was taken until cleared */}
             {place ? (
-              <Pressable accessibilityRole="button" onPress={() => handlePick()} className="border-b border-line py-3">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ disabled: isDisabled }}
+                disabled={isDisabled}
+                onPress={() => handlePick()}
+                className={`border-b border-line py-3 ${isDisabled ? 'opacity-50' : ''}`}
+              >
                 <Text className="text-base text-slate">{t('Town.clear')}</Text>
               </Pressable>
             ) : null}
@@ -44,9 +58,10 @@ const TownScreen = () => {
         renderItem={({ item }) => (
           <Pressable
             accessibilityRole="radio"
-            accessibilityState={{ checked: item.town === town }}
+            accessibilityState={{ checked: item.town === town, disabled: isDisabled }}
+            disabled={isDisabled}
             onPress={() => handlePick(item.town)}
-            className="flex-row items-center justify-between border-b border-line py-3 active:bg-surface"
+            className={`flex-row items-center justify-between border-b border-line py-3 active:bg-surface ${isDisabled ? 'opacity-50' : ''}`}
           >
             <Text className={`text-base ${item.town === town ? 'font-semibold text-teal' : 'text-foreground'}`}>{item.town}</Text>
             <Text className="text-sm text-slate">{t('Plan.storesInTown', { count: item.stores })}</Text>

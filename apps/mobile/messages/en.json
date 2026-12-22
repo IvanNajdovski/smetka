@@ -249,6 +249,7 @@
     "savedToAccount": "Saved to your account.",
     "lists": "Lists",
     "loadError": "Couldn't load your lists.",
+    "budgetNotSaved": "The budget wasn't saved, so the last saved one is back. Check your connection and try again.",
     "retry": "Try again",
     "newList": "New list",
     "newListLabel": "Name of the new list",
@@ -684,6 +685,7 @@
   "Town": {
     "title": "Town",
     "loadError": "Couldn't load the towns.",
+    "settingsError": "Couldn't load your settings, so a town can't be saved yet.",
     "none": "No towns to choose from yet.",
     "clear": "Clear saved location"
   },

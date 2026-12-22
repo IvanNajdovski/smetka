@@ -1,7 +1,8 @@
 import { apiClient as listApi } from '@/api/api-client';
 import type { IListPreferences, ISavedShoppingList } from '@smetka/shared-types';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import {
@@ -12,9 +13,10 @@ import {
   updateShoppingList,
 } from '@/api/services/shopping-lists/shopping-lists.service';
 import { useAuth } from '@/context/auth/useAuth.hook';
-import { clearGuestFavourites, readGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
+import { moveGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { SHOPPING_LIST_CURRENT_STORAGE_KEY, SHOPPING_LIST_STORAGE_KEY } from '@/utils/constants/storage.constants';
+import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { StorageServices } from '@/utils/services/storage.services';
 
 import { ShoppingListContext } from './ShoppingList.context';
@@ -34,6 +36,7 @@ import {
   setItemQty,
   toggleItemChecked,
 } from './ShoppingList.context.helpers';
+import { laterStamp, saveLatest, type ILatestEdit } from './ShoppingList.context.sync';
 import type {
   IShoppingListItem,
   IShoppingListProviderProps,
@@ -57,6 +60,7 @@ const toSavedList = (list: ISavedShoppingList): ISavedList => ({ ...list, items:
 export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) => {
   const t = useTranslations('List');
   const { locale } = useLocale();
+  const queryClient = useQueryClient();
   const { isAuthenticated, user } = useAuth();
   const userId = isAuthenticated ? user?.id : undefined;
 
@@ -77,6 +81,8 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   // each list's updatedAt on the server as last seen: an unsaved edit kept
   // on the phone is put back after a restart only on that version
   const serverStamp = useRef(new Map<string, string>());
+  // trip budgets being written
+  const budgetEdits = useRef(new Map<string, ILatestEdit<number | null>>());
   const unsavedKey = useRef<string | undefined>(undefined);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [saveState, setSaveState] = useState<TListSaveState>('saved');
@@ -98,6 +104,28 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     else void StorageServices.delete(key);
   }, []);
 
+  // every answer that carries a list goes through here: an edit kept on the
+  // phone must name the version it was made on, or a restart drops it
+  const stamp = useCallback(
+    (row: { id: string; updatedAt: string }) => {
+      serverStamp.current.set(row.id, laterStamp(serverStamp.current.get(row.id), row.updatedAt));
+      if (unsaved.current.has(row.id)) persistUnsaved();
+    },
+    [persistUnsaved],
+  );
+
+  // the answer to a rename or a budget: its lines too, unless this phone has
+  // newer ones, so the new version never hides another device's edit
+  const acceptRow = useCallback(
+    (row: ISavedShoppingList) => {
+      stamp(row);
+      if (pending.current.has(row.id) || unsaved.current.has(row.id)) return;
+      const { items: lines } = toSavedList(row);
+      setSaved((lists) => lists?.map((list) => (list.id === row.id ? { ...list, items: lines } : list)));
+    },
+    [stamp],
+  );
+
   // writes every list edited since the last save; `requeue` sends the
   // unsaved ones again (a retry). A failed write is retried every 15 s.
   const flush = useCallback(
@@ -111,21 +139,29 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       pending.current.clear();
       if (writes.length === 0) return;
       setSaveState('saving');
+      const owner = loadedFor.current;
       for (const [id, items] of writes) {
         unsaved.current.set(id, items);
         const previous = saving.current.get(id) ?? Promise.resolve();
         const write = previous
-          .then(() => updateShoppingList(id, { items }))
+          .then(() => {
+            // queued behind another write when the account signed out
+            if (loadedFor.current !== owner) throw new Error('Account changed');
+            return updateShoppingList(id, { items });
+          })
           .then((row) => {
-            serverStamp.current.set(id, row.updatedAt);
+            if (loadedFor.current !== owner) return;
             if (unsaved.current.get(id) === items) unsaved.current.delete(id);
+            stamp(row);
           })
           .catch(() => {
+            if (loadedFor.current !== owner) return;
             clearTimeout(retryTimer.current);
             retryTimer.current = setTimeout(() => flushNow(true), SHOPPING_LIST_RETRY_MS);
           })
           .finally(() => {
             if (saving.current.get(id) === write) saving.current.delete(id);
+            if (loadedFor.current !== owner) return;
             persistUnsaved();
             if (saving.current.size === 0) setSaveState(unsaved.current.size ? 'failed' : 'saved');
           });
@@ -133,7 +169,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       }
       persistUnsaved();
     },
-    [persistUnsaved],
+    [persistUnsaved, stamp],
   );
 
   const rememberCurrent = (id: string) => void StorageServices.set(SHOPPING_LIST_CURRENT_STORAGE_KEY, id);
@@ -199,20 +235,33 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       if (lines) writeList(id, () => lines);
       if (budget !== undefined) {
         setSaved((lists) => lists?.map((list) => (list.id === id ? { ...list, budget } : list)));
-        void updateShoppingList(id, { budget })
-          .then((row) => serverStamp.current.set(id, row.updatedAt))
-          .catch(() => undefined);
+        const owner = loadedFor.current;
+        void saveLatest({
+          running: budgetEdits.current,
+          id,
+          value: budget,
+          confirmed: saved?.find((list) => list.id === id)?.budget ?? null,
+          write: async (value) => {
+            const row = await updateShoppingList(id, { budget: value });
+            if (loadedFor.current === owner) acceptRow(row);
+          },
+          onFailed: (confirmed) => {
+            setSaved((lists) => lists?.map((list) => (list.id === id ? { ...list, budget: confirmed } : list)));
+            Alert.alert(t('budgetNotSaved'));
+          },
+          isActive: () => loadedFor.current === owner,
+        });
       }
     },
-    [writeList],
+    [writeList, saved, acceptRow, t],
   );
 
   const importList = useCallback(async (name: string, lines: IShoppingListItem[]) => {
     const list = toSavedList(await createShoppingList({ name: name.trim().slice(0, 60), items: lines }));
-    serverStamp.current.set(list.id, list.updatedAt);
+    stamp(list);
     setSaved((lists) => [list, ...(lists ?? [])]);
     return list.id;
-  }, []);
+  }, [stamp]);
   const has = useCallback((id: string) => ids.has(id), [ids]);
 
   const retryLoad = useCallback(() => {
@@ -233,12 +282,12 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     async (name: string, fromFavourites: boolean, preferences?: IListPreferences) => {
       flush();
       const list = toSavedList(await createShoppingList({ name, fromFavourites, ...preferences }));
-      serverStamp.current.set(list.id, list.updatedAt);
+      stamp(list);
       setSaved((lists) => [list, ...(lists ?? [])]);
       setCurrentListId(list.id);
       rememberCurrent(list.id);
     },
-    [flush],
+    [flush, stamp],
   );
 
   const renameList = useCallback(
@@ -246,29 +295,46 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       const id = currentListId;
       const trimmed = name.trim().slice(0, 60);
       if (!id || !trimmed) return;
-      await updateShoppingList(id, { name: trimmed, ...preferences });
+      const owner = loadedFor.current;
+      const row = await updateShoppingList(id, { name: trimmed, ...preferences });
+      if (loadedFor.current !== owner) return;
+      acceptRow(row);
       setSaved((lists) => lists?.map((list) => (list.id === id ? { ...list, name: trimmed, ...preferences } : list)));
     },
-    [currentListId],
+    [currentListId, acceptRow],
   );
 
   const deleteList = useCallback(
     async (target?: string) => {
       const id = target ?? currentListId;
       if (!id || !saved) return;
+      const owner = loadedFor.current;
+      let next = saved.find((list) => list.id !== id && !list.tripSources)?.id;
+      if (!next) {
+        // the last list: its replacement comes first, so a failure at either
+        // step leaves a list on the account to open
+        const replacement = toSavedList(await createShoppingList({ name: newListName }));
+        if (loadedFor.current !== owner) return;
+        stamp(replacement);
+        setSaved((lists) => [replacement, ...(lists ?? [])]);
+        next = replacement.id;
+      }
+      await deleteShoppingList(id).catch((error: unknown) => {
+        // already gone (another device, or an answer that got lost)
+        if (!ErrorHelpers.isMissing(error)) throw error;
+      });
+      if (loadedFor.current !== owner) return;
+      // only now: after a failed delete its edits are still to be sent
       pending.current.delete(id);
       unsaved.current.delete(id);
-      await deleteShoppingList(id);
-      let rest = saved.filter((list) => list.id !== id);
-      if (!rest.some((list) => !list.tripSources))
-        rest = [toSavedList(await createShoppingList({ name: newListName })), ...rest];
-      setSaved(rest);
+      persistUnsaved();
+      if (saving.current.size === 0) setSaveState(unsaved.current.size ? 'failed' : 'saved');
+      setSaved((lists) => lists?.filter((list) => list.id !== id));
       if (id !== currentListId) return;
-      const next = rest.find((list) => !list.tripSources)!.id;
       setCurrentListId(next);
       rememberCurrent(next);
     },
-    [currentListId, saved, newListName],
+    [currentListId, saved, newListName, stamp, persistUnsaved],
   );
 
   // the phone's list, read once
@@ -278,57 +344,84 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       .finally(() => setIsHydrated(true));
   }, []);
 
+  // the phone's favourites (signed out) become followed products; what fails
+  // is tried again on the next load or return to the app
+  const moveFavourites = useCallback(
+    async (id: string, isStale: () => boolean) => {
+      const moved = await moveGuestFavourites(id, (productId) => listApi.followProduct(productId), isStale);
+      if (moved > 0 && !isStale()) void queryClient.invalidateQueries({ queryKey: ['watchlist'] });
+    },
+    [queryClient],
+  );
+
   // signed in: load the account's lists, moving the phone's list in first
   useEffect(() => {
     if (!userId || !isHydrated) {
       loadedFor.current = undefined;
+      // edits not sent yet wait on the phone for this account's next sign-in
+      clearTimeout(timer.current);
+      for (const [id, lines] of pending.current) unsaved.current.set(id, lines);
+      pending.current.clear();
+      persistUnsaved();
       unsaved.current.clear();
+      budgetEdits.current.clear();
+      saving.current.clear();
       unsavedKey.current = undefined;
       serverStamp.current.clear();
       clearTimeout(retryTimer.current);
       // signed out: back to the phone's list (as apps/web)
       setSaveState('saved');
+      setIsLoadFailed(false);
       setSaved(undefined);
       setCurrentListId(undefined);
       return;
     }
     if (loadedFor.current === userId) return;
     loadedFor.current = userId;
+    // set when the account signs out: the rest of the load would write into
+    // whichever account is signed in by then
+    let isStale = false;
     (async () => {
       let lists = (await getShoppingLists()).map(toSavedList);
-      // the phone's favourites (signed out) become followed products
-      const favourites = await readGuestFavourites();
-      if (favourites.length > 0) {
-        await Promise.all(favourites.map((p) => listApi.followProduct(p.id).catch(() => undefined)));
-        clearGuestFavourites();
-      }
+      if (isStale) return;
+      await moveFavourites(userId, () => isStale);
       const local = parseStoredItems(await StorageServices.get<unknown>(SHOPPING_LIST_STORAGE_KEY));
+      if (isStale) return;
       if (local.length > 0) {
         lists = [toSavedList(await createShoppingList({ name: newListName, items: local })), ...lists];
+        if (isStale) return;
         await StorageServices.delete(SHOPPING_LIST_STORAGE_KEY);
         setGuestItems([]);
       } else if (!lists.some((list) => !list.tripSources)) {
         lists = [toSavedList(await createShoppingList({ name: newListName, fromFavourites: true })), ...lists];
       }
-      if (loadedFor.current !== userId) return;
+      if (isStale) return;
       const remembered = await StorageServices.get<string>(SHOPPING_LIST_CURRENT_STORAGE_KEY);
+      if (isStale) return;
       // edits the account didn't get before the app closed, put back
-      unsavedKey.current = SHOPPING_LIST_UNSAVED_STORAGE_PREFIX + userId;
-      lists.forEach((list) => serverStamp.current.set(list.id, list.updatedAt));
-      const back = restoreUnsaved(lists, await StorageServices.get<unknown>(unsavedKey.current));
-      if (loadedFor.current !== userId) return;
+      const key = SHOPPING_LIST_UNSAVED_STORAGE_PREFIX + userId;
+      const back = restoreUnsaved(lists, await StorageServices.get<unknown>(key));
+      if (isStale) return;
+      // only once they're read: a sign-out before that would clear them
+      unsavedKey.current = key;
+      lists.forEach(stamp);
       lists = back.lists;
       for (const [id, lines] of back.restored) pending.current.set(id, lines);
       // a trip is never the open list: the Shopping screen shows it
       const plain = lists.filter((list) => !list.tripSources);
       setSaved(lists);
       if (back.restored.size) flush();
-      else void StorageServices.delete(unsavedKey.current);
+      else void StorageServices.delete(key);
       setCurrentListId(plain.some((list) => list.id === remembered) ? (remembered ?? undefined) : plain[0]?.id);
     })().catch(() => {
+      if (isStale) return;
       loadedFor.current = undefined;
       setIsLoadFailed(true);
     });
+    return () => {
+      isStale = true;
+      loadedFor.current = undefined;
+    };
     // newListName follows the language; a language change doesn't reload
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, isHydrated, loadAttempt]);
@@ -340,15 +433,16 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     let active = true;
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
+      void moveFavourites(userId, () => loadedFor.current !== userId);
       // back in the foreground: send what didn't get through first
       if (unsaved.current.size) return flush(true);
-      if (pending.current.size) return;
+      if (pending.current.size || budgetEdits.current.size) return;
       void getShoppingLists()
         .then((rows) => {
-          if (!active || !rows.length || pending.current.size || unsaved.current.size || loadedFor.current !== userId)
-            return;
+          if (!active || !rows.length || loadedFor.current !== userId) return;
+          if (pending.current.size || unsaved.current.size || budgetEdits.current.size) return;
           const next = rows.map(toSavedList);
-          next.forEach((row) => serverStamp.current.set(row.id, row.updatedAt));
+          next.forEach(stamp);
           setSaved(next);
           const plain = next.filter((row) => !row.tripSources);
           if (plain.length && !plain.some((row) => row.id === currentListId)) {
@@ -362,7 +456,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       active = false;
       subscription.remove();
     };
-  }, [currentListId, isSaved, saved, userId, flush]);
+  }, [currentListId, isSaved, saved, userId, flush, stamp, moveFavourites]);
 
   // Flush pending writes on background and unmount.
   useEffect(() => {
@@ -435,7 +529,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
           if (pending.current.size || unsaved.current.size) throw new Error('Saving');
           const changed = (await listApi.organizeLists(input)).map(toSavedList);
           if (loadedFor.current !== userId) throw new Error('Account changed');
-          changed.forEach((row) => serverStamp.current.set(row.id, row.updatedAt));
+          changed.forEach(stamp);
           setSaved((old) => [...changed, ...(old ?? []).filter((l) => !changed.some((row) => row.id === l.id))]);
           // a trip (started, finished or reopened) never becomes the open list
           if (!changed[0].tripSources) switchList(changed[0].id);

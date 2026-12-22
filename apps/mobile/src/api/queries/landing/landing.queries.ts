@@ -2,7 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 
 import * as landingService from '@/api/services/landing/landing.service';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
-import { canKeepPreviousProducts, type TProductFilter } from '@/utils/helpers/product-filter.helpers';
+import { canKeepPreviousProducts, isSearchRefined, type TProductFilter } from '@/utils/helpers/product-filter.helpers';
 
 export const PRODUCTS_PAGE_SIZE = 24;
 
@@ -12,6 +12,10 @@ const HOUR_MS = 60 * 60 * 1000;
 
 // a 404 is an answer: asking again only delays it
 const retryUnlessMissing = (failures: number, error: Error) => failures < 3 && !ErrorHelpers.isMissing(error);
+
+// an empty result isn't kept: "nothing found" would be said of the new search
+const keepRows = <TData extends { pages: { items: unknown[] }[] }>(previous: TData | undefined, isKept: boolean) =>
+  isKept && previous?.pages[0]?.items.length ? previous : undefined;
 
 const nextPage = (lastPage: { page: number; pageSize: number; total: number }) =>
   (lastPage.page + 1) * lastPage.pageSize < lastPage.total ? lastPage.page + 1 : undefined;
@@ -27,9 +31,9 @@ export const useProductsInfiniteQuery = (filter: TProductFilter, enabled = true)
       landingService.getProducts({ ...filter, page: pageParam, pageSize: PRODUCTS_PAGE_SIZE }),
     getNextPageParam: nextPage,
     enabled,
-    // a new category starts from the loader, never the last one's products
+    // a new category or an unrelated search starts from the skeletons, never the last one's products
     placeholderData: (previous, previousQuery) =>
-      canKeepPreviousProducts(previousQuery?.queryKey[2] as TProductFilter | undefined, filter) ? previous : undefined,
+      keepRows(previous, canKeepPreviousProducts(previousQuery?.queryKey[2] as TProductFilter | undefined, filter)),
   });
 
 /** Search's chips: the departments, or with `departmentId` its subcategories */
@@ -91,7 +95,6 @@ export const useDealsInfiniteQuery = (departmentId?: string, pageSize = PRODUCTS
     initialPageParam: 0,
     queryFn: ({ pageParam }) => landingService.getDealsPage({ departmentId, page: pageParam, pageSize }),
     getNextPageParam: nextPage,
-    placeholderData: keepPreviousData,
     staleTime: HOUR_MS,
   });
 
@@ -101,7 +104,8 @@ export const useBrandDirectoryInfiniteQuery = (q: string) =>
     initialPageParam: 0,
     queryFn: ({ pageParam }) => landingService.getBrandDirectory({ q: q || undefined, page: pageParam }),
     getNextPageParam: nextPage,
-    placeholderData: keepPreviousData,
+    placeholderData: (previous, previousQuery) =>
+      keepRows(previous, isSearchRefined(previousQuery?.queryKey[2] as string | undefined, q)),
   });
 
 export const useBrandPageQuery = (id: string) =>

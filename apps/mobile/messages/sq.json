@@ -249,6 +249,7 @@
     "savedToAccount": "E ruajtur në llogarinë tuaj.",
     "lists": "Listat",
     "loadError": "Listat nuk u ngarkuan.",
+    "budgetNotSaved": "Buxheti nuk u ruajt, ndaj u kthye i fundit i ruajtur. Kontrolloni lidhjen dhe provoni sërish.",
     "retry": "Provo sërish",
     "newList": "Listë e re",
     "newListLabel": "Emri i listës së re",
@@ -684,6 +685,7 @@
   "Town": {
     "title": "Qyteti",
     "loadError": "Qytetet nuk u ngarkuan.",
+    "settingsError": "Cilësimet tuaja nuk u ngarkuan, ndaj qyteti ende nuk mund të ruhet.",
     "none": "Ende pa qytete për të zgjedhur.",
     "clear": "Fshi vendndodhjen e ruajtur"
   },

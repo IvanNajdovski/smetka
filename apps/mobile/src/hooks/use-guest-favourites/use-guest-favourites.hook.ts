@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import type { TShoppingListProduct } from '@/context/shopping-list/ShoppingList.context.types';
+import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { StorageServices } from '@/utils/services/storage.services';
 
-import { GUEST_FAVOURITES_MAX, GUEST_FAVOURITES_STORAGE_KEY } from './use-guest-favourites.constants';
+import {
+  GUEST_FAVOURITES_MAX,
+  GUEST_FAVOURITES_STORAGE_KEY,
+  UNMOVED_FAVOURITES_STORAGE_PREFIX,
+} from './use-guest-favourites.constants';
 
 // A signed-out user's favourites (apps/web's use-guest-favourites): the heart
 // in the product sheet, kept on the phone with name and photo, so Shopping
 // can add them without asking the API. The first sign-in follows them on the
 // account and forgets them here (the shopping list provider calls
-// readGuestFavourites and clearGuestFavourites).
+// moveGuestFavourites).
 
 let cache: TShoppingListProduct[] | undefined;
 const listeners = new Set<(value: TShoppingListProduct[]) => void>();
@@ -22,7 +27,7 @@ const parse = (value: unknown): TShoppingListProduct[] =>
       )
     : [];
 
-export const readGuestFavourites = async (): Promise<TShoppingListProduct[]> => {
+const readGuestFavourites = async (): Promise<TShoppingListProduct[]> => {
   cache ??= parse(await StorageServices.get<unknown>(GUEST_FAVOURITES_STORAGE_KEY));
   return cache;
 };
@@ -34,7 +39,36 @@ const write = (next: TShoppingListProduct[]) => {
   listeners.forEach((listener) => listener(next));
 };
 
-export const clearGuestFavourites = () => write([]);
+/** Follows the phone's favourites on the account just signed in to; resolves
+ *  to how many were. They become that account's at once: one that fails is
+ *  kept under its id for the next call, so it's neither lost nor given to
+ *  the next account. `isStale` turns true when the account signs out. */
+export const moveGuestFavourites = async (
+  userId: string,
+  follow: (id: string) => Promise<unknown>,
+  isStale: () => boolean,
+): Promise<number> => {
+  const key = UNMOVED_FAVOURITES_STORAGE_PREFIX + userId;
+  const guest = await readGuestFavourites();
+  const unmoved = parse(await StorageServices.get<unknown>(key));
+  if (isStale()) return 0;
+  const all = [...new Map([...unmoved, ...guest].map((p) => [p.id, p])).values()];
+  if (all.length === 0) return 0;
+  if (guest.length > 0) {
+    await StorageServices.set(key, all);
+    if (isStale()) return 0;
+    write([]);
+  }
+  const results = await Promise.allSettled(all.map((p) => follow(p.id)));
+  const failed = all.filter((_, i) => {
+    const result = results[i];
+    // a product that's gone can't be followed later either
+    return result.status === 'rejected' && !ErrorHelpers.isMissing(result.reason);
+  });
+  if (failed.length > 0) await StorageServices.set(key, failed);
+  else await StorageServices.delete(key);
+  return results.filter((result) => result.status === 'fulfilled').length;
+};
 
 export const useGuestFavourites = () => {
   const [favourites, setFavourites] = useState<TShoppingListProduct[]>(cache ?? []);

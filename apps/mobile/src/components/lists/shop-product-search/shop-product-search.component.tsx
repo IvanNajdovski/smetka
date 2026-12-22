@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
+import { RowSkeleton } from '@/components/indicators/row-skeleton/row-skeleton.component';
+import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
@@ -19,12 +22,19 @@ import type { IShopProductSearchProps } from './shop-product-search.types';
 // a + that turns into ✓ once the product is on the trip.
 export const ShopProductSearch = ({ has, onToggle, onDone }: IShopProductSearchProps) => {
   const t = useTranslations('Shop');
+  const ts = useTranslations('Search');
   const { locale } = useLocale();
   const [search, setSearch] = useState('');
   const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : '';
   const query = useProductsInfiniteQuery({ q }, q.length > 0);
-  const products = useMemo(() => query.data?.pages[0]?.items ?? [], [query.data]);
+  // even a refined search hides the last rows here: a + must not move to
+  // another product under the finger
+  const isLoading = q.length > 0 && (query.isLoading || query.isPlaceholderData);
+  const products = useMemo(
+    () => (q && !isLoading ? (query.data?.pages[0]?.items ?? []) : []),
+    [q, isLoading, query.data],
+  );
 
   return (
     <View className="gap-3 rounded-card border border-line bg-surface p-4">
@@ -35,7 +45,16 @@ export const ShopProductSearch = ({ has, onToggle, onDone }: IShopProductSearchP
         </Pressable>
       </View>
       <SearchInput label={t('search')} value={search} onChange={setSearch} autoFocus />
-      {q && query.isFetching && !query.data ? <ActivityIndicator className="py-4 text-teal" /> : null}
+      {isLoading ? <RowSkeleton photoSize={44} count={4} /> : null}
+      {q && query.isError && !query.data ? (
+        <View className="gap-3">
+          <FormBanner tone="error">{ts('loadError')}</FormBanner>
+          <ActionButton variant="secondary" label={ts('retry')} onPress={() => void query.refetch()} />
+        </View>
+      ) : null}
+      {q && query.isSuccess && !isLoading && products.length === 0 ? (
+        <Text className="text-sm text-slate">{ts('noResults', { q })}</Text>
+      ) : null}
       {products.map((product) => {
         const name = localName(locale, { mk: product.name, en: product.nameEn });
         const isOn = has(product.goldProductId);

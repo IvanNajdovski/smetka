@@ -74,6 +74,8 @@ export function useUserSettings() {
     /** whether a save goes to the right place (the account once signed in, else the phone) */
     ready: enabled,
     error: query.isError,
+    /** reads the settings again after `error` */
+    retry: () => void refetch(),
     update: save.mutate,
   };
 }
