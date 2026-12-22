@@ -39,11 +39,60 @@ const toList = (row: TListRow): ISavedShoppingList => ({
 /** A signed-in user's saved shopping lists. The web writes a list's lines
  *  whole (it owns their order and ticks); a new list can start from the
  *  user's favourites (followed or bought products, see WatchlistService). */
+// a trip left this long without an edit is finished on the next load
+export const TRIP_EXPIRY_HOURS = 24;
+// read with the trip's updated_at still the last activity: before finishTrip's save
+const expiredTrip = () =>
+  sql`${shoppingLists.tripSources} is not null and not ${shoppingLists.archived}
+    and ${shoppingLists.updatedAt} < now() - make_interval(hours => ${TRIP_EXPIRY_HOURS})`;
+
+type TSave = (list: ISavedShoppingList, patch: Pick<Partial<TListRow>, 'items' | 'archived'>) => Promise<void>;
+
+// writes one list inside a transaction, its updatedAt moved forward, and keeps the result
+const saver =
+  (tx: Parameters<Parameters<TDrizzleDB['transaction']>[0]>[0], userId: string, changes: ISavedShoppingList[]): TSave =>
+  async (list, patch) => {
+    const [row] = await tx
+      .update(shoppingLists)
+      .set({
+        ...patch,
+        updatedAt: sql`greatest(clock_timestamp(), ${shoppingLists.updatedAt} + interval '1 millisecond')`,
+      })
+      .where(and(eq(shoppingLists.id, list.id), eq(shoppingLists.userId, userId)))
+      .returning(listColumns);
+    changes.push(toList(row));
+  };
+
+// a trip's finish: its ticked lines ticked on the source lists they came
+// from (a line changed there since: Conflict when the shopper finishes,
+// left alone when the trip expires), then the trip archived
+const finishTrip = async (trip: ISavedShoppingList, lists: ISavedShoppingList[], save: TSave, strict: boolean) => {
+  const bought = new Set(trip.items.filter((i) => i.checked).map((i) => i.id));
+  for (const source of trip.tripSources ?? []) {
+    const list = lists.find((l) => l.id === source.id);
+    if (!list) continue;
+    let changed = false;
+    const items = list.items.map((item) => {
+      const original = source.lines.find((l) => l.id === item.id);
+      if (!original || !bought.has(item.id) || item.checked) return item;
+      if (original.addedAt !== item.addedAt || original.qty !== item.qty) {
+        if (strict) throw new ConflictException('Source changed');
+        return item;
+      }
+      changed = true;
+      return { ...item, checked: true };
+    });
+    if (changed) await save(list, { items });
+  }
+  await save(trip, { archived: true });
+};
+
 @Injectable()
 export class ShoppingListsService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
   async list(userId: string): Promise<ISavedShoppingList[]> {
+    await this.expireTrips(userId);
     const rows = await this.db
       .select(listColumns)
       .from(shoppingLists)
@@ -147,37 +196,27 @@ export class ShoppingListsService {
         return list;
       });
       const changes: ISavedShoppingList[] = [];
-      const save = async (list: ISavedShoppingList, patch: Pick<Partial<TListRow>, 'items' | 'archived'>) => {
-        const [row] = await tx
-          .update(shoppingLists)
-          .set({
-            ...patch,
-            updatedAt: sql`greatest(clock_timestamp(), ${shoppingLists.updatedAt} + interval '1 millisecond')`,
-          })
-          .where(and(eq(shoppingLists.id, list.id), eq(shoppingLists.userId, userId)))
-          .returning(listColumns);
-        changes.push(toList(row));
-      };
+      const save = saver(tx, userId, changes);
       const first = sources[0];
       if (input.mode === 'finish') {
         // a trip started from searched products alone has no sources
         if (!first?.tripSources || first.archived) throw new BadRequestException('Not an active trip');
-        const bought = new Set(first.items.filter((i) => i.checked).map((i) => i.id));
-        for (const source of first.tripSources) {
-          const list = lists.find((l) => l.id === source.id);
+        await finishTrip(first, lists, save, true);
+        return changes.reverse();
+      }
+      if (input.mode === 'reopen') {
+        // a finish's Undo: the trip is active again and the lines that finish
+        // ticked are unticked, so history keeps no entry for it
+        if (!first?.tripSources || !first.archived) throw new BadRequestException('Not a finished trip');
+        for (const [listId, ids] of Object.entries(input.ticked ?? {})) {
+          if (!first.tripSources.some((s) => s.id === listId)) continue;
+          const list = lists.find((l) => l.id === listId);
           if (!list) continue;
-          let changed = false;
-          const items = list.items.map((item) => {
-            const original = source.lines.find((l) => l.id === item.id);
-            if (!original || !bought.has(item.id) || item.checked) return item;
-            if (original.addedAt !== item.addedAt || original.qty !== item.qty)
-              throw new ConflictException('Source changed');
-            changed = true;
-            return { ...item, checked: true };
-          });
-          if (changed) await save(list, { items });
+          const undo = new Set(ids);
+          if (!list.items.some((i) => i.checked && undo.has(i.id))) continue;
+          await save(list, { items: list.items.map((i) => (i.checked && undo.has(i.id) ? { ...i, checked: false } : i)) });
         }
-        await save(first, { archived: true });
+        await save(first, { archived: false });
         return changes.reverse();
       }
       const split = input.mode === 'move' || input.mode === 'copy';
@@ -237,6 +276,44 @@ export class ShoppingListsService {
         changes.push(toList(row));
       }
       return changes.reverse();
+    });
+  }
+
+  /**
+   * Trips left for 24 hours (TRIP_EXPIRY_HOURS) are finished as a shopper's
+   * finish would (docs/shopping-flow.md, section 5): ticked lines bought on
+   * their lists, the rest left, the trip archived (history) and dated 24 h
+   * after its last edit. Checked when lists load, never swept; rows are
+   * locked and re-read, so an edit or finish from another device wins.
+   * A source list changed since the trip began keeps its own lines.
+   */
+  private async expireTrips(userId: string): Promise<void> {
+    const [due] = await this.db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(shoppingLists)
+      .where(and(eq(shoppingLists.userId, userId), expiredTrip()));
+    if (!due?.n) return;
+    await this.db.transaction(async (tx) => {
+      const rows = await tx
+        .select(listColumns)
+        .from(shoppingLists)
+        .where(eq(shoppingLists.userId, userId))
+        .orderBy(shoppingLists.id)
+        .for('update');
+      const lists = rows.map(toList);
+      const [{ ids }] = await tx.execute<{ ids: string[] | null }>(sql`
+        select array_agg(id::text) as ids from shopping_lists where user_id = ${userId} and ${expiredTrip()}`);
+      const save = saver(tx, userId, []);
+      for (const id of ids ?? []) {
+        const trip = lists.find((l) => l.id === id);
+        if (!trip?.tripSources || trip.archived) continue;
+        await finishTrip(trip, lists, save, false);
+        // dated when it expired: 24 h after the last activity, not now
+        await tx
+          .update(shoppingLists)
+          .set({ updatedAt: sql`${trip.updatedAt}::timestamptz + make_interval(hours => ${TRIP_EXPIRY_HOURS})` })
+          .where(and(eq(shoppingLists.id, id), eq(shoppingLists.userId, userId)));
+      }
     });
   }
 

@@ -52,8 +52,9 @@ kind-by-kind to what each app actually ends up needing):
   accordions (one line is `cards/shopping-list-line`) with "Shop now";
   `shop-page`: `/shop`, one trip in three steps (`navigation/stepper`,
   `steps/shop-*-step`, fed by `hooks/use-shop-session` and `hooks/use-shop-plan`);
-  `shop-settings-panel`: its start, chains and budget in a panel from the right, opened by `ShopSettingsSummary` beside the title; `shop-plan-header`: the "Where to shop" step's
-  store tabs; `shop-plan-panel`: the picked tab's trip;
+  `shop-location-bar`: where and how we shop in one line, beside `/shop`'s title (and on the shared
+  list), opening `modals/shop-prefs-sheet`; `shop-plan-header`: the "Where to shop" step's
+  one answer, its alternative and the other stores; `shop-plan-panel`: the picked tab's trip;
   `cards/shop-plan-trip-bar`: the answer's bar and store chips;
   `cards/shop-recommendation-card`: the first step's suggested trip;
   `modals/confirm-modal`: yes/no for anything irreversible (red when deleting);
@@ -75,7 +76,7 @@ kind-by-kind to what each app actually ends up needing):
 - `components/indicators/` — loaders, skeletons, and other status/progress
   indicators (web `save-status-icon`: whether the account's lists are
   saved, one icon (tick, turning arrows, a warning that retries), beside
-  `/shop`'s settings; `diet-badges`: the product page's known diet facts as
+  `/shop`'s location line; `diet-badges`: the product page's known diet facts as
   token-colored badges; admin `ingest-status-legend`: what every ingest
   status means, on the Runs board and the Chains page, from the same `hint`s
   the badges show as tooltips)

@@ -90,7 +90,14 @@
       "travel": "Ujë, konserva, pajisje",
       "office": "Kafe, letër, lapsa",
       "baby": "Pelena, peceta, ushqim për foshnja"
-    }
+    },
+    "shopSeveral": "Bli disa lista",
+    "organize": "Bashko, kopjo ose zhvendos",
+    "shopGo": "Bli · {count}",
+    "finishShopping": "Përfundo blerjet",
+    "finishStays": "{count, plural, =0 {Gjithçka është shënuar} one {# produkt mbetet në listat} other {# produkte mbeten në listat}}",
+    "finished": "Blerja përfundoi",
+    "undo": "Zhbëj"
   },
   "ListBook": {
     "title": "Listat e mia",
@@ -245,7 +252,9 @@
     "deleteList": "Fshi listën",
     "deleteConfirm": "Prekni sërish për ta fshirë",
     "listCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
-    "open": "Hap"
+    "open": "Hap",
+    "continueShopping": "Vazhdo blerjet · {done} nga {total}",
+    "shopThisList": "Bli këtë listë"
   },
   "Me": {
     "title": "Profili",
@@ -521,7 +530,8 @@
     "in": "Zmadho",
     "out": "Zvogëlo",
     "fit": "Shfaq itinerarin",
-    "tiles": "Disa pjesë të hartës nuk u ngarkuan"
+    "tiles": "Disa pjesë të hartës nuk u ngarkuan",
+    "showRoute": "Shfaq rrugën"
   },
   "Plan": {
     "title": "Ku të blej",
@@ -545,11 +555,24 @@
     "shopOnlyAt": "Bli vetëm në {store}",
     "storesTab": "{count, plural, one {1 dyqan} other {{count} dyqane}}",
     "total": "Totali",
-    "found": "{found} nga {total} produkte",
-    "missing": "Nuk gjenden në këto dyqane",
+    "found": "mbulon {found} nga {total} produkte",
+    "missing": "Pa çmim në këto dyqane",
     "away": "{km} km larg",
     "emptyList": "Shtoni fillimisht produkte në listë.",
-    "noStores": "Nuk ka dyqane me këto produkte këtu. Ndryshoni vendin dhe provoni sërish."
+    "noStores": "Nuk ka dyqane me këto produkte këtu. Ndryshoni vendin dhe provoni sërish.",
+    "altSave": "Shto {store} · kurse {amount}",
+    "altMore": "Shto {store} për {count, plural, one {# produkt më shumë} other {# produkte më shumë}}",
+    "altMoreOne": "Shto {store} për {product}",
+    "altSingle": "Vetëm {store} · {amount} më shumë",
+    "altSingleFewer": "Vetëm {store} · {found} nga {total} produkte",
+    "altFarther": "rreth {km} km më larg",
+    "altShorter": "rreth {km} km më shkurt",
+    "altStraight": "vlerësim në vijë të drejtë",
+    "altUnknown": "distanca e panjohur",
+    "otherOptions": "Mundësi të tjera",
+    "hideOptions": "Fshih mundësitë",
+    "header": "{count, plural, one {# produkt} other {# produkte}}",
+    "headerFromLists": "{count, plural, one {# produkt} other {# produkte}} nga {lists} lista"
   },
   "Deals": {
     "all": "Të gjitha",
@@ -627,5 +650,36 @@
     "loadError": "Qytetet nuk u ngarkuan.",
     "none": "Ende pa qytete për të zgjedhur.",
     "clear": "Pa qytet"
+  },
+  "ShopPrefs": {
+    "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",
+    "placeLineAny": "{place} · {markets, plural, one {# market} other {# markete}}",
+    "placeNear": "Pranë jush",
+    "sheetTitle": "Ku dhe si blini",
+    "sheetPlace": "Vendndodhja",
+    "sheetMyLocation": "Përdor vendndodhjen time",
+    "sheetLocating": "Duke ju gjetur…",
+    "sheetNoLocation": "Vendndodhja është e fikur. Zgjidhni një qytet.",
+    "sheetTown": "Ose një qytet",
+    "sheetDistance": "Sa larg",
+    "sheetAny": "Çdo distancë",
+    "sheetMarkets": "Marketet",
+    "sheetAllMarkets": "Të gjitha marketet",
+    "sheetPreference": "Mënyra e blerjes",
+    "prefBalanced": "E balancuar",
+    "prefBalancedHint": "Një dyqan, përveç nëse një i dytë afër kursen vërtet ose ka më shumë",
+    "prefCheapest": "Shporta më e lirë",
+    "prefCheapestHint": "Totali më i ulët, edhe për kursim të vogël (deri 2 km më larg)",
+    "prefClosest": "Marketi më i afërt",
+    "prefClosestHint": "Dyqani më i afërt që ka pjesën më të madhe të listës",
+    "sheetBudget": "Buxheti",
+    "sheetBudgetHint": "Opsional. Shfaqet pranë vlerësimit, nuk ju ndalon kurrë.",
+    "sheetApply": "Zbato",
+    "sheetCancel": "Anulo",
+    "fixWiden": "Shfaq dyqanet deri në 10 km",
+    "fixAllMarkets": "Përfshi të gjitha marketet",
+    "closestUnknown": "Distanca e panjohur: po shfaqim më të lirin nga dyqanet me pjesën më të madhe të listës.",
+    "budgetPlan": "Vlerësimi {estimate} / {budget}",
+    "budgetPriced": "{priced} nga {total} me çmim"
   }
 }

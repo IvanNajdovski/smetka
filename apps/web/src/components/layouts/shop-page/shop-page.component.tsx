@@ -20,20 +20,22 @@ import { LocalStorageService } from '@/utils/services/local-storage.services';
 import { ListStatus } from '@/components/indicators/list-status/list-status.component';
 import { SaveStatusIcon } from '@/components/indicators/save-status-icon/save-status-icon.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
-import { ShopSettingsPanel, ShopSettingsSummary } from '@/components/layouts/shop-settings-panel/shop-settings-panel.component';
+import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
 import { Stepper } from '@/components/navigation/stepper/stepper.component';
 import { ShopProductsStep } from '@/components/steps/shop-products-step/shop-products-step.component';
 import { ShopTripStep } from '@/components/steps/shop-trip-step/shop-trip-step.component';
 import { ShopWhereStep } from '@/components/steps/shop-where-step/shop-where-step.component';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
-import { SHOP_LIST_PARAM, SHOP_STEP_HASHES, SHOP_TAB_STORAGE_KEY } from './shop-page.constants';
+import { SHOP_LIST_PARAM, SHOP_STEP_HASHES, SHOP_TAB_STORAGE_KEY, SHOP_UNDO_MS } from './shop-page.constants';
 import { ShopStepEnum } from './shop-page.types';
 
 // /shop: one shopping trip in three steps. 1 Products: what to buy (lists,
 // added products, left-out ones) and the trip we'd suggest. 2 Where to shop:
 // every option, the map and route. 3 Shopping: the products by chain, ticked
-// off in the store, then Finish. Settings (start, chains, budget) on top.
+// off in the store, then Finish (with Undo). Beside the title, where and
+// how we shop in one line (`ShopLocationBar`), opening the prefs sheet with
+// the trip's budget.
 // Not a list: no rename, share or delete; signed in, "Save as list" keeps the
 // products as a new one. The step is in the address (#where, #shopping) so a
 // reload in the store stays put; a trip under way opens on Shopping.
@@ -47,7 +49,7 @@ export const ShopPage = () => {
   const chains = useShopChains();
   const { favourites } = useGuestFavourites();
   const prices = useListProductsQuery(session.items.map((i) => i.id));
-  // the chains picked in settings, else the picked lists' own market
+  // the account's favourite chains, else the picked lists' own market
   const listChains = session.sources
     .filter((s) => s.isPicked)
     .flatMap((s) => lists.find((l) => l.id === s.id)?.preferredChainId ?? []);
@@ -55,13 +57,12 @@ export const ShopPage = () => {
     session.items.map((i) => ({ id: i.id, qty: i.qty })),
     session.isReady && session.items.length > 0,
     chains.ids.length ? chains.ids : listChains,
+    session.budget,
   );
 
   const restoredTab = useRef(false);
   const [step, setStep] = useState<ShopStepEnum | undefined>(undefined);
   const [notice, setNotice] = useState<string>();
-  // the settings panel (from the right), opened by the choices beside the title
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [error, setError] = useState<string>();
   // a list's "Shop now" while another trip is under way
   const [pendingList, setPendingList] = useState<string>();
@@ -116,10 +117,23 @@ export const ShopPage = () => {
     setPendingList(undefined);
     go(ShopStepEnum.Products);
   };
+  const undoFinish = async () => {
+    if (await session.undoFinish()) {
+      setNotice(undefined);
+      go(ShopStepEnum.Shopping);
+    } else setError(t('finishFailed'));
+  };
   const onFinished = () => {
     setNotice(t(session.mode === 'trip' ? 'finishedTrip' : 'finished'));
     go(ShopStepEnum.Products);
   };
+
+  // Undo stays a few seconds, then the finish is final
+  useEffect(() => {
+    if (!session.canUndoFinish) return;
+    const timer = setTimeout(session.forgetFinish, SHOP_UNDO_MS);
+    return () => clearTimeout(timer);
+  }, [session.canUndoFinish]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the step: from the address, else Shopping when a trip is under way;
   // a step that can't be open yet falls back to the first
@@ -186,7 +200,7 @@ export const ShopPage = () => {
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('title')}</h1>
           <div className="flex min-w-0 items-center gap-1">
-            <ShopSettingsSummary shop={shop} chains={chains} budget={session.budget} onOpen={() => setIsSettingsOpen(true)} />
+            <ShopLocationBar shop={shop} budget={session.budget} onBudget={session.setBudget} className="border border-line bg-surface" />
             <SaveStatusIcon />
           </div>
         </div>
@@ -205,14 +219,6 @@ export const ShopPage = () => {
       <ListStatus isSaveStateHidden />
       {isLoadFailed ? <ListsLoadFailed onRetry={retryLoad} /> : null}
 
-      <ShopSettingsPanel
-        shop={shop}
-        chains={chains}
-        budget={session.budget}
-        onBudget={session.setBudget}
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-      />
 
       <Stepper
         label={t('stepsLabel')}
@@ -240,9 +246,19 @@ export const ShopPage = () => {
         </div>
       ) : null}
       {notice ? (
-        <p role="status" className="rounded-control bg-teal-soft px-3 py-2 text-sm text-foreground">
-          {notice}
-        </p>
+        <div role="status" className="flex flex-wrap items-center gap-2 rounded-control bg-teal-soft px-3 py-2 text-sm text-foreground">
+          <span className="min-w-0 flex-1">{notice}</span>
+          {session.canUndoFinish ? (
+            <button
+              type="button"
+              disabled={session.isBusy}
+              onClick={() => void undoFinish()}
+              className="rounded-control px-2 py-1 font-semibold text-teal underline underline-offset-2 disabled:opacity-50"
+            >
+              {t('undo')}
+            </button>
+          ) : null}
+        </div>
       ) : null}
       {error ? (
         <p role="alert" className="rounded-control bg-danger-soft px-3 py-2 text-sm text-foreground">

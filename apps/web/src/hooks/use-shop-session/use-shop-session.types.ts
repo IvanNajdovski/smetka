@@ -49,6 +49,11 @@ export interface IShopSession {
   /** signed in: the draft becomes the account's trip; resolves false on failure */
   start: () => Promise<boolean>;
   finish: () => Promise<boolean>;
+  /** the last finish undone (signed in, while canUndoFinish) */
+  undoFinish: () => Promise<boolean>;
+  canUndoFinish: boolean;
+  /** Undo's time is up */
+  forgetFinish: () => void;
   startOver: () => Promise<void>;
   /** signed in: ends the trip without ticking anything on its lists */
   discard: () => Promise<void>;

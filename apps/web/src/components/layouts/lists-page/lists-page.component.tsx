@@ -1,6 +1,7 @@
 'use client';
 
 import { Combine } from '@/components/lists/list-book/combine';
+import { ContinueShopping } from '@/components/lists/continue-shopping/continue-shopping.component';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
@@ -36,9 +37,9 @@ export const ListsPage = () => {
   const t = useTranslations('Account');
   const tl = useTranslations('ShoppingList');
   const router = useRouter();
-  const { lists, trip, currentListId, isSaved, isLoadFailed, retryLoad, createList, importList, deleteList } =
+  const { lists, currentListId, isSaved, isLoadFailed, retryLoad, createList, importList, deleteList } =
     useShoppingList();
-  const tshop = useTranslations('Shop');
+  const torg = useTranslations('Organizer');
   const { openModal } = useModal();
   const [isBusy, setIsBusy] = useState(false);
 
@@ -125,18 +126,7 @@ export const ListsPage = () => {
   return (
     <AccountShell title={t('lists')} actions={newListMenu}>
       <ListStatus />
-      {trip ? (
-        <Link
-          href="/shop"
-          className="mb-4 flex items-center gap-3 rounded-card border border-teal/40 bg-teal-soft/50 px-4 py-3 text-sm hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
-        >
-          <ShoppingCartIcon aria-hidden className="size-5 shrink-0 text-teal" />
-          <span className="min-w-0 flex-1 text-foreground">
-            {tshop('tripUnderWay', { left: trip.items.filter((i) => !i.checked).length })}
-          </span>
-          <span className="shrink-0 font-medium text-teal">{tshop('continueShopping')} →</span>
-        </Link>
-      ) : null}
+      <ContinueShopping className="mb-4" />
       {isSaved && (
         <div className="mb-5 space-y-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -148,6 +138,14 @@ export const ListsPage = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+            {/* several lists are picked on /shop's first step */}
+            <Link
+              href="/shop"
+              className="inline-flex items-center gap-1.5 rounded-control bg-foreground px-4 py-2 text-sm font-semibold text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              <ShoppingCartIcon aria-hidden className="size-4" />
+              {torg('shopSeveral')}
+            </Link>
             <Combine />
           </div>
           <div className="flex flex-wrap gap-2">

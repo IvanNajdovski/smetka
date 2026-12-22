@@ -161,8 +161,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   photos in `carousels/scroll-row`, count, progress, today's estimate, "Shop
   now", Duplicate, red Delete); "New shopping list" (empty or from the
   favourites) asks for the name first (`modals/rename-list-modal` `isNew`).
-  `/lists` shows a "You're shopping" banner while a trip is under way, and
-  Combine (`lists/list-book/combine`: merge, copy, move; no trip mode).
+  `/lists` shows Continue shopping while a trip is under way, "Shop several
+  lists" (to `/shop`, where lists are picked) and Combine
+  (`lists/list-book/combine`: merge, copy, move; no trip mode).
   A list's page `/list/<id>` (`layouts/shopping-list`; `/list` goes to the
   open one, logged out and a trip's id go to `/shop`): "← My lists", the name,
   Share / Rename / Delete icons, `ListRail`, today's lowest estimate with
@@ -198,21 +199,27 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
     keeps trips off `lists` and exposes the newest unfinished one as
     `trip`; `editList` writes its lines. Its lists are fixed (Start over
     deletes it and picks again); Finish (mode `finish`) ticks what was
-    bought on its lists, and when a list changed meanwhile and that is
-    refused, "End the trip anyway" deletes it.
+    bought on its lists ("Trip finished · Undo" for 8 s: mode `reopen`
+    unticks exactly those lines and brings the trip back), and when a list
+    changed meanwhile and that is refused, "End the trip anyway" deletes it.
+    A trip left 24 hours without an edit is finished on the next load
+    (the API's `TRIP_EXPIRY_HOURS`). `lists/continue-shopping` ("Continue
+    shopping · 7 of 17", home and `/lists`) opens `/shop`.
   A list's "Shop now" (`/shop?list=<id>`) always opens step 1 with only
   that list (nothing left out or added); a trip on other lists is replaced
   at once while nothing on it is ticked, else a banner asks first.
   Saving shows as `indicators/save-status-icon` beside the settings, not
   as `ListStatus`'s "Saved" line (that keeps only conflicts and undo there).
-  Beside the title, `ShopSettingsSummary` shows what's set in one line and
-  opens `layouts/shop-settings-panel`, a panel from the right (a Headless UI
-  `Dialog` the page controls, not the modal registry: it shows the live
-  plan's location): start (`layouts/shop-location-bar`,
-  one line), chains (`inputs/multi-select`, "All chains" when none;
-  `hooks/use-shop-chains`: the account's favourite chains, or
-  `smetka.shop.chains` logged out; Account settings uses the same field, and
-  has no town) and the trip's budget, full width. **1 Products**
+  Beside the title, `layouts/shop-location-bar` sums up where and how we
+  shop in one line ("Скопје · 3 km · 16 markets · Budget 2,000 den") and
+  opens `modals/shop-prefs-sheet` (a side panel on desktop, a bottom sheet
+  on a phone; a draft: Apply saves, closing drops it): place, distance,
+  markets left out, Balanced / Cheapest basket / Closest market
+  (`hooks/use-shop-prefs`: the account's when signed in, else
+  `smetka.shopPrefs`; the location is asked for only while no place is
+  saved) and, from `/shop`, the trip's budget (`onBudget`, full width).
+  The account's favourite chains (`hooks/use-shop-chains`, Account
+  settings, which has no town) are preferred in the suggestion. **1 Products****1 Products**
   (`steps/shop-products-step`): signed in, list chips (several; a product on
   two lists once, quantities added up); add by search (`ShopProductSearch`
   with `has`/`onToggle`: a +/✓ button); a line taken off goes to "Left out"
@@ -221,9 +228,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   suggest (`useShopPlan`'s `preferredChainIds`: the settings' chains, else
   the picked lists' preferred stores; the preferred store with most of the
   list, cheapest first), its total against the budget, Start shopping and
-  Other options. **2 Where to shop** (`steps/shop-where-step`): the
-  `ShopPlanHeader` store tabs (the picked one kept in `smetka.shop.tab`) and
-  `ShopPlanPanel` (map, route, stops). **3 Shopping**
+  Other options. **2 Where to shop** (`steps/shop-where-step`):
+  `ShopPlanHeader`, the one answer from `shopOptions` as a card, one line
+  for the alternative (`alternativeLine`: the split it passed over, or one
+  store back) and every other store behind "Other options"
+  (`navigation/shop-store-tabs`; the picked one kept in `smetka.shop.tab`),
+  then `ShopPlanPanel` (the map folded behind "Show route", stops, what the
+  picked store lacks: "No price at …", never "not sold"). **3 Shopping**
   (`steps/shop-trip-step`): the products by stop (`groupByStop`: one
   section per chain with its store and subtotal, what no stop has last),
   ticked off as they go in the basket, total against the budget, Finish.
@@ -232,9 +243,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   All of "Where to buy" lives in `hooks/use-shop-plan` (`useShopPlan`):
   `POST /shop/plan` for the lines (quantities debounced 600 ms; the plan
   covers ticked lines too, so ticking one never re-plans the rest); the
-  start is the browser's location (sent rounded to 3 decimals) or a pin
-  (`modals/shop-pin-modal`, kept in `smetka.shopPin`), with a 1 / 3 / 5 km
-  switch (`smetka.shopKm`) sent as `maxKm`. The answer is a row of store
+  start is the saved place: the browser's location (sent rounded to 3
+  decimals), a pin (`modals/shop-pin-modal`) or a town, with the saved
+  distance sent as `maxKm`; an empty answer offers "Show stores up to
+  10 km" and "Include all markets". The answer is a row of store
   tabs (`navigation/shop-store-tabs`: the cheapest single store, every other
   chain's store with its total, found meter and "N den less/more" badge
   (`compareTrips`), and a "Cheapest mix" tab when the API's split finds more

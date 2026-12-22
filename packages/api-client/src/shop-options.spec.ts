@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { ShopPlanAreaEnum, type IShopPlan } from '@smetka/shared-types';
+import { ShopPlanAreaEnum, ShopPreferenceEnum, type IShopPlan } from '@smetka/shared-types';
 
-import { bestSplit, chainPlans, compareTrips, sharedBasketStore, shareOut, shopOptions } from './shop-options';
+import { bestSplit, chainPlans, compareTrips, extraTravel, sharedBasketStore, shareOut, shopOptions } from './shop-options';
 
 const plan = (ids: string[], total: number, missing: string[] = []): IShopPlan => ({
   maxStores: ids.length,
@@ -56,7 +56,12 @@ test('SPAR only keeps eight shared products and leaves two Stokomak exclusives o
     plans: [{ maxStores: 1, ...shareOut([stokomak], products) }, both],
     others: [spar],
   });
-  assert.equal(answer.recommended, both);
+  // no measured trips (a town): the split is never the answer on its own, it's the line under it
+  assert.equal(answer.recommended, answer.single);
+  assert.equal(answer.alternative?.kind, 'more');
+  assert.equal(answer.alternative?.plan, both);
+  assert.deepEqual(answer.alternative?.adds?.map((i) => i.goldProductId), ['8', '9']);
+  assert.equal(answer.alternative?.extraKm, undefined);
   assert.equal(answer.primary, spar);
   assert.deepEqual(answer.single, only);
   assert.equal(both.total, 102);
@@ -96,4 +101,95 @@ test('each chain keeps its shared items and adds up to two exclusive stops', () 
   const only = shareOut([vero], products);
   assert.equal(only.total, 33);
   assert.deepEqual(only.missing, products.slice(2));
+});
+
+// docs/shopping-flow.md, section 2 and acceptance checks 8, 12 and 13
+const store = (storeId: string, prices: Record<string, number>, trip?: { km: number; method: 'road' | 'straight' }) => ({
+  storeId,
+  name: storeId,
+  chain: { id: storeId, name: storeId, slug: storeId },
+  subtotal: 0,
+  foundCount: Object.keys(prices).length,
+  items: [],
+  offers: Object.entries(prices).map(([goldProductId, price]) => ({ goldProductId, price })),
+  trip,
+});
+const basket = ['milk', 'bread'].map((name) => ({ goldProductId: name, name }));
+const road = (km: number) => ({ km, method: 'road' as const });
+
+test('a cheaper split 7.5 km farther stays the line under the one store', () => {
+  const kam = store('KAM', { milk: 850, bread: 1000 }, road(0.5));
+  const vero = store('Vero', { milk: 650, bread: 1100 });
+  const one = { maxStores: 1, ...shareOut([kam], basket), trip: road(0.5) };
+  const two = { maxStores: 2, ...shareOut([kam, vero], basket), trip: road(8) };
+  const answer = shopOptions({ area: ShopPlanAreaEnum.Nearby, products: basket, plans: [one, two], others: [vero] });
+  assert.equal(answer.recommended, one);
+  assert.equal(answer.mixRecommended, false);
+  assert.deepEqual(
+    { kind: answer.alternative?.kind, saved: answer.alternative?.saved, km: answer.alternative?.extraKm },
+    { kind: 'save', saved: 200, km: 7.5 },
+  );
+  // the same split within 2 km is the answer, and the line offers the one store back
+  const near = shopOptions({ area: ShopPlanAreaEnum.Nearby, products: basket, plans: [one, { ...two, trip: road(1.5) }], others: [vero] });
+  assert.equal(near.mixRecommended, true);
+  assert.deepEqual({ kind: near.alternative?.kind, km: near.alternative?.extraKm }, { kind: 'single', km: -1 });
+});
+
+test('a split for one missing product obeys the same travel rule', () => {
+  const kam = store('KAM', { milk: 850, bread: 1000 }, road(0.5));
+  const vero = store('Vero', { formula: 900 });
+  const products = [...basket, { goldProductId: 'formula', name: 'formula' }];
+  const one = { maxStores: 1, ...shareOut([kam], products), trip: road(0.5) };
+  const two = { maxStores: 2, ...shareOut([kam, vero], products), trip: road(8) };
+  const far = shopOptions({ area: ShopPlanAreaEnum.Nearby, products, plans: [one, two], others: [vero] });
+  assert.equal(far.recommended, one);
+  assert.equal(far.alternative?.kind, 'more');
+  assert.deepEqual(far.alternative?.adds?.map((i) => i.goldProductId), ['formula']);
+  const near = shopOptions({ area: ShopPlanAreaEnum.Nearby, products, plans: [one, { ...two, trip: road(1.5) }], others: [vero] });
+  assert.equal(near.recommended?.stores.length, 2);
+});
+
+test('road and straight-line trips are never compared', () => {
+  assert.equal(extraTravel({ trip: road(3) } as never, { km: 1, method: 'straight' }), undefined);
+  assert.deepEqual(extraTravel({ trip: road(3) } as never, road(1)), { km: 2, method: 'road' });
+});
+
+// acceptance check 17: the three preferences on one basket
+test('Balanced, Cheapest basket and Closest market each pick their own answer', () => {
+  const near = store('Near', { milk: 525, bread: 525 }, road(0.5));
+  const far = store('Far', { milk: 500, bread: 500 }, road(2));
+  const other = store('Other', { milk: 460, bread: 600 });
+  const one = { maxStores: 1, ...shareOut([far], basket), trip: road(2) };
+  const two = { maxStores: 2, ...shareOut([far, other], basket), trip: road(3) };
+  assert.equal(one.total, 1000);
+  assert.equal(two.total, 960);
+  const result = { area: ShopPlanAreaEnum.Nearby, products: basket, plans: [one, two], others: [near, other] };
+  const balanced = shopOptions(result, ShopPreferenceEnum.Balanced);
+  assert.equal(balanced.recommended, one);
+  const cheapest = shopOptions(result, ShopPreferenceEnum.Cheapest);
+  assert.equal(cheapest.mixRecommended, true);
+  assert.equal(cheapest.recommended, two);
+  assert.equal(cheapest.mix?.saved, 40);
+  const closest = shopOptions(result, ShopPreferenceEnum.Closest);
+  assert.equal(closest.primary, near);
+  assert.equal(closest.mixRecommended, false);
+  assert.equal(closest.recommended?.total, 1050);
+  assert.equal(closest.distanceUnknown, false);
+});
+
+test('Cheapest basket keeps the 2 km limit, and Closest market without distances takes the cheapest', () => {
+  const far = store('Far', { milk: 500, bread: 500 }, road(2));
+  const other = store('Other', { milk: 460, bread: 600 });
+  const one = { maxStores: 1, ...shareOut([far], basket), trip: road(2) };
+  const two = { maxStores: 2, ...shareOut([far, other], basket), trip: road(5) };
+  const result = { area: ShopPlanAreaEnum.Nearby, products: basket, plans: [one, two], others: [other] };
+  assert.equal(shopOptions(result, ShopPreferenceEnum.Cheapest).recommended, one);
+  const town = store('Town', { milk: 520, bread: 520 });
+  const unpinned = store('Cheap', { milk: 490, bread: 490 });
+  const flat = shopOptions(
+    { area: ShopPlanAreaEnum.Town, products: basket, plans: [{ maxStores: 1, ...shareOut([unpinned], basket) }], others: [town] },
+    ShopPreferenceEnum.Closest,
+  );
+  assert.equal(flat.primary?.storeId, 'Cheap');
+  assert.equal(flat.distanceUnknown, true);
 });

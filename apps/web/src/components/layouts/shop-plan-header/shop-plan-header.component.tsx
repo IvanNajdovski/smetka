@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { Field, Label, Switch } from '@headlessui/react';
+import { ArrowRightIcon } from '@heroicons/react/20/solid';
 import { useTranslations } from 'next-intl';
 import { FormBanner, Skeleton } from '@smetka/ui';
 
@@ -11,24 +13,26 @@ import { ShopStoreTabs } from '@/components/navigation/shop-store-tabs/shop-stor
 import type { IShopPlanHeaderProps } from './shop-plan-header.types';
 
 // The top of the shopping list: "Where to buy", where (layouts/shop-location-bar,
-// unless the page shows it elsewhere) and the store tabs. Picking a tab
-// prices the list under it at that store; the trip (map, stops) follows the
-// list (layouts/shop-plan-panel). On top so a phone picks the store first.
+// unless the page shows it elsewhere) and the one answer (docs/shopping-flow.md,
+// section 2): the picked store or split as one card, the one line under it
+// (the split it passed over, or back to one store) and every other choice
+// behind "Other options" (the store tabs). Picking one prices the list
+// under it there; the trip (map, stops) follows the list
+// (layouts/shop-plan-panel). On top so a phone sees the answer first.
+const FIX =
+  'rounded-control border border-teal px-3 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal';
+
 export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: IShopPlanHeaderProps) => {
-  const ts = useTranslations('Savings');
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
-  const { input, result, planQuery, isNearby, maxKm, trip, plan, tabs, selectedTab, anchor } = shop;
+  const tp = useTranslations('ShopPrefs');
+  const { input, result, planQuery, isNearby, maxKm, trip, plan, tabs, selectedTab, anchor, alternativeLine } = shop;
+  const [showOptions, setShowOptions] = useState(false);
+  const chosen = tabs.filter((tab) => tab.id === selectedTab);
 
   return (
     <section aria-label={tl('whereToBuy')} className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        {result && <label className="flex items-center gap-2 text-sm">
-          {ts('limit')}
-          <select className="rounded-control border border-line bg-surface p-1" value={shop.storeLimit} onChange={e => shop.changeStoreLimit(Number(e.target.value))}>
-            {[1, 2, 3].map(n => <option key={n}>{n}</option>)}
-          </select>
-        </label>}
         {showTitle ? <h2 className="text-lg font-semibold tracking-tight">{tl('whereToBuy')}</h2> : null}
         {/* where: near the visitor (their location or pin), or a town; in the
             list it sits in the tab row instead */}
@@ -45,14 +49,58 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
           <Skeleton className="h-32 w-44 shrink-0 rounded-card" />
         </div>
       ) : !plan || !trip || plan.stores.length === 0 ? (
-        <p className="text-sm text-slate">
-          {isNearby && maxKm < SHOP_MAX_KM_OPTIONS[SHOP_MAX_KM_OPTIONS.length - 1]
-            ? tl('noStoresWithin', { km: String(maxKm) })
-            : t('noStores')}
-        </p>
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-sm text-slate">
+            {isNearby && maxKm < SHOP_MAX_KM_OPTIONS[SHOP_MAX_KM_OPTIONS.length - 1]
+              ? tl('noStoresWithin', { km: String(maxKm) })
+              : t('noStores')}
+          </p>
+          {/* the two fixes, in place; the basket stays */}
+          <div className="flex flex-wrap gap-2">
+            {shop.emptyFixes.widen ? (
+              <button type="button" onClick={shop.emptyFixes.widen} className={FIX}>
+                {tp('fixWiden')}
+              </button>
+            ) : null}
+            {shop.emptyFixes.allMarkets ? (
+              <button type="button" onClick={shop.emptyFixes.allMarkets} className={FIX}>
+                {tp('fixAllMarkets')}
+              </button>
+            ) : null}
+          </div>
+        </div>
       ) : (
         <div className={`transition-opacity ${planQuery.isFetching ? 'opacity-60' : ''}`}>
-          <ShopStoreTabs tabs={tabs} selectedId={selectedTab} onSelect={shop.selectTab} panelId={STORE_TAB_PANEL_ID} />
+          <ShopStoreTabs
+            tabs={showOptions ? tabs : chosen}
+            selectedId={selectedTab}
+            onSelect={shop.selectTab}
+            panelId={STORE_TAB_PANEL_ID}
+          />
+          {shop.budgetLine ? <p className="mt-1 text-sm text-ink-2 tabular-nums">{shop.budgetLine}</p> : null}
+          {shop.distanceUnknown && shop.selectedTab === shop.primaryId ? (
+            <p className="mt-1 text-xs text-slate">{tp('closestUnknown')}</p>
+          ) : null}
+          {alternativeLine && !showOptions ? (
+            <button
+              type="button"
+              onClick={alternativeLine.pick}
+              className="mt-1 flex items-center gap-1.5 text-left text-sm font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-teal"
+            >
+              <span>{alternativeLine.text}</span>
+              <ArrowRightIcon aria-hidden className="size-4 shrink-0" />
+            </button>
+          ) : null}
+          {tabs.length > chosen.length ? (
+            <button
+              type="button"
+              aria-expanded={showOptions}
+              onClick={() => setShowOptions((v) => !v)}
+              className="mt-2 block text-sm text-ink-2 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-teal"
+            >
+              {showOptions ? tl('hideOptions') : `${tl('otherOptions')} (${tabs.length - chosen.length})`}
+            </button>
+          ) : null}
           {shop.canShopOnly && anchor ? (
             <Field className="mt-3 flex items-center gap-2 text-sm">
               <Switch

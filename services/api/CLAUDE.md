@@ -551,9 +551,9 @@ Trips (`trip_sources`, the website's /shop): `POST
 lists' lines to buy (summed per product, `quantities` applied) minus
 `excluded`, plus `extras` (products no list has; a trip may have no lists
 at all), with its `budget` and a snapshot of every source line (so left-out
-products can be put back). Mode `finish` ticks what was bought on the
-source lists, refusing (409) when a source line changed since, and archives
-the trip. Only unfinished trips count toward the 20-trip limit. The website
+products can be put back); finishing, Undo and expiry are below (a trip
+with no lists finishes too: nothing to tick). Only unfinished trips count
+toward the 20-trip limit. The website
 shows only the newest unfinished trip and never lists trips; the app still
 lists them with their history.
 Read-only sharing (migration 0095, `share_token`): `POST /:id/share` turns
@@ -563,6 +563,20 @@ Neither touches `updatedAt`. `GET /shopping-lists/shared/:token` needs no
 account (its own controller, without the guard) and returns only the name,
 lines and `updatedAt` (`ISharedShoppingList`), never the owner; a malformed
 or unknown code is a 404.
+
+Trips (`trip_sources` set) are finished through `POST /shopping-lists/organize`
+(docs/shopping-flow.md section 5): `finish` ticks the trip's ticked lines on
+the lists they came from (409 when such a line changed there since) and
+archives the trip (history); `reopen` is its
+Undo, with `ticked` (per list, the lines the finish ticked:
+`finishTicks()` in `@smetka/api-client`, worked out before finishing),
+which unticks only those and makes the trip active again. A trip left 24 h
+(`TRIP_EXPIRY_HOURS`) is finished the same way when the user's lists next
+load (`expireTrips`, no sweep), dated 24 h after its last edit; a source
+line changed since the trip began is left as it is instead of refusing.
+Rows are locked and re-read first, so another device's edit or finish wins.
+Guests can't start trips, so there is no device-side expiry.
+`shopping-lists.spec.ts` runs this against Postgres (`SAVINGS_TEST_SOCKET`).
 
 ### Shop (`shop`, public)
 
@@ -584,10 +598,16 @@ quantity can change which store wins).
   then moves to its chain's nearest store with the same products for no
   more (the shortlist ranks a chain's stores by the whole list).
 - A product goes only to a store whose own list has it on its chain's
-  latest `chain_day_stores` day (`price_stores` spans, like the product
-  page's stores). One-list chains (dm, Eurofarm: `chain_day_stores.stores
+  latest parsed day (`store_days`; `price_stores` spans, like the product
+  page's stores). Not `chain_day_stores`' latest day: `chain_stats.py`
+  copies a chain not parsed yet forward to the day, with no spans behind
+  it, and the chain then dropped out of every plan. One-list chains (dm, Eurofarm: `chain_day_stores.stores
   <= 1`) price their `locator_only` stores from the list store; other
   chains use listed stores only. Google-closed and excluded stores are out.
+- `excludeChainIds`: markets the shopper left out (their saved
+  `IShopPrefs`) never enter a plan. Signed-in shoppers keep those prefs in
+  `user_settings.shop_prefs` (migration 0113; `GET/PATCH /user-settings`
+  `shop`, replaced whole); guests on the device.
 - Nearby (the web rounds to ~100 m; POST keeps it out of URLs and logs):
   only exact pins (`geocode_confidence >= 0.9` or none) get a distance;
   most Nominatim pins (0.30) are a town's centre or the wrong town, so a
@@ -599,6 +619,15 @@ quantity can change which store wins).
   3 best stores (most products, then nearest/cheapest), then every
   combination: most products covered, then cheapest, then fewer stores,
   then nearer. A store that would get nothing makes it a smaller plan.
+- **Trip distances** (`measureTrips`, docs/shopping-flow.md section 2):
+  with a start point, every plan gets `trip` (the whole trip through its
+  stops, OSRM's trip service through `ShopRouteService.tripKm`) and every
+  store `trip` (start to that store alone, one OSRM table request,
+  `distancesFrom`). One method for the whole answer: if OSRM misses any of
+  them, all are straight lines (`shop-trip.helpers.ts`, shortest of every
+  stop order), `method` says which. Kept to 10 m; the apps subtract before
+  rounding. The answer itself (one store, or a split within 2 km) is the
+  shared `shopOptions` in `packages/api-client`, so web and mobile agree.
 
 **Car route** (`POST /shop/route`, `{ start?, stops }`, 1-3
 pinned stops): `shop-route.service.ts` asks our own OSRM (`OSRM_URL`, the

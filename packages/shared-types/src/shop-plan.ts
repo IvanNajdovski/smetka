@@ -43,6 +43,9 @@ export interface IShopPlanStore {
   /** every chosen product this store lists, at its price: lets the website
    *  share the products out again when a stop switches to `closest` */
   offers: IShopPlanOffer[];
+  /** the trip from the user's location to this store alone (a one-store
+   *  answer), measured the same way as every plan's `trip` */
+  trip?: IShopPlanTrip;
 }
 
 export interface IShopPlanOffer {
@@ -58,7 +61,18 @@ export interface IShopPlan {
   stores: IShopPlanStore[];
   /** chosen products none of the plan's stores lists */
   missing: IShopPlanItem[];
+  /** the whole trip from the user's location through every stop (shortest
+   *  order), when it could be measured. One answer never mixes methods: if
+   *  OSRM misses any plan or store, every trip is straight lines. */
+  trip?: IShopPlanTrip;
 }
+
+export interface IShopPlanTrip {
+  km: number;
+  /** road: our OSRM's driving route; straight: straight lines, shortest stop order */
+  method: 'road' | 'straight';
+}
+
 
 export interface IShopPlanResult {
   /** the price day compared */
@@ -85,7 +99,7 @@ export interface IShopTown {
   stores: number;
 }
 
-/** a driving route through a Shop now plan's stops (POST /watchlist/shop-route) */
+/** a driving route through a Shop now plan's stops (POST /shop/route) */
 export interface IShopRoute {
   /** the stops' indexes (as sent) in visiting order */
   order: number[];
@@ -103,4 +117,30 @@ export interface IShopRouteResult {
 export interface IUserSettings {
   town: string | null;
   favoriteChainIds: string[];
+  /** where and how they shop; {} until something is saved */
+  shop: IShopPrefs;
+}
+
+/** how the one answer is picked (docs/shopping-flow.md, section 3) */
+export enum ShopPreferenceEnum {
+  /** one store unless a split finds more or saves enough within 2 km */
+  Balanced = 'balanced',
+  /** the lowest total for the most products, splits within 2 km */
+  Cheapest = 'cheapest',
+  /** the nearest store among those with the most products */
+  Closest = 'closest',
+}
+
+/** the saved place: a rounded location (with a label to show) or a town */
+export type TShopPlace = { lat: number; lng: number; label?: string } | { town: string };
+
+/** where and how a shopper shops: the account's when signed in, else the device's */
+export interface IShopPrefs {
+  place?: TShopPlace;
+  /** only stores this close (km); left out: the search widens on its own */
+  maxKm?: 1 | 3 | 5 | 10;
+  /** markets left out of every plan */
+  excludedChainIds?: string[];
+  /** left out: Balanced */
+  preference?: ShopPreferenceEnum;
 }

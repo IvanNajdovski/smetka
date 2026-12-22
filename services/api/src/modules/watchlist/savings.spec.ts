@@ -98,23 +98,29 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)(
       expect((await controller.rules(user)).chains).toContainEqual({ id, name: 'Stokomak', towns: { Ohrid: 1, Bitola: 1 } });
       expect(await controller.stores(id)).toContainEqual(expect.objectContaining({ id, town: 'Ohrid' }));
       await pg.unsafe((await readFile('drizzle/0109_user_settings.sql', 'utf8')).replace('CREATE TABLE', 'CREATE TEMP TABLE'));
+      await pg.unsafe(await readFile('drizzle/0113_shop_prefs.sql', 'utf8'));
       const settings = new UserSettingsController(db);
-      expect(await settings.get(user)).toEqual({ town: null, favoriteChainIds: [] });
+      expect(await settings.get(user)).toEqual({ town: null, favoriteChainIds: [], shop: {} });
       await settings.update(user, { town: 'Ohrid' });
-      expect(await settings.update(user, { favoriteChainIds: [id] })).toEqual({ town: 'Ohrid', favoriteChainIds: [id] });
-      expect(await settings.get({ ...user, sub: other })).toEqual({ town: null, favoriteChainIds: [] });
+      expect(await settings.update(user, { favoriteChainIds: [id] })).toEqual({ town: 'Ohrid', favoriteChainIds: [id], shop: {} });
+      expect(await settings.get({ ...user, sub: other })).toEqual({ town: null, favoriteChainIds: [], shop: {} });
       await expect(settings.update(user, { town: 'Unknown' })).rejects.toThrow();
       // repeats collapse and unknown or disabled chains are dropped instead of refusing the save
       const gone = '33333333-3333-4333-8333-333333333333';
-      expect(await settings.update(user, { favoriteChainIds: [id, gone, id] })).toEqual({ town: 'Ohrid', favoriteChainIds: [id] });
-      expect(await settings.update(user, { favoriteChainIds: [other, id] })).toEqual({ town: 'Ohrid', favoriteChainIds: [other, id] });
+      expect(await settings.update(user, { favoriteChainIds: [id, gone, id] })).toEqual({ town: 'Ohrid', favoriteChainIds: [id], shop: {} });
+      expect(await settings.update(user, { favoriteChainIds: [other, id] })).toEqual({ town: 'Ohrid', favoriteChainIds: [other, id], shop: {} });
       await pg`update chains set enabled=false where id=${other}`;
-      expect(await settings.get(user)).toEqual({ town: 'Ohrid', favoriteChainIds: [id] });
-      expect(await settings.update(user, { town: 'Ohrid' })).toEqual({ town: 'Ohrid', favoriteChainIds: [id] });
+      expect(await settings.get(user)).toEqual({ town: 'Ohrid', favoriteChainIds: [id], shop: {} });
+      expect(await settings.update(user, { town: 'Ohrid' })).toEqual({ town: 'Ohrid', favoriteChainIds: [id], shop: {} });
       await pg`update chains set enabled=true where id=${other}`;
       await settings.update(user, { favoriteChainIds: [id] });
-      expect(await settings.update(user, { town: null })).toEqual({ town: null, favoriteChainIds: [id] });
-      expect(await settings.update(user, { favoriteChainIds: [] })).toEqual({ town: null, favoriteChainIds: [] });
+      expect(await settings.update(user, { town: null })).toEqual({ town: null, favoriteChainIds: [id], shop: {} });
+      expect(await settings.update(user, { favoriteChainIds: [] })).toEqual({ town: null, favoriteChainIds: [], shop: {} });
+      // shop preferences are replaced whole and leave town and favourites alone
+      const shop = { place: { lat: 41.99, lng: 21.43, label: 'Karpoš' }, maxKm: 3 as const, excludedChainIds: [id], preference: 'cheapest' as const };
+      expect(await settings.update(user, { shop })).toEqual({ town: null, favoriteChainIds: [], shop });
+      expect(await settings.update(user, { town: 'Ohrid' })).toEqual({ town: 'Ohrid', favoriteChainIds: [], shop });
+      expect(await settings.update(user, { shop: {} })).toEqual({ town: 'Ohrid', favoriteChainIds: [], shop: {} });
       await pg`insert into store_days values (1,'2026-12-13'),(1,${day}),(2,'2026-12-12'),(2,${day})`;
       await pg`insert into price_stores values (2,2,${day},${day})`;
       const watch = (stores: string[], chain = id) =>

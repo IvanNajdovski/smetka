@@ -90,7 +90,14 @@
       "travel": "Water, canned food, supplies",
       "office": "Coffee, paper, pens",
       "baby": "Diapers, wipes, baby food"
-    }
+    },
+    "shopSeveral": "Shop several lists",
+    "organize": "Merge, copy or move",
+    "shopGo": "Shop · {count}",
+    "finishShopping": "Finish shopping",
+    "finishStays": "{count, plural, =0 {Everything is ticked} one {# item stays on your lists} other {# items stay on your lists}}",
+    "finished": "Trip finished",
+    "undo": "Undo"
   },
   "ListBook": {
     "title": "My lists",
@@ -245,7 +252,9 @@
     "deleteList": "Delete list",
     "deleteConfirm": "Tap again to delete",
     "listCount": "{count, plural, one {{count} product} other {{count} products}}",
-    "open": "Open"
+    "open": "Open",
+    "continueShopping": "Continue shopping · {done} of {total}",
+    "shopThisList": "Shop this list"
   },
   "Me": {
     "title": "Me",
@@ -521,7 +530,8 @@
     "in": "Zoom in",
     "out": "Zoom out",
     "fit": "Fit route",
-    "tiles": "Some map tiles are unavailable"
+    "tiles": "Some map tiles are unavailable",
+    "showRoute": "Show route"
   },
   "Plan": {
     "title": "Where to buy",
@@ -545,11 +555,24 @@
     "shopOnlyAt": "Shop only at {store}",
     "storesTab": "{count, plural, one {1 store} other {{count} stores}}",
     "total": "Total",
-    "found": "{found} of {total} products",
-    "missing": "Not in these stores",
+    "found": "covers {found} of {total} products",
+    "missing": "No price at these stores",
     "away": "{km} km away",
     "emptyList": "Add products to your list first.",
-    "noStores": "No stores with these products here. Change the place and try again."
+    "noStores": "No stores with these products here. Change the place and try again.",
+    "altSave": "Add {store} · save {amount}",
+    "altMore": "Add {store} for {count, plural, one {# more product} other {# more products}}",
+    "altMoreOne": "Add {store} for {product}",
+    "altSingle": "Only {store} · {amount} more",
+    "altSingleFewer": "Only {store} · {found} of {total} products",
+    "altFarther": "about {km} km farther",
+    "altShorter": "about {km} km shorter",
+    "altStraight": "straight-line estimate",
+    "altUnknown": "distance unknown",
+    "otherOptions": "Other options",
+    "hideOptions": "Hide options",
+    "header": "{count, plural, one {# product} other {# products}}",
+    "headerFromLists": "{count, plural, one {# product} other {# products}} from {lists} lists"
   },
   "Deals": {
     "all": "All",
@@ -627,5 +650,36 @@
     "loadError": "Couldn't load the towns.",
     "none": "No towns to choose from yet.",
     "clear": "No town"
+  },
+  "ShopPrefs": {
+    "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",
+    "placeLineAny": "{place} · {markets, plural, one {# market} other {# markets}}",
+    "placeNear": "Near you",
+    "sheetTitle": "Where and how you shop",
+    "sheetPlace": "Location",
+    "sheetMyLocation": "Use my location",
+    "sheetLocating": "Finding you…",
+    "sheetNoLocation": "Location is off. Pick a town.",
+    "sheetTown": "Or a town",
+    "sheetDistance": "How far",
+    "sheetAny": "Any",
+    "sheetMarkets": "Markets",
+    "sheetAllMarkets": "All markets",
+    "sheetPreference": "Shopping preference",
+    "prefBalanced": "Balanced",
+    "prefBalancedHint": "One store, unless a second one saves real money or finds more, close by",
+    "prefCheapest": "Cheapest basket",
+    "prefCheapestHint": "The lowest total, even for a small saving (within 2 km extra)",
+    "prefClosest": "Closest market",
+    "prefClosestHint": "The nearest store that has the most of your list",
+    "sheetBudget": "Budget",
+    "sheetBudgetHint": "Optional. Shown beside the estimate, never blocks you.",
+    "sheetApply": "Apply",
+    "sheetCancel": "Cancel",
+    "fixWiden": "Show stores up to 10 km",
+    "fixAllMarkets": "Include all markets",
+    "closestUnknown": "Distance unknown: showing the cheapest of the stores with the most of your list.",
+    "budgetPlan": "Estimated {estimate} / {budget}",
+    "budgetPriced": "{priced} of {total} priced"
   }
 }

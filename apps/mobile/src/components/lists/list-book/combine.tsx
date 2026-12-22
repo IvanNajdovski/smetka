@@ -1,13 +1,17 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Alert, Pressable, ScrollView, View, Text, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
-import { listIcon, snapshot } from '@smetka/api-client';
+import { finishTicks, listIcon, snapshot } from '@smetka/api-client';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
-import { modes, useCombine } from './use-combine';
+import { modesFor, useCombine } from './use-combine';
+import type { TCombineKind } from './use-combine';
+
+// how long "Trip finished · Undo" stays
+const UNDO_MS = 8000;
 
 export function Choice({ label, active, press }: { label: string; active?: boolean; press: () => void }) {
   return (
@@ -26,14 +30,15 @@ export function Choice({ label, active, press }: { label: string; active?: boole
     </Pressable>
   );
 }
-function Editor({ close }: { close: () => void }) {
+function Editor({ close, kind }: { close: () => void; kind: TCombineKind }) {
   const t = useTranslations('Organizer');
   const common = useTranslations('Common');
   const router = useRouter();
   const c = useCombine(t('shopping'), () => {
     close();
     router.navigate('/list');
-  });
+  }, kind);
+  const modes = modesFor(kind);
   return (
     <Modal
       visible
@@ -44,7 +49,9 @@ function Editor({ close }: { close: () => void }) {
     >
       <SafeAreaView className="flex-1 bg-background p-5">
         <View className="mb-4 flex-row items-center justify-between">
-          <Text className="text-lg font-semibold text-foreground">{t('choose')}</Text>
+          <Text className="text-lg font-semibold text-foreground">
+            {kind === 'shop' ? t('shopSeveral') : t('organize')}
+          </Text>
           <Pressable onPress={close} disabled={c.busy}>
             <Text className="text-teal">{common('close')}</Text>
           </Pressable>
@@ -54,11 +61,13 @@ function Editor({ close }: { close: () => void }) {
           keyboardShouldPersistTaps="handled"
           contentContainerClassName="gap-3 pb-6"
         >
+          {modes.length > 1 && (
           <View className="flex-row flex-wrap gap-2">
             {modes.map((mode) => (
               <Choice key={mode} label={t(mode)} active={c.mode === mode} press={() => c.changeMode(mode)} />
             ))}
           </View>
+          )}
           <Text className="font-semibold text-foreground">{t('source')}</Text>
           {c.available.map((l) => (
             <Choice
@@ -109,10 +118,6 @@ function Editor({ close }: { close: () => void }) {
           {!c.split && c.rows.length > 0 && (
             <>
               <Text className="font-semibold text-foreground">{t('quantities')}</Text>
-              <View className="flex-row gap-2">
-                <Choice label={t('sum')} press={c.sum} />
-                <Choice label={t('highest')} press={c.highest} />
-              </View>
               {c.rows.map((r) => (
                 <View key={r.id} className="flex-row items-center gap-3">
                   <Text className="flex-1 text-foreground">{r.name}</Text>
@@ -137,7 +142,7 @@ function Editor({ close }: { close: () => void }) {
           <Text className="text-danger">{t('error')}</Text>
         )}
         <ActionButton
-          label={t(c.mode) + ' · ' + c.rows.length}
+          label={c.mode === 'trip' ? t('shopGo', { count: c.rows.length }) : t(c.mode) + ' · ' + c.rows.length}
           disabled={c.disabled}
           loading={c.busy}
           onPress={() => void c.save()}
@@ -146,40 +151,70 @@ function Editor({ close }: { close: () => void }) {
     </Modal>
   );
 }
-export function Combine() {
+// kind 'shop': "Shop several lists" (pick lists, check the summed lines,
+// go), plus the running trip's Finish; 'manage': merge, copy or move
+export function Combine({ kind = 'shop' }: { kind?: TCombineKind }) {
   const { lists, currentListId, organize } = useShoppingList();
   const current = lists.find((l) => l.id === currentListId);
   const [open, setOpen] = useState(false);
   const t = useTranslations('Organizer');
-  const common = useTranslations('Common');
+  const [busy, setBusy] = useState(false);
+  const [undo, setUndo] = useState<{ ticked: Record<string, string[]>; timer: ReturnType<typeof setTimeout> }>();
+  useEffect(() => () => clearTimeout(undo?.timer), [undo]);
+  // Finish shopping without a dialog (docs/shopping-flow.md section 5)
+  const finish = async () => {
+    if (!current) return;
+    const ticked = finishTicks(current, lists);
+    setBusy(true);
+    try {
+      await organize({ mode: 'finish', sources: [snapshot(current)] });
+      setUndo({ ticked, timer: setTimeout(() => setUndo(undefined), UNDO_MS) });
+    } catch {
+      Alert.alert(t('error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const reopen = async () => {
+    if (!current || !undo) return;
+    clearTimeout(undo.timer);
+    setBusy(true);
+    try {
+      await organize({ mode: 'reopen', sources: [snapshot(current)], ticked: undo.ticked });
+      setUndo(undefined);
+    } catch {
+      Alert.alert(t('error'));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <>
-      {current?.tripSources && (
+      {kind === 'shop' && current?.tripSources && (
         <>
           <Text className="text-slate">{current.tripSources.map((s) => s.name).join(' + ')}</Text>
-          {!current.archived && (
-            <ActionButton
-              label={t('finish')}
-              onPress={() =>
-                Alert.alert(t('finish'), t('checked'), [
-                  { text: common('close'), style: 'cancel' },
-                  {
-                    text: t('finish'),
-                    onPress: () =>
-                      void organize({ mode: 'finish', sources: [snapshot(current)] }).catch(() =>
-                        Alert.alert(t('error')),
-                      ),
-                  },
-                ])
-              }
-            />
-          )}
+          {undo ? (
+            // the finish is written; Undo reopens the trip and unticks what it ticked
+            <View className="flex-row items-center justify-between gap-3 rounded-xl bg-teal-soft p-3">
+              <Text className="flex-1 font-medium text-foreground">{t('finished')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => void reopen()} disabled={busy} hitSlop={8}>
+                <Text className="font-semibold text-teal">{t('undo')}</Text>
+              </Pressable>
+            </View>
+          ) : !current.archived ? (
+            <>
+              <ActionButton label={t('finishShopping')} disabled={busy} onPress={() => void finish()} />
+              <Text className="text-sm text-slate">
+                {t('finishStays', { count: current.items.filter((i) => !i.checked).length })}
+              </Text>
+            </>
+          ) : null}
         </>
       )}
       <Pressable className="py-2" onPress={() => setOpen(true)}>
-        <Text className="font-semibold text-teal">⇄ {t('choose')}</Text>
+        <Text className="font-semibold text-teal">{kind === 'shop' ? t('shopSeveral') : `⇄ ${t('organize')}`}</Text>
       </Pressable>
-      {open && <Editor close={() => setOpen(false)} />}
+      {open && <Editor kind={kind} close={() => setOpen(false)} />}
     </>
   );
 }

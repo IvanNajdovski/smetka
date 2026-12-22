@@ -44,7 +44,7 @@ export function ShoppingRoute({ start, stores, alternatives, total, savings, loc
   const saved = savings && savings > 0 ? t('saved', { amount: formatDenars(savings, locale) }) : null;
   return (
     <>
-      {url && <ActionButton label={t('map')} onPress={() => setOpen(true)} />}
+      {url && <ActionButton label={t('showRoute')} variant="secondary" onPress={() => setOpen(true)} />}
       {info && <Text className="font-semibold text-foreground">{info}</Text>}
       {saved && <Text className="font-medium text-teal">{saved}</Text>}
       {note && <Text className="text-sm text-slate">{note}</Text>}

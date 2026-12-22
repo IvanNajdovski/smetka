@@ -5,6 +5,8 @@ export const LOCALE_STORAGE_KEY = 'smetka.locale';
 export const SHOPPING_LIST_STORAGE_KEY = 'smetka.list.v1';
 /** the town last picked for "where to buy" (the fallback when location is off) */
 export const SHOP_TOWN_STORAGE_KEY = 'smetka.shop.town';
+// a guest's IShopPrefs: saved place, distance, markets left out, preference
+export const SHOP_PREFS_STORAGE_KEY = 'smetka.shop.prefs';
 /** the account's list that is open (apps/web's smetka.list.current) */
 export const SHOPPING_LIST_CURRENT_STORAGE_KEY = 'smetka.list.current';
 export const PUSH_STORAGE_KEY = 'smetka.push';

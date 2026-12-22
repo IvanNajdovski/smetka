@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { listIcon } from '@smetka/api-client';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useRouter } from '@/i18n/navigation';
-import { modes, useCombine } from './use-combine';
+import { modesFor, useCombine } from './use-combine';
 
 const chip =
   'rounded-card border border-line bg-surface px-3 py-2 text-sm text-foreground aria-pressed:border-teal aria-pressed:bg-teal-soft aria-pressed:text-teal';
@@ -18,6 +18,7 @@ function Editor({ close }: { close: () => void }) {
     close();
     router.push('/list/' + id);
   });
+  const modes = modesFor();
   const { saveState } = useShoppingList();
   return (
     <Dialog
@@ -31,13 +32,14 @@ function Editor({ close }: { close: () => void }) {
       <div className="fixed inset-0 flex items-center justify-center p-3">
         <DialogPanel className="flex max-h-[90dvh] w-full max-w-lg flex-col rounded-card bg-surface shadow-xl">
           <DialogTitle className="flex items-center justify-between border-b border-line p-4 text-xl font-semibold">
-            {t('choose')}
+            {t('organize')}
             <button aria-label="Close" onClick={close} disabled={c.busy}>
               ×
             </button>
           </DialogTitle>
           <div className="space-y-4 overflow-y-auto p-4">
-            <div className="grid grid-cols-2 gap-2">
+            {modes.length > 1 && (
+            <div className="grid grid-cols-3 gap-2">
               {modes.map((mode) => (
                 <button
                   key={mode}
@@ -50,6 +52,7 @@ function Editor({ close }: { close: () => void }) {
                 </button>
               ))}
             </div>
+            )}
             <fieldset className="flex flex-wrap gap-2">
               <legend className="mb-2 text-sm font-semibold">{t('source')}</legend>
               {c.available.map((l) => (
@@ -107,15 +110,7 @@ function Editor({ close }: { close: () => void }) {
             )}
             {!c.split && c.rows.length > 0 && (
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <b className="mr-auto text-sm">{t('quantities')}</b>
-                  <button className={chip} onClick={c.sum}>
-                    {t('sum')}
-                  </button>
-                  <button className={chip} onClick={c.highest}>
-                    {t('highest')}
-                  </button>
-                </div>
+                <b className="text-sm">{t('quantities')}</b>
                 {c.rows.map((row) => (
                   <div
                     key={row.id}
@@ -155,7 +150,7 @@ function Editor({ close }: { close: () => void }) {
               onClick={() => void c.save()}
               className="w-full rounded-control bg-foreground px-4 py-3 font-medium text-background disabled:opacity-50"
             >
-              {t(c.mode)} · {c.rows.length}
+              {`${t(c.mode)} · ${c.rows.length}`}
             </button>
           </div>
         </DialogPanel>
@@ -163,6 +158,7 @@ function Editor({ close }: { close: () => void }) {
     </Dialog>
   );
 }
+// list management: merge, copy or move (several lists are shopped on /shop)
 export function Combine() {
   const [open, setOpen] = useState(false);
   const t = useTranslations('Organizer');
@@ -172,7 +168,7 @@ export function Combine() {
         className="rounded-control bg-foreground px-4 py-2 text-sm font-semibold text-background"
         onClick={() => setOpen(true)}
       >
-        {t('choose')} ↗
+        {t('organize')}
       </button>
       {open && <Editor close={() => setOpen(false)} />}
     </>

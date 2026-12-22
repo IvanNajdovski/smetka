@@ -11,6 +11,9 @@ import { goldProducts } from '../database/schema.js';
 import { EXACT_GEOCODE_CONFIDENCE } from '../landing/landing.helpers.js';
 import { bestPlan, distanceKm, pickRadius, shortlistPerChain } from './shop-plan.helpers.js';
 import type { IShopCandidate, TStorePrices } from './shop-plan.helpers.js';
+import { straightTripKm } from './shop-trip.helpers.js';
+import type { IRoutePoint } from './shop-route.helpers.js';
+import { ShopRouteService } from './shop-route.service.js';
 
 // how far the nearby search reaches, step by step (km), and the most stores a plan may use
 const SHOP_RADIUS_STEPS = [2, 4, 8, 15, 30] as const;
@@ -24,7 +27,10 @@ const CLOSED_STATUSES = ['CLOSED_PERMANENTLY', 'CLOSED_TEMPORARILY'];
  */
 @Injectable()
 export class ShopService {
-  constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
+  constructor(
+    @Inject('DRIZZLE_DB') private readonly db: TDrizzleDB,
+    private readonly shopRouteService: ShopRouteService,
+  ) {}
 
   // Guests send only IDs. Never follow listing redirects, which include splits.
   async listProducts(ids: string[]) {
@@ -120,7 +126,11 @@ export class ShopService {
       where not st.locator_only`);
     for (const r of allListStores) listStoreOf.set(r.chain_id, r.id);
 
-    const shoppable = stores.filter((s) => (s.one_list ? s.locator_only : !s.locator_only));
+    // markets the shopper left out never enter a plan
+    const excluded = new Set(input.excludeChainIds ?? []);
+    const shoppable = stores.filter(
+      (s) => !excluded.has(s.chain_id) && (s.one_list ? s.locator_only : !s.locator_only),
+    );
     // Nearby: only exact pins give a distance (most Nominatim pins are a
     // town's centre, some in the wrong town); a store without one counts
     // when it's in the user's town, the town of the nearest exact pin
@@ -156,14 +166,21 @@ export class ShopService {
     }
     if (candidates.length === 0) return { ...empty, products: wanted.map(toItem) };
 
-    // each store's price per product on its chain's latest day
+    // each store's price per product on its chain's latest parsed day: the
+    // day its store files were read (store_days), not chain_day_stores',
+    // which also holds days copied forward for a chain not parsed yet
+    // (chain_stats.py's carry_forward), with no price spans behind them
     const priceStoreIds = new Set<string>();
     const oneListChains = new Set(shoppable.filter((s) => s.one_list).map((s) => s.chain_id));
     for (const c of candidates) {
       priceStoreIds.add(oneListChains.has(c.chainId) ? (listStoreOf.get(c.chainId) ?? c.id) : c.id);
     }
     const priceRows = await this.db.execute<{ store_id: string; gold_id: string; price: number; regular: number | null; day: string }>(sql`
-      with last_day as (select chain_id, max(day) as day from chain_day_stores group by chain_id)
+      with last_day as (
+        select st.chain_id, max(sd.day) as day
+        from store_days sd join stores st on st.store_no = sd.store_no
+        group by st.chain_id
+      )
       select st.id as store_id, l.gold_product_id as gold_id, min(p.price)::float as price,
              max(p.regular_price) filter (where p.is_promo and p.regular_price > p.price
                                           and (p.promo_end is null or p.promo_end::date >= ld.day))::float as regular,
@@ -328,7 +345,58 @@ export class ShopService {
       others.push(toPlanStore(c.id, goldIds.filter((g) => prices.get(c.id)?.has(g))));
     }
 
+    await this.measureTrips(plans, others, nearby ? { lat: input.lat as number, lng: input.lng as number } : undefined);
+
     return { day, area, radiusKm, town: nearby ? (userTown ?? undefined) : input.town, products, plans, others };
+  }
+
+  /**
+   * Every plan's whole trip and every single store's trip, measured one way
+   * (docs/shopping-flow.md, section 2): our OSRM's roads when it answers for
+   * all of them, else straight lines for all (a plan's shortest stop order).
+   * The shared `shopOptions` reads them for the travel rule. A town has no
+   * start point, and a stop without an exact pin can't be measured: those
+   * stay unmeasured. Kept to 10 m: the apps subtract one trip from another
+   * before rounding for display.
+   */
+  private async measureTrips(
+    plans: IShopPlan[],
+    others: IShopPlanStore[],
+    start: IRoutePoint | undefined,
+  ): Promise<void> {
+    if (!start) return;
+    const pin = (s: IShopPlanStore): IRoutePoint | undefined =>
+      s.lat !== undefined && s.lng !== undefined ? { lat: s.lat, lng: s.lng } : undefined;
+    const tripPlans = plans.filter((p) => p.stores.length > 0 && p.stores.every((s) => pin(s)));
+    const listed = [...plans.flatMap((p) => p.stores), ...others];
+    const singles = [
+      ...new Map([...listed, ...listed.flatMap((s) => (s.closest ? [s.closest] : []))].map((s) => [s.storeId, s])).values(),
+    ];
+    const pinnedSingles = singles.filter((s) => pin(s));
+
+    const [planRoads, singleRoads] = await Promise.all([
+      Promise.all(tripPlans.map((p) => this.shopRouteService.tripKm(start, p.stores.map((s) => pin(s) as IRoutePoint)))),
+      this.shopRouteService.distancesFrom(start, pinnedSingles.map((s) => pin(s) as IRoutePoint)),
+    ]);
+    const road = planRoads.every((km) => km !== undefined) && (pinnedSingles.length === 0 || singleRoads !== undefined);
+
+    const kmOfSingle = new Map<string, number>();
+    pinnedSingles.forEach((s, i) => {
+      const p = pin(s) as IRoutePoint;
+      kmOfSingle.set(s.storeId, road ? (singleRoads as number[])[i] : straightTripKm(start, [p]));
+    });
+    const method = road ? ('road' as const) : ('straight' as const);
+    tripPlans.forEach((p, i) => {
+      const km = road ? (planRoads[i] as number) : straightTripKm(start, p.stores.map((s) => pin(s) as IRoutePoint));
+      p.trip = { km: Math.round(km * 100) / 100, method };
+    });
+    const stamp = (s: IShopPlanStore) => {
+      const km = kmOfSingle.get(s.storeId);
+      if (km !== undefined) s.trip = { km: Math.round(km * 100) / 100, method };
+      if (s.closest) stamp(s.closest);
+    };
+    for (const p of plans) p.stores.forEach(stamp);
+    others.forEach(stamp);
   }
 }
 

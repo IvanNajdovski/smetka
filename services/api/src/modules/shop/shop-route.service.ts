@@ -4,7 +4,7 @@ import type { IShopRoute, IShopRouteResult } from '@smetka/shared-types';
 import type { TShopRouteInput } from '@smetka/validation';
 
 import { osrmCoordinates, toShopRoute, tripPoints } from './shop-route.helpers.js';
-import type { IOsrmTrip } from './shop-route.helpers.js';
+import type { IOsrmTrip, IRoutePoint } from './shop-route.helpers.js';
 
 // OSRM answers the country in milliseconds; past this the web draws straight lines
 const OSRM_TIMEOUT_MS = 4000;
@@ -36,5 +36,36 @@ export class ShopRouteService {
       }
     }
     return best ? { route: best } : {};
+  }
+
+  /**
+   * The road length (km) of the quickest trip from `start` through `stops`,
+   * for comparing plans (docs/shopping-flow.md: one method for every plan).
+   * Undefined when routing is off, down or finds no trip.
+   */
+  async tripKm(start: TShopRouteInput['start'], stops: TShopRouteInput['stops']): Promise<number | undefined> {
+    if (!start || stops.length === 0) return undefined;
+    const { route } = await this.route({ start, stops });
+    return route?.distanceKm;
+  }
+
+  /**
+   * Road km from `start` to each point (one OSRM table request): a single
+   * store's trip. Undefined for all when routing is off, down or misses one.
+   */
+  async distancesFrom(start: IRoutePoint, points: IRoutePoint[]): Promise<number[] | undefined> {
+    const base = process.env.OSRM_URL?.replace(/\/$/, '');
+    if (!base || points.length === 0) return undefined;
+    const url = `${base}/table/v1/driving/${osrmCoordinates([start, ...points])}?sources=0&annotations=distance`;
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(OSRM_TIMEOUT_MS) });
+      const body = (await res.json()) as { code: string; distances?: (number | null)[][] };
+      const row = body.code === 'Ok' ? body.distances?.[0] : undefined;
+      if (!row || row.length !== points.length + 1 || row.some((d) => d === null)) return undefined;
+      return row.slice(1).map((m) => Math.round((m as number) / 10) / 100);
+    } catch (error) {
+      this.logger.warn(`OSRM unavailable: ${(error as Error).message}`);
+      return undefined;
+    }
   }
 }

@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { combineLines, snapshot } from '@smetka/api-client';
+import { combineLines, finishTicks, snapshot } from '@smetka/api-client';
 
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { SHOPPING_LIST_MAX_ITEMS } from '@/context/shopping-list/ShoppingList.context.constants';
 import { clampQty } from '@/context/shopping-list/ShoppingList.context.helpers';
+import type { ISavedShoppingList } from '@smetka/shared-types';
 import type { IShoppingListItem, TShoppingListProduct } from '@/context/shopping-list/ShoppingList.context.types';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { LocalStorageService } from '@/utils/services/local-storage.services';
@@ -32,6 +33,8 @@ export const useShopSession = (): IShopSession => {
 
   const [draft, setDraft] = useState<IShopDraft>(EMPTY_SHOP_DRAFT);
   const [draftOwner, setDraftOwner] = useState<string>();
+  // the trip just finished, kept for Undo
+  const [finished, setFinished] = useState<{ trip: ISavedShoppingList; ticked: Record<string, string[]> }>();
   // a guest's products taken off this session, to put back (this visit only)
   const [guestRemoved, setGuestRemoved] = useState<IShoppingListItem[]>([]);
   const [guestBudget, setGuestBudget] = useState<number | null>(null);
@@ -222,7 +225,26 @@ export const useShopSession = (): IShopSession => {
     if (mode !== 'trip') return true;
     setIsBusy(true);
     try {
+      // what finish ticks on the lists, so Undo can untick exactly that
+      const ticked = finishTicks(trip!, lists);
       await organize({ mode: 'finish', sources: [snapshot(trip!)] });
+      setFinished({ trip: trip!, ticked });
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  // a finish's Undo (docs/shopping-flow.md section 5): the trip is back as it
+  // was and the lines finish ticked on its lists are unticked
+  const undoFinish = async () => {
+    if (!finished) return false;
+    setIsBusy(true);
+    try {
+      await organize({ mode: 'reopen', sources: [snapshot(finished.trip)], ticked: finished.ticked });
+      setFinished(undefined);
       return true;
     } catch {
       return false;
@@ -298,6 +320,9 @@ export const useShopSession = (): IShopSession => {
     setBudget,
     start,
     finish,
+    undoFinish,
+    canUndoFinish: Boolean(finished),
+    forgetFinish: () => setFinished(undefined),
     startOver,
     discard,
     saveAsList,
