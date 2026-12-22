@@ -409,7 +409,18 @@ _GLUED_PACK_RE = re.compile(r"(?<![\d.,])(\d{1,3})/1(\d{3})(?=\s*(?:ГР|Г|GR|G
 _QUOTE_PACK_RE = re.compile(r"(?<![\d.,/])(\d{1,2})\s?[“”\"](?=\d+(?:[.,]\d+)?\s?(?:КГ|ГР|Г|KG|GR|G|МЛ|ML|Л|L)\.?(?!\w))", re.IGNORECASE)
 
 
+# A shade number is not grams (brand review 2026-12-21): Spar's "LAK ZA NOKTI
+# 04 GR", "07 GR" and "BR.60 GR" are nail-polish shades 04, 07 and 60. On
+# shade goods only: a number with a leading zero or after БР./BR. before ГР.
+_SHADE_GOODS_RE = re.compile(
+    r"(?<!\w)(?:ЛАК\s+ЗА\s+НОКТИ|LAK\s+ZA\s+NOKTI|КАРМИН\w*|KARMIN\w*|БОЈА\s+ЗА\s+КОСА|BOJA\s+ZA\s+KOSU?|МОЛИВ\s+ЗА|MOLIV\s+ZA)(?!\w)",
+    re.IGNORECASE)
+_SHADE_NUMBER_RE = re.compile(r"(?<![\w.,])(?:(?:БР|BR)\.?\s?\d{1,3}|0\d)\s?(?:ГР|Г|GR|G)\.?(?!\w)", re.IGNORECASE)
+
+
 def _not_sizes(raw_string: str) -> str:
+    if _SHADE_GOODS_RE.search(raw_string):
+        raw_string = _SHADE_NUMBER_RE.sub(" ", raw_string)
     raw_string = _GLUED_PACK_RE.sub(r"\1/1 \2", raw_string)
     raw_string = _QUOTE_PACK_RE.sub(r"\1x", raw_string)
     if _LITRE_GOODS_RE.search(raw_string):
@@ -528,7 +539,21 @@ def _by_weight_size(raw_string: str) -> "ParsedSize | None":
     return ParsedSize(1000.0, "g", "weight", None, None)
 
 
+# Viola sells single pieces out of a box and marks them "(x1)" or "(x1 lenta)":
+# "TYLOL HOT granuli (x1) /12" is one sachet at 22 den, not the 12-sachet box
+# (brand review 2026-12-21: Effecol 57 vs 565, ESI Cranberry 41 vs 736 den).
+# One piece, so the gold size guard keeps it out of the box's product.
+# Also "(x1kesa)", "(x1 tabl)", "(x1 caps)" and a bare "x1 lenta" / "x1 viala"
+# (2026-12-22: FEROZOMAL kesi x30 (x1kesa) at 22 den had joined the 587-den box).
+_SINGLE_PIECE_RE = re.compile(
+    r"\(\s*x\s?1(?![\d.,])\s*(?:[a-zа-ш]+\.?)?\s*\)"
+    r"|(?<![\w.,])x\s?1\s?(?:lent[ae]|kes[ai]|kesick[ai]|viala|ampul[ae]|pelena)(?!\w)",
+    re.IGNORECASE)
+
+
 def parse_size(raw_string: str) -> ParsedSize | None:
+    if _SINGLE_PIECE_RE.search(raw_string):
+        return ParsedSize(value=1.0, unit="count", unit_type="count")
     if _OLIVE_RE.search(raw_string) and _CALIBRE_RE.search(raw_string):
         return _olive_size(raw_string)
     if _piece_range(raw_string):

@@ -279,6 +279,7 @@ def test_merge_across_subcategories_keeps_the_majority_category(conn, seed, worl
     other = seed.category("Останати грицки", parent_id=snacks)
     keep = world.product({"ramstore": "ЕЛЕФАНТ КРЕКЕР 80Г", "spar": "GRICKI ELEFANT 80GR"}, category_id=other)
     new = world.product({"kam": "КРЕКЕР ЕЛЕФАНТ 80гр"}, category_id=bars)
+    bgp.load_departments(conn)  # the merge guard compares departments
     assert apply_multi_chain_merge(conn, keep, [new]) == 1
     got = conn.execute("select category_id::text from gold_products where id = %s", (keep,)).fetchone()[0]
     assert got == other  # 2 members vs 1; before, mixed members left the category NULL

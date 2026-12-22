@@ -790,3 +790,47 @@ def test_inch_quote_is_not_a_pack():
 def test_pez_refill_is_six_sticks(raw):
     r = parse_size(raw)
     assert (r.value, r.unit, r.package_count) == (8.5, "g", 6)
+
+
+@pytest.mark.parametrize("raw", [
+    # brand review 2026-12-21: Spar's shades 04, 07 and 60 had become 4 g, 7 g, 60 g
+    "LAK ZA NOKTI 04 GR EKSPERT",
+    "LAK ZA NOKTI 07 GR EKSPERT",
+    "LAK ZA NOKTI BR.60 GR EKSPERT",
+])
+def test_shade_number_is_not_grams(raw):
+    assert parse_size(raw) is None
+
+
+def test_real_size_on_shade_goods_stays():
+    r = parse_size("ЛАК ЗА НОКТИ 10МЛ")
+    assert (r.value, r.unit) == (10.0, "ml")
+
+
+@pytest.mark.parametrize("raw", [
+    # Viola's single pieces out of a box (brand review 2026-12-21): one sachet,
+    # ampoule or strip, never the box's 12, 24 or 60
+    "TYLOL HOT granuli (x1) /12",
+    "PROLIFE Probiotik za zvakanje x24 (x1)",
+    "NALGESIN S tabl. 20x275mg (x1lenta)",
+    "AMIOKORDIN tabl.(x1 lenta) 60x200mg",
+    "EFFECOL 12 kesicki (x1)",
+    # 2026-12-22: the word inside the brackets varies, and a pack count before it is the box
+    "FEROZOMAL kesi x30 (x1kesa)",
+    "KALJACI 100 vo pakovanje (x1) , Kosmos",
+    "NEURALGIN tabl. x10 (x1 tabl)",
+    "OMEGA 3 caps x60 (x1 caps)",
+])
+def test_viola_single_piece(raw):
+    r = parse_size(raw)
+    assert (r.value, r.unit) == (1.0, "count")
+
+
+@pytest.mark.parametrize("raw, value, unit", [
+    # x1 with a unit or a number is not "one piece out of a box"
+    ("VITAMIN B12 amp. 1ml x1mg", None, None),
+    ("ZAVOJ 5m x10cm (x10)", None, None),
+])
+def test_x1_that_is_not_a_single_piece(raw, value, unit):
+    r = parse_size(raw)
+    assert r is None or (r.value, r.unit) != (1.0, "count")
