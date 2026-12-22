@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { withByWeight } from '@smetka/api-client';
 import { Skeleton } from '@smetka/ui';
 
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
@@ -46,11 +47,14 @@ export const ShopPage = () => {
   const t = useTranslations('Shop');
   const { isHydrated: isAuthHydrated, isUserLoading, isAuthenticated, accessToken } = useAuth();
   const { isLoadFailed, retryLoad, lists } = useShoppingList();
-  const session = useShopSession();
+  const shopSession = useShopSession();
   const isOnline = useOnline();
   const chains = useShopChains();
   const { favourites } = useGuestFavourites();
-  const prices = useListProductsQuery(session.items.map((i) => i.id));
+  const prices = useListProductsQuery(shopSession.items.map((i) => i.id));
+  // a guest's lines, and ones just added, learn here that they're sold by weight
+  const items = useMemo(() => withByWeight(shopSession.items, prices.data?.items), [shopSession.items, prices.data]);
+  const session = { ...shopSession, items };
   // the account's favourite chains, else the picked lists' own market
   const listChains = session.sources
     .filter((s) => s.isPicked)

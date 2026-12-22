@@ -1,8 +1,9 @@
 'use client';
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
-import { useTranslations } from 'next-intl';
-import { listIcon } from '@smetka/api-client';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatWeight, isWeighed, gramUnit, listIcon } from '@smetka/api-client';
+import { LINE_QTY_MAX, LINE_QTY_MIN } from '@smetka/validation';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useRouter } from '@/i18n/navigation';
 import { modesFor, useCombine } from './use-combine';
@@ -14,6 +15,7 @@ const field = 'block w-full rounded-card border border-line bg-surface p-2 text-
 // the caller owns whether it is open
 export function CombineDialog({ close }: { close: () => void }) {
   const t = useTranslations('Organizer');
+  const locale = useLocale();
   const router = useRouter();
   const c = useCombine(t('shopping'), (id) => {
     close();
@@ -80,7 +82,7 @@ export function CombineDialog({ close }: { close: () => void }) {
                           checked={c.selected.includes(item.id)}
                           onChange={() => c.toggleLine(item.id)}
                         />
-                        {item.name} × {item.qty}
+                        {item.name} {isWeighed(item) ? `· ${formatWeight(item.qty, locale)}` : `× ${item.qty}`}
                       </label>
                       <ProductActions details={item} goldProductId={item.id} name={item.name} />
                     </div>
@@ -119,14 +121,19 @@ export function CombineDialog({ close }: { close: () => void }) {
                   >
                     <label className="flex flex-1 items-center justify-between gap-2">
                       {row.name}
+                      {/* sold by weight: in grams */}
                       <input
                         type="number"
-                        min={1}
-                        max={99}
-                        className="w-16 rounded-control border border-line bg-background p-1"
-                        value={c.quantities[row.id] ?? row.qty}
-                        onChange={(e) => c.quantity(row.id, Number(e.target.value))}
+                        min={isWeighed(row) ? LINE_QTY_MIN * 1000 : 1}
+                        max={isWeighed(row) ? LINE_QTY_MAX * 1000 : LINE_QTY_MAX}
+                        className="ml-auto w-20 rounded-control border border-line bg-background p-1"
+                        value={isWeighed(row) ? Math.round((c.quantities[row.id] ?? row.qty) * 1000) : (c.quantities[row.id] ?? row.qty)}
+                        onChange={(e) => {
+                          const n = Math.round(Number(e.target.value));
+                          c.quantity(row.id, isWeighed(row) ? n / 1000 : n);
+                        }}
                       />
+                      {isWeighed(row) ? <span className="text-slate">{gramUnit(locale)}</span> : null}
                     </label>
                     <ProductActions details={row} goldProductId={row.id} name={row.name} />
                   </div>

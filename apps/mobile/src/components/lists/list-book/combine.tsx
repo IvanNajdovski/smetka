@@ -4,7 +4,8 @@ import { Modal, Pressable, ScrollView, View, Text, TextInput } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
-import { listIcon } from '@smetka/api-client';
+import { formatWeight, gramUnit, isWeighed, listIcon } from '@smetka/api-client';
+import { useLocale } from '@/context/locale/useLocale.hook';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { modesFor, useCombine } from './use-combine';
 
@@ -29,6 +30,7 @@ export function Choice({ label, active, press }: { label: string; active?: boole
 function Editor({ close }: { close: () => void }) {
   const t = useTranslations('Organizer');
   const common = useTranslations('Common');
+  const { locale } = useLocale();
   const router = useRouter();
   const c = useCombine(t('shopping'), () => {
     close();
@@ -80,7 +82,7 @@ function Editor({ close }: { close: () => void }) {
                 <View key={i.id} className="flex-row items-center gap-2">
                   <View className="flex-1">
                     <Choice
-                      label={i.name + ' × ' + i.qty}
+                      label={i.name + (isWeighed(i) ? ' · ' + formatWeight(i.qty, locale) : ' × ' + i.qty)}
                       active={c.selected.includes(i.id)}
                       press={() => c.toggleLine(i.id)}
                     />
@@ -122,9 +124,11 @@ function Editor({ close }: { close: () => void }) {
                     accessibilityLabel={r.name}
                     keyboardType="number-pad"
                     className="w-16 rounded-xl border border-line bg-surface p-3 text-foreground"
-                    value={String((c.quantities[r.id] ?? r.qty) || '')}
-                    onChangeText={(s) => c.quantity(r.id, Number(s.replace(/\D/g, '')))}
+                    // sold by weight: in grams
+                    value={String(Math.round((c.quantities[r.id] ?? r.qty) * (isWeighed(r) ? 1000 : 1)) || '')}
+                    onChangeText={(s) => c.quantity(r.id, Number(s.replace(/\D/g, '')) / (isWeighed(r) ? 1000 : 1))}
                   />
+                  {isWeighed(r) ? <Text className="text-slate">{gramUnit(locale)}</Text> : null}
                 </View>
               ))}
             </>

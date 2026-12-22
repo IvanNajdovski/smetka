@@ -77,6 +77,7 @@ export class ShopService {
         name: goldProducts.canonicalName,
         nameEn: goldProducts.canonicalNameEn,
         imageUrl: goldProducts.imageUrl,
+        byWeight: goldProducts.soldByWeight,
         released: sql<boolean>`${goldProducts.status} = 'released'`,
       })
       .from(goldProducts)
@@ -408,10 +409,12 @@ function toItem(f: {
   imageUrl: string | null;
   released: boolean;
   quantity: number;
+  byWeight: boolean;
 }): IShopPlanItem {
   return {
     goldProductId: f.goldProductId,
     quantity: f.quantity,
+    ...(f.byWeight ? { byWeight: true } : {}),
     name: f.name,
     nameEn: f.nameEn ?? undefined,
     imageUrl: f.released ? (f.imageUrl ?? undefined) : undefined,

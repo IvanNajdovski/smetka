@@ -2,11 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { combineLines, finishTicks, snapshot } from '@smetka/api-client';
+import { clampQty, combineLines, finishTicks, snapshot } from '@smetka/api-client';
 
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { SHOPPING_LIST_MAX_ITEMS } from '@/context/shopping-list/ShoppingList.context.constants';
-import { clampQty } from '@/context/shopping-list/ShoppingList.context.helpers';
 import type { ISavedShoppingList } from '@smetka/shared-types';
 import type { IShoppingListItem, TShoppingListProduct } from '@/context/shopping-list/ShoppingList.context.types';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
@@ -141,7 +140,7 @@ export const useShopSession = (): IShopSession => {
     if (mode === 'guest') {
       setGuestRemoved((r) => r.filter((i) => i.id !== id));
       list.add(item);
-      if (item.qty > 1) list.setQty(id, item.qty);
+      if (item.qty !== 1) list.setQty(id, item.qty);
     } else if (mode === 'trip') changeTrip((current) => [...current, { ...item, checked: false }]);
     else changeDraft((d) => ({ ...d, excluded: d.excluded.filter((x) => x !== id) }));
   };

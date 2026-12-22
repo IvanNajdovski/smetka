@@ -9,6 +9,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Share, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
+import { formatWeight, isWeighed, withByWeight } from '@smetka/api-client';
 
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
@@ -27,7 +28,7 @@ import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 // opens Shopping with this list. Signed out there are no lists: the tab is
 // Shopping itself (the phone's one session).
 const ListScreen = () => {
-  const { items, isHydrated, isSaved, isLoadFailed, retryLoad, lists, currentListId, clear } = useShoppingList();
+  const { items: lines, isHydrated, isSaved, isLoadFailed, retryLoad, lists, currentListId, clear } = useShoppingList();
   const t = useTranslations('List');
   const home = useTranslations('Home');
   const { isAuthenticated } = useAuth();
@@ -37,8 +38,9 @@ const ListScreen = () => {
   const { locale } = useLocale();
   const [isListsOpen, setIsListsOpen] = useState(false);
 
-  const ids = useMemo(() => items.map((item) => item.id), [items]);
+  const ids = useMemo(() => lines.map((item) => item.id), [lines]);
   const pricesQuery = useListProductsQuery(ids);
+  const items = useMemo(() => withByWeight(lines, pricesQuery.data?.items), [lines, pricesQuery.data]);
   const priceById = useMemo(
     () => new Map((pricesQuery.data?.items ?? []).map((product) => [product.goldProductId, product.price])),
     [pricesQuery.data],
@@ -116,7 +118,12 @@ const ListScreen = () => {
                             title,
                             ...items
                               .filter((i) => !i.checked)
-                              .map((i) => i.qty + ' × ' + localName(locale, { mk: i.name, en: i.nameEn })),
+                              .map(
+                                (i) =>
+                                  (isWeighed(i) ? formatWeight(i.qty, locale) : i.qty + ' ×') +
+                                  ' ' +
+                                  localName(locale, { mk: i.name, en: i.nameEn }),
+                              ),
                           ].join('\n'),
                         }).catch(() => undefined)
                       }

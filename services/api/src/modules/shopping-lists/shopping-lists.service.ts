@@ -5,11 +5,14 @@ import { BadRequestException, ConflictException, Inject, Injectable, NotFoundExc
 import { and, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 
 import type { ISavedShoppingList, ISharedShoppingList, IShoppingListLine } from '@smetka/shared-types';
-import { SHOPPING_LISTS_MAX, SHOPPING_LIST_MAX_LINES, SHOPPING_LIST_SHARE_TOKEN_PATTERN } from '@smetka/validation';
+import { LINE_QTY_MAX, SHOPPING_LISTS_MAX, SHOPPING_LIST_MAX_LINES, SHOPPING_LIST_SHARE_TOKEN_PATTERN } from '@smetka/validation';
 import type { TOrganizeListsInput, TCreateShoppingListInput, TUpdateShoppingListInput } from '@smetka/validation';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldProducts, shoppingLists, userProductStats } from '../database/schema.js';
+
+// kilograms (a product sold by weight) add up to the gram, without float tails
+const roundQty = (qty: number) => Math.round(qty * 1000) / 1000;
 
 type TListRow = typeof shoppingLists.$inferSelect;
 
@@ -231,7 +234,7 @@ export class ShoppingListsService {
           if (input.mode === 'trip' && input.excluded?.includes(item.id)) continue;
           const previous = items.get(item.id);
           if (previous?.checked) throw new ConflictException('Destination already has a completed line');
-          items.set(item.id, { ...item, qty: item.qty + (previous?.qty ?? 0), checked: false });
+          items.set(item.id, { ...item, qty: roundQty(item.qty + (previous?.qty ?? 0)), checked: false });
         }
       }
       if (split && [...chosen].some((id) => !first.items.some((item) => item.id === id)))
@@ -241,7 +244,7 @@ export class ShoppingListsService {
           if (!items.has(extra.id)) items.set(extra.id, { ...extra, checked: false });
       if (!split) for (const item of items.values()) item.qty = input.quantities?.[item.id] ?? item.qty;
       const lines = [...items.values()];
-      if (!lines.length || lines.length > SHOPPING_LIST_MAX_LINES || lines.some((i) => i.qty > 99))
+      if (!lines.length || lines.length > SHOPPING_LIST_MAX_LINES || lines.some((i) => i.qty > LINE_QTY_MAX))
         throw new BadRequestException('List limits exceeded');
       if (input.mode === 'move') await save(first, { items: first.items.filter((i) => !chosen.has(i.id)) });
       if (input.mode === 'merge' && input.archiveSources)

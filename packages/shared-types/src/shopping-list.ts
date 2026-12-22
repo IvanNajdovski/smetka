@@ -5,7 +5,10 @@ import type { ILandingDepartmentRef } from './landing';
 export interface IShoppingListLine {
   /** the gold product */
   id: string;
+  /** pieces, or kilograms when `byWeight` (0.3 = 300 g) */
   qty: number;
+  /** the product is sold by weight; set by the server, ignored when sent */
+  byWeight?: boolean;
   checked: boolean;
   name: string;
   nameEn?: string;

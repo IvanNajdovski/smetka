@@ -174,7 +174,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (`lists/shop-product-search`), and the lines by department in `Disclosure`
   accordions (department from `GET /landing/products?ids=`, kept on the line;
   none known → "Other", last), each `cards/shopping-list-line` (photo, name
-  link, today's lowest, − qty +, tick; ticked lines sink). Each group has
+  link, today's lowest, − qty +, tick; ticked lines sink). A product sold by
+  weight (`byWeight`, `qty` in kg) shows its price per kg, "about" what the
+  weight costs, and `inputs/weight-picker` between − and +; all quantity
+  maths and labels are `@smetka/api-client`'s `quantity.ts`, and
+  `withByWeight()` marks lines the server hasn't yet. Each group has
   "Clear" and the list "Clear all", two-tap `buttons/confirm-button`. A
   list's preferred store is kept; its budget isn't (budgets are per trip).
   Share opens `modals/share-list-modal`: "Create link", the phone's share

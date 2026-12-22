@@ -2,6 +2,7 @@ import { ProductActions } from '@/components/buttons/product-actions/product-act
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
+import { quantityLabel } from '@smetka/api-client';
 
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -71,8 +72,12 @@ export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
                   : 'flex-1 text-sm text-foreground'
               }
             >
-              {(item.quantity ?? 1) > 1 ? `${item.quantity} × ` : ''}
-              {localName(locale, { mk: item.name, en: item.nameEn })}
+              {[
+                quantityLabel({ qty: item.quantity ?? 1, byWeight: item.byWeight }, locale),
+                localName(locale, { mk: item.name, en: item.nameEn }),
+              ]
+                .filter(Boolean)
+                .join(' ')}
             </Text>
             {item.price !== undefined ? (
               <Text

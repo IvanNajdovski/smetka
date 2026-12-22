@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { lineQtySchema } from './shopping-list';
+
 // POST /shop/plan: the visitor's location (rounded on the device) or a
 // town, and the shopping list's products with how many of each
 export const shopPlanSchema = z
@@ -13,7 +15,7 @@ export const shopPlanSchema = z
     // markets the shopper left out: no plan uses them
     excludeChainIds: z.array(z.string().uuid()).max(50).optional(),
     items: z
-      .array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(99) }))
+      .array(z.object({ id: z.string().uuid(), qty: lineQtySchema }))
       .min(1)
       .max(300),
   })

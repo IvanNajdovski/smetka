@@ -72,6 +72,8 @@ export interface ILandingProduct {
   brands?: ILandingBrandRef[];
   /** its department (the category's main one); only with `ids` (the shopping list groups by it) */
   department?: ILandingDepartmentRef;
+  /** sold by weight: `price` is per kg; only with `ids`, like `department` */
+  byWeight?: boolean;
 }
 
 export interface ILandingBrandRef {

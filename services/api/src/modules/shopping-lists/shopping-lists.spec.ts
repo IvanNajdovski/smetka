@@ -37,7 +37,7 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)('finishes, undoes and expires a trip
     await pg.unsafe(`
       create schema ${SCHEMA};
       set search_path = ${SCHEMA};
-      create table shopping_lists(id uuid primary key, icon varchar(32), accent varchar(7), budget int,
+      create table shopping_lists(id uuid primary key default gen_random_uuid(), icon varchar(32), accent varchar(7), budget int,
         pinned boolean not null default false, archived boolean not null default false, trip_sources jsonb,
         for_kids boolean not null default false, preferred_chain_id uuid, weekly_savings boolean not null default false,
         user_id uuid not null, name varchar(60) not null, items jsonb not null default '[]', share_token varchar(32),
@@ -63,6 +63,19 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)('finishes, undoes and expires a trip
     await expect(service.organize(U, { mode: 'finish', sources: [snapshot((await byId()).get(TRIP)!)] })).rejects.toThrow(
       'Not an active trip',
     );
+
+    // kilograms of a product sold by weight add up without a float tail
+    await pg.unsafe(`delete from shopping_lists;
+      insert into shopping_lists(id,user_id,name,items) values
+        ('${LIST}','${U}','A','${JSON.stringify([{ ...line(MILK, false), qty: 0.1 }])}'),
+        ('${TRIP}','${U}','B','${JSON.stringify([{ ...line(MILK, false), qty: 0.2 }])}');`);
+    lists = await byId();
+    const [weighed] = await service.organize(U, {
+      mode: 'trip',
+      name: 'Shopping',
+      sources: [snapshot(lists.get(LIST)!), snapshot(lists.get(TRIP)!)],
+    });
+    expect(weighed.items.map((i) => i.qty)).toEqual([0.3]);
 
     // 23 hours: still active; 25 hours: finished on load, dated 24 h after the last edit
     await reset('23 hours');

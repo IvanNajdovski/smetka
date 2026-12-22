@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { DocumentDuplicateIcon, LinkSlashIcon } from '@heroicons/react/20/solid';
+import { withByWeight } from '@smetka/api-client';
 import { FormBanner, Skeleton } from '@smetka/ui';
 
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
@@ -43,11 +44,12 @@ export const SharedList = ({ token }: ISharedListProps) => {
   const [isCopyFailed, setIsCopyFailed] = useState(false);
 
   // the owner's ticks don't matter here: every line is to buy
-  const items = useMemo(
+  const lines = useMemo(
     () => parseShoppingList(JSON.stringify(shared.data?.items ?? [])).map((i) => ({ ...i, checked: false })),
     [shared.data],
   );
-  const prices = useListProductsQuery(items.map((i) => i.id));
+  const prices = useListProductsQuery(lines.map((i) => i.id));
+  const items = useMemo(() => withByWeight(lines, prices.data?.items), [lines, prices.data]);
   const shop = useShopPlan(
     items.map((i) => ({ id: i.id, qty: i.qty })),
     items.length > 0,

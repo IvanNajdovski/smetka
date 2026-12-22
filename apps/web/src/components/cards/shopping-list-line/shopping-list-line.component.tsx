@@ -2,15 +2,18 @@
 
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useLocale, useTranslations } from 'next-intl';
+import { formatWeight, isWeighed, stepQty } from '@smetka/api-client';
+import { LINE_QTY_MAX } from '@smetka/validation';
 import { CheckIcon, MinusIcon, NoSymbolIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
 
 import { Link } from '@/i18n/navigation';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
-import { SHOPPING_LIST_MAX_QTY } from '@/context/shopping-list/ShoppingList.context.constants';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
 import { UnavailableBadge } from '@/components/indicators/unavailable-badge/unavailable-badge.component';
+
+import { WeightPicker } from '@/components/inputs/weight-picker/weight-picker.component';
 
 import type { IShoppingListLineProps } from './shopping-list-line.types';
 
@@ -39,6 +42,9 @@ export const ShoppingListLine = ({
   // /shop passes its own: the line is the trip's, not the open list's
   const { setQty, toggleChecked, remove } = actions ?? list;
   const name = localName({ mk: item.name, en: item.nameEn });
+  // a product sold by weight counts in kilograms and its price is per kg
+  const isWeight = isWeighed(item);
+  const less = stepQty(item, -1);
   const isNoPrice = price === undefined && !isPriceLoading;
   const isUnavailable = isNoPrice && showUnavailable;
 
@@ -80,7 +86,20 @@ export const ShoppingListLine = ({
           ) : (
             <span className="block text-xs text-slate tabular-nums">
               {price !== undefined
-                ? item.qty > 1
+                ? isWeight
+                  ? (
+                      <span className="flex flex-wrap gap-x-2">
+                        <span className="whitespace-nowrap">
+                          {t(isStorePrice ? 'priceAtKg' : 'priceFromKg', { amount: formatDenars(price, locale) })}
+                        </span>
+                        {item.qty === 1 ? null : (
+                          <span className="whitespace-nowrap">
+                            {t('aboutTotal', { amount: formatDenars(Math.round(price * item.qty), locale) })}
+                          </span>
+                        )}
+                      </span>
+                    )
+                  : item.qty > 1
                   ? t(isStorePrice ? 'priceAtTimes' : 'priceTimes', { amount: formatDenars(price, locale), qty: item.qty })
                   : t(isStorePrice ? 'priceAt' : 'priceFrom', { amount: formatDenars(price, locale) })
                 : isNoPrice
@@ -98,7 +117,7 @@ export const ShoppingListLine = ({
       </div>
       <ProductActions details={item} goldProductId={item.id} name={name} />
       {isReadOnly ? (
-        <span className="shrink-0 text-sm font-semibold text-ink-2 tabular-nums">{t('qtyTimes', { qty: item.qty })}</span>
+        <span className="shrink-0 text-sm font-semibold text-ink-2 tabular-nums">{isWeight ? formatWeight(item.qty, locale) : t('qtyTimes', { qty: item.qty })}</span>
       ) : item.checked ? (
         <button
           type="button"
@@ -112,20 +131,24 @@ export const ShoppingListLine = ({
         <div className="flex shrink-0 items-center rounded-control border border-line bg-surface p-0.5" role="group" aria-label={t('qtyFor', { name })}>
           <button
             type="button"
-            onClick={() => (item.qty > 1 ? setQty(item.id, item.qty - 1) : remove(item.id))}
-            aria-label={item.qty > 1 ? t('less') : t('removeNamed', { name })}
+            onClick={() => (less > 0 ? setQty(item.id, less) : remove(item.id))}
+            aria-label={less > 0 ? t(isWeight ? 'lessWeight' : 'less') : t('removeNamed', { name })}
             className={STEP_BUTTON}
           >
-            {item.qty > 1 ? <MinusIcon aria-hidden className="size-4" /> : <TrashIcon aria-hidden className="size-4" />}
+            {less > 0 ? <MinusIcon aria-hidden className="size-4" /> : <TrashIcon aria-hidden className="size-4" />}
           </button>
-          <span aria-live="polite" className="w-5 text-center text-sm font-semibold tabular-nums sm:w-6">
-            {item.qty}
-          </span>
+          {isWeight ? (
+            <WeightPicker qty={item.qty} name={name} onChange={(qty) => setQty(item.id, qty)} />
+          ) : (
+            <span aria-live="polite" className="w-5 text-center text-sm font-semibold tabular-nums sm:w-6">
+              {item.qty}
+            </span>
+          )}
           <button
             type="button"
-            onClick={() => setQty(item.id, item.qty + 1)}
-            disabled={item.qty >= SHOPPING_LIST_MAX_QTY}
-            aria-label={t('more')}
+            onClick={() => setQty(item.id, stepQty(item, 1))}
+            disabled={item.qty >= LINE_QTY_MAX}
+            aria-label={t(isWeight ? 'moreWeight' : 'more')}
             className={STEP_BUTTON}
           >
             <PlusIcon aria-hidden className="size-4" />

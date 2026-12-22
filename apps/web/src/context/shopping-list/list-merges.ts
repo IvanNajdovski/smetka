@@ -1,5 +1,6 @@
 import type { IShoppingListItem } from './ShoppingList.context.types';
-import { SHOPPING_LIST_MAX_QTY } from './ShoppingList.context.constants';
+import { LINE_QTY_MAX } from '@smetka/validation';
+import { roundQty } from '@smetka/api-client';
 
 type Move = { original: string; id: string; name: string; nameEn: string | null; imageUrl: string | null };
 
@@ -16,7 +17,7 @@ export function followListMerges(items: IShoppingListItem[], moves: Move[]) {
   for (const item of items) {
     const move = targets.get(item.id);
     const id = move?.id ?? item.id;
-    if ((totals.get(id) ?? 0) > SHOPPING_LIST_MAX_QTY) {
+    if ((totals.get(id) ?? 0) > LINE_QTY_MAX) {
       rows.set(item.id, item);
       continue;
     }
@@ -24,7 +25,7 @@ export function followListMerges(items: IShoppingListItem[], moves: Move[]) {
     const previous = rows.get(id);
     rows.set(id, {
       ...(previous ?? (move ? { id, name: move.name, nameEn: move.nameEn ?? undefined, imageUrl: move.imageUrl ?? undefined } : item)),
-      qty: (previous?.qty ?? 0) + item.qty,
+      qty: roundQty((previous?.qty ?? 0) + item.qty),
       checked: (previous?.checked ?? true) && item.checked,
       addedAt: Math.min(previous?.addedAt ?? item.addedAt, item.addedAt),
     });

@@ -2,6 +2,8 @@
 
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useLocale, useTranslations } from 'next-intl';
+import { isWeighed, kgUnit, quantityLabel } from '@smetka/api-client';
+import type { IShopPlanItem } from '@smetka/shared-types';
 import { Disclosure, DisclosureButton, DisclosurePanel, Field, Label, Switch } from '@headlessui/react';
 import { ArrowTopRightOnSquareIcon, ChevronDownIcon, MapPinIcon } from '@heroicons/react/20/solid';
 import { PhotoIcon } from '@heroicons/react/24/outline';
@@ -30,6 +32,14 @@ export const ShopPlanStoreCard = ({
   const locale = useLocale();
   const t = useTranslations('ShopPlan');
   const localName = useLocalName();
+
+  // "2 ×" before a piece's price, "300 g ×" before a price per kg
+  const quantityOf = (item: IShopPlanItem) => {
+    const line = { qty: item.quantity ?? 1, byWeight: item.byWeight };
+    return isWeighed(line) ? `${quantityLabel(line, locale)} ×` : quantityLabel(line, locale);
+  };
+  const priceOf = (item: IShopPlanItem) =>
+    item.price === undefined ? '—' : `${formatDenars(item.price, locale)}${item.byWeight ? `/${kgUnit(locale)}` : ''}`;
 
   const closest = planStore.closest;
   const closestKm = closest?.distanceKm;
@@ -152,11 +162,11 @@ export const ShopPlanStoreCard = ({
                           {formatDenars(item.regularPrice, locale)}
                         </span>
                       ) : null}
-                      {item.quantity && item.quantity > 1 ? (
-                        <span className="mr-1 text-xs text-slate tabular-nums">{item.quantity} ×</span>
+                      {quantityOf(item) ? (
+                        <span className="mr-1 text-xs text-slate tabular-nums">{quantityOf(item)}</span>
                       ) : null}
                       <span className={item.regularPrice ? 'font-medium text-teal' : 'text-foreground'}>
-                        {item.price !== undefined ? formatDenars(item.price, locale) : '—'}
+                        {priceOf(item)}
                       </span>
                     </div>
                   </div>
@@ -186,11 +196,11 @@ export const ShopPlanStoreCard = ({
                           {formatDenars(item.regularPrice, locale)}
                         </span>
                       ) : null}
-                      {item.quantity && item.quantity > 1 ? (
-                        <span className="mr-1 text-xs text-slate tabular-nums">{item.quantity} ×</span>
+                      {quantityOf(item) ? (
+                        <span className="mr-1 text-xs text-slate tabular-nums">{quantityOf(item)}</span>
                       ) : null}
                       <span className={item.regularPrice ? 'font-medium text-teal' : 'text-foreground'}>
-                        {item.price !== undefined ? formatDenars(item.price, locale) : '—'}
+                        {priceOf(item)}
                       </span>
                     </div>
                   </Link>

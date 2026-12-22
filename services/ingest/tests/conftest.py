@@ -62,6 +62,7 @@ def conn():
     # Keep the mapping FK and the list trigger in the scratch schema.
     # LIKE INCLUDING ALL copies neither foreign keys nor triggers.
     c.execute(_MIGRATION_0046.with_name("0102_list_product_merges.sql").read_text())
+    c.execute(_MIGRATION_0046.with_name("0115_sold_by_weight.sql").read_text())  # its newer resolve_list_items
     c.execute(f"create view {schema}.{PRICE_VIEW_SQL.strip()}")
     c.commit()
     try:

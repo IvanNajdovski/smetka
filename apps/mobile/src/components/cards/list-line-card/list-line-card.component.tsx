@@ -1,9 +1,12 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { PanResponder, Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
+import { formatWeight, isWeighed, kgUnit, stepQty } from '@smetka/api-client';
 
 import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
+import { WeightModal } from '@/components/modals/weight-modal/weight-modal.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
@@ -18,6 +21,11 @@ export const ListLineCard = ({ item, price, isUnpriced, actions, isTickHidden }:
   const list = useShoppingList();
   const { setQty, toggleChecked, remove } = actions ?? list;
   const t = useTranslations('List');
+
+  const [isWeightOpen, setIsWeightOpen] = useState(false);
+  // a product sold by weight counts in kilograms and its price is per kg
+  const isWeight = isWeighed(item);
+  const less = stepQty(item, -1);
 
   const swipe = PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 22 && Math.abs(g.dx) > 2 * Math.abs(g.dy),
@@ -61,24 +69,41 @@ export const ListLineCard = ({ item, price, isUnpriced, actions, isTickHidden }:
           </View>
         ) : price !== undefined ? (
           <Text className="text-sm text-slate">
-            {t('cheapestToday', { price: formatDenars(price * item.qty, locale) })}
+            {isWeight
+              ? [
+                  t('cheapestToday', { price: `${formatDenars(price, locale)}/${kgUnit(locale)}` }),
+                  ...(item.qty === 1 ? [] : [t('aboutTotal', { price: formatDenars(Math.round(price * item.qty), locale) })]),
+                ].join(' · ')
+              : t('cheapestToday', { price: formatDenars(price * item.qty, locale) })}
           </Text>
         ) : null}
         <View className="flex-row flex-wrap items-center gap-2">
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={item.qty > 1 ? t('decrease') : t('remove')}
-            onPress={() => setQty(item.id, item.qty - 1)}
+            accessibilityLabel={less > 0 ? t(isWeight ? 'lessWeight' : 'decrease') : t('remove')}
+            onPress={() => setQty(item.id, less)}
             hitSlop={6}
             className="h-8 w-8 items-center justify-center rounded-control border border-line"
           >
             <Text className="text-base text-foreground">−</Text>
           </Pressable>
-          <Text className="min-w-6 text-center text-base text-foreground">{item.qty}</Text>
+          {isWeight ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('weightOf', { name, weight: formatWeight(item.qty, locale) })}
+              onPress={() => setIsWeightOpen(true)}
+              hitSlop={6}
+              className="h-8 min-w-14 items-center justify-center rounded-control bg-teal-soft px-2"
+            >
+              <Text className="text-base font-medium text-teal">{formatWeight(item.qty, locale)}</Text>
+            </Pressable>
+          ) : (
+            <Text className="min-w-6 text-center text-base text-foreground">{item.qty}</Text>
+          )}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('increase')}
-            onPress={() => setQty(item.id, item.qty + 1)}
+            accessibilityLabel={t(isWeight ? 'moreWeight' : 'increase')}
+            onPress={() => setQty(item.id, stepQty(item, 1))}
             hitSlop={6}
             className="h-8 w-8 items-center justify-center rounded-control border border-line"
           >
@@ -90,6 +115,14 @@ export const ListLineCard = ({ item, price, isUnpriced, actions, isTickHidden }:
           </Pressable>
         </View>
       </View>
+      {isWeightOpen ? (
+        <WeightModal
+          qty={item.qty}
+          name={name}
+          onChange={(qty) => setQty(item.id, qty)}
+          onClose={() => setIsWeightOpen(false)}
+        />
+      ) : null}
     </View>
   );
 };

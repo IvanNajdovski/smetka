@@ -19,8 +19,10 @@ export interface IShopPlanItem {
   regularPrice?: number;
   /** false: not on the site yet (no product page, no photo shown) */
   released?: boolean;
-  /** how many are on the list (prices are per item; subtotals and totals count this) */
+  /** how many are on the list, kilograms when `byWeight` (prices are per item or kg; subtotals and totals count this) */
   quantity?: number;
+  /** sold by weight: `price` is per kg */
+  byWeight?: boolean;
 }
 
 export interface IShopPlanStore {

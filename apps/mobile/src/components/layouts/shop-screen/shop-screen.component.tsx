@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
+import { withByWeight } from '@smetka/api-client';
 
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
@@ -44,7 +45,12 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   const { locale } = useLocale();
   const { isLoadFailed, retryLoad, lists, saveState } = useShoppingList();
   const navigation = useNavigation();
-  const session = useShopSession();
+  const shopSession = useShopSession();
+  const ids = useMemo(() => shopSession.items.map((i) => i.id), [shopSession.items]);
+  const prices = useListProductsQuery(ids);
+  // a guest's lines, and ones just added, learn here that they're sold by weight
+  const items = useMemo(() => withByWeight(shopSession.items, prices.data?.items), [shopSession.items, prices.data]);
+  const session = { ...shopSession, items };
   const settings = useUserSettings();
   const { favourites } = useGuestFavourites();
   // the account's favourite chains, else the picked lists' own market
@@ -58,8 +64,6 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
     session.isReady && session.items.length > 0,
     preferredChainIds,
   );
-  const ids = useMemo(() => session.items.map((i) => i.id), [session.items]);
-  const prices = useListProductsQuery(ids);
 
   const scroll = useRef<ScrollView>(null);
   const [step, setStep] = useState<ShopStepEnum>();

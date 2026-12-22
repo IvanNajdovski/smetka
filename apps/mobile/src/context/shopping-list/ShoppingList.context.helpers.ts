@@ -1,4 +1,6 @@
-import { SHOPPING_LIST_DEFAULT_NAMES, SHOPPING_LIST_MAX_ITEMS, SHOPPING_LIST_MAX_QTY } from './ShoppingList.context.constants';
+import { clampQty } from '@smetka/api-client';
+
+import { SHOPPING_LIST_DEFAULT_NAMES, SHOPPING_LIST_MAX_ITEMS } from './ShoppingList.context.constants';
 import type { IShoppingListItem, TShoppingListProduct } from './ShoppingList.context.types';
 
 // pure list edits (unit-tested); the provider only stores the result
@@ -14,8 +16,8 @@ export const removeItem = (items: IShoppingListItem[], id: string): IShoppingLis
   items.filter((item) => item.id !== id);
 
 export const setItemQty = (items: IShoppingListItem[], id: string, qty: number): IShoppingListItem[] => {
-  if (qty < 1) return removeItem(items, id);
-  const clamped = Math.min(Math.round(qty), SHOPPING_LIST_MAX_QTY);
+  if (qty <= 0) return removeItem(items, id);
+  const clamped = clampQty(qty);
   return items.map((item) => (item.id === id ? { ...item, qty: clamped } : item));
 };
 

@@ -4,9 +4,19 @@ import { z } from 'zod';
 export const SHOPPING_LIST_MAX_LINES = 60;
 export const SHOPPING_LISTS_MAX = 20;
 
+/** a line's quantity: whole pieces, or kilograms for a product sold by
+ *  weight, to the gram (10 g at least) */
+export const LINE_QTY_MIN = 0.01;
+export const LINE_QTY_MAX = 99;
+export const lineQtySchema = z
+  .number()
+  .min(LINE_QTY_MIN)
+  .max(LINE_QTY_MAX)
+  .refine((v) => Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-6, { message: 'At most 3 decimals' });
+
 export const shoppingListLineSchema = z.object({
   id: z.string().uuid(),
-  qty: z.number().int().min(1).max(99),
+  qty: lineQtySchema,
   checked: z.boolean(),
   name: z.string().max(400),
   nameEn: z.string().max(400).optional(),
@@ -66,7 +76,7 @@ export const organizeListsSchema = z.object({
     lines: z.array(shoppingListLineSchema.pick({id:true,qty:true,checked:true,addedAt:true})).max(SHOPPING_LIST_MAX_LINES),
   })).max(SHOPPING_LISTS_MAX),
   selected: z.array(z.string().uuid()).min(1).max(SHOPPING_LIST_MAX_LINES).optional(),
-  quantities: z.record(z.string().uuid(), z.number().int().min(1).max(99)).optional(),
+  quantities: z.record(z.string().uuid(), lineQtySchema).optional(),
   archiveSources: z.boolean().optional(),
   destination: z.string().uuid().optional(),
   // a trip only: products added that no picked list has, the picked lists'
