@@ -497,8 +497,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   chain with website and store count, the same `chain-price-panel` as its
   hero slide (no flyer link), its hero highlights
   (`lists/chain-highlight-list`, shared with the hero), its stores on
-  `maps/store-map` beside a list with a town filter, everything it
-  sells on the compare list, and its brands. Its flyers sit in the header
+  `maps/store-map` beside a list with a town filter and a directions
+  link per store, its products (`#products`, the header's first button)
+  on the compare list, and its brands. The price panel's departments open
+  `/chains/[slug]/[departmentId]`. Stores stay above the products: the
+  product grid grows with "Load more" and would bury them. Its flyers sit in the header
   under the buttons as `lists/flyer-link-list` rows (small cover, name,
   dates; 2 columns from sm), `#flyers`, where the hero's flyer link lands.
   A row opens the flyer in the site's viewer, `/chains/<slug>/flyers/<id>`
@@ -579,7 +582,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `indicators/diet-badges`, ingredients, allergens, additives, nutrition and
   the Open Food Facts credit when the API sends `dataCredit`, all hidden
   while `PRODUCT_LABEL_ENABLED` (`features.constants.ts`) is false, as in
-  release 1; under the best price, every chain's price, cheapest first
+  release 1; the best price says at how many of the chain's stores it is when
+  not all, and with only unconfirmed or second-class prices it's never called
+  cheapest; under the best price, every chain's price, cheapest first
   (the cheapest a tinted, teal-bordered card, the others with "+N den"
   against it); for a pack, `lists/pack-contents-list` ("What's in the
   pack", each line linked to its product when it has a page; on an item,

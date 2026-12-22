@@ -33,9 +33,9 @@ export const ChainDepartmentProducts = ({ chainSlug, departmentId }: IChainDepar
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
-      <Link href="/" className="inline-flex items-center gap-1 text-sm text-slate hover:text-foreground">
+      <Link href={first?.chain ? `/chains/${chainSlug}` : '/'} className="inline-flex items-center gap-1 text-sm text-slate hover:text-foreground">
         <ArrowLeftIcon aria-hidden className="size-4" />
-        {tp('home')}
+        {first?.chain?.name ?? tp('home')}
       </Link>
 
       {isLoading ? (

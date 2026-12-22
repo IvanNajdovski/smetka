@@ -513,7 +513,8 @@
     "placeholder": "Ende pa foto"
   },
   "Product": {
-    "loadError": "Ky produkt nuk u ngarkua.",
+    "loadError": "Ky produkt nuk u ngarkua. Kontrolloni lidhjen dhe provoni sërish.",
+    "retry": "Provo sërish",
     "stores": "Dyqanet",
     "hideStores": "Fshih dyqanet",
     "atStores": "në {stores} nga {of} dyqane",

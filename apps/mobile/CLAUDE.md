@@ -183,6 +183,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['deals', 'page', department, size]`, `['brands', 'directory', q]`,
   `['brands', id]`, `['chains']`, `['chains', slug]`. Deals and the chain
   directory stay fresh for an hour (prices change once a day).
+- **Product page** (`products/[id]`): a merged product (404) opens the one
+  it went to (`useProductRedirectQuery`), a gone one says so, any other
+  failure offers "Try again" (`ErrorHelpers.isMissing`). Unconfirmed and
+  second-class offers don't open stores: the API lists the regular price's.
+  Diet facts, ingredients and allergens are hidden while
+  `PRODUCT_LABEL_ENABLED` is false, as on the site; the brand opens its page.
 - **Brand page** (`brands/[id]`): a search only when the brand has more
   products than one page (`PRODUCTS_PAGE_SIZE`), category chips with counts,
   the products, then similar brands after the last one (`ProductList`'s

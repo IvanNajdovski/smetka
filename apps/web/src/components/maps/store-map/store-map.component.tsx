@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { GeoJSONSource, Map as TMaplibreMap, Popup as TMaplibrePopup } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -21,17 +21,27 @@ const token = (name: string) => getComputedStyle(document.documentElement).getPr
 // cluster when there are many. Clicking a pin tells the page; `selectedId`
 // flies there and opens the store's popup. maplibre-gl is ESM and needs
 // the browser, so it's imported inside the effect.
-export const StoreMap = ({ stores, selectedId, onSelect }: IStoreMapProps) => {
+export const StoreMap = ({ stores, selectedId, onSelect, onDismiss }: IStoreMapProps) => {
   const t = useTranslations('ChainPage');
   const containerRef = useRef<HTMLDivElement>(null);
   // the map follows the theme: rebuilt on the other style when it changes
   const { theme } = useTheme();
-  const mapRef = useRef<TMaplibreMap | null>(null);
   const popupRef = useRef<TMaplibrePopup | null>(null);
   const onSelectRef = useRef(onSelect);
+  // the map once its pins are drawn: a store picked before that, or before a
+  // rebuild, is opened when it's ready
+  const [readyMap, setReadyMap] = useState<TMaplibreMap | null>(null);
+  const onDismissRef = useRef(onDismiss);
+  // our own removal: the ref is emptied first, so 'close' isn't taken for the reader's
+  const dropPopup = () => {
+    const popup = popupRef.current;
+    popupRef.current = null;
+    popup?.remove();
+  };
   useEffect(() => {
     onSelectRef.current = onSelect;
-  }, [onSelect]);
+    onDismissRef.current = onDismiss;
+  }, [onSelect, onDismiss]);
 
   const pinned = stores.filter((s) => s.lat !== undefined && s.lng !== undefined);
   const pinnedKey = pinned.map((s) => s.id).join(',');
@@ -48,7 +58,6 @@ export const StoreMap = ({ stores, selectedId, onSelect }: IStoreMapProps) => {
         attributionControl: false,
         cooperativeGestures: true,
       });
-      mapRef.current = map;
       map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
       // the style's own attribution credits OpenFreeMap, OpenMapTiles and OpenStreetMap
       map.addControl(new AttributionControl({ compact: true }));
@@ -124,24 +133,27 @@ export const StoreMap = ({ stores, selectedId, onSelect }: IStoreMapProps) => {
           for (const s of pinned) bounds.extend([s.lng as number, s.lat as number]);
           map.fitBounds(bounds, { padding: 48, maxZoom: 14, duration: 0 });
         }
+        setReadyMap(map);
       });
     });
     return () => {
       cancelled = true;
-      popupRef.current?.remove();
+      dropPopup();
       map?.remove();
-      mapRef.current = null;
+      setReadyMap(null);
     };
     // the map is rebuilt only when the set of pins changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pinnedKey, theme]);
 
   useEffect(() => {
-    const map = mapRef.current;
+    const map = readyMap;
     const store = pinned.find((s) => s.id === selectedId);
+    dropPopup();
     if (!map || !store) return;
+    let cancelled = false;
     void import('maplibre-gl').then(({ Popup }) => {
-      popupRef.current?.remove();
+      if (cancelled) return;
       // MapLibre's popup is white in both themes, so its text is the fixed dark ink
       const box = document.createElement('div');
       box.className = 'text-sm text-ink';
@@ -155,14 +167,21 @@ export const StoreMap = ({ stores, selectedId, onSelect }: IStoreMapProps) => {
         p.textContent = line;
         box.append(p);
       }
-      popupRef.current = new Popup({ offset: 12, closeButton: false })
+      const popup = new Popup({ offset: 12, closeButton: false })
         .setLngLat([store.lng as number, store.lat as number])
         .setDOMContent(box)
         .addTo(map);
+      popupRef.current = popup;
+      popup.on('close', () => {
+        if (popupRef.current === popup) onDismissRef.current(store.id);
+      });
       map.flyTo({ center: [store.lng as number, store.lat as number], zoom: Math.max(map.getZoom(), SELECTED_ZOOM) });
     });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedId]);
+  }, [selectedId, readyMap]);
 
   return <div ref={containerRef} className="h-80 w-full overflow-hidden rounded-card border border-line bg-photo lg:h-full lg:min-h-112" />;
 };

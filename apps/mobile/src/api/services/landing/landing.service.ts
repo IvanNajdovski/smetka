@@ -6,6 +6,9 @@ export const getProducts = (query: Partial<TLandingProductsQuery>) => apiClient.
 
 export const getProductPage = (id: string) => apiClient.getProductPage(id);
 
+/** where a merged-away product went (404 when nowhere) */
+export const getProductRedirect = (id: string) => apiClient.getProductRedirect(id);
+
 /** every department, or with `departmentId` its subcategories (each with a few products) */
 export const getProductRows = (departmentId?: string) =>
   apiClient.getLandingProductRows(departmentId ? { departmentId } : {});

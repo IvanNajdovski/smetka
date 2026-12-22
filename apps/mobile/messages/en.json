@@ -513,7 +513,8 @@
     "placeholder": "No photo yet"
   },
   "Product": {
-    "loadError": "Couldn't load this product.",
+    "loadError": "Couldn't load this product. Check your connection and try again.",
+    "retry": "Try again",
     "stores": "Stores",
     "hideStores": "Hide stores",
     "atStores": "at {stores} of {of} stores",
