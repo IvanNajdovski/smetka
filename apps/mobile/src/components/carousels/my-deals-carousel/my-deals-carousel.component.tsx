@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -12,8 +12,8 @@ import { MY_DEALS_COUNT } from './my-deals-carousel.constants';
 
 // Home's "Deals on my products": promotions today on products the user
 // bought or follows, at the chains their receipts come from (the latest
-// page of receipts). Renders nothing when there are none.
-export const MyDealsCarousel = ({ withReceipts = true }: { withReceipts?: boolean }) => {
+// page of receipts). With none today, `fallback` takes its place.
+export const MyDealsCarousel = ({ withReceipts = true, fallback = null }: { withReceipts?: boolean; fallback?: ReactNode }) => {
   const t = useTranslations('Home');
   const receiptsQuery = useReceiptsInfiniteQuery(withReceipts);
   const promotionsQuery = useWatchlistPromotionsQuery(true);
@@ -29,7 +29,9 @@ export const MyDealsCarousel = ({ withReceipts = true }: { withReceipts?: boolea
     return pickMyDeals(products, chainNames, MY_DEALS_COUNT);
   }, [receiptsQuery.data, promotionsQuery.data, withReceipts]);
 
-  if (deals.length === 0) return null;
+  // wait for both, so the row doesn't swap under a thumb
+  if (receiptsQuery.isLoading || promotionsQuery.isLoading) return null;
+  if (deals.length === 0) return fallback;
 
   return (
     <View className="-mx-5 gap-3">

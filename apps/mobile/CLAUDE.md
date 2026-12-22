@@ -106,7 +106,7 @@ src/
     shop.tsx           Shopping: one trip in three steps, native header ("Shopping")
     deals.tsx          today's promotions, department chips
     brands/, chains/   index (directory) and [id] / [slug] (one brand / chain)
-    collections/[slug].tsx  one seasonal collection (no directory: Home shows them all)
+    collections/[slug].tsx  one seasonal collection (no directory: Search shows them all)
     followed.tsx       My products (signed in): followed products, each with its bell
     town.tsx           Home's place picker (header and route map); not in Me
     login.tsx, register.tsx   modals, signed out only
@@ -208,15 +208,21 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   A department resets the subcategory; the typed text narrows within
   both. With nothing typed or picked it shows Browse: Promotions
   (`/deals`), Brands, Chains.
-  Home shows the first 12 promotions (`carousels/deals-carousel`).
-- **Home** (`(tabs)/index`) adapts. Signed in with saved receipts, in the
-  brief's order:
+- **Home** (`(tabs)/index`) is kept to about one screen: town and search,
+  the open list (`home-list-card`; a trip under way shows
+  `continue-shopping` instead), four shortcuts (Deals, Map, Favourites,
+  Chains), and one row of promotions. Managing lists (`list-book`) is on
+  List; chains, departments, collections and price moves are on Search. Add
+  something here only by taking something out. The parts:
   - `carousels/my-deals-carousel`: promotions on followed or bought
     products at chains the latest receipts come from. This is the first 60
     of `/watchlist/products`, which lists promotions first, filtered on the
     phone (`pickMyDeals`). Chains are matched by name, since receipt
     summaries carry `chainName`, not an id. It needs no server route; a
     user with very many promotions would see only those in the first 60.
+    With none, today's promotions (`carousels/deals-carousel`) take the row.
+  - `home/home-map`: the Map shortcut, full screen (`home/home-location`
+    while there are no pins to show).
   - `cards/month-compare-card`: this month against the last
     (`compareMonths`), kept neutral in colour.
   - `cards/home-list-card`: the open list and its cheapest single store
@@ -231,13 +237,11 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     `/receipts/cost-over-time?weeks=53` with 13, 26 and 52 weeks before,
     showing only the periods the series reaches; nothing shows while no
     line matched.
-  - Today's promotions after these.
-
-  New or signed out, Home shows the scan invitation, the promotions, the
-  list card and Brands/Chains. The sums are in
+  With saved receipts the restock card, the month and inflation come last;
+  with receipts on and none saved, the scan invitation. The sums are in
   `utils/helpers/home.helpers.ts` (unit-tested).
-- **Seasonal collections**: Home's `carousels/season-carousel` ("In season",
-  after the promotions) shows every collection the API calls active with
+- **Seasonal collections**: Search's `carousels/season-carousel` ("In
+  season", before the promotions) shows every collection the API calls active with
   products, and nothing otherwise; `/collections/[slug]` is its page (search,
   department chips, the others in season as one row). Dates, names and
   products come from the API (`services/api` CLAUDE.md, Seasonal

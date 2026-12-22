@@ -2,6 +2,7 @@ import { skipToken, useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { ChainRail, PriceMoves } from '@/components/discovery/discovery';
 import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
+import { SeasonCarousel } from '@/components/carousels/season-carousel/season-carousel.component';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -180,6 +181,7 @@ const SearchScreen = () => {
               </ScrollView>
             </>
           ) : null}
+          <SeasonCarousel />
           <DealsCarousel />
           <PriceMoves />
           <Text accessibilityRole="header" className="pt-4 text-lg font-semibold text-foreground">

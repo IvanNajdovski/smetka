@@ -5,12 +5,12 @@ import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppIconEnum as Icon } from '@/components/icons/app-icon/app-icon.types';
 import { useAuth } from '@/context/auth/useAuth.hook';
 
-export function HomeHeader({ town, hour }: { town?: string; hour: number }) {
+export function HomeHeader({ town }: { town?: string }) {
   const t = useTranslations();
   return (
     <View className="gap-3">
       <View className="flex-row items-center justify-between">
-        <Text className="text-base font-bold tracking-tight text-teal">{t('Common.brand')}</Text>
+        <Text accessibilityRole="header" className="text-xl font-bold tracking-tight text-teal">{t('Common.brand')}</Text>
         <Pressable
           className="flex-row items-center gap-1"
           style={{ maxWidth: '65%' }}
@@ -24,9 +24,6 @@ export function HomeHeader({ town, hour }: { town?: string; hour: number }) {
           </Text>
         </Pressable>
       </View>
-      <Text accessibilityRole="header" className="text-3xl font-bold tracking-tight text-foreground">
-        {t(hour < 12 ? 'Today.morning' : hour < 18 ? 'Today.day' : 'Today.evening')}
-      </Text>
       <View className="flex-row items-center rounded-[14px] border border-line bg-surface">
         <Pressable
           accessibilityRole="link"

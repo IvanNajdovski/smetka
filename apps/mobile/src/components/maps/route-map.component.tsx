@@ -13,7 +13,6 @@ interface MapProps {
   start?: Point;
   path?: [number, number][];
   nearby: Point[];
-  preview?: boolean;
   connect?: boolean;
 }
 const tile = 256;
@@ -46,7 +45,6 @@ function Canvas({
   nearby,
   width,
   height,
-  preview,
   connect = true,
 }: MapProps & { width: number; height: number }) {
   const t = useTranslations('Route');
@@ -176,24 +174,22 @@ function Canvas({
           </View>
         ))}
       </View>
-      {!preview && (
-        <View className="absolute right-3 top-3 overflow-hidden rounded-card border border-line bg-surface shadow-sm">
-          {[1, -1, 0].map((d) => (
-            <Pressable
-              key={d}
-              accessibilityRole="button"
-              accessibilityLabel={t(d === 1 ? 'in' : d === -1 ? 'out' : 'fit')}
-              className="h-11 w-11 items-center justify-center active:bg-teal-soft"
-              onPress={() => {
-                setFailed(false);
-                setView(d ? { ...view, z: Math.max(6, Math.min(18, view.z + d)) } : fit);
-              }}
-            >
-              <Text className="text-xl font-medium text-teal">{d === 1 ? '+' : d === -1 ? '−' : '◎'}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
+      <View className="absolute right-3 top-3 overflow-hidden rounded-card border border-line bg-surface shadow-sm">
+        {[1, -1, 0].map((d) => (
+          <Pressable
+            key={d}
+            accessibilityRole="button"
+            accessibilityLabel={t(d === 1 ? 'in' : d === -1 ? 'out' : 'fit')}
+            className="h-11 w-11 items-center justify-center active:bg-teal-soft"
+            onPress={() => {
+              setFailed(false);
+              setView(d ? { ...view, z: Math.max(6, Math.min(18, view.z + d)) } : fit);
+            }}
+          >
+            <Text className="text-xl font-medium text-teal">{d === 1 ? '+' : d === -1 ? '−' : '◎'}</Text>
+          </Pressable>
+        ))}
+      </View>
       {failed && (
         <Text className="absolute bottom-7 left-1 bg-background p-1 text-xs text-foreground">{t('tiles')}</Text>
       )}
