@@ -47,8 +47,9 @@ export const HighlightProductList = ({ products, showOffers = false, onEndReache
   }, [emblaApi]);
 
   return (
-    <div className="relative min-w-0 flex-1">
-      <div ref={viewportRef} data-carousel className="mx-[var(--product-row-margin,0px)] overflow-hidden">
+    // clipped sideways only, with pt-2: the cards' status icons float above them
+    <div className="relative min-w-0 flex-1 pt-2">
+      <div ref={viewportRef} data-carousel className="mx-[var(--product-row-margin,0px)] overflow-x-clip">
         <ul className="-ml-3 flex touch-pan-y select-none">
           {products.map((product) => (
             <li key={product.goldProductId} className="grid min-w-0 shrink-0 grow-0 basis-[88%] pl-3 sm:basis-1/3 lg:basis-1/4">

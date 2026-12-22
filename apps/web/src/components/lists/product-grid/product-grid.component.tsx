@@ -51,7 +51,7 @@ export const ProductGrid = ({
       <ul
         aria-label={label}
         aria-busy={isStale}
-        className={`grid grid-cols-1 gap-3 transition-opacity sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 ${isStale ? 'opacity-60' : ''}`}
+        className={`grid grid-cols-1 gap-x-3 gap-y-6 transition-opacity sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 ${isStale ? 'opacity-60' : ''}`}
       >
         {products.map((product) => (
           <li key={`${product.goldProductId}-${product.chain.id}`} className="grid">
