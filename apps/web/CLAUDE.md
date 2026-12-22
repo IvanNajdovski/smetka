@@ -302,7 +302,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   found both distracting); only the scan dialog still warns. The
   `ProductActions` three-dot menu toggles list membership (signed in) and
   the favourite heart (everyone); signed in, alerts too, and active alerts
-  link to the detailed rule editor.
+  link to the detailed rule editor. On cards (`cardHeader`) the on-list,
+  favourite and alert icons float above the card (absolute, 24 px), so they
+  never move it: a container of cards leaves about 24 px above each row and
+  must not clip upwards (`overflow-x-clip`, not `overflow-hidden`).
 - **Notifications** (signed in, accounts on): no bell in the header (the
   user asked to drop it, 2026-12-17); the user menu's avatar carries the
   unread count and links `/notifications` (`layouts/notifications-page`,

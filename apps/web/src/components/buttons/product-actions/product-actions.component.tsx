@@ -132,14 +132,15 @@ export const ProductActions = ({ cardHeader, goldProductId, name, details, from 
   );
   return (
     <Popover className={cardHeader ? 'relative z-10 shrink-0' : 'shrink-0'}>
+      {/* floats above the card, in the gap over it, so turning one on never moves the card */}
       {cardHeader && indicators.length > 0 && (
-        <div data-product-status="" className="relative flex items-center justify-end pr-3 text-teal">
+        <div data-product-status="" className="pointer-events-none absolute inset-x-0 bottom-full flex items-center justify-end pr-3 text-teal">
           {indicators.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
               type="button"
               aria-label={label}
-              className="flex size-6 items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-teal"
+              className="pointer-events-auto flex size-6 items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-teal"
               onMouseEnter={() => setHint(key)}
               onMouseLeave={() => setHint(undefined)}
               onFocus={() => setHint(key)}

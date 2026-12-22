@@ -113,7 +113,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
         ) : null}
       </nav>
 
-      <div className="mt-4 grid items-start gap-8 md:grid-cols-2">
+      <div className="mt-6 grid items-start gap-8 md:grid-cols-2">
         <div className="md:sticky md:top-6">
           <ProductActions
             cardHeader
