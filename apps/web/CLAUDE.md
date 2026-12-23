@@ -204,8 +204,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   Everything it shops for is `hooks/use-shop-session` (`useShopSession`):
   - logged out: the browser session above; the favourites are the guest's
     own, kept in this browser (`hooks/use-guest-favourites`,
-    `smetka.favourites.v1`, the heart in `ProductActions`, which shows no
-    "Add to list" to guests), added in one tap;
+    `smetka.favourites.v1`, the heart in `ProductActions`), added in one tap;
   - signed in, before "Start shopping": a draft in this browser
     (`smetka.shop.draft.<user id>`: lists picked, products left out or
     added, quantities, budget), by default the open list;
@@ -306,9 +305,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   callout on the page and a chip per cheaper chain on the line. No "cheapest
   mix" and no total-mismatch flag on receipt cards or the page (the user
   found both distracting); only the scan dialog still warns. The
-  `ProductActions` three-dot menu toggles list membership (signed in) and
-  the favourite heart (everyone); signed in, alerts too, and active alerts
-  link to the detailed rule editor. On cards (`cardHeader`) the on-list,
+  `ProductActions` three-dot menu holds the favourite heart (everyone) and,
+  signed in, alerts (active ones link to the detailed rule editor). It never
+  changes a list: from a search or a card it isn't clear which list, so
+  products go on one only through "Add products" (`shop-product-search`, on
+  a list's page and in Shopping) and a receipt's "Add to list" (user rule). `quickAdd`
+  puts that search's + / ✓ (`buttons/add-button`) beside the menu.
+  A menu with nothing usable in it isn't drawn. On cards (`cardHeader`) the on-list,
   favourite and alert icons float above the card (absolute, 24 px), so they
   never move it: a container of cards leaves about 24 px above each row and
   must not clip upwards (`overflow-x-clip`, not `overflow-hidden`).

@@ -337,9 +337,11 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   its path. Default names show in the app's language (`localizeListName`).
   Pure edits are in `ShoppingList.context.helpers.ts` (unit-tested).
 - **Product actions** (`buttons/product-actions`) open a sheet from the three-dot button.
-  Guests get only a heart, kept on the phone (no "Add to list": guests
-  have no lists, they shop from Shopping). Signed-in users have Add to
-  list, favourites and alerts. The heart saves with alerts off. The bell
+  Guests get only a heart, kept on the phone; signed-in users have
+  favourites and alerts. The menu never changes a list (user rule): products
+  go on one only through "Add products" (`lists/shop-product-search`, on the
+  List tab and in Shopping), whose `quickAdd` + / ✓ (`buttons/add-button`)
+  sits beside the menu. The heart saves with alerts off. The bell
   can save and enable alerts together or change an existing preference.
   Search and My products share the watchlist queries and optimistic updates.
 - **Shopping** (`/shop`, `layouts/shop-screen`; apps/web's `/shop`, same
@@ -360,8 +362,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`useShopSession`, apps/web's):
   - signed out: the phone's one session (`smetka.list.v1`), with the
     guest's favourites kept on the phone (`hooks/use-guest-favourites`,
-    `smetka.favourites.v1`: `ProductActions` shows guests a heart instead
-    of "Add to list"), added in one tap;
+    `smetka.favourites.v1`: `ProductActions` shows guests a heart), added in one tap;
   - signed in, before "Start shopping": a draft on the phone
     (`smetka.shop.draft.<user id>`: lists picked, products left out or
     added, quantities, budget), by default the open list;

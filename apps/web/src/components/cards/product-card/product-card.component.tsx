@@ -121,7 +121,7 @@ export const ProductCard = ({ product, offers, currentCategoryId, footer }: IPro
 
   return (
     <div className="flex h-full min-w-0 flex-col">
-      <ProductActions cardHeader from="card" details={product} goldProductId={product.goldProductId} name={name} />
+      <ProductActions cardHeader details={product} goldProductId={product.goldProductId} name={name} />
       <article className="group relative grid flex-1 grid-cols-[5.5rem_minmax(0,1fr)] grid-rows-[auto_auto_1fr] content-start gap-x-3 overflow-hidden rounded-card border border-line bg-surface p-3 transition-shadow hover:shadow-xl hover:shadow-ink/10 sm:flex sm:flex-col sm:gap-0 sm:p-0">
         <div className="relative row-span-3 self-start overflow-hidden sm:self-stretch rounded-control sm:rounded-none">
           <ImageGallery images={images} alt={name} href={productHref} onOpen={trackOpen} />

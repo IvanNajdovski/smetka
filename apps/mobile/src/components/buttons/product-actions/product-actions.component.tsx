@@ -9,6 +9,7 @@ import {
   useWatchlistQuietQuery,
 } from '@/api/queries/watchlist/watchlist.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { AddButton } from '@/components/buttons/add-button/add-button.component';
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
@@ -17,7 +18,7 @@ import { usePush } from '@/context/push/usePush.hook';
 import { useGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
 import type { IProductActionsProps } from './product-actions.types';
 
-export const ProductActions = ({ children, marks = 'above', goldProductId, name, details }: IProductActionsProps) => {
+export const ProductActions = ({ children, marks = 'above', goldProductId, name, details, quickAdd }: IProductActionsProps) => {
   const auth = useAuth();
   const signedIn = auth.isAuthenticated;
   const [open, setOpen] = useState(false);
@@ -31,12 +32,9 @@ export const ProductActions = ({ children, marks = 'above', goldProductId, name,
   const common = useTranslations('Common');
   const { askOnce } = usePush();
   const guest = useGuestFavourites();
-  const { has, toggle, isSaved, isHydrated, lists, currentListId } = useShoppingList();
+  const { has, isSaved, isHydrated, lists, currentListId } = useShoppingList();
   const ready = auth.isHydrated && isHydrated && (auth.accessToken ? signedIn && isSaved : !isSaved);
   const onList = ready && has(goldProductId);
-  const listLabel = t(onList ? 'listRemove' : 'listAdd');
-  const toggleList = () =>
-    toggle({ id: goldProductId, name: details?.name ?? name, nameEn: details?.nameEn, imageUrl: details?.imageUrl });
   const ids = useWatchlistIdsQuery(signedIn);
   // signed out, the heart keeps the product on the phone (Shopping adds them in one tap)
   const isGuestFavourite = !signedIn && guest.has(goldProductId);
@@ -51,7 +49,7 @@ export const ProductActions = ({ children, marks = 'above', goldProductId, name,
       : !!quiet.data && !quiet.data.includes(goldProductId));
   const list = onList ? lists.find((entry) => entry.id === currentListId)?.name : undefined;
   const indicators = [
-    { key: 'list', active: onList, label: list ? t('addedTo', { list }) : t('onList'), icon: AppIconEnum.Check },
+    { key: 'list', active: onList && !quickAdd, label: list ? t('addedTo', { list }) : t('onList'), icon: AppIconEnum.Check },
     { key: 'favourite', active: saved || isGuestFavourite, label: t('favourite'), icon: AppIconEnum.HeartSolid },
     { key: 'notifications', active: enabled, label: t('alertsOn'), icon: AppIconEnum.Bell },
   ].filter(({ active }) => active);
@@ -77,25 +75,7 @@ export const ProductActions = ({ children, marks = 'above', goldProductId, name,
   };
   const actions = (
     <View className="gap-2">
-      {signedIn ? (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ selected: onList, disabled: !ready }}
-        disabled={!ready}
-        onPress={toggleList}
-        className="min-h-12 flex-row items-center gap-2 rounded-xl border border-line px-3 py-3"
-      >
-        <AppIcon name={AppIconEnum.Basket} token="teal" size={20} />
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.85}
-          className="shrink text-sm font-medium text-foreground"
-        >
-          {listLabel}
-        </Text>
-      </Pressable>
-      ) : (
+      {!signedIn && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t(isGuestFavourite ? 'remove' : 'add') + ' · ' + name}
@@ -223,7 +203,15 @@ export const ProductActions = ({ children, marks = 'above', goldProductId, name,
       )}
     </View>
   );
-  if (!children) return menu;
+  if (!children)
+    return quickAdd ? (
+      <View className="shrink-0 flex-row items-center gap-1">
+        <AddButton {...quickAdd} />
+        {menu}
+      </View>
+    ) : (
+      menu
+    );
   return (
     <View>
       <View

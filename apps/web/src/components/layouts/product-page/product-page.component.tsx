@@ -117,7 +117,6 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
         <div className="md:sticky md:top-6">
           <ProductActions
             cardHeader
-            from="product"
             goldProductId={data.goldProductId}
             name={name}
             details={{ name: data.name, nameEn: data.nameEn, imageUrl: data.imageUrls[0] }}

@@ -3,8 +3,6 @@
     "loadError": "Couldn't load your favourites and alerts.",
     "retry": "Try again",
     "addedTo": "Added to {list}",
-    "listAdd": "Add to list",
-    "listRemove": "Remove from list",
     "onList": "On the list",
     "favourite": "Added as favourite",
     "alertsOn": "Notifications enabled",
@@ -212,7 +210,7 @@
   "List": {
     "saving": "Saving…",
     "title": "Shopping list",
-    "empty": "Your list is empty. Add products from Search.",
+    "empty": "Your list is empty.",
     "findProducts": "Find products",
     "whereToBuy": "Where to buy",
     "clear": "Clear all",

@@ -5,8 +5,8 @@ export interface IShopProductSearchProps {
   onDone: () => void;
   /** a department picked from the start */
   initialDepartmentId?: string;
-  /** /shop: whether a product is on the trip, and a +/✓ button to change it
-   *  (in place of the product menu) */
+  /** /shop: whether a product is on the trip, and what its +/✓ button does
+   *  (the open list when absent) */
   has?: (id: string) => boolean;
   onToggle?: (product: TShoppingListProduct) => void;
   /** the heading, when not "Add products to your list" */
