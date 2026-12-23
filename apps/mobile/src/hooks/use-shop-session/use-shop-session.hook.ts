@@ -24,8 +24,9 @@ import type { IShopDraft, IShopSession, IShopSessionSource } from './use-shop-se
 //   picked, products left out or added, quantities, budget);
 // - signed in, shopping: the trip, a list row with `tripSources` that the
 //   account keeps (so the website picks it up), never shown among the lists.
-//   Its lists are fixed (Start over picks again); leaving a product out takes
-//   it off the trip only, and Finish ticks what was bought on its lists.
+//   Dropping a list takes its products off the trip, picking one adds them;
+//   leaving a product out takes it off the trip only, and Finish ticks what
+//   was bought on its lists.
 export const useShopSession = (): IShopSession => {
   const t = useTranslations('Shop');
   const list = useShoppingList();
@@ -80,22 +81,27 @@ export const useShopSession = (): IShopSession => {
   const removed = mode === 'guest' ? guestRemoved : mode === 'trip' ? tripRemoved : draftView.removed;
   const budget = mode === 'guest' ? guestBudget : mode === 'trip' ? (trip!.budget ?? null) : draft.budget;
 
-  const sources: IShopSessionSource[] =
-    mode === 'trip'
-      ? (trip!.tripSources ?? []).map((s) => ({
-          id: s.id,
-          name: lists.find((l) => l.id === s.id)?.name ?? s.name,
-          count: s.lines.length,
-          isPicked: true,
-        }))
-      : mode === 'draft'
-        ? plainLists.map((l) => ({
-            id: l.id,
-            name: l.name,
-            count: l.items.filter((i) => !i.checked).length,
-            isPicked: draft.listIds.includes(l.id),
-          }))
-        : [];
+  // a trip shows every list too, so one can be dropped or picked while
+  // shopping; a list of the trip deleted or archived since stays, picked
+  const sources = useMemo<IShopSessionSource[]>(() => {
+    if (mode === 'guest') return [];
+    const onTrip = mode === 'trip' ? (trip?.tripSources ?? []) : [];
+    const gone = onTrip.filter((s) => !plainLists.some((l) => l.id === s.id));
+    return [
+      ...plainLists.map((l) => ({
+        id: l.id,
+        name: l.name,
+        count: onTrip.find((s) => s.id === l.id)?.lines.length ?? l.items.filter((i) => !i.checked).length,
+        isPicked: mode === 'trip' ? onTrip.some((s) => s.id === l.id) : draft.listIds.includes(l.id),
+      })),
+      ...gone.map((s) => ({
+        id: s.id,
+        name: lists.find((l) => l.id === s.id)?.name ?? s.name,
+        count: s.lines.length,
+        isPicked: true,
+      })),
+    ];
+  }, [mode, trip, plainLists, lists, draft.listIds]);
 
   const changeTrip = useCallback(
     (change: (current: IShoppingListItem[]) => IShoppingListItem[]) => {
@@ -164,12 +170,24 @@ export const useShopSession = (): IShopSession => {
       changeTrip((current) => current.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i)));
   };
 
-  const toggleSource = (id: string) => {
-    if (mode !== 'draft') return;
-    setDraft((d) => ({
-      ...d,
-      listIds: d.listIds.includes(id) ? d.listIds.filter((x) => x !== id) : [...d.listIds, id],
-    }));
+  const toggleSource = async (id: string) => {
+    const toggled = (ids: string[]) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
+    if (mode === 'draft') setDraft((d) => ({ ...d, listIds: toggled(d.listIds) }));
+    if (mode !== 'trip') return true;
+    // the trip's lines change with it, in one write on the account
+    setIsBusy(true);
+    try {
+      await organize({
+        mode: 'relist',
+        sources: [snapshot(trip!)],
+        listIds: toggled((trip!.tripSources ?? []).map((s) => s.id)),
+      });
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setIsBusy(false);
+    }
   };
 
   const pickOnly = useCallback(

@@ -12,7 +12,7 @@ import type { ISaveStatusIconProps } from './save-status-icon.types';
 // a tick when saved, turning arrows while saving, a warning that retries
 // when saving failed, and offline a crossed-out signal: edits wait in this
 // browser and are sent once it's back online. The name is in the tooltip and for screen readers.
-export const SaveStatusIcon = ({ className = '' }: ISaveStatusIconProps) => {
+export const SaveStatusIcon = ({ className = '', isProblemOnly = false }: ISaveStatusIconProps) => {
   const t = useTranslations('ShoppingList');
   const { isSaved, saveState, retrySave } = useShoppingList();
   const isOnline = useOnline();
@@ -40,6 +40,7 @@ export const SaveStatusIcon = ({ className = '' }: ISaveStatusIconProps) => {
     );
   }
   const isSaving = saveState === 'saving' || saveState === 'memory';
+  if (isProblemOnly && saveState !== 'memory') return null;
   const label = saveState === 'memory' ? t('memoryOnly') : isSaving ? t('saving') : t('saved');
   return (
     <span role="status" title={label} className={`${box} ${isSaving ? 'text-slate' : 'text-teal'}`}>

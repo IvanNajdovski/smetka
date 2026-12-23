@@ -11,5 +11,4 @@ export interface IShopTripStepProps {
   isFinishFailed: boolean;
   /** signed in: end the trip without ticking anything on the lists */
   onCancel: () => void;
-  onSaveAsList?: () => void;
 }

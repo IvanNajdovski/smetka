@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
-import { BookmarkIcon, CheckIcon, ChevronDownIcon, NoSymbolIcon } from '@heroicons/react/20/solid';
+import { CheckIcon, ChevronDownIcon, NoSymbolIcon } from '@heroicons/react/20/solid';
 import { ShoppingCartIcon } from '@heroicons/react/24/outline';
 
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
@@ -20,7 +20,7 @@ import type { IShopTripStepProps } from './shop-trip-step.types';
 // stop of the picked trip, with its store and subtotal; what no stop has
 // last), ticked off as they go in the basket (a ticked one sinks and greys).
 // Finish: signed in, what was bought is ticked on the lists it came from.
-export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinished, onCancel, onSaveAsList }: IShopTripStepProps) => {
+export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinished, onCancel }: IShopTripStepProps) => {
   const t = useTranslations('Shop');
   const tl = useTranslations('ShoppingList');
   const locale = useLocale();
@@ -131,30 +131,16 @@ export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinishe
         );
       })}
 
-      <div className="mt-2 flex flex-col gap-2">
-        {failed ? (
-          <div role="alert" className="flex flex-wrap items-center gap-2 rounded-control bg-danger-soft px-3 py-2 text-sm text-foreground">
-            <span className="min-w-0 flex-1">{t(session.mode === 'trip' ? 'finishFailedTrip' : 'finishFailed')}</span>
-            {session.mode === 'trip' ? (
-              <ConfirmButton className="text-xs" onConfirm={onCancel} confirmLabel={t('endAnywayConfirm')}>
-                {t('endAnyway')}
-              </ConfirmButton>
-            ) : null}
-          </div>
-        ) : null}
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {onSaveAsList ? (
-            <button
-              type="button"
-              onClick={onSaveAsList}
-              className="inline-flex items-center gap-1.5 rounded-control border border-line px-4 py-2.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
-            >
-              <BookmarkIcon aria-hidden className="size-4" />
-              {t('saveAsList')}
-            </button>
+      {failed ? (
+        <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-control bg-danger-soft px-3 py-2 text-sm text-foreground">
+          <span className="min-w-0 flex-1">{t(session.mode === 'trip' ? 'finishFailedTrip' : 'finishFailed')}</span>
+          {session.mode === 'trip' ? (
+            <ConfirmButton className="text-xs" onConfirm={onCancel} confirmLabel={t('endAnywayConfirm')}>
+              {t('endAnyway')}
+            </ConfirmButton>
           ) : null}
         </div>
-      </div>
+      ) : null}
       <ShopActionBar
         summary={`${t('basketCount', { done, total: session.items.length })} · ${formatDenars(spent, locale)}`}
         detail={isOffline ? t('finishOffline') : t(session.mode === 'trip' ? 'finishHintTrip' : 'finishHint')}

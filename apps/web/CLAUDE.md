@@ -212,8 +212,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
     `tripSources` (`POST /shopping-lists/organize` mode `trip` with
     `extras`, `excluded`, `budget`), so the phone picks it up. The context
     keeps trips off `lists` and exposes the newest unfinished one as
-    `trip`; `editList` writes its lines. Its lists are fixed (Start over
-    deletes it and picks again); Finish (mode `finish`) ticks what was
+    `trip`; `editList` writes its lines. Its lists can change on step 1 (mode
+    `relist`; Start over deletes it and picks again); Finish (mode `finish`) ticks what was
     bought on its lists ("Trip finished · Undo" for 8 s: mode `reopen`
     unticks exactly those lines and brings the trip back), and when a list
     changed meanwhile and that is refused, "End the trip anyway" deletes it.
@@ -224,7 +224,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   that list (nothing left out or added); a trip on other lists is never
   replaced silently: a banner asks first (its added products, quantities
   and ticks would go).
-  Saving shows as `indicators/save-status-icon` beside the settings, not
+  Saving shows only when it fails or offline (`indicators/save-status-icon`
+  with `isProblemOnly`, beside the settings), not
   as `ListStatus`'s "Saved" line (that keeps only conflicts and undo there).
   Beside the title, `layouts/shop-location-bar` sums up where and how we
   shop in one line ("Скопје · 3 km · 16 markets · Budget 2,000 den") and
@@ -242,7 +243,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   two lists once, quantities added up); add by search (`ShopProductSearch`
   with `has`/`onToggle`: a +/✓ button); a line taken off goes to "Left out"
   to put back (its list keeps it); "Save as list" (signed in, named in the
-  rename modal); then `cards/shop-recommendation-card`: the trip we'd
+  rename modal) and Cancel are in the title row's ⋯ (`buttons/shop-menu`),
+  on every step; then `cards/shop-recommendation-card`: the trip we'd
   suggest (`useShopPlan`'s `preferredChainIds`: the settings' chains, else
   the picked lists' preferred stores; the preferred store with most of the
   list, cheapest first), its total against the budget, why it's the one

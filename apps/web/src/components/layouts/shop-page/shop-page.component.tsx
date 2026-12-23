@@ -19,6 +19,7 @@ import { SIGNUP_ENABLED } from '@/utils/constants/features.constants';
 import { authHref } from '@/utils/helpers/return-to.helpers';
 import { LocalStorageService } from '@/utils/services/local-storage.services';
 
+import { ShopMenu } from '@/components/buttons/shop-menu/shop-menu.component';
 import { ListStatus } from '@/components/indicators/list-status/list-status.component';
 import { SaveStatusIcon } from '@/components/indicators/save-status-icon/save-status-icon.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
@@ -206,7 +207,8 @@ export const ShopPage = () => {
     setStep(ShopStepEnum.Products);
     if (session.mode === 'draft') session.pickOnly(listId);
     else if (session.mode === 'trip') {
-      const isSameList = session.sources.length === 1 && session.sources[0].id === listId;
+      const picked = session.sources.filter((s) => s.isPicked);
+      const isSameList = picked.length === 1 && picked[0].id === listId;
       if (isSameList) return;
       setPendingList(listId);
     }
@@ -233,21 +235,16 @@ export const ShopPage = () => {
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pt-4 pb-16 sm:px-6 sm:pt-6">
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('title')}</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="shrink-0 text-xl font-semibold tracking-tight sm:text-2xl">{t('title')}</h1>
           <div className="flex min-w-0 items-center gap-1">
             <ShopLocationBar shop={shop} budget={session.budget} onBudget={session.setBudget} className="border border-line bg-surface" />
-            <SaveStatusIcon />
-            {session.canCancel && !isEndAsked ? (
-              <button
-                type="button"
-                disabled={session.isBusy}
-                onClick={() => setIsEndAsked(true)}
-                className="shrink-0 rounded-control px-2 py-1 text-sm font-medium text-slate hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal disabled:opacity-50"
-              >
-                {t('cancelTrip')}
-              </button>
-            ) : null}
+            <SaveStatusIcon isProblemOnly />
+            <ShopMenu
+              isBusy={session.isBusy}
+              onSaveAsList={session.mode !== 'guest' && session.items.length > 0 ? saveAsList : undefined}
+              onCancel={session.canCancel && !isEndAsked ? () => setIsEndAsked(true) : undefined}
+            />
           </div>
         </div>
         {session.mode === 'guest' && SIGNUP_ENABLED && !isAuthenticated ? (
@@ -329,7 +326,6 @@ export const ShopPage = () => {
           onOptions={() => go(ShopStepEnum.Where)}
           startLabel={startLabel}
           isStartDisabled={isStartDisabled}
-          onSaveAsList={session.mode === 'guest' ? undefined : saveAsList}
         />
       ) : open === ShopStepEnum.Where ? (
         <ShopWhereStep
@@ -347,7 +343,6 @@ export const ShopPage = () => {
           isPriceLoading={prices.isLoading}
           onFinished={onFinished}
           onCancel={() => void cancelTrip().catch(() => setError(t('cancelFailed')))}
-          onSaveAsList={session.mode === 'guest' ? undefined : saveAsList}
         />
       )}
     </section>

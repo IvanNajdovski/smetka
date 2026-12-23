@@ -367,7 +367,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     (`smetka.shop.draft.<user id>`: lists picked, products left out or
     added, quantities, budget), by default the open list;
   - signed in, shopping: the account's trip (`organize` mode `trip`), so the
-    website picks it up. Finish (mode `finish`) ticks what was bought on its
+    website picks it up. Its lists can still be dropped or picked on step 1
+    (mode `relist`). Finish (mode `finish`) ticks what was bought on its
     lists, "Trip finished · Undo" for 8 s (mode `reopen`); a refused finish
     offers "End the trip anyway". `lists/continue-shopping` (Home, List
     tab) opens Shopping.
@@ -390,11 +391,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   line, ticked ones too (quantities settle 600 ms; the lines are debounced
   as one string, never a fresh array, or it would re-render forever), and
   `recommendedPlan` picks the one answer (a preferred chain: the account's
-  favourite chains, else the picked lists' stores). **1 Products**
+  favourite chains, else the picked lists' stores). "Save as list"
+  (`modals/save-list-modal`) and Cancel are in the ⋯ beside the settings
+  (`buttons/shop-menu`), on every step. **1 Products**
   (`steps/shop-products-step`): list chips (signed in), "Add products"
   (`lists/shop-product-search`, + / ✓), the lines (`cards/list-line-card`
-  with the session's `actions`, no tick), "Left out" to put back, "Save as
-  list" (`modals/save-list-modal`), then `cards/shop-recommendation-card`
+  with the session's `actions`, no tick), "Left out" to put back, then `cards/shop-recommendation-card`
   (asks for the location first when none is saved; says why with
   `ReasonNote` from `shopReason`, and the other way to shop in one line,
   `alternativeText`/`alternativeChoice` from `lists/shop-plan-result`'s

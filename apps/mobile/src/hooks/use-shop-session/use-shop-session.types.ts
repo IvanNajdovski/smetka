@@ -34,7 +34,7 @@ export interface IShopSession {
   items: IShoppingListItem[];
   /** left out of this trip; can be put back */
   removed: IShoppingListItem[];
-  /** signed in: the lists to shop from (fixed once shopping) */
+  /** signed in: the lists to shop from */
   sources: IShopSessionSource[];
   budget: number | null;
   add: (product: TShoppingListProduct) => void;
@@ -42,7 +42,8 @@ export interface IShopSession {
   restore: (id: string) => void;
   setQty: (id: string, qty: number) => void;
   toggleChecked: (id: string) => void;
-  toggleSource: (id: string) => void;
+  /** a list on or off this shopping; resolves false when a trip couldn't be changed */
+  toggleSource: (id: string) => Promise<boolean>;
   /** "Shop now" on a list: a new draft of that list alone */
   pickOnly: (id: string) => void;
   setBudget: (value: number | null) => void;

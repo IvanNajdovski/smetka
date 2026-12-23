@@ -9,6 +9,7 @@ import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { OfflineNotice } from '@/components/indicators/offline-notice/offline-notice.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { ShopMenu } from '@/components/buttons/shop-menu/shop-menu.component';
 import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
@@ -242,7 +243,8 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
     if (!listId) return;
     if (session.mode === 'draft') session.pickOnly(listId);
     else if (session.mode === 'trip') {
-      if (session.sources.length === 1 && session.sources[0].id === listId) return;
+      const picked = session.sources.filter((s) => s.isPicked);
+      if (picked.length === 1 && picked[0].id === listId) return;
       setPendingList(listId);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -260,20 +262,15 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
       <OfflineNotice pricesAt={shop.answeredAt} />
       <ScrollView ref={scroll} contentContainerClassName="gap-4 px-5 py-4" keyboardShouldPersistTaps="handled">
-        <View className="flex-row items-center gap-3">
+        <View className="flex-row items-center gap-1">
           <View className="flex-1">
             <ShopLocationBar shop={shop} budget={session.budget} onBudget={session.setBudget} />
           </View>
-          {session.canCancel && !isEndAsked ? (
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={10}
-              onPress={askEnd}
-              className="active:opacity-60"
-            >
-              <Text className="text-sm font-medium text-slate">{t('cancelTrip')}</Text>
-            </Pressable>
-          ) : null}
+          <ShopMenu
+            isBusy={session.isBusy}
+            onSaveAsList={session.mode !== 'guest' && session.items.length > 0 ? () => setIsSaveOpen(true) : undefined}
+            onCancel={session.canCancel && !isEndAsked ? askEnd : undefined}
+          />
         </View>
         {isEndAsked && session.canCancel ? <EndShoppingCard onEnd={cancelTrip} onKeep={() => setIsEndAsked(false)} /> : null}
         {session.mode === 'guest' && !isAuthenticated ? (
@@ -344,7 +341,6 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
             favourites={session.mode === 'guest' ? favourites : []}
             onOptions={() => go(ShopStepEnum.Where)}
             onPick={pick}
-            onSaveAsList={session.mode === 'guest' ? undefined : () => setIsSaveOpen(true)}
           />
         ) : open === ShopStepEnum.Where ? (
           <ShopWhereStep
@@ -362,7 +358,6 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
             isPriced={isPriced}
             isFinishFailed={isFinishFailed}
             onCancel={() => void cancelTrip().catch(() => setError(t('cancelFailed')))}
-            onSaveAsList={session.mode === 'guest' ? undefined : () => setIsSaveOpen(true)}
           />
         )}
       </ScrollView>

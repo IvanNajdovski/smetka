@@ -15,6 +15,4 @@ export interface IShopProductsStepProps {
   onOptions: () => void;
   /** the suggestion card's other way to shop, picked */
   onPick: (choice: IShopChoice) => void;
-  /** signed in: the products as a new list */
-  onSaveAsList?: () => void;
 }

@@ -168,7 +168,7 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   on the source lists. Write the finish only when the toast closes, or
   reverse it on Undo; either way history ends with no entry for an undone
   finish.
-- **Cancel** sits at the top of every step (the owner's ask on
+- **Cancel** sits at the top of every step, in the ⋯ menu with Save as list (the owner's ask on
   2026-12-22). It asks **End this shopping?** in place, as the banner's ✕
   does; then the trip or draft goes, with nothing ticked on its lists. A
   guest keeps their one list and only loses the ticks.

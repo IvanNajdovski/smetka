@@ -69,7 +69,7 @@ export type TUpdateShoppingListInput = z.infer<typeof updateShoppingListSchema>;
 export const SHOPPING_LIST_SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/;
 
 export const organizeListsSchema = z.object({
-  mode: z.enum(['trip','merge','copy','move','finish','reopen']),
+  mode: z.enum(['trip','merge','copy','move','finish','reopen','relist']),
   name: z.string().trim().min(1).max(60).optional(),
   sources: z.array(z.object({
     id: z.string().uuid(),
@@ -86,11 +86,14 @@ export const organizeListsSchema = z.object({
   budget: z.number().int().min(1).max(9999999).nullable().optional(),
   // reopen (a finish's Undo): per source list, the lines that finish ticked
   ticked: z.record(z.string().uuid(), z.array(z.string().uuid()).max(SHOPPING_LIST_MAX_LINES)).optional(),
+  // relist (a trip under way shops from other lists): every list it's for now
+  listIds: z.array(z.string().uuid()).max(SHOPPING_LISTS_MAX).optional(),
 }).refine(v=>new Set(v.sources.map(s=>s.id)).size===v.sources.length)
   .refine(v=>v.mode==='trip'||v.sources.length>=1)
   .refine(v=>v.mode==='trip'||(!v.extras&&!v.excluded&&v.budget===undefined))
-  .refine(v=>v.mode==='finish' || v.mode==='reopen' || !!v.name || !!v.destination)
+  .refine(v=>v.mode==='finish' || v.mode==='reopen' || v.mode==='relist' || !!v.name || !!v.destination)
   .refine(v=>v.mode==='trip'||v.mode==='merge'||v.sources.length===1)
+  .refine(v=>(v.mode==='relist')===!!v.listIds)
   .refine(v=>v.mode!=='move'&&v.mode!=='copy'||!!v.selected)
   .refine(v=>!v.destination||((v.mode==='copy'||v.mode==='move')&&v.destination!==v.sources[0].id));
 export type TOrganizeListsInput=z.infer<typeof organizeListsSchema>;

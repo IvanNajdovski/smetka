@@ -30,7 +30,8 @@ kind-by-kind to what each app actually ends up needing):
 
 - `components/buttons/` — buttons (web `report-problem-button`: the
   quiet "Report a problem" link that owns its modal's open state;
-  `scan-receipt-button`: opens the receipt scan modal; `add-button`:
+  `scan-receipt-button`: opens the receipt scan modal; `shop-menu` (web and
+  mobile): Shopping's three dots, Save as list and Cancel; `add-button`:
   the + / ✓ beside the product menu, drawn by `product-actions` with
   `quickAdd`;
   `list-link-button`: the header's way to `/list` with the count left; admin `image-upload-button`: the gold list's
@@ -101,6 +102,9 @@ kind-by-kind to what each app actually ends up needing):
   photo renders without Embla; photos sit on the light `photo` plate, see
   theming.md; `href` links the photos, not the arrows, and Embla swallows the
   click that ends a swipe; `full` loads full-size images, the product page).
+
+  `scroll-row` (web and mobile): any one line of items, with left and right
+  buttons at an end with more past it (`/shop`'s lists).
 
 - `components/icons/` — the app's own inline SVGs, colored by theme tokens
   (web `app-logo`: the receipt mark beside "Сметка" in the header, where

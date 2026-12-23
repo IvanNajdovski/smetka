@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ListLineCard } from '@/components/cards/list-line-card/list-line-card.component';
+import { ScrollRow } from '@/components/carousels/scroll-row/scroll-row.component';
 import { ShopRecommendationCard } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.component';
 import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -25,16 +26,21 @@ export const ShopProductsStep = ({
   favourites,
   onOptions,
   onPick,
-  onSaveAsList,
 }: IShopProductsStepProps) => {
   const t = useTranslations('Shop');
   const { locale } = useLocale();
   const [isAdding, setIsAdding] = useState(false);
   const [isLeftOutOpen, setIsLeftOutOpen] = useState(false);
+  const [isListsFailed, setIsListsFailed] = useState(false);
 
   const isTrip = session.mode === 'trip';
   const newFavourites = favourites.filter((f) => !session.has(f.id));
   const actions = { setQty: session.setQty, toggleChecked: session.toggleChecked, remove: session.remove };
+
+  const toggleSource = async (id: string) => {
+    setIsListsFailed(false);
+    setIsListsFailed(!(await session.toggleSource(id)));
+  };
 
   return (
     <View className="gap-4">
@@ -55,15 +61,15 @@ export const ShopProductsStep = ({
               <Text className="text-sm text-slate">{t('noLists')}</Text>
             </Pressable>
           ) : (
-            <View className="flex-row flex-wrap gap-2">
+            <ScrollRow label={t('shopFrom')}>
               {session.sources.map((source) => (
                 <Pressable
                   key={source.id}
                   accessibilityRole="checkbox"
-                  accessibilityState={{ checked: source.isPicked, disabled: isTrip }}
-                  disabled={isTrip}
-                  onPress={() => session.toggleSource(source.id)}
-                  className={`max-w-full flex-row items-center gap-1.5 rounded-chip border px-3 py-2 ${
+                  accessibilityState={{ checked: source.isPicked, disabled: session.isBusy }}
+                  disabled={session.isBusy}
+                  onPress={() => void toggleSource(source.id)}
+                  className={`max-w-64 flex-row items-center gap-1.5 rounded-chip border px-3 py-2 ${
                     source.isPicked ? 'border-teal bg-teal-soft' : 'border-line bg-surface'
                   }`}
                 >
@@ -74,9 +80,13 @@ export const ShopProductsStep = ({
                   <Text className="text-xs text-slate">{source.count}</Text>
                 </Pressable>
               ))}
-            </View>
+            </ScrollRow>
           )}
-          {isTrip ? <Text className="text-xs text-slate">{t('listsFixed')}</Text> : null}
+          {isListsFailed ? (
+            <Text accessibilityRole="alert" className="text-sm text-danger">
+              {t('listsFailed')}
+            </Text>
+          ) : null}
         </View>
       ) : null}
 
@@ -120,11 +130,6 @@ export const ShopProductsStep = ({
         <View className="rounded-card border border-line bg-surface px-3">
           <View className="flex-row items-center justify-between border-b border-line py-2.5">
             <Text className="font-semibold text-foreground">{t('itemsTitle', { count: session.items.length })}</Text>
-            {onSaveAsList ? (
-              <Pressable accessibilityRole="button" hitSlop={8} onPress={onSaveAsList}>
-                <Text className="text-sm font-medium text-teal">{t('saveAsList')}</Text>
-              </Pressable>
-            ) : null}
           </View>
           {session.items.map((item) => (
             <ListLineCard

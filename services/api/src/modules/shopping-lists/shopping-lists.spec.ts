@@ -77,6 +77,41 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)('finishes, undoes and expires a trip
     });
     expect(weighed.items.map((i) => i.qty)).toEqual([0.3]);
 
+    // relist: a trip under way drops a list (its share of a line only) and picks it back
+    const OTHER = '66666666-6666-4666-8666-666666666666';
+    const EGGS = '77777777-7777-4777-8777-777777777777';
+    const SALT = '88888888-8888-4888-8888-888888888888';
+    await pg.unsafe(`delete from shopping_lists;
+      insert into shopping_lists(id,user_id,name,items) values
+        ('${LIST}','${U}','Week','${JSON.stringify([line(MILK, false), line(BREAD, false)])}'),
+        ('${OTHER}','${U}','Party','${JSON.stringify([{ ...line(MILK, false), qty: 2 }, line(EGGS, false), line(SALT, true)])}');`);
+    lists = await byId();
+    const [started] = await service.organize(U, {
+      mode: 'trip',
+      name: 'Shopping',
+      sources: [snapshot(lists.get(LIST)!), snapshot(lists.get(OTHER)!)],
+      extras: [line(SALT, false)],
+    });
+    const ticked = await service.update(U, started.id, { items: started.items.map((i) => ({ ...i, checked: i.id !== EGGS })) });
+    const shown = (l: typeof started) => l.items.map((i) => [i.id, i.qty, i.checked]);
+    const relist = async (trip: typeof started, listIds: string[]) =>
+      (await service.organize(U, { mode: 'relist', sources: [snapshot(trip)], listIds }))[0];
+    const dropped = await relist(ticked, [LIST]);
+    expect(dropped.id).toBe(started.id);
+    expect(shown(dropped)).toEqual([[MILK, 1, true], [BREAD, 1, true], [SALT, 1, true]]);
+    expect(dropped.tripSources!.map((s) => s.id)).toEqual([LIST]);
+    const back = await relist(dropped, [LIST, OTHER]);
+    expect(shown(back)).toEqual([[MILK, 3, false], [BREAD, 1, true], [SALT, 1, true], [EGGS, 1, false]]);
+    // no list left: what was added by hand stays; the lists were never touched
+    const none = await relist(back, []);
+    expect(shown(none)).toEqual([[SALT, 1, true]]);
+    expect(none.tripSources).toEqual([]);
+    expect((await byId()).get(OTHER)!.items).toEqual(lists.get(OTHER)!.items);
+    // a stale trip, a plain list as the trip and a trip as a list are refused
+    await expect(relist(back, [LIST])).rejects.toThrow('List changed');
+    await expect(relist(lists.get(LIST)!, [OTHER])).rejects.toThrow('Not an active trip');
+    await expect(relist(none, [none.id])).rejects.toThrow('Use original lists');
+
     // 23 hours: still active; 25 hours: finished on load, dated 24 h after the last edit
     await reset('23 hours');
     expect((await byId()).get(TRIP)!.archived).toBe(false);
