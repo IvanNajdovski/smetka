@@ -16,7 +16,7 @@ Three processes from one build:
 - `dist/public` (`PublicModule`, `pnpm start:public`): what the deployed
   website needs: `landing`, `health`, `site-reports`' three POST routes,
   `auth` and `watchlist` (log in, saved products), `shop` (the shopping list's plan), `/uploads/`,
-  CORS for GET, POST and DELETE from `https://smetka.mk` and
+  CORS for `PUBLIC_CORS_METHODS` from `https://smetka.mk` and
   `https://www.smetka.mk` only (`CORS_ORIGINS`, comma-separated, replaces
   that list; `common/cors/cors.helpers.ts`), no multipart. To point a local
   `next dev` at the live API, go through the site's own `/api` rewrite
@@ -79,6 +79,8 @@ rather than the `dotenv` package (it prints an ad banner aimed at AI agents).
   defaults to `GET,HEAD,POST`, which silently blocks DELETE/PATCH/PUT from a
   browser. `curl` ignores CORS, so verify non-GET/POST routes from a real
   browser or check the preflight's `Access-Control-Allow-Methods`.
+  `www.smetka.mk` calls the public API cross-origin (`smetka.mk` doesn't),
+  so test the site there too.
 - **Validation pipes go on the parameter**: `@Body(new ZodValidationPipe(schema))`.
   A method-level `@UsePipes` runs on every parameter, including
   `@CurrentUser()` and `@Param()`, and rejects valid requests.
@@ -188,7 +190,7 @@ slice. Exceptions: typeahead pickers (top 10-20) and the gold detail's members.
 `register`, `login`, `me`, `forgot-password`, `reset-password`,
 `verify-email`, `resend-verification`, `change-password`, `change-email`,
 `delete-account`,
-`export` under `/auth`. All POST/GET: the public API's CORS has no PATCH.
+`export` under `/auth`. All POST/GET.
 bcryptjs hashes, JWTs via `@nestjs/jwt` carrying `{ sub, email, role, tv, sid }`.
 
 - **Logins end on purpose**: `tv` is `app_users.token_version` at login.
