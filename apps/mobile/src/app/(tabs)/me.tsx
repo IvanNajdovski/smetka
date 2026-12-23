@@ -10,6 +10,7 @@ import { useTranslations } from 'use-intl';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { AppSettings } from '@/components/layouts/app-settings/app-settings.component';
+import { LegalLinks } from '@/components/layouts/legal-links/legal-links.component';
 import { MoreLinks } from '@/components/layouts/more-links/more-links.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
@@ -117,6 +118,7 @@ const MeScreen = () => {
             <Text className="text-sm text-slate">{t('deleteAccount')}</Text>
           </Pressable>
         ) : null}
+        <LegalLinks />
       </ScrollView>
     </ScreenShell>
   );

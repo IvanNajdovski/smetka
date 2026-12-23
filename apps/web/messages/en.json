@@ -867,6 +867,30 @@
         "with": "accounts"
       },
       {
+        "id": "app",
+        "h": "The mobile app",
+        "p": [
+          "The Сметка app for phones shows the same prices as the site, and everything on this page applies to it too. This is what is different:",
+          "On Google Play the app is published by KODEON D.O.O. (developer name CodeOn Apps). {operator} remains the controller of your data.",
+          "- Location: only if you allow it. The app reads your position while you use it, to show the stores near you, their distance and the route. It is rounded to about 100 metres before it leaves your phone, and our server uses it to answer. The place you shop from is saved on your phone and, if you are signed in, with your account. You can refuse and pick a town instead.",
+          "- Camera: only to scan. The picture is read on your phone and is never sent to us; we receive the barcode number, to find the product.",
+          "- Notifications: only if you are signed in and turn them on. We store your phone's notification address and the app's language; the messages travel through Expo and Google (Android) or Apple (iPhone). Turning them off or signing out deletes the address.",
+          "- Maps: the map images load from OpenStreetMap, which receives your IP address to send them. If you open directions, Google Maps opens with the stores' locations.",
+          "- On your phone: the login code is kept in the phone's secure storage; your list, favourites and settings in the app's own storage. Removing the app removes them. The app has no ads and no usage tracking."
+        ]
+      },
+      {
+        "id": "delete-account",
+        "with": "accounts",
+        "h": "Deleting your Сметка account",
+        "p": [
+          "- In the app: More → Delete account, then your password.",
+          "- On the site: log in on smetka.mk → Account settings → Delete my account.",
+          "- Can't log in? Write to {email} from the address of the account and we will delete it within 30 days.",
+          "Deleting removes the account and everything in it at once: email address, password, shopping lists, followed products, receipts, settings and notification addresses. Server logs disappear within 30 days. You can also delete single lists and followed products without deleting the account."
+        ]
+      },
+      {
         "h": "Legal basis",
         "p": [
           "We process this data because it is needed to run and protect the site (legitimate interest), to answer requests you send us, or with your consent where you give it (for example, asking to be told when the app is out). You can withdraw consent at any time."

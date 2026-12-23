@@ -12,6 +12,8 @@ export interface ILegalSection {
   with?: TLegalFeature;
   /** shown only while this feature is off */
   without?: TLegalFeature;
+  /** a fixed anchor, for links from outside (Google Play's listing opens #delete-account) */
+  id?: string;
   h: string;
   p: string[];
 }

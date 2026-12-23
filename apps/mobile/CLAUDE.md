@@ -40,7 +40,8 @@ app only runs as a **development build** (`expo-dev-client` is installed):
 2. Android: `pnpm android` with a device/emulator attached (Android SDK +
    JDK 17 required). iOS: `pnpm ios` on macOS with Xcode; a physical iPhone
    needs a signing team set in Xcode. Or build in the cloud with EAS
-   (`eas build --profile development`, needs an `eas.json` — not added yet).
+   (`eas build --profile development`; `eas.json`, and the store release in
+   `docs/play-store-guide.md`).
 3. After the first install, `pnpm start` and open the app; JS changes
    reload without rebuilding. Rebuild (step 2) only after adding/upgrading
    a native module or changing `app.json` plugins.
@@ -66,8 +67,8 @@ Local setup gotchas (macOS):
   `adb reverse tcp:8082 tcp:8082`) and the API with `PORT=` in
   `services/api/.env`, matching `EXPO_PUBLIC_API_URL`. Open the app with
   `adb shell am start -p mk.smetka.app -a android.intent.action.VIEW -d
-  "exp+mobile://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082"`
-  (`-p` matters: another dev client also answers `exp+mobile://`).
+  "exp+smetka://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082"`
+  (`-p` matters: another dev client also answers `exp+smetka://`).
 - **Disk**: a plain `./gradlew assembleDebug` builds native code for all
   four CPU types (over 3.6 GB in `android/app/build`, plus about 7 GB of
   `~/.gradle/caches`). Building by hand, add
@@ -216,7 +217,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   its count), the trip under way (`continue-shopping`), the lists (`lists/home-lists`), one row
   of promotions, the collections in season (nothing out of season) and the
   markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
-  Deals, Map, Favourites and Chains are on More (`layouts/more-links`).
+  Deals, Map, Favourites and Chains are on More (`layouts/more-links`);
+  the site's privacy policy and terms close it (`layouts/legal-links`).
   Every section's title is `layouts/section-header` (title, "View all →").
   The parts:
   - Never `flex-1` on a card in a sideways row: the phone gives it a zero
@@ -467,8 +469,9 @@ its choice on sign-out. A tap opens the notification's
 `data.url`. Android uses the `default` channel.
 
 **Needs the owner's accounts:** an EAS project id (`expo.extra.eas.projectId`
-in `app.json`, from `eas init`) and Firebase (`google-services.json`,
-`android.googleServicesFile`, plus the FCM key uploaded to EAS). Without
+in `app.json`, from `eas init`) and Firebase (`google-services.json`, given
+to `app.config.js` as the EAS file variable `GOOGLE_SERVICES_JSON`, plus the
+FCM key uploaded to EAS; steps in `docs/play-store-guide.md`). Without
 them `getToken` returns `unavailable` and Me says this version can't
 receive notifications. What the server sends is in
 `services/api/CLAUDE.md`, Push.
