@@ -367,7 +367,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     (`smetka.shop.draft.<user id>`: lists picked, products left out or
     added, quantities, budget), by default the open list;
   - signed in, shopping: the account's trip (`organize` mode `trip`), so the
-    website picks it up. Finish (mode `finish`) ticks what was bought on its
+    website picks it up. Its lists can still be dropped or picked on step 1
+    (mode `relist`). Finish (mode `finish`) ticks what was bought on its
     lists, "Trip finished · Undo" for 8 s (mode `reopen`); a refused finish
     offers "End the trip anyway". `lists/continue-shopping` (Home, List
     tab) opens Shopping.

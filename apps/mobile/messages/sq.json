@@ -785,7 +785,7 @@
     "settingsError": "Zinxhirët nuk u ruajtën. Provoni përsëri.",
     "shopFrom": "Blej nga",
     "noLists": "Ende nuk ke lista. Shto produkte më poshtë ose krijo një listë te skeda Lista.",
-    "listsFixed": "Listat nuk ndryshojnë gjatë blerjes. Filloni nga e para për të zgjedhur sërish.",
+    "listsFailed": "Listat nuk u ndryshuan. Provoni përsëri.",
     "startOver": "Fillo nga e para",
     "startOverConfirm": "Prekni përsëri: shenjat fshihen",
     "addProducts": "Shto produkte",
@@ -858,5 +858,9 @@
     "reasonComplete": "Ka gjithçka, çmimi më i ulët në një dyqan",
     "reasonFullest": "Ka më shumë nga produktet tuaja, me çmimin më të ulët",
     "reasonKmShorter": "{km} km më shkurt"
+  },
+  "ScrollRow": {
+    "scrollLeft": "Lëviz majtas",
+    "scrollRight": "Lëviz djathtas"
   }
 }

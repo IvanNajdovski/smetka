@@ -242,7 +242,8 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
     if (!listId) return;
     if (session.mode === 'draft') session.pickOnly(listId);
     else if (session.mode === 'trip') {
-      if (session.sources.length === 1 && session.sources[0].id === listId) return;
+      const picked = session.sources.filter((s) => s.isPicked);
+      if (picked.length === 1 && picked[0].id === listId) return;
       setPendingList(listId);
     }
     /* eslint-enable react-hooks/set-state-in-effect */

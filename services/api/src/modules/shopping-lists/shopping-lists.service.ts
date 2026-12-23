@@ -4,8 +4,8 @@ import { BadRequestException, ConflictException, Inject, Injectable, NotFoundExc
 
 import { and, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 
-import type { ISavedShoppingList, ISharedShoppingList, IShoppingListLine } from '@smetka/shared-types';
-import { LINE_QTY_MAX, SHOPPING_LISTS_MAX, SHOPPING_LIST_MAX_LINES, SHOPPING_LIST_SHARE_TOKEN_PATTERN } from '@smetka/validation';
+import type { ISavedShoppingList, ISharedShoppingList, IShoppingListLine, ITripSource } from '@smetka/shared-types';
+import { LINE_QTY_MAX, LINE_QTY_MIN, SHOPPING_LISTS_MAX, SHOPPING_LIST_MAX_LINES, SHOPPING_LIST_SHARE_TOKEN_PATTERN } from '@smetka/validation';
 import type { TOrganizeListsInput, TCreateShoppingListInput, TUpdateShoppingListInput } from '@smetka/validation';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
@@ -49,7 +49,7 @@ const expiredTrip = () =>
   sql`${shoppingLists.tripSources} is not null and not ${shoppingLists.archived}
     and ${shoppingLists.updatedAt} < now() - make_interval(hours => ${TRIP_EXPIRY_HOURS})`;
 
-type TSave = (list: ISavedShoppingList, patch: Pick<Partial<TListRow>, 'items' | 'archived'>) => Promise<void>;
+type TSave = (list: ISavedShoppingList, patch: Pick<Partial<TListRow>, 'items' | 'archived' | 'tripSources'>) => Promise<void>;
 
 // writes one list inside a transaction, its updatedAt moved forward, and keeps the result
 const saver =
@@ -88,6 +88,48 @@ const finishTrip = async (trip: ISavedShoppingList, lists: ISavedShoppingList[],
     if (changed) await save(list, { items });
   }
   await save(trip, { archived: true });
+};
+
+const toTripSource = (list: ISavedShoppingList): ITripSource => ({
+  id: list.id,
+  name: list.name,
+  lines: list.items.filter((i) => !i.checked).map(({ id, qty, addedAt }) => ({ id, qty, addedAt })),
+});
+
+// a trip under way with other lists: a dropped list takes its own share of
+// each line (the line goes when no list left has it), a picked one brings its
+// lines to buy. Products added by hand, and what stays, keep their ticks.
+const relistTrip = (trip: ISavedShoppingList, listIds: string[], get: (id: string) => ISavedShoppingList) => {
+  const current = trip.tripSources ?? [];
+  const kept = current.filter((s) => listIds.includes(s.id));
+  const items = new Map(trip.items.map((i) => [i.id, i]));
+  for (const source of current.filter((s) => !listIds.includes(s.id)))
+    for (const line of source.lines) {
+      const item = items.get(line.id);
+      if (!item) continue;
+      const others = kept.flatMap((s) => s.lines.filter((l) => l.id === line.id));
+      if (!others.length) {
+        items.delete(line.id);
+        continue;
+      }
+      // a quantity lowered by hand may not cover the share taken off
+      const rest = roundQty(item.qty - line.qty);
+      const qty = rest >= LINE_QTY_MIN ? rest : roundQty(others.reduce((sum, l) => sum + l.qty, 0));
+      items.set(line.id, { ...item, qty });
+    }
+  const picked = listIds.filter((id) => !current.some((s) => s.id === id)).map(get);
+  if (picked.some((l) => l.tripSources)) throw new BadRequestException('Use original lists');
+  for (const list of picked)
+    for (const item of list.items) {
+      if (item.checked) continue;
+      const previous = items.get(item.id);
+      // more of it to buy: not in the basket yet
+      items.set(item.id, { ...item, ...previous, qty: roundQty(item.qty + (previous?.qty ?? 0)), checked: false });
+    }
+  const lines = [...items.values()];
+  if (lines.length > SHOPPING_LIST_MAX_LINES || lines.some((i) => i.qty > LINE_QTY_MAX))
+    throw new BadRequestException('List limits exceeded');
+  return { items: lines, tripSources: [...kept, ...picked.map(toTripSource)] };
 };
 
 @Injectable()
@@ -222,6 +264,11 @@ export class ShoppingListsService {
         await save(first, { archived: false });
         return changes.reverse();
       }
+      if (input.mode === 'relist') {
+        if (!first?.tripSources || first.archived) throw new BadRequestException('Not an active trip');
+        await save(first, relistTrip(first, input.listIds ?? [], get));
+        return changes;
+      }
       const split = input.mode === 'move' || input.mode === 'copy';
       const chosen = new Set(input.selected);
       const target = input.destination ? get(input.destination) : undefined;
@@ -258,11 +305,7 @@ export class ShoppingListsService {
           throw new BadRequestException('Trip limit');
         const tripSources =
           input.mode === 'trip'
-            ? sources.map((s) => ({
-                id: s.id,
-                name: s.name,
-                lines: s.items.filter((i) => !i.checked).map(({ id, qty, addedAt }) => ({ id, qty, addedAt })),
-              }))
+            ? sources.map(toTripSource)
             : null;
         const [row] = await tx
           .insert(shoppingLists)

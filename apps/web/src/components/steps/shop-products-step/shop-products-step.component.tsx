@@ -9,6 +9,7 @@ import { ShoppingCartIcon } from '@heroicons/react/24/outline';
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
 import { ShopRecommendationCard } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.component';
+import { ScrollRow } from '@/components/carousels/scroll-row/scroll-row.component';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
 import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
 import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
@@ -19,7 +20,7 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 import type { IShopProductsStepProps } from './shop-products-step.types';
 
 const CHIP =
-  'inline-flex max-w-full items-center gap-1.5 rounded-chip border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-teal disabled:cursor-default';
+  'inline-flex max-w-64 items-center gap-1.5 rounded-chip border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-teal disabled:cursor-default';
 
 // /shop's first step: what to buy. Signed in, the lists to shop from (any
 // number; a product on two of them once, quantities added up); logged out,
@@ -42,10 +43,16 @@ export const ShopProductsStep = ({
   const locale = useLocale();
   const localName = useLocalName();
   const [isAdding, setIsAdding] = useState(false);
+  const [isListsFailed, setIsListsFailed] = useState(false);
 
   const isTrip = session.mode === 'trip';
   const newFavourites = favourites.filter((f) => !session.has(f.id));
   const actions = { setQty: session.setQty, toggleChecked: session.toggleChecked, remove: session.remove };
+
+  const toggleSource = async (id: string) => {
+    setIsListsFailed(false);
+    setIsListsFailed(!(await session.toggleSource(id)));
+  };
 
   const total = shop.tripSummary?.total;
   return (
@@ -73,26 +80,31 @@ export const ShopProductsStep = ({
               })}
             </p>
           ) : (
-            <div className="flex flex-wrap gap-2">
+            <ScrollRow label={t('shopFrom')} fadeClass="from-background">
               {session.sources.map((source) => (
-                <button
-                  key={source.id}
-                  type="button"
-                  aria-pressed={source.isPicked}
-                  disabled={isTrip}
-                  onClick={() => session.toggleSource(source.id)}
-                  className={`${CHIP} ${
-                    source.isPicked ? 'border-teal bg-teal-soft text-teal' : 'border-line bg-surface text-ink-2 hover:border-teal hover:text-teal'
-                  }`}
-                >
-                  {source.isPicked ? <CheckIcon aria-hidden className="size-4 shrink-0" /> : null}
-                  <span className="truncate">{source.name}</span>
-                  <span className="shrink-0 text-xs opacity-70 tabular-nums">{source.count}</span>
-                </button>
+                <li key={source.id} className="shrink-0">
+                  <button
+                    type="button"
+                    aria-pressed={source.isPicked}
+                    disabled={isTrip && (session.isBusy || session.isSaving)}
+                    onClick={() => void toggleSource(source.id)}
+                    className={`${CHIP} ${
+                      source.isPicked ? 'border-teal bg-teal-soft text-teal' : 'border-line bg-surface text-ink-2 hover:border-teal hover:text-teal'
+                    }`}
+                  >
+                    {source.isPicked ? <CheckIcon aria-hidden className="size-4 shrink-0" /> : null}
+                    <span className="truncate">{source.name}</span>
+                    <span className="shrink-0 text-xs opacity-70 tabular-nums">{source.count}</span>
+                  </button>
+                </li>
               ))}
-            </div>
+            </ScrollRow>
           )}
-          {isTrip ? <p className="text-xs text-slate">{t('listsFixed')}</p> : null}
+          {isListsFailed ? (
+            <p role="alert" className="text-sm text-danger">
+              {t('listsFailed')}
+            </p>
+          ) : null}
         </section>
       ) : null}
 

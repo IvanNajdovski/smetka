@@ -1,6 +1,8 @@
 export enum AppIconEnum {
   Close = 'close',
   ChevronDown = 'chevron-down',
+  ChevronLeft = 'chevron-left',
+  ChevronRight = 'chevron-right',
   Check = 'check',
   Basket = 'basket',
   Cart = 'cart',

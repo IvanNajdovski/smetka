@@ -212,8 +212,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
     `tripSources` (`POST /shopping-lists/organize` mode `trip` with
     `extras`, `excluded`, `budget`), so the phone picks it up. The context
     keeps trips off `lists` and exposes the newest unfinished one as
-    `trip`; `editList` writes its lines. Its lists are fixed (Start over
-    deletes it and picks again); Finish (mode `finish`) ticks what was
+    `trip`; `editList` writes its lines. Its lists can change on step 1 (mode
+    `relist`; Start over deletes it and picks again); Finish (mode `finish`) ticks what was
     bought on its lists ("Trip finished · Undo" for 8 s: mode `reopen`
     unticks exactly those lines and brings the trip back), and when a list
     changed meanwhile and that is refused, "End the trip anyway" deletes it.

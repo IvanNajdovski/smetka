@@ -102,6 +102,9 @@ kind-by-kind to what each app actually ends up needing):
   theming.md; `href` links the photos, not the arrows, and Embla swallows the
   click that ends a swipe; `full` loads full-size images, the product page).
 
+  `scroll-row` (web and mobile): any one line of items, with left and right
+  buttons at an end with more past it (`/shop`'s lists).
+
 - `components/icons/` — the app's own inline SVGs, colored by theme tokens
   (web `app-logo`: the receipt mark beside "Сметка" in the header, where
   `animated` prints the receipt every 10 s (rows draw in, hold, shrink back),

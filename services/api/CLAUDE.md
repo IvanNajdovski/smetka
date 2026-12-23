@@ -596,7 +596,10 @@ the lists they came from (409 when such a line changed there since) and
 archives the trip (history); `reopen` is its
 Undo, with `ticked` (per list, the lines the finish ticked:
 `finishTicks()` in `@smetka/api-client`, worked out before finishing),
-which unticks only those and makes the trip active again. A trip left 24 h
+which unticks only those and makes the trip active again. `relist` changes the
+lists of a trip under way (`listIds`: all of them after the change): a dropped
+list takes its share of each line, a picked one adds its lines to buy, products
+added by hand and other lines' ticks stay. A trip left 24 h
 (`TRIP_EXPIRY_HOURS`) is finished the same way when the user's lists next
 load (`expireTrips`, no sweep), dated 24 h after its last edit; a source
 line changed since the trip began is left as it is instead of refusing.

@@ -206,7 +206,8 @@ export const ShopPage = () => {
     setStep(ShopStepEnum.Products);
     if (session.mode === 'draft') session.pickOnly(listId);
     else if (session.mode === 'trip') {
-      const isSameList = session.sources.length === 1 && session.sources[0].id === listId;
+      const picked = session.sources.filter((s) => s.isPicked);
+      const isSameList = picked.length === 1 && picked[0].id === listId;
       if (isSameList) return;
       setPendingList(listId);
     }
