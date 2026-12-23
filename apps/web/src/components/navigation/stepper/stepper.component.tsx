@@ -1,47 +1,38 @@
-'use client';
-
 import { CheckIcon } from '@heroicons/react/20/solid';
 
 import type { IStepperProps } from './stepper.types';
 
-// A multi-step flow's steps in one row: a numbered circle (a tick once done)
-// and the step's name, joined by a line. A step that can't be opened yet is
-// disabled; the open one is `aria-current="step"`. On phones the names of the
-// steps not open shrink away, so the row fits at 360 px.
+// A multi-step flow's steps in one row, equal widths (as in the app): a
+// numbered circle (a tick once done) over the step's name, underlined when
+// open. A step that can't be opened yet is disabled; the open one is
+// `aria-current="step"`.
 export const Stepper = ({ steps, current, onSelect, label }: IStepperProps) => (
   <nav aria-label={label}>
-    <ol className="flex items-center gap-2">
+    <ol className="flex gap-2">
       {steps.map((step, index) => {
         const isCurrent = index === current;
         return (
-          <li key={step.label} className={`flex min-w-0 items-center gap-2 ${index < steps.length - 1 ? 'flex-1' : ''}`}>
+          <li key={step.label} className="min-w-0 flex-1">
             <button
               type="button"
               onClick={() => onSelect(index)}
               disabled={step.isDisabled}
               aria-current={isCurrent ? 'step' : undefined}
-              className="group flex min-h-10 min-w-0 shrink-0 items-center gap-2 rounded-control py-1 pr-1.5 text-left disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal"
+              className={`flex w-full flex-col items-center gap-1 border-b-2 pb-2 transition-colors focus-visible:outline-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-40 ${
+                isCurrent ? 'border-teal' : 'border-line enabled:hover:border-teal'
+              }`}
             >
               <span
-                className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold tabular-nums transition-colors ${
-                  isCurrent
-                    ? 'border-teal bg-teal text-paper'
-                    : step.isDone
-                      ? 'border-teal bg-teal-soft text-teal group-hover:bg-teal group-hover:text-paper'
-                      : 'border-line text-slate group-enabled:group-hover:border-teal group-enabled:group-hover:text-teal'
-                } group-disabled:opacity-50`}
+                className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
+                  isCurrent ? 'bg-teal text-paper' : step.isDone ? 'bg-teal-soft text-teal' : 'border border-line text-slate'
+                }`}
               >
-                {step.isDone && !isCurrent ? <CheckIcon aria-hidden className="size-4" /> : index + 1}
+                {step.isDone ? <CheckIcon aria-hidden className="size-4" /> : index + 1}
               </span>
-              <span
-                className={`truncate text-sm font-medium ${isCurrent ? 'text-foreground' : 'hidden text-slate sm:inline'} group-disabled:opacity-50`}
-              >
+              <span className={`max-w-full truncate text-xs sm:text-sm ${isCurrent ? 'font-semibold text-foreground' : 'text-slate'}`}>
                 {step.label}
               </span>
             </button>
-            {index < steps.length - 1 ? (
-              <span aria-hidden className={`h-0.5 min-w-3 flex-1 rounded-full ${step.isDone ? 'bg-teal' : 'bg-line'}`} />
-            ) : null}
           </li>
         );
       })}

@@ -11,6 +11,8 @@ import { OfflineNotice } from '@/components/indicators/offline-notice/offline-no
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
+import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
+import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
 import { EndShoppingCard } from '@/components/cards/end-shopping-card/end-shopping-card.component';
@@ -261,18 +263,19 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
       <OfflineNotice pricesAt={shop.answeredAt} />
       <ScrollView ref={scroll} contentContainerClassName="gap-4 px-5 py-4" keyboardShouldPersistTaps="handled">
-        <View className="flex-row items-center gap-3">
+        <View className="flex-row items-center gap-1">
           <View className="flex-1">
             <ShopLocationBar shop={shop} budget={session.budget} onBudget={session.setBudget} />
           </View>
           {session.canCancel && !isEndAsked ? (
             <Pressable
               accessibilityRole="button"
-              hitSlop={10}
+              accessibilityLabel={t('cancelTrip')}
+              hitSlop={6}
               onPress={askEnd}
-              className="active:opacity-60"
+              className="size-10 items-center justify-center active:opacity-60"
             >
-              <Text className="text-sm font-medium text-slate">{t('cancelTrip')}</Text>
+              <AppIcon name={AppIconEnum.Close} token="slate" size={22} />
             </Pressable>
           ) : null}
         </View>

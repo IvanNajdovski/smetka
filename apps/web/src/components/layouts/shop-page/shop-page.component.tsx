@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { XMarkIcon } from '@heroicons/react/20/solid';
 import { withByWeight } from '@smetka/api-client';
 import { Skeleton } from '@smetka/ui';
 
@@ -234,19 +235,21 @@ export const ShopPage = () => {
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pt-4 pb-16 sm:px-6 sm:pt-6">
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('title')}</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="shrink-0 text-xl font-semibold tracking-tight sm:text-2xl">{t('title')}</h1>
           <div className="flex min-w-0 items-center gap-1">
             <ShopLocationBar shop={shop} budget={session.budget} onBudget={session.setBudget} className="border border-line bg-surface" />
-            <SaveStatusIcon />
+            <SaveStatusIcon isProblemOnly />
             {session.canCancel && !isEndAsked ? (
               <button
                 type="button"
                 disabled={session.isBusy}
                 onClick={() => setIsEndAsked(true)}
-                className="shrink-0 rounded-control px-2 py-1 text-sm font-medium text-slate hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal disabled:opacity-50"
+                aria-label={t('cancelTrip')}
+                title={t('cancelTrip')}
+                className="flex size-10 shrink-0 items-center justify-center rounded-control text-slate hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal disabled:opacity-50"
               >
-                {t('cancelTrip')}
+                <XMarkIcon aria-hidden className="size-5" />
               </button>
             ) : null}
           </div>

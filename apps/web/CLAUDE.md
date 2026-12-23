@@ -224,7 +224,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   that list (nothing left out or added); a trip on other lists is never
   replaced silently: a banner asks first (its added products, quantities
   and ticks would go).
-  Saving shows as `indicators/save-status-icon` beside the settings, not
+  Saving shows only when it fails or offline (`indicators/save-status-icon`
+  with `isProblemOnly`, beside the settings), not
   as `ListStatus`'s "Saved" line (that keeps only conflicts and undo there).
   Beside the title, `layouts/shop-location-bar` sums up where and how we
   shop in one line ("Скопје · 3 km · 16 markets · Budget 2,000 den") and
