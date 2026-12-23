@@ -1,11 +1,12 @@
 import { Combine } from './combine';
-import { listIcon, listAccent } from '@smetka/api-client';
+import { listIcon } from '@smetka/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
+import { ScrollRow } from '@/components/carousels/scroll-row/scroll-row.component';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { ShoppingListsModal } from '@/components/modals/shopping-lists-modal/shopping-lists-modal.component';
 
@@ -26,12 +27,7 @@ export function ListBook() {
           <Text className="font-semibold text-teal">＋ {t('create')}</Text>
         </Pressable>
       </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        className="-mx-5"
-        contentContainerClassName="gap-2 px-5"
-      >
+      <ScrollRow label={t('title')}>
         {lists
           .filter((l) => !l.archived || l.id === currentListId)
           .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
@@ -41,14 +37,13 @@ export function ListBook() {
             return (
               <Pressable
                 key={list.id}
-                style={{ borderLeftColor: listAccent(list), borderLeftWidth: 4 }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: current }}
                 onPress={() => switchList(list.id)}
-                className={`w-40 gap-1 rounded-card border p-3 ${current ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
+                className={`w-40 gap-1 rounded-card p-3 ${current ? 'bg-teal-soft' : 'bg-surface'}`}
               >
                 <View className="flex-row items-center gap-1">
-                  <Text numberOfLines={1} className="flex-1 font-semibold text-foreground">
+                  <Text numberOfLines={1} className={`flex-1 font-semibold ${current ? 'text-teal' : 'text-foreground'}`}>
                     {current ? '✓ ' : ''}
                     {list.pinned ? '📌 ' : ''}
                     {listIcon(list)} {list.name}
@@ -61,11 +56,16 @@ export function ListBook() {
               </Pressable>
             );
           })}
-      </ScrollView>
-      <Pressable accessibilityRole="link" className="py-2" onPress={() => router.push('/shop')}>
-        <Text className="font-semibold text-teal">{o('shopSeveral')}</Text>
-      </Pressable>
-      <Combine />
+      </ScrollRow>
+      {/* one line: a long label shrinks to fit rather than wrap */}
+      <View className="flex-row items-center justify-between gap-3">
+        <Combine />
+        <Pressable accessibilityRole="link" className="shrink py-2" onPress={() => router.push('/shop')}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-sm font-semibold text-teal">
+            {o('shopSeveral')}
+          </Text>
+        </Pressable>
+      </View>
       {creating && <ShoppingListsModal isOpen startNew onClose={() => setCreating(false)} />}
     </View>
   );

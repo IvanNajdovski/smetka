@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { accents, icons, listIcon, listAccent, templates } from '@smetka/api-client';
 import type { IListPreferences } from '@smetka/shared-types';
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
+import { ScrollRow } from '@/components/carousels/scroll-row/scroll-row.component';
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { Link } from '@/i18n/navigation';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
@@ -51,36 +52,41 @@ export function ListRail() {
   const t = useTranslations('ListBook');
   const { lists, currentListId } = useShoppingList();
   return (
-    <nav aria-label={t('title')} className="my-4 flex gap-2 overflow-x-auto pb-2">
-      <Link
-        href="/lists"
-        className="flex shrink-0 items-center rounded-card border border-dashed border-teal px-3 text-sm font-semibold text-teal hover:bg-teal-soft"
-      >
-        {t('title')} ↗
-      </Link>
-      {lists
-        .filter((l) => !l.archived || l.id === currentListId)
-        .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
-        .map((list) => (
+    <nav aria-label={t('title')} className="my-4">
+      <ScrollRow label={t('title')} currentPath={currentListId} fadeClass="from-background">
+        <li className="flex shrink-0">
           <Link
-            key={list.id}
-            href={'/list/' + list.id}
-            aria-current={list.id === currentListId ? 'page' : undefined}
-            className={
-              'flex w-48 shrink-0 flex-col justify-between gap-1 rounded-card border p-3 hover:border-teal ' +
-              (list.id === currentListId ? 'border-teal bg-teal-soft' : 'border-line bg-surface')
-            }
+            href="/lists"
+            className="flex items-center rounded-card border border-dashed border-teal px-3 text-sm font-semibold text-teal hover:bg-teal-soft"
           >
-            <span className="truncate text-sm font-semibold text-foreground">
-              {list.id === currentListId ? '✓ ' : ''}
-              {list.name}
-            </span>
-            <ListLabel list={list} />
-            <span className="text-xs text-slate">
-              {t('left', { count: list.items.filter((i) => !i.checked).length })}
-            </span>
+            {t('title')} ↗
           </Link>
-        ))}
+        </li>
+        {lists
+          .filter((l) => !l.archived || l.id === currentListId)
+          .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
+          .map((list) => (
+            <li key={list.id} className="flex shrink-0">
+              <Link
+                href={'/list/' + list.id}
+                aria-current={list.id === currentListId ? 'page' : undefined}
+                className={
+                  'flex w-48 flex-col justify-between gap-1 rounded-card border p-3 hover:border-teal ' +
+                  (list.id === currentListId ? 'border-teal bg-teal-soft' : 'border-line bg-surface')
+                }
+              >
+                <span className="truncate text-sm font-semibold text-foreground">
+                  {list.id === currentListId ? '✓ ' : ''}
+                  {list.name}
+                </span>
+                <ListLabel list={list} />
+                <span className="text-xs text-slate">
+                  {t('left', { count: list.items.filter((i) => !i.checked).length })}
+                </span>
+              </Link>
+            </li>
+          ))}
+      </ScrollRow>
     </nav>
   );
 }

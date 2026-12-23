@@ -326,7 +326,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `ShoppingList.context.provider.spec.tsx` runs the provider against a fake
   server (late and lost answers, sign-outs); add a case when fixing one. The
   List tab (signed in) shows Continue shopping, the lists (`ListBook`, "Shop
-  several lists" opens Shopping, Combine merges, copies or moves; no trip
+  several lists" opens Shopping, Combine, on its left, merges, copies or moves; no trip
   mode), the open list's lines and "Shop now" (`/shop?list=<id>`); lists have
   no budget (budgets are per trip). Signed out the List tab *is* Shopping:
   guests have no lists. The List
