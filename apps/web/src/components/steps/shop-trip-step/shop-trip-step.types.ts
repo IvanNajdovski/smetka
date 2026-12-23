@@ -11,6 +11,4 @@ export interface IShopTripStepProps {
   onFinished: () => void;
   /** signed in: end the trip without ticking anything on the lists */
   onCancel: () => void;
-  /** signed in: name the products and keep them as a list */
-  onSaveAsList?: () => void;
 }

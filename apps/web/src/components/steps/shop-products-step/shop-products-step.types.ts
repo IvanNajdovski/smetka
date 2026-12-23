@@ -14,6 +14,4 @@ export interface IShopProductsStepProps {
   onOptions: () => void;
   startLabel: string;
   isStartDisabled?: boolean;
-  /** signed in: name the products and keep them as a list */
-  onSaveAsList?: () => void;
 }

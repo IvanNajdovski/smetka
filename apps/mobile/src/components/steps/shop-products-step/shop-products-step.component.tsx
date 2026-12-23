@@ -26,7 +26,6 @@ export const ShopProductsStep = ({
   favourites,
   onOptions,
   onPick,
-  onSaveAsList,
 }: IShopProductsStepProps) => {
   const t = useTranslations('Shop');
   const { locale } = useLocale();
@@ -131,11 +130,6 @@ export const ShopProductsStep = ({
         <View className="rounded-card border border-line bg-surface px-3">
           <View className="flex-row items-center justify-between border-b border-line py-2.5">
             <Text className="font-semibold text-foreground">{t('itemsTitle', { count: session.items.length })}</Text>
-            {onSaveAsList ? (
-              <Pressable accessibilityRole="button" hitSlop={8} onPress={onSaveAsList}>
-                <Text className="text-sm font-medium text-teal">{t('saveAsList')}</Text>
-              </Pressable>
-            ) : null}
           </View>
           {session.items.map((item) => (
             <ListLineCard

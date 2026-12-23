@@ -819,6 +819,7 @@
     "finishHintTrip": "Ticks what you bought on the lists it came from.",
     "finishFailed": "Couldn't finish. Try again.",
     "finishFailedTrip": "Couldn't finish: a list changed while you were shopping, so its ticks can't be matched.",
+    "menu": "More options",
     "cancelTrip": "Cancel",
     "endQuestion": "End this shopping?",
     "endHint": "The ticks from this shopping are lost. Your lists stay as they were.",

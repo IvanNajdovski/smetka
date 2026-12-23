@@ -9,10 +9,9 @@ import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { OfflineNotice } from '@/components/indicators/offline-notice/offline-notice.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { ShopMenu } from '@/components/buttons/shop-menu/shop-menu.component';
 import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
-import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
-import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
 import { EndShoppingCard } from '@/components/cards/end-shopping-card/end-shopping-card.component';
@@ -267,17 +266,11 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
           <View className="flex-1">
             <ShopLocationBar shop={shop} budget={session.budget} onBudget={session.setBudget} />
           </View>
-          {session.canCancel && !isEndAsked ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('cancelTrip')}
-              hitSlop={6}
-              onPress={askEnd}
-              className="size-10 items-center justify-center active:opacity-60"
-            >
-              <AppIcon name={AppIconEnum.Close} token="slate" size={22} />
-            </Pressable>
-          ) : null}
+          <ShopMenu
+            isBusy={session.isBusy}
+            onSaveAsList={session.mode !== 'guest' && session.items.length > 0 ? () => setIsSaveOpen(true) : undefined}
+            onCancel={session.canCancel && !isEndAsked ? askEnd : undefined}
+          />
         </View>
         {isEndAsked && session.canCancel ? <EndShoppingCard onEnd={cancelTrip} onKeep={() => setIsEndAsked(false)} /> : null}
         {session.mode === 'guest' && !isAuthenticated ? (
@@ -348,7 +341,6 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
             favourites={session.mode === 'guest' ? favourites : []}
             onOptions={() => go(ShopStepEnum.Where)}
             onPick={pick}
-            onSaveAsList={session.mode === 'guest' ? undefined : () => setIsSaveOpen(true)}
           />
         ) : open === ShopStepEnum.Where ? (
           <ShopWhereStep
@@ -366,7 +358,6 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
             isPriced={isPriced}
             isFinishFailed={isFinishFailed}
             onCancel={() => void cancelTrip().catch(() => setError(t('cancelFailed')))}
-            onSaveAsList={session.mode === 'guest' ? undefined : () => setIsSaveOpen(true)}
           />
         )}
       </ScrollView>

@@ -819,6 +819,7 @@
     "finishHintTrip": "Shënon të blerat në listat nga erdhën.",
     "finishFailed": "Nuk u përfundua. Provoni përsëri.",
     "finishFailedTrip": "Nuk u përfundua: një listë ndryshoi gjatë blerjes, prandaj shenjat nuk përputhen.",
+    "menu": "Më shumë opsione",
     "cancelTrip": "Anulo",
     "endQuestion": "Ta mbyllim këtë blerje?",
     "endHint": "Shenjat e kësaj blerjeje humbasin. Listat mbeten siç ishin.",

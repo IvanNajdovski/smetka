@@ -391,11 +391,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   line, ticked ones too (quantities settle 600 ms; the lines are debounced
   as one string, never a fresh array, or it would re-render forever), and
   `recommendedPlan` picks the one answer (a preferred chain: the account's
-  favourite chains, else the picked lists' stores). **1 Products**
+  favourite chains, else the picked lists' stores). "Save as list"
+  (`modals/save-list-modal`) and Cancel are in the ⋯ beside the settings
+  (`buttons/shop-menu`), on every step. **1 Products**
   (`steps/shop-products-step`): list chips (signed in), "Add products"
   (`lists/shop-product-search`, + / ✓), the lines (`cards/list-line-card`
-  with the session's `actions`, no tick), "Left out" to put back, "Save as
-  list" (`modals/save-list-modal`), then `cards/shop-recommendation-card`
+  with the session's `actions`, no tick), "Left out" to put back, then `cards/shop-recommendation-card`
   (asks for the location first when none is saved; says why with
   `ReasonNote` from `shopReason`, and the other way to shop in one line,
   `alternativeText`/`alternativeChoice` from `lists/shop-plan-result`'s

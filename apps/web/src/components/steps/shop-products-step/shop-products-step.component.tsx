@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
-import { ArrowRightIcon, ArrowUturnLeftIcon, BookmarkIcon, CheckIcon, ChevronDownIcon, HeartIcon, PlusIcon } from '@heroicons/react/20/solid';
+import { ArrowRightIcon, ArrowUturnLeftIcon, CheckIcon, ChevronDownIcon, HeartIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { ShoppingCartIcon } from '@heroicons/react/24/outline';
 
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
@@ -37,7 +37,6 @@ export const ShopProductsStep = ({
   onOptions,
   startLabel,
   isStartDisabled,
-  onSaveAsList,
 }: IShopProductsStepProps) => {
   const t = useTranslations('Shop');
   const locale = useLocale();
@@ -153,16 +152,6 @@ export const ShopProductsStep = ({
             <h2 id="shop-items" className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
               {t('itemsTitle', { count: session.items.length })}
             </h2>
-            {onSaveAsList ? (
-              <button
-                type="button"
-                onClick={onSaveAsList}
-                className="inline-flex shrink-0 items-center gap-1 rounded-control px-2 py-1 text-xs font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
-              >
-                <BookmarkIcon aria-hidden className="size-3.5" />
-                {t('saveAsList')}
-              </button>
-            ) : null}
           </div>
           <ul className="divide-y divide-line">
             {session.items.map((item) => (

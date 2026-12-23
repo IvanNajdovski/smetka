@@ -243,7 +243,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   two lists once, quantities added up); add by search (`ShopProductSearch`
   with `has`/`onToggle`: a +/✓ button); a line taken off goes to "Left out"
   to put back (its list keeps it); "Save as list" (signed in, named in the
-  rename modal); then `cards/shop-recommendation-card`: the trip we'd
+  rename modal) and Cancel are in the title row's ⋯ (`buttons/shop-menu`),
+  on every step; then `cards/shop-recommendation-card`: the trip we'd
   suggest (`useShopPlan`'s `preferredChainIds`: the settings' chains, else
   the picked lists' preferred stores; the preferred store with most of the
   list, cheapest first), its total against the budget, why it's the one
