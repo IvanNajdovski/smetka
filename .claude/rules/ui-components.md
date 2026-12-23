@@ -30,9 +30,9 @@ kind-by-kind to what each app actually ends up needing):
 
 - `components/buttons/` — buttons (web `report-problem-button`: the
   quiet "Report a problem" link that owns its modal's open state;
-  `scan-receipt-button`: opens the receipt scan modal; `list-button`:
-  "Add to list" (a + that turns into a tick, the shopping list), `tone="plain"` for list rows instead of over a photo, `tone="card"` for the
-  product card (plain in its corner on a phone, round over the photo from `sm`);
+  `scan-receipt-button`: opens the receipt scan modal; `add-button`:
+  the + / ✓ beside the product menu, drawn by `product-actions` with
+  `quickAdd`;
   `list-link-button`: the header's way to `/list` with the count left; admin `image-upload-button`: the gold list's
   "+" that uploads the files clicked or dropped on it)
 - `components/inputs/` — form fields, banners, switches, and other small
@@ -89,7 +89,7 @@ kind-by-kind to what each app actually ends up needing):
   `chain-admin-card`, `category-suggestion-card`, `copyright-image-card`
   (To review > Copyright: replace, remove or keep a staged image), and
   `silver-review-card` (To review > No brand)), and the home page's
-  display tiles (`product-card`: photos, Add to list, name, prices;
+  display tiles (`product-card`: photos, name, prices;
   `receipt-summary-card`: a receipt's chain, store, time, matched count, total;
   `shop-plan-store-card`: one stop of the shopping list's plan, an accordion (closed at first) with its products; `shop-plan-missing-card`: the list's products the plan's stores don't list, an accordion;
   `flyer-card`; `manufacturer-card`: who makes a brand, on the brand and
@@ -302,7 +302,7 @@ Product cards in grids (`cards/product-card`) stay whole-card links.
 `apps/mobile` follows the same standard with its own pieces:
 `buttons/product-photo-button` opens `modals/image-preview-modal` (a
 React Native `Modal`, with "Open the product page"), the name is a
-`Pressable` that pushes `/products/[id]`, and `buttons/list-button` (+ / ✓)
+`Pressable` that pushes `/products/[id]`, and the three-dot menu
 is its own target. Rows: `cards/product-row-card` (search, promotions, a
 brand's or a chain's products, all through `lists/product-list`, which
 pages; its first page loads as `indicators/row-skeleton`), `cards/list-line-card` (shopping list). Home's promotion tiles

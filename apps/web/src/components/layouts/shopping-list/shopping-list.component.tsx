@@ -204,12 +204,6 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
               <PlusIcon aria-hidden className="size-4" />
               {t('addProducts')}
             </button>
-            <Link
-              href="/products"
-              className="inline-flex items-center rounded-control border border-line px-4 py-2 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-teal"
-            >
-              {t('browseProducts')}
-            </Link>
           </div>
         </div>
       ) : (

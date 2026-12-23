@@ -211,7 +211,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                       </div>
                     </div>
                     {line.goldProductId && (
-                      <ProductActions from="receipt"
+                      <ProductActions
                         details={{ name: line.productName, nameEn: line.productNameEn, imageUrl: line.productImageUrl }}
                         goldProductId={line.goldProductId}
                         name={name}

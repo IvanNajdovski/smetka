@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 
 import { useProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
 import { RowSkeleton } from '@/components/indicators/row-skeleton/row-skeleton.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
@@ -17,9 +18,9 @@ import { localName } from '@/utils/helpers/locale-name.helpers';
 
 import type { IShopProductSearchProps } from './shop-product-search.types';
 
-// Shopping's "Add products" (apps/web's shop-product-search): a debounced
+// "Add products" of Shopping and the List tab (apps/web's shop-product-search): a debounced
 // name search (500 ms, 2 letters, as Search), the first page of matches with
-// a + that turns into ✓ once the product is on the trip.
+// a + that turns into ✓ once the product is on the trip or list, and the product menu.
 export const ShopProductSearch = ({ has, onToggle, onDone }: IShopProductSearchProps) => {
   const t = useTranslations('Shop');
   const ts = useTranslations('Search');
@@ -71,18 +72,17 @@ export const ShopProductSearch = ({ has, onToggle, onDone }: IShopProductSearchP
               </Text>
               <Text className="text-xs text-slate">{formatDenars(product.price, locale)}</Text>
             </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t(isOn ? 'removeNamed' : 'addNamed', { name })}
-              accessibilityState={{ selected: isOn }}
-              hitSlop={6}
-              onPress={() =>
-                onToggle({ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrl })
-              }
-              className={`h-10 w-10 items-center justify-center rounded-control border ${isOn ? 'border-teal bg-teal-soft' : 'border-line'}`}
-            >
-              <Text className={`text-lg ${isOn ? 'text-teal' : 'text-foreground'}`}>{isOn ? '✓' : '+'}</Text>
-            </Pressable>
+            <ProductActions
+              details={product}
+              goldProductId={product.goldProductId}
+              name={name}
+              quickAdd={{
+                isOn,
+                label: t(isOn ? 'removeNamed' : 'addNamed', { name }),
+                onToggle: () =>
+                  onToggle({ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrl }),
+              }}
+            />
           </View>
         );
       })}

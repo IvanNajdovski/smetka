@@ -4,7 +4,7 @@ import { ProductActions } from '@/components/buttons/product-actions/product-act
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions, Select } from '@headlessui/react';
-import { CheckIcon, ChevronDownIcon, MagnifyingGlassIcon, PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
+import { ChevronDownIcon, MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { Skeleton } from '@smetka/ui';
 import type { ILandingBrandRef } from '@smetka/shared-types';
 
@@ -16,6 +16,8 @@ import {
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
+import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
+import { AnalyticsServices } from '@/utils/services/analytics.services';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
@@ -25,7 +27,7 @@ const FIELD =
   'w-full appearance-none rounded-control border border-line bg-surface py-2 pr-8 pl-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-teal';
 
 // the shopping list's "Add products": the catalog searched by name,
-// narrowed by department, category and brand. List changes use the product menu.
+// narrowed by department, category and brand. Each match has + / ✓ and the product menu.
 export const ShopProductSearch = ({ onDone, initialDepartmentId, has, onToggle, title }: IShopProductSearchProps) => {
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('Shop');
@@ -218,22 +220,20 @@ export const ShopProductSearch = ({ onDone, initialDepartmentId, has, onToggle, 
                       </span>
                     </span>
                   </div>
-                  {onToggle ? (
-                    // /shop: straight onto the trip, or off it again
-                    <button
-                      type="button"
-                      aria-pressed={isOn}
-                      aria-label={tl(isOn ? 'removeNamed' : 'addNamed', { name })}
-                      onClick={() => onToggle({ id: p.goldProductId, name: p.name, nameEn: p.nameEn, imageUrl: p.imageUrl })}
-                      className={`flex size-9 shrink-0 items-center justify-center rounded-control border transition-colors focus-visible:outline-2 focus-visible:outline-teal ${
-                        isOn ? 'border-teal bg-teal text-paper' : 'border-line text-teal hover:bg-teal-soft'
-                      }`}
-                    >
-                      {isOn ? <CheckIcon aria-hidden className="size-5" /> : <PlusIcon aria-hidden className="size-5" />}
-                    </button>
-                  ) : (
-                    <ProductActions from="search" details={p} goldProductId={p.goldProductId} name={name} />
-                  )}
+                  {/* straight onto the trip or the open list, or off it again */}
+                  <ProductActions
+                    details={p}
+                    goldProductId={p.goldProductId}
+                    name={name}
+                    quickAdd={{
+                      isOn,
+                      label: tl(isOn ? 'removeNamed' : 'addNamed', { name }),
+                      onToggle: () => {
+                        if (!onToggle && !isOn) AnalyticsServices.track(AnalyticsEventEnum.AddToList, { from: 'search' });
+                        (onToggle ?? list.toggle)({ id: p.goldProductId, name: p.name, nameEn: p.nameEn, imageUrl: p.imageUrl });
+                      },
+                    }}
+                  />
                 </li>
               );
             })}

@@ -21,13 +21,14 @@ import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.comp
 import { ShoppingListsModal } from '@/components/modals/shopping-lists-modal/shopping-lists-modal.component';
 import { ContinueShopping } from '@/components/lists/continue-shopping/continue-shopping.component';
 import { ShopScreen } from '@/components/layouts/shop-screen/shop-screen.component';
+import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
 /** a failed save has its own notice above the list */
 const SAVE_STATE_TEXT = { saved: 'savedToAccount', saving: 'saving', failed: undefined } as const;
 
 // The List tab. Signed in: the account's lists (switch, rename, new, delete
-// in the Lists sheet), today's lowest price per line and "Shop now", which
+// in the Lists sheet), "Add products" by search, today's lowest price per line and "Shop now", which
 // opens Shopping with this list. Signed out there are no lists: the tab is
 // Shopping itself (the phone's one session).
 const ListScreen = () => {
@@ -40,6 +41,8 @@ const ListScreen = () => {
     lists,
     currentListId,
     clear,
+    has,
+    toggle,
     openSaveState,
   } = useShoppingList();
   const t = useTranslations('List');
@@ -50,6 +53,7 @@ const ListScreen = () => {
   const shopT = useTranslations('Shop');
   const { locale } = useLocale();
   const [isListsOpen, setIsListsOpen] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
 
   const ids = useMemo(() => lines.map((item) => item.id), [lines]);
   const pricesQuery = useListProductsQuery(ids);
@@ -117,6 +121,7 @@ const ListScreen = () => {
       )}
       <FlatList
         className="flex-1"
+        keyboardShouldPersistTaps="handled"
         data={[...items].sort((a, b) => Number(a.checked) - Number(b.checked))}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
@@ -124,74 +129,88 @@ const ListScreen = () => {
         )}
         contentContainerClassName="flex-grow px-5 pb-6"
         ListHeaderComponent={
-          items.length > 0 ? (
-            <View className="gap-3 pb-2">
-              <View className="gap-3 rounded-2xl bg-surface p-4">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-lg font-semibold text-foreground">
-                    {today('progress', { done, total: items.length })}
-                  </Text>
-                  {done < items.length ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      hitSlop={8}
-                      onPress={() =>
-                        void Share.share({
-                          message: [
-                            title,
-                            ...items
-                              .filter((i) => !i.checked)
-                              .map(
-                                (i) =>
-                                  (isWeighed(i) ? formatWeight(i.qty, locale) : i.qty + ' ×') +
-                                  ' ' +
-                                  localName(locale, { mk: i.name, en: i.nameEn }),
-                              ),
-                          ].join('\n'),
-                        }).catch(() => undefined)
-                      }
-                    >
-                      <Text className="font-medium text-teal">{today('share')}</Text>
-                    </Pressable>
-                  ) : null}
-                </View>
-                <View className="h-2 overflow-hidden rounded-full bg-line">
-                  <View className="h-2 bg-teal" style={{ width: `${(100 * done) / items.length}%` }} />
-                </View>
-                {isPriced ? (
-                  <>
-                    <Text className="text-sm text-slate">{today('basket')}</Text>
-                    <Text className="text-2xl font-semibold text-foreground">
-                      {formatDenars(basket, locale)} / {formatDenars(total, locale)}
-                    </Text>
-                    {missing ? (
-                      <Text className="text-sm text-amber">{today('excluded', { count: missing })}</Text>
+          <View className="gap-3 pb-2">
+            {/* above the totals, so the search stays put as products arrive */}
+            {isSaved && isAdding ? (
+              <ShopProductSearch has={has} onToggle={toggle} onDone={() => setIsAdding(false)} />
+            ) : isSaved && items.length > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setIsAdding(true)}
+                className="min-h-12 items-center justify-center rounded-card border border-dashed border-teal bg-teal-soft px-3"
+              >
+                <Text className="font-medium text-teal">＋ {shopT('addProducts')}</Text>
+              </Pressable>
+            ) : null}
+            {items.length > 0 ? (
+              <>
+                  <View className="gap-3 rounded-2xl bg-surface p-4">
+                    <View className="flex-row items-center justify-between">
+                      <Text className="text-lg font-semibold text-foreground">
+                        {today('progress', { done, total: items.length })}
+                      </Text>
+                      {done < items.length ? (
+                        <Pressable
+                          accessibilityRole="button"
+                          hitSlop={8}
+                          onPress={() =>
+                            void Share.share({
+                              message: [
+                                title,
+                                ...items
+                                  .filter((i) => !i.checked)
+                                  .map(
+                                    (i) =>
+                                      (isWeighed(i) ? formatWeight(i.qty, locale) : i.qty + ' ×') +
+                                      ' ' +
+                                      localName(locale, { mk: i.name, en: i.nameEn }),
+                                  ),
+                              ].join('\n'),
+                            }).catch(() => undefined)
+                          }
+                        >
+                          <Text className="font-medium text-teal">{today('share')}</Text>
+                        </Pressable>
+                      ) : null}
+                    </View>
+                    <View className="h-2 overflow-hidden rounded-full bg-line">
+                      <View className="h-2 bg-teal" style={{ width: `${(100 * done) / items.length}%` }} />
+                    </View>
+                    {isPriced ? (
+                      <>
+                        <Text className="text-sm text-slate">{today('basket')}</Text>
+                        <Text className="text-2xl font-semibold text-foreground">
+                          {formatDenars(basket, locale)} / {formatDenars(total, locale)}
+                        </Text>
+                        {missing ? (
+                          <Text className="text-sm text-amber">{today('excluded', { count: missing })}</Text>
+                        ) : null}
+                      </>
                     ) : null}
-                  </>
-                ) : null}
-              </View>
-              {/* archived lists aren't shopped from (Shopping leaves them out) */}
-              {done < items.length && !currentList?.archived ? (
-                <ActionButton
-                  label={shopT('shopNow')}
-                  onPress={() =>
-                    router.push(currentListId ? { pathname: '/shop', params: { list: currentListId } } : '/shop')
-                  }
-                />
-              ) : null}
-              <View className="flex-row items-center justify-between gap-3">
-                <Text className="flex-1 text-sm text-slate">
-                  {[
-                    t('count', { count: items.length }),
-                    !isSaved ? t('savedOnPhone') : SAVE_STATE_TEXT[openSaveState] && t(SAVE_STATE_TEXT[openSaveState]),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-                <ConfirmButton label={t('clear')} confirmLabel={t('clearConfirm')} onConfirm={clear} />
-              </View>
-            </View>
-          ) : null
+                  </View>
+                  {/* archived lists aren't shopped from (Shopping leaves them out) */}
+                  {done < items.length && !currentList?.archived ? (
+                    <ActionButton
+                      label={shopT('shopNow')}
+                      onPress={() =>
+                        router.push(currentListId ? { pathname: '/shop', params: { list: currentListId } } : '/shop')
+                      }
+                    />
+                  ) : null}
+                  <View className="flex-row items-center justify-between gap-3">
+                    <Text className="flex-1 text-sm text-slate">
+                      {[
+                        t('count', { count: items.length }),
+                        !isSaved ? t('savedOnPhone') : SAVE_STATE_TEXT[openSaveState] && t(SAVE_STATE_TEXT[openSaveState]),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Text>
+                    <ConfirmButton label={t('clear')} confirmLabel={t('clearConfirm')} onConfirm={clear} />
+                  </View>
+              </>
+            ) : null}
+          </View>
         }
         ListFooterComponent={
           isSaved ? (
@@ -201,10 +220,16 @@ const ListScreen = () => {
           ) : null
         }
         ListEmptyComponent={
+          isAdding ? null : (
           <View style={{ flexGrow: 1 }} className="w-full justify-center gap-4 py-6">
             <Text className="text-center text-base text-slate">{t('empty')}</Text>
-            <ActionButton label={t('findProducts')} variant="secondary" onPress={() => router.navigate('/search')} />
+            {isSaved ? (
+              <ActionButton label={shopT('addProducts')} onPress={() => setIsAdding(true)} />
+            ) : (
+              <ActionButton label={t('findProducts')} variant="secondary" onPress={() => router.navigate('/search')} />
+            )}
           </View>
+          )
         }
       />
       {isSaved && isListsOpen ? <ShoppingListsModal isOpen onClose={() => setIsListsOpen(false)} /> : null}

@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { BellIcon, BellSlashIcon, HeartIcon, EllipsisHorizontalIcon } from '@heroicons/react/24/outline';
 import {
-  ShoppingCartIcon,
   CheckIcon,
   BellIcon as ActiveBellIcon,
   HeartIcon as SavedIcon,
@@ -16,32 +15,26 @@ import {
   useWatchlistIdsQuery,
   useWatchlistQuietQuery,
 } from '@/api/queries/watchlist/watchlist.queries';
+import { AddButton } from '@/components/buttons/add-button/add-button.component';
 import { ProductAlertsButton } from '@/components/buttons/product-alerts-button/product-alerts-button.component';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useAuth } from '@/context/auth/useAuth.hook';
-import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
-import { AnalyticsServices } from '@/utils/services/analytics.services';
 import { ACCOUNTS_ENABLED } from '@/utils/constants/features.constants';
 import { useGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
 import type { IProductActionsProps } from './product-actions.types';
 
-export const ProductActions = ({ cardHeader, goldProductId, name, details, from }: IProductActionsProps) => {
+export const ProductActions = ({ cardHeader, goldProductId, name, details, quickAdd }: IProductActionsProps) => {
   const [hint, setHint] = useState<string>();
   const auth = useAuth();
   const signedIn = ACCOUNTS_ENABLED && auth.isAuthenticated;
   const t = useTranslations('ProductActions');
-  const { has, toggle, isSaved, isHydrated, lists, currentListId } = useShoppingList();
+  const { has, isSaved, isHydrated, lists, currentListId } = useShoppingList();
   const guest = useGuestFavourites();
   // logged out there are no lists: the heart (kept in this browser) and /shop
   const isGuest = auth.isHydrated && !auth.accessToken;
   const ready = auth.isHydrated && isHydrated && signedIn && isSaved;
   const onList = ready && has(goldProductId);
   const product = { id: goldProductId, name: details?.name ?? name, nameEn: details?.nameEn, imageUrl: details?.imageUrl };
-  const listLabel = t(onList ? 'listRemove' : 'listAdd');
-  const toggleList = () => {
-    if (from && !onList) AnalyticsServices.track(AnalyticsEventEnum.AddToList, { from });
-    toggle(product);
-  };
   const ids = useWatchlistIdsQuery(signedIn);
   const saved = signedIn ? !!ids.data?.includes(goldProductId) : isGuest && guest.has(goldProductId);
   const quiet = useWatchlistQuietQuery(saved);
@@ -54,7 +47,7 @@ export const ProductActions = ({ cardHeader, goldProductId, name, details, from 
       : !!quiet.data && !quiet.data.includes(goldProductId));
   const list = onList ? lists.find((entry) => entry.id === currentListId)?.name : undefined;
   const indicators = [
-    { key: 'list', active: onList, label: list ? t('addedTo', { list }) : t('onList'), icon: CheckIcon },
+    { key: 'list', active: onList && !quickAdd, label: list ? t('addedTo', { list }) : t('onList'), icon: CheckIcon },
     { key: 'favourite', active: saved, label: t('favourite'), icon: SavedIcon },
     { key: 'notifications', active: enabled, label: t('alertsOn'), icon: ActiveBellIcon },
   ].filter(({ active }) => active);
@@ -78,18 +71,7 @@ export const ProductActions = ({ cardHeader, goldProductId, name, details, from 
           <Heart aria-hidden className="size-5 shrink-0" />
           {label}
         </button>
-      ) : (
-        <button
-          type="button"
-          aria-pressed={onList}
-          disabled={!ready}
-          onClick={toggleList}
-          className="flex min-h-10 w-full items-center gap-2 rounded-control p-2 hover:bg-teal-soft disabled:opacity-50"
-        >
-          <ShoppingCartIcon aria-hidden className="size-5 shrink-0 text-teal" />
-          {listLabel}
-        </button>
-      )}
+      ) : null}
       {signedIn && (
         <>
           <button
@@ -130,7 +112,8 @@ export const ProductActions = ({ cardHeader, goldProductId, name, details, from 
       )}
     </>
   );
-  return (
+  // until we know who is here the menu would open with nothing to press
+  const menu = (isGuest || signedIn) && (
     <Popover className={cardHeader ? 'relative z-10 shrink-0' : 'shrink-0'}>
       {/* floats above the card, in the gap over it, so turning one on never moves the card */}
       {cardHeader && indicators.length > 0 && (
@@ -182,5 +165,12 @@ export const ProductActions = ({ cardHeader, goldProductId, name, details, from 
         {actions}
       </PopoverPanel>
     </Popover>
+  );
+  if (!quickAdd) return menu || null;
+  return (
+    <div className="flex shrink-0 items-center gap-1">
+      <AddButton {...quickAdd} />
+      {menu}
+    </div>
   );
 };
