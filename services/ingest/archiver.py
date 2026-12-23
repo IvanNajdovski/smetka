@@ -158,6 +158,9 @@ CHAINS = {
     # Montenegro (Gostivar markets): JSON API at ceni.montenegrofoods.mk,
     # one request per store, barcodes in every row (adapters/montenegro.py).
     "montenegro": montenegro.discover,
+    # Reptil waits for the user's decision on consent (adapters/reptil.py);
+    # then register it here, in parse.PARSERS and in seed_stores.py.
+    # "reptil": reptil.discover,
     # "tinex": tinex.discover,
     # "kitgo": kitgo.discover,
 }
