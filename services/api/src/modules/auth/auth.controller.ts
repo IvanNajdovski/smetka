@@ -66,8 +66,7 @@ const deviceOf = (req: FastifyRequest): string | undefined => req.headers['user-
 
 const tooMany = () => new HttpException('too many attempts, try again later', HttpStatus.TOO_MANY_REQUESTS);
 
-// Every route here is on the public API (smetka.mk). Its CORS allows GET,
-// POST and DELETE only, so account changes are POSTs.
+// Every route here is on the public API (smetka.mk). Account changes are POSTs.
 @Controller('auth')
 export class AuthController {
   /** login tries per sender and site-wide, and per account (guessing one

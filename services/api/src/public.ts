@@ -4,15 +4,15 @@ import fastifyStatic from '@fastify/static';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 
-import { corsOrigins } from './common/cors/cors.helpers.js';
+import { corsOrigins, PUBLIC_CORS_METHODS } from './common/cors/cors.helpers.js';
 import { registerTraffic } from './common/traffic/traffic.hook.js';
 import { PublicModule } from './public.module.js';
 
 // Public API for the website: landing, health, reports, log in, saved products and, with
 // RECEIPTS_ENABLED=true, receipt scanning (see
 // public.module.ts). Start from services/api with `node dist/public`. No
-// uploads (no multipart); CORS allows POST and DELETE for the report,
-// login and saved-product routes; /uploads/ is still served for the brand, chain and flyer images
+// uploads (no multipart); CORS allows the methods in
+// cors.helpers.ts; /uploads/ is still served for the brand, chain and flyer images
 // the landing routes point at.
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -28,7 +28,7 @@ async function bootstrap() {
   // only the site's own origins (see cors.helpers.ts)
   app.enableCors({
     origin: corsOrigins(process.env.CORS_ORIGINS),
-    methods: ['GET', 'HEAD', 'POST', 'DELETE', 'OPTIONS'],
+    methods: PUBLIC_CORS_METHODS,
   });
   // per-visitor limits and the hourly busiest-IPs log (traffic.helpers.ts)
   registerTraffic(app.getHttpAdapter().getInstance());
