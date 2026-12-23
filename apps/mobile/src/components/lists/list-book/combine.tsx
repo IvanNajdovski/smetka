@@ -157,8 +157,10 @@ export function Combine() {
   const t = useTranslations('Organizer');
   return (
     <>
-      <Pressable className="py-2" onPress={() => setOpen(true)}>
-        <Text className="font-semibold text-teal">⇄ {t('organize')}</Text>
+      <Pressable accessibilityRole="button" className="shrink py-2" onPress={() => setOpen(true)}>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-sm font-semibold text-teal">
+          ⇄ {t('organize')}
+        </Text>
       </Pressable>
       {open && <Editor close={() => setOpen(false)} />}
     </>
