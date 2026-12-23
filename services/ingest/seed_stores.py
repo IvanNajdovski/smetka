@@ -21,7 +21,7 @@ import archiver
 
 import db
 from set_store_towns import fill_store_towns
-from adapters import amaro, atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
+from adapters import amaro, atanasovski, coslovemetics, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
 
 UA = "smetka-archiver/0.1 (+https://smetka.mk; contact@smetka.mk)"
 
@@ -135,6 +135,7 @@ SOURCES = [
     ("tinex", "Tinex", tinex.list_stores),
     ("zegin", "Zegin", zegin.list_stores),
     ("eurofarm", "Eurofarm", eurofarm.list_stores),
+    ("coslovemetics", "Coslovemetics", coslovemetics.list_stores),
     ("dm_mk", "dm", dm_mk.list_stores),
     ("atanasovski", "Atanasovski", atanasovski.list_stores),
     ("montenegro", "Montenegro", montenegro.list_stores),

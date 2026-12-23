@@ -14,6 +14,9 @@ chain page shows them instead of the synthetic store.
   Еурофарм/Eurofarm, through Overpass), with coordinates (geocode_source
   'osm', ODbL, credited on the map). Run `geocode_stores.py --towns --apply`
   after, for the ones OSM gives no town.
+- coslovemetics: the 4 Skopje shops on its contact page (a heading and a
+  location line each; two sit inside Bebe Home stores). No coordinates:
+  geocode after.
 
 Upserts on (chain_id, external_id) and never deletes; a branch gone from the
 source keeps its row. Coordinates already found are kept.
@@ -21,6 +24,7 @@ source keeps its row. Coordinates already found are kept.
 Run:
     uv run seed_locator_stores.py            # dry run: what it found
     uv run seed_locator_stores.py --apply
+    uv run seed_locator_stores.py --chain coslovemetics --apply   # one chain only
 """
 from __future__ import annotations
 
@@ -39,6 +43,7 @@ from variant_guard import fold
 
 UA = "smetka-store-locator/0.1"
 DM_SITEMAP = "https://www.dm.mk/store-sitemap.xml"
+COSLOVE_CONTACT = "https://coslovemetics.mk/kontakt/"
 # public Overpass mirrors, tried in turn (each has had its bad hours)
 OVERPASS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"]
 # a box around North Macedonia (an area lookup times out on both mirrors);
@@ -103,9 +108,35 @@ def from_osm(elements: list[dict]) -> list[dict]:
     return out
 
 
-def run(apply: bool, osm_file: str | None) -> None:
+def coslove_stores(client: httpx.Client) -> list[dict]:
+    """Each shop on the contact page is an <h4> name followed by <p> lines; the one with the
+    location icon holds "street, 1000 Скопје"."""
+    resp = client.get(COSLOVE_CONTACT)
+    resp.raise_for_status()
+    out = []
+    for name, block in re.findall(r'<h4[^>]*>([^<]+)</h4>(.*?)(?=<h4|</section|<!-- contact end|$)', resp.text, re.S):
+        loc = re.search(r'location-primary\.svg"[^>]*>([^<]+)', block)
+        if not loc:
+            continue
+        address = re.sub(r"\s+", " ", loc.group(1)).strip()
+        name = re.sub(r"\s+", " ", name).strip()
+        out.append({"external_id": re.sub(r"[^a-z0-9]+", "-", fold(name)).strip("-"), "name": name, "address": address,
+                    "city": "Скопје" if "Скопје" in address else "", "lat": None, "lng": None, "source": None})
+    if not out:
+        raise RuntimeError("no shops found on the Coslovemetics contact page")
+    return out
+
+
+SOURCES = {
+    "dm_mk": lambda client, osm_file: dm_stores(client),
+    "eurofarm": eurofarm_stores,
+    "coslovemetics": lambda client, osm_file: coslove_stores(client),
+}
+
+
+def run(apply: bool, osm_file: str | None, chains: list[str] | None = None) -> None:
     client = httpx.Client(headers={"User-Agent": UA}, timeout=30, follow_redirects=True)
-    found = {"dm_mk": dm_stores(client), "eurofarm": eurofarm_stores(client, osm_file)}
+    found = {slug: read(client, osm_file) for slug, read in SOURCES.items() if not chains or slug in chains}
     conn = db.connect()
     for slug, rows in found.items():
         chain_id = conn.execute("select id from chains where slug = %s", (slug,)).fetchone()[0]
@@ -138,5 +169,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--apply", action="store_true")
     p.add_argument("--osm-file", help="a saved Overpass export to read Eurofarm from, instead of a live query")
+    p.add_argument("--chain", action="append", choices=sorted(SOURCES), help="only these chains (repeatable)")
     a = p.parse_args()
-    run(a.apply, a.osm_file)
+    run(a.apply, a.osm_file, a.chain)

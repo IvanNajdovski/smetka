@@ -33,7 +33,7 @@ import db
 import run_log
 from price_store import write_chain_day
 from parsers import UnreadableStoreFile
-from parsers import amaro, atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
+from parsers import amaro, atanasovski, coslovemetics, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
 
 ROOT = Path("../../data/archive")
 BLOBS = ROOT / "blobs"
@@ -57,6 +57,7 @@ PARSERS = {
     "tinex": tinex.parse,
     "zegin": zegin.parse,
     "eurofarm": eurofarm.parse,
+    "coslovemetics": coslovemetics.parse,
     "dm_mk": dm_mk.parse,
     "atanasovski": atanasovski.parse,
     "montenegro": montenegro.parse,
