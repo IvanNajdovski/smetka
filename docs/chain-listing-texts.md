@@ -27,7 +27,7 @@ normal gold product, with a label, and must never set the chain's price.
 | KAM | none | `2 / 3 КЛАСА` (7) | none | yes |
 | Kipper | none | `2 КЛАСА` (3); `ПРВА КЛАСА` | none | yes |
 | Ramstore | none | `2 КЛАСА` (1) | none | yes |
-| Stokomak | none | none | leading `акција` (35), see below | no |
+| Stokomak | none | none | leading `акција` (35), see below | **no** |
 | Viola, Eurofarm, Amaro, dm, Coslovemetics, Atanasovski | none found | none found | none found | - |
 
 "Handled" = the triggers from migrations 0072, 0082, 0117 and 0118
@@ -59,9 +59,11 @@ the marker (median; few pairs except Zito):
   roasted meat. Guess: end-of-day stock. The text is the normal listing's
   plus the marker, sometimes shortened to fit 40 characters (`ЕК.` for
   `ЕКОНОМИК`), so an exact match misses about one in eight.
-- **Stokomak `акција`**: a second listing for a promotion, about 30% below
-  the normal one. A promotion is a real price, so it should count, but as a
-  promotion of the normal product.
+- **Stokomak `акција`** at the start is reduced stock, not a promotion:
+  each such listing is at 1 or 2 of its 81 stores on its latest day,
+  usually beside the same store's normal price, about 30% below it. Not
+  flagged yet. The chain's median hides it where both listings share a
+  product; alone in a product it is the only price shown.
 - **`КЛАСА` is not always a grade**: `ЕКСТРА КЛАСА` rice, `1 КЛАСА` pickles,
   egg sizes (`М-КЛАСА`), sausage `2KLASA` and pellets `А КЛАСА` are part of
   the product. That is why grades count only on Fruit & Vegetables.
@@ -86,7 +88,7 @@ the marker (median; few pairs except Zito):
 | `1+1 ГРАТИС`, `3+1`, `5+1` | Vero most (263 `1+1`), all large chains | a multipack at one price: its own product, or the unit price is wrong |
 | `ПОДАРОК` | Ramstore 105, Vero 252 | a pack with a gift, but also gift bags ("КЕСА ЗА ПОДАРОК") |
 | `(50% ПОПУСТ НА ВТОРИОТ ПРОИЗВОД)` | Vero | two pieces, the second at half price |
-| `акција …` at the start | Stokomak 35 | promotion duplicate of a normal listing |
+| `акција …` at the start | Stokomak 35 | reduced stock at one or two stores, see the open gaps |
 | `… АКЦИЈА` at the end | KAM 28; a few at Ramstore (notebooks) and Montenegro (textiles) | at KAM a promotion duplicate, usually at the same price |
 | `(СЕЗОНСКИ)` | Vero 23 | a seasonal listing, priced as the normal one where both exist |
 | `(ПРОИЗВОДСТВО)`, `(ЗА ПРОИЗВОДСТВО)` | Vero 47 | guess: made in store, or supplies for its bakery |
