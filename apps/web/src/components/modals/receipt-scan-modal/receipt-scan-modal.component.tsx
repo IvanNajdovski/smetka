@@ -28,6 +28,7 @@ import { ReceiptOcrServices, type ReceiptOcrStageEnum } from '@/utils/services/r
 
 import { ScanSavedCard } from '@/components/cards/scan-saved-card/scan-saved-card.component';
 import { ScanSummaryCard } from '@/components/cards/scan-summary-card/scan-summary-card.component';
+import { MyProductsSwitch } from '@/components/inputs/my-products-switch/my-products-switch.component';
 import { StepProgress } from '@/components/indicators/step-progress/step-progress.component';
 import { ReceiptLineList } from '@/components/lists/receipt-line-list/receipt-line-list.component';
 
@@ -91,7 +92,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const receiptId = state.step === ReceiptScanStepEnum.Saved ? state.receiptId : uploadedReceipt?.id;
   const isLoadFailed = state.step === ReceiptScanStepEnum.Result && Boolean(state.isLoadFailed);
   const { data: receipt, isError: isReceiptError, refetch: refetchReceipt } = useReceiptQuery(receiptId, !isLoadFailed);
-  const { notFollowed, pickedCount } = scanReview(receipt, pick);
+  const { notFollowed, pickedCount, productCount } = scanReview(receipt, pick);
   // a total that wasn't read, or that the lines don't come to: a new photo
   // is then the main button
   const problemOf = () => {
@@ -109,8 +110,6 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const selection = {
     isSelected: (id: string) => isPicked(pick, id),
     onToggle: (id: string) => setPick((p) => togglePicked(p, id)),
-    onToggleAll: (isAll: boolean) => setPick({ isAll, except: [] }),
-    pickedCount,
   };
   const isSaving = saveReceipt.isPending;
   const saveError = saveReceipt.error;
@@ -474,6 +473,13 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
               ) : (
                 <>
                   <ScanSummaryCard receipt={receipt} />
+                  {productCount > 0 ? (
+                    <MyProductsSwitch
+                      pickedCount={pickedCount}
+                      productCount={productCount}
+                      onToggleAll={(isAll) => setPick({ isAll, except: [] })}
+                    />
+                  ) : null}
                   {receipt.saved ? (
                     <FormBanner tone="success">{t('savedBefore')}</FormBanner>
                   ) : problem ? (
@@ -498,7 +504,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                       <p className="text-xs text-slate">{t('readWithGeminiHint')}</p>
                     </div>
                   ) : null}
-                  <ReceiptLineList receipt={receipt} openUnmatched selection={selection} />
+                  <ReceiptLineList receipt={receipt} selection={selection} />
                   {lastScan?.lines?.length && !lastScan.viaPhoto ? (
                     <details className="text-sm">
                       <summary className="cursor-pointer rounded-control py-1 text-slate hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal">

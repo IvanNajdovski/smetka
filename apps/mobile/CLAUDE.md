@@ -520,12 +520,13 @@ read, and the server parses, checks the total and sets `parseStatus` (see
 lines one at a time (`indicators/matching-progress`: "3 / 10" and the
 printed line) and puts the result in the receipt's query cache.
 
-Review (`steps/result-step`): lines without a product first, matched ones
-folded past `MATCHED_OPEN_MAX`, one switch plus a checkbox per product for My
-products (`scanReview()` / `IFollowPick` in `@smetka/api-client`, shared with
+Review (`steps/result-step`): under the total one switch for My products (in
+view whenever Save is), then the lines without a product, one open at a time
+and the next opening after a pick (`openReviewLine()`), then the matched ones,
+folded past `MATCHED_OPEN_MAX`, a checkbox per product (`scanReview()` / `IFollowPick` in `@smetka/api-client`, shared with
 the site), and the read text folded at the bottom (`lists/scanned-text`). A
 line there has no product actions (`ReceiptLineCard`'s `selection`), only on
-the saved receipt. When the total doesn't check out the banner says by how
+the saved receipt; the suggestions have none anywhere. When the total doesn't check out the banner says by how
 much (`receiptGap()`), and Retake is the main button. The retake keeps the
 scanned QR. Save opens `steps/saved-step`: matched, new on My products
 (`addedCount` from the API) and, only when `bestReceiptSaving()` finds one,

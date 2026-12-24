@@ -1625,7 +1625,7 @@
     "savedNotCounted": "Not counted in your spending",
     "savedMatched": "{count, plural, one {# product matched} other {# products matched}}",
     "savedAdded": "{count, plural, one {# new in My products} other {# new in My products}}",
-    "savedSaving": "{amount} less at {store} today",
+    "savedSaving": "<big>{amount}</big> less at {store} today",
     "savedSavingBasis": "Comparing today’s prices of {compared} of {total} products",
     "viewReceipt": "View receipt",
     "scanAnother": "Scan another receipt",

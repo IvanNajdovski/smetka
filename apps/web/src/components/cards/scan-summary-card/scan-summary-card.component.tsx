@@ -20,11 +20,11 @@ export const ScanSummaryCard = ({ receipt }: IScanSummaryCardProps) => {
   const tAccount = useTranslations('Account');
 
   const totalKind = receiptTotalKind(receipt);
+  const day = formatPurchaseDay(receipt.purchasedAt, locale);
   // the logo says the chain; without one its name does
   const place = [
     receipt.chainName ? (receipt.chainLogoUrl ? undefined : receipt.chainName) : tAccount('unknownStore'),
     receipt.storeName !== receipt.chainName ? receipt.storeName : undefined,
-    formatPurchaseDay(receipt.purchasedAt, locale),
   ].filter(Boolean);
 
   return (
@@ -36,8 +36,17 @@ export const ScanSummaryCard = ({ receipt }: IScanSummaryCardProps) => {
         </>
       ) : null}
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-3">
-          <p className="min-w-0 truncate text-sm text-slate">{place.join(' · ')}</p>
+        <div className="flex items-start justify-between gap-3">
+          {/* the day has its own line on a phone, so neither is cut */}
+          <p className="min-w-0 text-sm break-words text-slate">
+            {place.length > 0 ? (
+              <>
+                <span className="block sm:inline">{place.join(' · ')}</span>
+                <span className="hidden sm:inline"> · </span>
+              </>
+            ) : null}
+            <span className="block sm:inline">{day}</span>
+          </p>
           {receipt.parseStatus === ReceiptParseStatusEnum.Ok ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-chip bg-teal-soft px-1.5 py-0.5 text-xs font-medium text-teal">
               <CheckIcon aria-hidden className="size-3.5" />

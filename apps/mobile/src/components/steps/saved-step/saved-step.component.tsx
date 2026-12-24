@@ -35,7 +35,7 @@ export const SavedStep = ({ receiptId, addedCount, onView, onOpenMine, onScanAno
             {t('savedTitle')}
           </Text>
           {hasTotal ? (
-            <Text className="text-3xl font-semibold text-foreground">{formatDenars(receipt.total, locale)}</Text>
+            <Text className="text-xl font-semibold text-foreground">{formatDenars(receipt.total, locale)}</Text>
           ) : null}
           {receipt && receipt.parseStatus !== ReceiptParseStatusEnum.Ok ? (
             <Text className="text-center text-sm text-slate">{t('savedNotCounted')}</Text>
@@ -53,7 +53,16 @@ export const SavedStep = ({ receiptId, addedCount, onView, onOpenMine, onScanAno
           {saving ? (
             <View className="gap-0.5 rounded-card bg-teal-soft p-4">
               <Text className="text-center text-base font-semibold text-foreground">
-                {t('savedSaving', { amount: formatDenars(saving.saving, locale), store: saving.name })}
+                {t.rich('savedSaving', {
+                  amount: formatDenars(saving.saving, locale),
+                  store: saving.name,
+                  big: (chunks) => (
+                    <Text className="text-4xl font-bold text-teal">
+                      {chunks}
+                      {'\n'}
+                    </Text>
+                  ),
+                })}
               </Text>
               <Text className="text-center text-xs text-ink-2">
                 {t('savedSavingBasis', {

@@ -459,7 +459,7 @@
     "savedNotCounted": "Nuk llogaritet në shpenzimet tuaja",
     "savedMatched": "{count, plural, one {# produkt i njohur} other {# produkte të njohura}}",
     "savedAdded": "{count, plural, one {# i ri te Produktet e mia} other {# të rinj te Produktet e mia}}",
-    "savedSaving": "{amount} më pak te {store} sot",
+    "savedSaving": "<big>{amount}</big> më pak te {store} sot",
     "savedSavingBasis": "Krahasuar çmimet e sotme të {compared} nga {total} produkte",
     "viewReceipt": "Shiko faturën",
     "scanAnother": "Skano një faturë tjetër"

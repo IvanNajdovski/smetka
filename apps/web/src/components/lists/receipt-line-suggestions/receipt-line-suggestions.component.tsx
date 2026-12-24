@@ -1,6 +1,5 @@
 'use client';
 
-import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
@@ -19,7 +18,8 @@ import type { IReceiptLineSuggestionsProps } from './receipt-line-suggestions.ty
 // changed: its present product isn't offered): the chain's listings whose name
 // starts with what the till printed, closest price first. Picking one gives
 // the line that product (and teaches the chain's code for next time); a
-// listing that isn't in the catalog yet can't be picked. The search box
+// listing that isn't in the catalog yet can't be picked. Picking is the only
+// action here: no product menu. The search box
 // looks through the store's products by name when no suggestion fits.
 export const ReceiptLineSuggestions = ({ receiptId, line, onMatched }: IReceiptLineSuggestionsProps) => {
   const t = useTranslations('Receipts');
@@ -104,13 +104,6 @@ export const ReceiptLineSuggestions = ({ receiptId, line, onMatched }: IReceiptL
                   {!canPick ? <span>{t('notInCatalog')}</span> : null}
                 </p>
               </div>
-              {s.goldProductId && (
-                <ProductActions
-                  details={{ name: s.productName, nameEn: s.productNameEn, imageUrl: s.productImageUrl }}
-                  goldProductId={s.goldProductId}
-                  name={name}
-                />
-              )}
               <button
                 type="button"
                 disabled={!canPick || match.isPending}

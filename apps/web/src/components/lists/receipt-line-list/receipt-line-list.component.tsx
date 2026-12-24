@@ -1,11 +1,12 @@
 'use client';
 
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
+import type { ILineReview } from '@smetka/api-client';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowTrendingDownIcon, CheckCircleIcon, ExclamationTriangleIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import { MATCHED_OPEN_MAX } from '@smetka/api-client';
+import { MATCHED_OPEN_MAX, openReviewLine, REVIEW_START, toggleReviewLine } from '@smetka/api-client';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
@@ -15,7 +16,6 @@ import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
 import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { UnavailableBadge } from '@/components/indicators/unavailable-badge/unavailable-badge.component';
-import { AlertSwitch } from '@/components/inputs/alert-switch/alert-switch.component';
 import { ReceiptLineSuggestions } from '@/components/lists/receipt-line-suggestions/receipt-line-suggestions.component';
 
 import type { IReceiptLineWithProduct } from '@smetka/shared-types';
@@ -50,15 +50,14 @@ const formatQty = (qty: number) => (Number.isInteger(qty) ? String(qty) : qty.to
 // a receipt's lines in two groups: the ones we know (photo opening at full
 // size, name linking to the product, what was paid, the follow heart, and
 // "Change product" for a wrong match) and the ones we couldn't tell, each with "Find the product" opening its suggestions
-export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: IReceiptLineListProps) => {
+export const ReceiptLineList = ({ receipt, selection }: IReceiptLineListProps) => {
   const locale = useLocale();
   const tAccount = useTranslations('Account');
   const tr = useTranslations('Receipts');
   const localName = useLocalName();
 
-  const [openLines, setOpenLines] = useState<string[]>(() =>
-    openUnmatched ? receipt.lines.filter((l) => !l.goldProductId).map((l) => l.id) : [],
-  );
+  // one line without a product open at a time; a scan opens the first, and the next after a pick
+  const [review, setReview] = useState<ILineReview>(selection ? REVIEW_START : { ...REVIEW_START, openId: null });
 
   // a scan folds a longer receipt's matched lines: the ones to review matter
   const [isMatchedOpen, setIsMatchedOpen] = useState(!selection || receipt.lines.length <= MATCHED_OPEN_MAX);
@@ -78,8 +77,8 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
     Boolean(today.data) && Boolean(goldProductId) && !pricedToday.has(goldProductId as string);
   const unmatched = receipt.lines.filter((l) => !l.goldProductId);
 
-  const toggle = (lineId: string) =>
-    setOpenLines((ids) => (ids.includes(lineId) ? ids.filter((id) => id !== lineId) : [...ids, lineId]));
+  const unmatchedIds = unmatched.map((l) => l.id);
+  const openLine = openReviewLine(review, unmatchedIds);
 
   const paid = (qty: number, unitPrice: number | null, lineTotal: number) =>
     qty === 1
@@ -99,7 +98,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
           <p className="mt-0.5 text-xs text-slate">{tr('notMatchedHint')}</p>
           <ul className="mt-2 flex flex-col gap-2">
             {unmatched.map((line) => {
-              const isOpen = openLines.includes(line.id);
+              const isOpen = openLine === line.id;
               return (
                 <li key={line.id} className="rounded-card border border-amber/40 p-3">
                   <div className="flex items-start gap-3">
@@ -110,7 +109,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                     <button
                       type="button"
                       aria-expanded={isOpen}
-                      onClick={() => toggle(line.id)}
+                      onClick={() => setReview((r) => toggleReviewLine(r, unmatchedIds, line.id))}
                       className="shrink-0 rounded-control px-2.5 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                     >
                       {isOpen ? tr('hide') : tr('findProduct')}
@@ -129,20 +128,6 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
       ) : null}
 
       <section aria-labelledby="matched-heading">
-        {selection && matched.length > 0 ? (
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-medium text-foreground">{tr('addToMine')}</p>
-              <p className="mt-0.5 text-xs text-slate">
-                {selection.pickedCount > 0 && selection.pickedCount < matched.length
-                  ? `${tr('addToMineSome', { picked: selection.pickedCount, count: matched.length })} `
-                  : ''}
-                {tr('addToMineHint')}
-              </p>
-            </div>
-            <AlertSwitch label={tr('addToMine')} checked={selection.pickedCount > 0} onChange={selection.onToggleAll} />
-          </div>
-        ) : null}
         <h3 id="matched-heading" className="text-sm font-semibold text-foreground">
           {selection && matched.length > 0 ? (
             <button

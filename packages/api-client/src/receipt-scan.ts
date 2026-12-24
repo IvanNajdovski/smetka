@@ -34,6 +34,33 @@ export const scanReview = (receipt: Pick<IReceiptWithLines, 'lines'> | undefined
   };
 };
 
+/** Review's lines without a product: one is open at a time */
+export interface ILineReview {
+  /** the line the user opened; null after they closed one, undefined before any choice */
+  openId?: string | null;
+  /** lines the user closed or moved on from, not opened again by themselves */
+  passed: string[];
+}
+
+export const REVIEW_START: ILineReview = { passed: [] };
+
+/**
+ * The open line: the user's own choice while it has no product, otherwise the
+ * first one they haven't passed, so a pick opens the next line by itself. It
+ * doesn't go by what follows the picked line: a refetch can reorder them.
+ */
+export const openReviewLine = ({ openId, passed }: ILineReview, unmatchedIds: string[]): string | undefined => {
+  if (openId === null) return undefined;
+  if (openId !== undefined && unmatchedIds.includes(openId)) return openId;
+  return unmatchedIds.find((id) => !passed.includes(id));
+};
+
+export const toggleReviewLine = (review: ILineReview, unmatchedIds: string[], id: string): ILineReview => {
+  const open = openReviewLine(review, unmatchedIds);
+  const passed = open === undefined || review.passed.includes(open) ? review.passed : [...review.passed, open];
+  return { openId: open === id ? null : id, passed };
+};
+
 /**
  * How far a receipt's lines are from its printed total: `gap` is positive
  * when the lines come to less (something wasn't read), negative when to more.

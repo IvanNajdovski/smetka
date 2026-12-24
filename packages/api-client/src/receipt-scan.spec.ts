@@ -1,7 +1,16 @@
 import type { IReceiptLineWithProduct } from '@smetka/shared-types';
 import { describe, expect, it } from 'vitest';
 
-import { FOLLOW_ALL, receiptGap, scanReview, spendingColumns, togglePicked } from './receipt-scan';
+import {
+  FOLLOW_ALL,
+  openReviewLine,
+  receiptGap,
+  REVIEW_START,
+  scanReview,
+  spendingColumns,
+  togglePicked,
+  toggleReviewLine,
+} from './receipt-scan';
 
 const line = (goldProductId: string | undefined, lineTotal: number) => ({ goldProductId, lineTotal }) as IReceiptLineWithProduct;
 const lines = [line('milk', 70), line('bread', 40), line('milk', 70), line(undefined, 20)];
@@ -17,6 +26,29 @@ describe('scanReview', () => {
     const none = { isAll: false, except: [] };
     expect(scanReview({ lines: [...lines, line('eggs', 90)] }, none).pickedCount).toBe(0);
     expect(scanReview({ lines }, togglePicked(none, 'milk')).notFollowed).toEqual(['bread']);
+  });
+});
+
+describe('openReviewLine', () => {
+  const ids = ['a', 'b', 'c'];
+
+  it('opens the first line, and the next one once it has a product', () => {
+    expect(openReviewLine(REVIEW_START, ids)).toBe('a');
+    expect(openReviewLine(REVIEW_START, ['b', 'c'])).toBe('b');
+    expect(openReviewLine(REVIEW_START, [])).toBeUndefined();
+  });
+
+  it('keeps one open, and after a pick skips the lines moved on from', () => {
+    const review = toggleReviewLine(REVIEW_START, ids, 'b');
+    expect(openReviewLine(review, ids)).toBe('b');
+    expect(openReviewLine(review, ['a', 'c'])).toBe('c');
+    expect(openReviewLine(review, ['a'])).toBeUndefined();
+  });
+
+  it('opens nothing by itself after the user closes a line', () => {
+    const closed = toggleReviewLine(REVIEW_START, ids, 'a');
+    expect(openReviewLine(closed, ids)).toBeUndefined();
+    expect(openReviewLine(toggleReviewLine(closed, ids, 'a'), ids)).toBe('a');
   });
 });
 

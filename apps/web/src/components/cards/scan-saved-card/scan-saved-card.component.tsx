@@ -27,7 +27,7 @@ export const ScanSavedCard = ({ receipt, addedCount, onOpenMine }: IScanSavedCar
       <div>
         <p className="text-lg font-semibold text-foreground">{t('savedTitle')}</p>
         {receipt && receiptTotalKind(receipt) !== ReceiptTotalKindEnum.Unknown ? (
-          <p className="mt-1 text-3xl font-semibold tabular-nums text-foreground">{formatDenars(receipt.total, locale)}</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-foreground">{formatDenars(receipt.total, locale)}</p>
         ) : null}
         {receipt && receipt.parseStatus !== ReceiptParseStatusEnum.Ok ? (
           <p className="mt-1 text-sm text-slate">{t('savedNotCounted')}</p>
@@ -46,11 +46,15 @@ export const ScanSavedCard = ({ receipt, addedCount, onOpenMine }: IScanSavedCar
         ) : null}
       </div>
       {saving ? (
-        <div className="w-full rounded-card border border-teal/30 bg-teal-soft/60 p-3">
+        <div className="w-full rounded-card border border-teal/30 bg-teal-soft/60 p-4">
           <p className="font-medium text-foreground">
-            {t('savedSaving', { amount: formatDenars(saving.saving, locale), store: saving.name })}
+            {t.rich('savedSaving', {
+              amount: formatDenars(saving.saving, locale),
+              store: saving.name,
+              big: (chunks) => <span className="block text-4xl font-bold tabular-nums text-teal">{chunks}</span>,
+            })}
           </p>
-          <p className="mt-0.5 text-xs text-ink-2">
+          <p className="mt-1 text-xs text-ink-2">
             {t('savedSavingBasis', { compared: saving.compared, total: receipt?.worthToday?.matchedLines ?? saving.compared })}
           </p>
         </div>

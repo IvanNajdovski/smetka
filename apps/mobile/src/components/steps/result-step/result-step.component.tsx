@@ -2,11 +2,14 @@ import {
   FOLLOW_ALL,
   isPicked,
   MATCHED_OPEN_MAX,
+  openReviewLine,
   receiptGap,
   ReceiptTotalKindEnum,
   receiptTotalKind,
+  REVIEW_START,
   scanReview,
   togglePicked,
+  toggleReviewLine,
 } from '@smetka/api-client';
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import { useState } from 'react';
@@ -28,9 +31,10 @@ import { formatDate, formatDenars, TOTAL_LABEL_KEYS } from '@/utils/helpers/form
 
 import type { IResultStepProps } from './result-step.types';
 
-// Review, the one check before Save (apps/web's scan modal): the store and
-// total, then the lines still without a product, then the matched ones
-// (folded on a longer receipt) under one switch for My products. When the
+// Review, the one check before Save (apps/web's scan modal): the store,
+// total and one switch for My products, then the lines still without a
+// product (one open at a time), then the matched ones (folded on a longer
+// receipt). When the
 // total doesn't check out, a new photo is the main button and Save the second.
 export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSave, onRetake }: IResultStepProps) => {
   const { locale } = useLocale();
@@ -39,6 +43,7 @@ export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSa
   const { data: detail, isLoading } = useReceiptQuery(receipt.id);
 
   const [pick, setPick] = useState(FOLLOW_ALL);
+  const [review, setReview] = useState(REVIEW_START);
   const [isMatchedToggled, setIsMatchedToggled] = useState(false);
 
   if (isLoading) return <ScreenLoader />;
@@ -55,6 +60,14 @@ export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSa
   const { unmatched, matched, productCount, pickedCount, notFollowed } = scanReview(detail, pick);
   const isOk = receipt.parseStatus === ReceiptParseStatusEnum.Ok;
   const totalKind = receiptTotalKind(detail);
+  // the logo says the chain
+  const place = detail.chainName
+    ? detail.storeName !== detail.chainName
+      ? detail.storeName
+      : undefined
+    : tReceipts('unknownStore');
+  const unmatchedIds = unmatched.map((line) => line.id);
+  const openLine = openReviewLine(review, unmatchedIds);
   const { linesTotal, gap } = receiptGap(detail);
   // matching a line by hand mustn't fold or open the list, so it goes by all lines
   const isMatchedOpen = detail.lines.length <= MATCHED_OPEN_MAX !== isMatchedToggled;
@@ -83,22 +96,6 @@ export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSa
   const matchedHeader =
     productCount > 0 ? (
       <View className="gap-3 pt-5">
-        <View className="flex-row items-center justify-between gap-3">
-          <View className="flex-1 gap-0.5">
-            <Text className="text-base text-foreground">{t('addToMine')}</Text>
-            <Text className="text-xs text-slate">
-              {pickedCount > 0 && pickedCount < productCount
-                ? `${t('addToMineSome', { picked: pickedCount, count: productCount })} `
-                : ''}
-              {t('addToMineHint')}
-            </Text>
-          </View>
-          <Switch
-            accessibilityLabel={t('addToMine')}
-            value={pickedCount > 0}
-            onValueChange={(value) => setPick({ isAll: value, except: [] })}
-          />
-        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: isMatchedOpen }}
@@ -127,14 +124,11 @@ export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSa
                     chain={{ name: detail.chainName, logoUrl: detail.chainLogoUrl, logoOnDark: detail.chainLogoOnDark }}
                   />
                 ) : null}
-                <Text className="flex-1 text-sm text-slate">
-                  {[
-                    detail.chainName ? (detail.storeName !== detail.chainName ? detail.storeName : undefined) : tReceipts('unknownStore'),
-                    formatDate(detail.purchasedAt),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
+                {/* the day on its own line, so a long store name isn't followed by half a date */}
+                <View className="flex-1">
+                  {place ? <Text className="text-sm text-slate">{place}</Text> : null}
+                  <Text className="text-sm text-slate">{formatDate(detail.purchasedAt)}</Text>
+                </View>
                 <ParseStatusBadge status={receipt.parseStatus} />
               </View>
               <View className="flex-row flex-wrap items-baseline gap-x-3">
@@ -146,6 +140,24 @@ export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSa
                   {tReceipts('items', { count: detail.lines.length })}
                 </Text>
               </View>
+              {productCount > 0 ? (
+                <View className="flex-row items-center justify-between gap-3">
+                  <View className="flex-1 gap-0.5">
+                    <Text className="text-base text-foreground">{t('addToMine')}</Text>
+                    <Text className="text-xs text-slate">
+                      {pickedCount > 0 && pickedCount < productCount
+                        ? `${t('addToMineSome', { picked: pickedCount, count: productCount })} `
+                        : ''}
+                      {t('addToMineHint')}
+                    </Text>
+                  </View>
+                  <Switch
+                    accessibilityLabel={t('addToMine')}
+                    value={pickedCount > 0}
+                    onValueChange={(value) => setPick({ isAll: value, except: [] })}
+                  />
+                </View>
+              ) : null}
               {receipt.saved ? <FormBanner tone="success">{t('savedBefore')}</FormBanner> : null}
               {problem ? (
                 <FormBanner tone="warning">
@@ -160,7 +172,16 @@ export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSa
                 </Text>
                 <Text className="text-xs text-slate">{t('toReviewHint')}</Text>
                 {unmatched.map((line) => (
-                  <ReceiptLineCard key={line.id} line={line} receiptId={detail.id} canMatch={Boolean(detail.chainName)} />
+                  <ReceiptLineCard
+                    key={line.id}
+                    line={line}
+                    receiptId={detail.id}
+                    canMatch={Boolean(detail.chainName)}
+                    picking={{
+                      isOpen: openLine === line.id,
+                      onToggle: () => setReview(toggleReviewLine(review, unmatchedIds, line.id)),
+                    }}
+                  />
                 ))}
               </View>
             ) : null}

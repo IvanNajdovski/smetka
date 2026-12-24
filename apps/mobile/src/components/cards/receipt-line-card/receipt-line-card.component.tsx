@@ -12,11 +12,12 @@ import { formatDenars, formatQty } from '@/utils/helpers/format.helpers';
 
 import type { IReceiptLineCardProps } from './receipt-line-card.types';
 
-export const ReceiptLineCard = ({ line, receiptId, canMatch, selection }: IReceiptLineCardProps) => {
+export const ReceiptLineCard = ({ line, receiptId, canMatch, picking, selection }: IReceiptLineCardProps) => {
   const { locale } = useLocale();
   const t = useTranslations('Receipts');
 
-  const [isPicking, setIsPicking] = useState(false);
+  const [isOwnPicking, setIsOwnPicking] = useState(false);
+  const isPicking = picking?.isOpen ?? isOwnPicking;
   // a register cuts long names short; the user can pick which listing it was,
   // or change a wrong match
   const pickLabel = line.goldProductId ? t('changeProduct') : t('chooseProduct');
@@ -37,7 +38,12 @@ export const ReceiptLineCard = ({ line, receiptId, canMatch, selection }: IRecei
             {formatQty(line.qty, locale)} × {formatDenars(line.unitPrice, locale)}
           </Text>
           {canMatch ? (
-            <Pressable onPress={() => setIsPicking((open) => !open)} hitSlop={8}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: isPicking }}
+              onPress={picking?.onToggle ?? (() => setIsOwnPicking((open) => !open))}
+              hitSlop={8}
+            >
               <Text className={`text-sm font-medium ${line.goldProductId ? 'text-slate underline' : 'text-teal'}`}>
                 {isPicking ? t('closeChoice') : pickLabel}
               </Text>
@@ -72,7 +78,7 @@ export const ReceiptLineCard = ({ line, receiptId, canMatch, selection }: IRecei
           receiptId={receiptId}
           lineId={line.id}
           currentProductId={line.goldProductId}
-          onMatched={() => setIsPicking(false)}
+          onMatched={() => setIsOwnPicking(false)}
         />
       ) : null}
     </View>

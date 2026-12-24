@@ -459,7 +459,7 @@
     "savedNotCounted": "Не влегува во вашите трошоци",
     "savedMatched": "{count, plural, one {# препознаен производ} other {# препознаени производи}}",
     "savedAdded": "{count, plural, one {# нов во Мои производи} other {# нови во Мои производи}}",
-    "savedSaving": "{amount} помалку во {store} денес",
+    "savedSaving": "<big>{amount}</big> помалку во {store} денес",
     "savedSavingBasis": "Споредени се денешните цени на {compared} од {total} производи",
     "viewReceipt": "Види ја сметката",
     "scanAnother": "Скенирај друга сметка"

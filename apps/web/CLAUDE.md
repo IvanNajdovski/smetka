@@ -365,9 +365,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   08 for 09; the server keeps the last plausible date). Only
   `{ qrPayloadBase64, ocrLines }` goes to `POST /receipts`; the photo never
   leaves the device. Three visible steps, as on mobile: Scan, Review,
-  Saved. Review (`cards/scan-summary-card`) lists the lines without a product
-  first, then the matched ones (folded past `MATCHED_OPEN_MAX`; one switch
-  and a checkbox each for My products, no product menu or link), Save stays
+  Saved. Review (`cards/scan-summary-card`) has one switch for My products right
+  under the total (`inputs/my-products-switch`, in view whenever Save is),
+  then the lines without a product (one open at a time, the next opening
+  after a pick: `openReviewLine()`), then the matched ones (folded past
+  `MATCHED_OPEN_MAX`, a checkbox each, no product menu or link), Save stays
   under the scrolling part, and a receipt whose total doesn't check out says
   by how much and makes a new photo the main button. After Save
   `cards/scan-saved-card` shows what the scan gave. Each unmatched line opens
