@@ -20,6 +20,7 @@ dependencies = [
     "boto3>=1.44.0",
     "cryptography>=50.0.1",
     "pypdfium2>=5.13.0",
+    "zstandard>=0.23",
 ]
 
 [tool.uv]

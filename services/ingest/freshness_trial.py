@@ -28,6 +28,7 @@ from pathlib import Path
 import httpx
 
 import archiver
+import pack_archive
 from adapters import stokomak
 from parsers import stokomak as parser
 
@@ -88,7 +89,7 @@ def fetch(day: date) -> Path:
 def _rows(shas: list[str]) -> set[tuple]:
     rows: set[tuple] = set()
     for sha in shas:
-        parsed, _ = parser.parse(archiver.BLOBS.joinpath(sha[:2], sha[2:4], sha).read_bytes())
+        parsed, _ = parser.parse(pack_archive.read_blob(sha, archiver.ROOT))
         rows |= {(r["raw_string"], r["price"], r.get("regular_price"), bool(r.get("is_promo"))) for r in parsed}
     return rows
 
