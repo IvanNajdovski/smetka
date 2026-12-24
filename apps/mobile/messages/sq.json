@@ -296,7 +296,9 @@
     "listsTitle": "{count, plural, one {# listë blerjesh} other {# lista blerjesh}}",
     "listsOpen": "E hapur: {name} · {count, plural, one {# produkt} other {# produkte}}",
     "listsHint": "Të njëjtat lista i keni edhe në smetka.mk kur hyni atje, dhe nga faqja mund ta ndani një listë.",
-    "signedOutListsText": "Pa llogari keni një listë blerjesh, të ruajtur në këtë telefon. Hyni për të mbajtur disa lista, për t’i përdorur edhe në smetka.mk dhe për t’i ndarë prej andej, si dhe për të ndjekur produkte e për të mësuar kur lirohen."
+    "signedOutListsText": "Pa llogari keni një listë blerjesh, të ruajtur në këtë telefon. Hyni për të mbajtur disa lista, për t’i përdorur edhe në smetka.mk dhe për t’i ndarë prej andej, si dhe për të ndjekur produkte e për të mësuar kur lirohen.",
+    "privacy": "Politika e privatësisë",
+    "terms": "Kushtet e përdorimit"
   },
   "Auth": {
     "loginTitle": "Mirë se u kthyet",

@@ -54,7 +54,7 @@ export const LegalPage = ({ namespace }: ILegalPageProps) => {
       {sections.map((s, i) => {
         const items = s.p.filter((p) => p.startsWith('- '));
         return (
-          <section key={s.h} aria-labelledby={`${namespace}-${i}`} className="mt-10">
+          <section key={s.h} id={s.id} aria-labelledby={`${namespace}-${i}`} className="mt-10">
             <h2 id={`${namespace}-${i}`} className="text-xl font-semibold tracking-tight">
               {s.h}
             </h2>

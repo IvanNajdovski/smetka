@@ -296,7 +296,9 @@
     "listsTitle": "{count, plural, one {# shopping list} other {# shopping lists}}",
     "listsOpen": "Open: {name} · {count, plural, one {# product} other {# products}}",
     "listsHint": "The same lists are on smetka.mk when you sign in there, and you can share a list from the site.",
-    "signedOutListsText": "Without an account you have one shopping list, saved on this phone. Sign in to keep several lists, use them on smetka.mk too and share them from there, and follow products to hear when they get cheaper."
+    "signedOutListsText": "Without an account you have one shopping list, saved on this phone. Sign in to keep several lists, use them on smetka.mk too and share them from there, and follow products to hear when they get cheaper.",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use"
   },
   "Auth": {
     "loginTitle": "Welcome back",

@@ -867,6 +867,30 @@
         "with": "accounts"
       },
       {
+        "id": "app",
+        "h": "Aplikacioni celular",
+        "p": [
+          "Aplikacioni Сметка për telefon tregon të njëjtat çmime si faqja, dhe gjithçka në këtë faqe vlen edhe për të. Kjo është ndryshe:",
+          "Në Google Play aplikacionin e publikon KODEON D.O.O. (emri i zhvilluesit: CodeOn Apps). Kontrollues i të dhënave tuaja mbetet {operator}.",
+          "- Vendndodhja: vetëm nëse e lejoni. Aplikacioni e lexon pozicionin tuaj ndërsa e përdorni, për të treguar dyqanet pranë jush, largësinë dhe rrugën. Para se të dalë nga telefoni, pozicioni rrumbullakoset në rreth 100 metra dhe serveri ynë e përdor për t'u përgjigjur. Vendi nga i cili bëni blerje ruhet në telefon dhe, nëse keni hyrë, në llogarinë tuaj. Mund ta refuzoni dhe të zgjidhni një qytet.",
+          "- Kamera: vetëm për skanim. Fotografia lexohet në telefonin tuaj dhe nuk na dërgohet kurrë; marrim vetëm numrin e barkodit, për të gjetur produktin.",
+          "- Njoftimet: vetëm nëse keni hyrë dhe i aktivizoni. Ruajmë adresën e njoftimeve të telefonit tuaj dhe gjuhën e aplikacionit; mesazhet dërgohen përmes Expo dhe Google (Android) ose Apple (iPhone). Kur i çaktivizoni ose dilni nga llogaria, adresa fshihet.",
+          "- Hartat: imazhet e hartës ngarkohen nga OpenStreetMap, i cili merr adresën tuaj IP për t'i dërguar. Nëse hapni udhëzimet, hapet Google Maps me vendndodhjet e dyqaneve.",
+          "- Në telefonin tuaj: kodi i hyrjes ruhet në memorien e sigurt të telefonit; lista, të preferuarat dhe cilësimet në memorien e aplikacionit. Heqja e aplikacionit i heq edhe ato. Aplikacioni nuk ka reklama dhe nuk e ndjek përdorimin."
+        ]
+      },
+      {
+        "id": "delete-account",
+        "with": "accounts",
+        "h": "Fshirja e llogarisë suaj në Сметка",
+        "p": [
+          "- Në aplikacion: Më shumë → Fshirja e llogarisë, pastaj fjalëkalimi juaj.",
+          "- Në faqe: hyni në smetka.mk → Cilësimet e llogarisë → Fshij llogarinë time.",
+          "- Nuk mund të hyni? Shkruani në {email} nga adresa e llogarisë dhe do ta fshijmë brenda 30 ditëve.",
+          "Fshirja heq menjëherë llogarinë dhe gjithçka në të: emailin, fjalëkalimin, listat e blerjeve, produktet e ndjekura, faturat, cilësimet dhe adresat e njoftimeve. Regjistrat e serverit zhduken brenda 30 ditëve. Lista ose produkte të ndjekura të veçanta mund t'i fshini edhe pa e fshirë llogarinë."
+        ]
+      },
+      {
         "h": "Baza ligjore",
         "p": [
           "Këto të dhëna i përpunojmë sepse nevojiten për funksionimin dhe mbrojtjen e faqes (interes legjitim), për t'iu përgjigjur kërkesave që na dërgoni, ose me pëlqimin tuaj kur e jepni (për shembull, kur kërkoni të njoftoheni për aplikacionin). Pëlqimin mund ta tërhiqni në çdo kohë."
