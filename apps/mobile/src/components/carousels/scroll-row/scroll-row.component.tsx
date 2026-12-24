@@ -10,8 +10,8 @@ import type { IScrollRowProps } from './scroll-row.types';
 
 // One line of items that moves sideways by swipe or its left and right
 // buttons (apps/web's scroll-row): a button shows only at an end with more
-// past it, over the page's background
-export const ScrollRow = ({ children, label }: IScrollRowProps) => {
+// past it, over the page's background (floating over tall items instead)
+export const ScrollRow = ({ children, label, hasFloatingButtons = false }: IScrollRowProps) => {
   const t = useTranslations('ScrollRow');
   const row = useRef<ScrollView>(null);
   const [offset, setOffset] = useState(0);
@@ -44,7 +44,7 @@ export const ScrollRow = ({ children, label }: IScrollRowProps) => {
         {children}
       </ScrollView>
       {canLeft ? (
-        <View className="absolute inset-y-0 left-0 justify-center bg-background pr-2">
+        <View pointerEvents="box-none" className={`absolute inset-y-0 left-0 justify-center ${hasFloatingButtons ? 'pl-1' : 'bg-background pr-2'}`}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('scrollLeft')}
@@ -57,7 +57,7 @@ export const ScrollRow = ({ children, label }: IScrollRowProps) => {
         </View>
       ) : null}
       {canRight ? (
-        <View className="absolute inset-y-0 right-0 justify-center bg-background pl-2">
+        <View pointerEvents="box-none" className={`absolute inset-y-0 right-0 justify-center ${hasFloatingButtons ? 'pr-1' : 'bg-background pl-2'}`}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('scrollRight')}

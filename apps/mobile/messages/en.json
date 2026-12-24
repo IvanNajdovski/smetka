@@ -539,7 +539,10 @@
     "unavailable": "This product isn't available.",
     "average": "average {price}",
     "source": "Source: {credit}",
-    "noLabel": "No ingredient data for this product yet."
+    "noLabel": "No ingredient data for this product yet.",
+    "cheapestAt": "Cheapest at {chain}",
+    "similarTitle": "Similar products",
+    "partial": "Couldn't load the rest of this product's details."
   },
   "HomeLists": {
     "myList": "My list",

@@ -539,7 +539,10 @@
     "unavailable": "Ky produkt nuk është i disponueshëm.",
     "average": "mesatarja {price}",
     "source": "Burimi: {credit}",
-    "noLabel": "Ende nuk ka të dhëna për përbërësit e këtij produkti."
+    "noLabel": "Ende nuk ka të dhëna për përbërësit e këtij produkti.",
+    "cheapestAt": "Më i liri te {chain}",
+    "similarTitle": "Produkte të ngjashme",
+    "partial": "Të dhënat e tjera të produktit nuk u ngarkuan."
   },
   "HomeLists": {
     "myList": "Lista ime",
