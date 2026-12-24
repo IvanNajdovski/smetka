@@ -57,11 +57,13 @@ receive notifications):
 1. Firebase console: new project, Android app `mk.smetka.app`, download
    `google-services.json`. Keep it out of the repo.
 2. Upload it as a file variable, for each environment that builds:
-   `npx -y eas-cli@latest env:create --name GOOGLE_SERVICES_JSON --type file
-   --value <path> --environment production --visibility secret`.
+   `npx -y eas-cli@latest env:set --name GOOGLE_SERVICES_JSON --type file
+   --value <path> --environment preview --environment production --visibility secret`.
 3. Firebase > Service accounts > new private key; upload it with
    `npx -y eas-cli@latest credentials -p android` (Push Notifications, FCM V1).
-4. The server sends only with `PUSH_ENABLED=true` on the worker.
+4. The server sends only with the variable `PUSH_ENABLED=true` (GitHub
+   environment `nas`) and a deploy that restarts the worker
+   (`deploy/README.md`, Web notification center).
 
 ### 3. Build and try it
 
@@ -69,6 +71,11 @@ receive notifications):
 npx -y eas-cli@latest build -p android --profile preview      # APK, on a real phone
 npx -y eas-cli@latest build -p android --profile production   # .aab for Play
 ```
+
+If an upload fails with an empty `reason:`, Node gave up on a slow
+connection: put
+`NODE_OPTIONS=--network-family-autoselection-attempt-timeout=5000` before
+the command.
 
 Let EAS make the upload keystore on the first build, then back it up
 (`eas credentials`). On the phone, check: search, a product, a barcode scan,

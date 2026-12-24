@@ -141,6 +141,8 @@ jobs:
       AUTH_SIGNUP_ENABLED: ${{ vars.AUTH_SIGNUP_ENABLED }}
       # The inbox is enabled by default. Browser pop-ups also require VAPID keys.
       WEB_NOTIFICATIONS_ENABLED: ${{ vars.WEB_NOTIFICATIONS_ENABLED || 'true' }}
+      # the mobile app's daily push, sent by the worker through Expo; off unless true
+      PUSH_ENABLED: ${{ vars.PUSH_ENABLED }}
       VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
@@ -213,7 +215,7 @@ jobs:
               -e BACKUP_R2_BUCKET -e BACKUP_PASSPHRASE -e BACKUP_R2_ACCESS_KEY_ID -e BACKUP_R2_SECRET_ACCESS_KEY \
               -e SMETKA_PG_SHARED_BUFFERS -e SMETKA_PG_EFFECTIVE_CACHE_SIZE -e SMETKA_PG_WORK_MEM \
               -e JWT_SECRET -e AUTH_SIGNUP_ENABLED -e RECEIPTS_ENABLED -e RECEIPT_PHOTO_READ_ENABLED \
-              -e WEB_NOTIFICATIONS_ENABLED -e VAPID_PUBLIC_KEY -e VAPID_PRIVATE_KEY -e VAPID_SUBJECT \
+              -e WEB_NOTIFICATIONS_ENABLED -e PUSH_ENABLED -e VAPID_PUBLIC_KEY -e VAPID_PRIVATE_KEY -e VAPID_SUBJECT \
               -e SMTP_HOST -e SMTP_PORT -e SMTP_USER -e SMTP_PASS -e MAIL_FROM -e MAIL_REPLY_TO \
               -e SMTP_FALLBACK_HOST -e SMTP_FALLBACK_PORT -e SMTP_FALLBACK_USER -e SMTP_FALLBACK_PASS \
               docker:29-cli sh -c 'echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null && docker compose -p smetka -f - "$@"' compose "$@" \

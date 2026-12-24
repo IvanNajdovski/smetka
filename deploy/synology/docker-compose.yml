@@ -16,6 +16,7 @@
 #   SMTP_FALLBACK_HOST, SMTP_FALLBACK_PORT (variables), SMTP_FALLBACK_USER, SMTP_FALLBACK_PASS (secrets): backup sender
 #   NEXT_PUBLIC_RECEIPTS_ENABLED  "true": receipt scanning for logged-in users (site + API)
 #   NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED  "true": receipt photos read by Gemini, with consent (site + API)
+#   PUSH_ENABLED         "true": the mobile app's daily notification, sent by the worker (variable, off)
 #   GEMINI_API_KEY, GOOGLE_API_KEY, CLOUDFLARE_*, ... the worker's keys (secrets)
 #   BACKUP_R2_BUCKET (variable), BACKUP_PASSPHRASE (secret), optional BACKUP_R2_ACCESS_KEY_ID /
 #     BACKUP_R2_SECRET_ACCESS_KEY: the nightly dump's encrypted off-site copy
@@ -156,6 +157,8 @@ services:
     environment:
       # Apply migrations 0103-0105 before starting the worker.
       WEB_NOTIFICATIONS_ENABLED: "${WEB_NOTIFICATIONS_ENABLED:-true}"
+      # the mobile app's daily push (Expo)
+      PUSH_ENABLED: "${PUSH_ENABLED:-false}"
       VAPID_PUBLIC_KEY: "${VAPID_PUBLIC_KEY:-}"
       VAPID_PRIVATE_KEY: "${VAPID_PRIVATE_KEY:-}"
       VAPID_SUBJECT: "${VAPID_SUBJECT:-https://smetka.mk}"
