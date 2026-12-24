@@ -179,8 +179,6 @@ describe('LandingService.productPage pack prices', () => {
       [{ id: 'pack', name: 'Pack', image_url: 'pack.webp', size_value: null }],
       [], // images
       [], // pricing day
-      [], // diet
-      [], // labels
       [
         { label: 'Milk', quantity: 3, id: 'milk', name: 'Milk', unit_price: 52.5 },
         { label: 'Cocoa', quantity: 1, id: 'cocoa', name: 'Cocoa', unit_price: null },
@@ -194,6 +192,16 @@ describe('LandingService.productPage pack prices', () => {
       { quantity: 1, product: { id: 'cocoa' }, unitPrice: undefined },
       { label: 'Toy', product: undefined, unitPrice: undefined },
     ]);
+  });
+});
+
+describe('LandingService.productPage label data', () => {
+  it('neither reads nor sends diet facts, ingredients or nutrition while the feature is off', async () => {
+    const { db, queries } = createFakeDb([[{ id: 'p', name: 'P', image_url: 'p.webp', size_value: null }]]);
+    const page = await new LandingService(db).productPage('p');
+    expect(queries.join()).not.toMatch(/gold_product_dietary|product_label_data|product_data/);
+    const sent = JSON.parse(JSON.stringify(page)) as Record<string, unknown>;
+    for (const key of ['dietary', 'ingredients', 'nutrition', 'dataCredit']) expect(sent).not.toHaveProperty(key);
   });
 });
 

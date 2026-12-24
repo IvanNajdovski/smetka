@@ -3,8 +3,9 @@
 // account links while off.
 // Ingredients, allergens, additives, nutrition, NOVA and diet badges (Open
 // Food Facts data in product_data) are not in release 1: the product page
-// hides them while this is false. The API still returns them. Turn on when
-// the data's coverage and credit line are ready.
+// hides them while this is false. The API sends none of it while its
+// own PRODUCT_LABEL_ENABLED (landing.constants.ts) is false. Turn on together,
+// with apps/mobile's, when the data's coverage and credit line are ready.
 export const PRODUCT_LABEL_ENABLED = false;
 
 export const ACCOUNTS_ENABLED = process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED === 'true';
