@@ -95,7 +95,7 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('traffic in Postgres', () => {
       network: { asn: 24940, name: 'Hetzner Online GmbH', kind: 'hosting' }, // the later requests came without a number
       browsers: [{ userAgent: 'curl/8', client: 'script', requests: 100 }, { userAgent: 'curl/9', client: 'script', requests: 70 }],
     });
-    expect(page.filterCounts).toEqual({ overLimit: 1, blocked: 0, shared: 1, hosting: 1 });
+    expect(page.filterCounts).toEqual({ suspicious: 1, overLimit: 1, blocked: 0, shared: 1, hosting: 1 });
     // a browser search keeps the visitor's whole total
     expect((await admin.visitors({ ...range, search: 'curl/9' })).items).toMatchObject([{ requests: 170 }]);
     expect((await admin.visitors({ ...range, filter: TrafficFilterEnum.Shared })).items).toMatchObject([{ visitor: '198.51.100.9', network: { name: 'Makedonski Telekom' } }]);

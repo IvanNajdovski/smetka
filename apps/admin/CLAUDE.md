@@ -42,7 +42,10 @@ same as `apps/web`.
 An address with 5+ browsers (`TRAFFIC_SHARED_BROWSERS`) is marked "many
 browsers": its block starts on the busiest browser, and blocking everyone
 asks twice. A hosting company's address starts on everyone instead; a
-privacy relay (iCloud) counts as shared. Needs an API whose `DATABASE_URL`
+privacy relay (iCloud) counts as shared. "Suspicious" (tag with its reasons,
+filter, and the menu's 7-day count, which links to them) comes from the API's
+`reasons`; a blocked visitor no longer counts. The card says each reason with its numbers
+(`traffic-visitor-card.helpers.ts`) and lists the days. Needs an API whose `DATABASE_URL`
 is the NAS's, like the rest.
 
 ## Collections

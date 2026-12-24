@@ -247,9 +247,12 @@ blocked visitor gets 403 from every route. It never fails a request: without
 the database it warns, keeps the last blocks and the counts, and tries again.
 At start, today's counts are read back into the daily limits. A block is a
 whole address or one user agent on it (a shared IP). `GET /admin/traffic/visitors`
-(`days` 1/7/30, `sort`, search by IP or browser, filters overLimit / blocked /
-shared), `/routes`, `/blocks`, `POST /blocks` (again: replaces length and
-note), `DELETE /blocks/:id`. Server-rendered pages aren't counted: they come
+(`days` 1/7/30, `sort`, search by IP or browser, filters suspicious /
+overLimit / blocked / shared / hosting), `/routes`, `/blocks`, `POST /blocks` (again: replaces length and
+note), `DELETE /blocks/:id`. `reasons` says why a visitor is suspicious
+(`traffic-admin.constants.ts`): over a daily limit, 20+ refusals, a script or
+hosting address past 10% of a limit in a day, or anyone past half of one from
+fewer than 5 browsers. Server-rendered pages aren't counted: they come
 from the site's own server. Each browser gets a `client` label from its user
 agent (`clientOf()`; the mobile app names itself `SmetkaApp/<version>`), and
 each visitor a `network` (`networkOf()`, names in `networks.data.ts`) from the

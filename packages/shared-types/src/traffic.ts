@@ -1,5 +1,7 @@
 /** Admin > Traffic quick filters */
 export enum TrafficFilterEnum {
+  /** has a TrafficReasonEnum and isn't blocked yet */
+  Suspicious = 'suspicious',
   /** passed a daily limit on some day in the range */
   OverLimit = 'overLimit',
   Blocked = 'blocked',
@@ -7,6 +9,18 @@ export enum TrafficFilterEnum {
   Shared = 'shared',
   /** from a hosting company's network, where real shoppers rarely come from */
   Hosting = 'hosting',
+}
+
+/** why a visitor looks like a copy being made rather than a shopper */
+export enum TrafficReasonEnum {
+  /** passed a daily limit */
+  OverLimit = 'overLimit',
+  /** kept calling after being refused */
+  Refused = 'refused',
+  /** a script, or a hosting company's address, taking much product data */
+  Automated = 'automated',
+  /** past half a daily limit from one or a few browsers */
+  Heavy = 'heavy',
 }
 
 /** what a user agent says it is; easy to make up */
@@ -47,6 +61,20 @@ export interface ITrafficBrowser {
   requests: number;
 }
 
+/** what one visitor took on one UTC day */
+export interface ITrafficDay {
+  /** yyyy-mm-dd */
+  day: string;
+  requests: number;
+  refused: number;
+  listing: number;
+  product: number;
+  priceCheck: number;
+  barcode: number;
+  /** percent of the daily limit it came closest to (over 100: passed it) */
+  limitPercent: number;
+}
+
 /** one visitor of the public API, summed over the range */
 export interface ITrafficVisitor {
   /** an IPv4 address or an IPv6 /64 */
@@ -66,6 +94,12 @@ export interface ITrafficVisitor {
   /** days in the range with any request, and those over a daily limit */
   days: number;
   daysOverLimit: number;
+  /** empty for an ordinary visitor; kept once blocked */
+  reasons: TrafficReasonEnum[];
+  /** percent of its requests from clients that look like scripts */
+  scriptPercent: number;
+  /** each day of the range with a request, newest first */
+  daily: ITrafficDay[];
   lastSeen: string;
   /** a block covering this address, whole or one browser */
   isBlocked: boolean;
