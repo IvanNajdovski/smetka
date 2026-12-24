@@ -1,5 +1,6 @@
-"""Reduced stock (Zito's "-50%", Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ") is its
-own price row, so it never sets a chain's price (migration 0118, chain_stats.py)."""
+"""Reduced stock (Zito's "-50%", Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ", Stokomak's
+leading "акција") is its own price row, so it never sets a chain's price (migrations
+0118 and 0119, chain_stats.py)."""
 
 import datetime as dt
 
@@ -17,6 +18,14 @@ LISTINGS = [
     ("spar", "KOPAN KRATOK PTUJ 2.5KG REFUS SVEЖO-30%", True),
     ("spar", "PILE NP PTUJ 1.6KG -30%", True),
     ("tinex", "МИЛКА АЛПИНЕ ЧОКОЛАДО 90ГР 50% НАМАЛУВАЊЕ", True),
+    ("stokomak", "акција СИРЕЊЕ КАМЕМБЕРТ 120гр", True),
+    ("stokomak", "Акција СОК ОД ПОРТОКАЛ 100% 1Л ЦФ", True),
+    ("stokomak", "АКЦИЈА СВИНСКИ КРЕМЕНАДЛИ СВЕЖИ КГР ДИРО", True),
+    # a promotion, a bundle, the plain listing
+    ("kam", "ЧОКО.АЛПИКО 100ГР АКЦИЈА", False),
+    ("ramstore", "АКЦИЈА ТЕТРАТКА А4 ЛИНИИ", False),
+    ("eurofarm", "АКЦИЈА Бактоблис пастили x16 x2 + Бактоблис кесички за деца", False),
+    ("stokomak", "СИРЕЊЕ КАМЕМБЕРТ 120гр", False),
     # a spirit's strength, fat, a pack's own offer, a voucher, second-class produce
     ("vero", "ВИСКИ ГЛЕНЛИВЕТ 18 ЈО 0.7Л - 40%", False),
     ("zito", "ВИСКИ ЏЕЈМИСОН 0.7л -40%", False),

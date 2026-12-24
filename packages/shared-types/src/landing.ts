@@ -213,7 +213,7 @@ export interface ILandingOffer {
    *  isn't over: its own row too, treated like `secondClass` */
   shortDated?: { until?: string };
   /** stock the chain lists a second time at a cut price (Zito's "-50%",
-   *  Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ"): its own row too, treated like
+   *  Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ", Stokomak's "акција …"): its own row too, treated like
    *  `secondClass`. A promotion is not this: that is `regularPrice` */
   reduced?: boolean;
   /** how many of the chain's stores list it today, of those with a price

@@ -1203,7 +1203,8 @@ export const rawProducts = pgTable(
     shortDated: boolean('short_dated').notNull().default(false),
     bestBefore: date('best_before', { mode: 'string' }),
     // listed a second time at a cut price, by the text (Zito's trailing
-    // "-50%", Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ"). Same trigger (migration 0118)
+    // "-50%", Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ",
+    // Stokomak's leading "акција"). Same trigger (migrations 0118, 0119)
     reduced: boolean('reduced').notNull().default(false),
     ...createdAt,
     // the ingest run that first saw the listing (migration 0051, set by

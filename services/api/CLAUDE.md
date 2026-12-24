@@ -1117,7 +1117,8 @@ needs `not r.short_dated`. Matching a receipt line to a listing by price
 still sees them: people buy them.
 
 **Reduced stock** (`raw_products.reduced`, same trigger, migration 0118:
-Zito's trailing "-50%", Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ"; a trailing
+Zito's trailing "-50%", Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ", and
+Stokomak's leading "акција" (0119); a trailing
 percentage on a drink is its strength, not this) is one more such split:
 `gold_chain_prices.reduced`, `reduced: true` on the offer, and `not
 x.reduced` wherever a query says `not x.short_dated`. A promotion with a
