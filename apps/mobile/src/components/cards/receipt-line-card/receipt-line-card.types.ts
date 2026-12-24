@@ -5,7 +5,8 @@ export interface IReceiptLineCardProps {
   receiptId: string;
   /** the receipt's chain is known (its branch may not be): a line can be matched by hand, or its product changed */
   canMatch: boolean;
-  /** a scan's Save follows the ticked products: the heart on a matched line (absent: no heart) */
-  isSelected?: boolean;
-  onToggleSelected?: () => void;
+  /** whether its product choices are open, when the parent decides (the scan's Review: one line at a time) */
+  picking?: { isOpen: boolean; onToggle: () => void };
+  /** the scan's Review: a checkbox (what Save puts on My products) in place of the product's own actions */
+  selection?: { isSelected: boolean; onToggle: () => void };
 }

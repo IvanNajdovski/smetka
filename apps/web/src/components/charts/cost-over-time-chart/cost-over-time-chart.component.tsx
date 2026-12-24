@@ -9,6 +9,8 @@ import { FilterChip } from '@smetka/ui';
 import { formatDay, formatShortDay, formatShortMonth } from '@/utils/helpers/date.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
+import { InfoNote } from '@/components/indicators/info-note/info-note.component';
+
 import { CHART_HEIGHT, CHART_MIN_WIDTH, CHART_PAD } from './cost-over-time-chart.constants';
 import type { ICostOverTimeChartProps } from './cost-over-time-chart.types';
 
@@ -220,7 +222,7 @@ export const CostOverTimeChart = ({ data, title }: ICostOverTimeChartProps) => {
           ) : null}
         </ul>
       ) : null}
-      <p className="text-xs text-slate">{t('costNote', { lines: data.lines })}</p>
+      <InfoNote label={t('costHow')} text={t('costNote', { lines: data.lines })} />
       <table className="sr-only">
         <caption>{title}</caption>
         <thead>

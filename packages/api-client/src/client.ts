@@ -44,6 +44,7 @@ import type {
   IShopTown,
   IUserSettings,
   IReceiptPage,
+  ISavedReceipt,
   IReceiptLineSuggestion,
   IReceiptLineWithProduct,
   IReceiptWithLines,
@@ -821,6 +822,8 @@ export class ApiClient {
     const query = new URLSearchParams();
     if (params.limit != null) query.set('limit', String(params.limit));
     if (params.offset != null) query.set('offset', String(params.offset));
+    if (params.q) query.set('q', params.q);
+    if (params.chainId) query.set('chainId', params.chainId);
     const qs = query.toString();
     return this.get(`/receipts${qs ? `?${qs}` : ''}`);
   }
@@ -856,7 +859,7 @@ export class ApiClient {
   }
 
   /** Stores a draft: listed, and counted in spending and stats when its lines add up. */
-  saveReceipt(receiptId: string, notFollowed: string[] = []): Promise<IReceipt> {
+  saveReceipt(receiptId: string, notFollowed: string[] = []): Promise<ISavedReceipt> {
     return this.post(`/receipts/${encodeURIComponent(receiptId)}/save`, { notFollowed });
   }
 

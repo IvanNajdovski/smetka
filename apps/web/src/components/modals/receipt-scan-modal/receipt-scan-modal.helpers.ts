@@ -3,7 +3,7 @@ import type { TReceiptScanAction, TReceiptScanState } from './receipt-scan-modal
 import { ReceiptOcrStageEnum } from '@/utils/services/receipt-ocr.services';
 
 /**
- * pick -> reading -> uploading -> matching -> result; any failure goes back to pick with
+ * pick -> reading -> uploading -> matching -> result -> saved; any failure goes back to pick with
  * the reason. When the receipt photo's code doesn't read: close-up (the
  * photo kept) -> reading -> ...
  */
@@ -29,6 +29,8 @@ export const receiptScanReducer = (state: TReceiptScanState, action: TReceiptSca
       return { step: ReceiptScanStepEnum.Result, receipt: action.receipt };
     case 'loadFailed':
       return { step: ReceiptScanStepEnum.Result, receipt: action.receipt, isLoadFailed: true };
+    case 'saved':
+      return { step: ReceiptScanStepEnum.Saved, receiptId: action.receiptId, addedCount: action.addedCount };
     case 'failed':
       return { step: ReceiptScanStepEnum.Pick, error: action.error };
     case 'reset':

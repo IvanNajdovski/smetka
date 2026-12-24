@@ -19,9 +19,8 @@ export const retry = async <T>(load: () => Promise<T>, waitsMs: number[]): Promi
 };
 
 /**
- * QR -> photo -> OCR -> review -> upload (a draft) -> matching -> result
- * (Save there). Actions that don't fit
- * the current step are ignored (e.g. a late barcode callback after the QR
+ * code -> photo -> OCR -> upload (a draft) -> matching -> result -> saved.
+ * Actions that don't fit the current step are ignored (e.g. a late barcode callback after the QR
  * step is done), which is why every case checks `state.step` first.
  *
  * A retake keeps the scanned QR: it's the same physical receipt, and the
@@ -49,15 +48,15 @@ export const captureReducer = (state: TCaptureState, action: TCaptureAction): TC
           error: CaptureErrorEnum.NoText,
         };
       }
-      return { step: CaptureStepEnum.Review, qrPayloadBase64: state.qrPayloadBase64, lines: action.lines };
+      return { step: CaptureStepEnum.Uploading, qrPayloadBase64: state.qrPayloadBase64, lines: action.lines };
 
     case 'ocr-failed':
       return state.step === CaptureStepEnum.Recognizing
         ? { step: CaptureStepEnum.Photo, qrPayloadBase64: state.qrPayloadBase64, error: action.error }
         : state;
 
-    case 'upload-started':
-      return state.step === CaptureStepEnum.Review
+    case 'upload-retried':
+      return state.step === CaptureStepEnum.SendFailed
         ? { step: CaptureStepEnum.Uploading, qrPayloadBase64: state.qrPayloadBase64, lines: state.lines }
         : state;
 
@@ -66,6 +65,7 @@ export const captureReducer = (state: TCaptureState, action: TCaptureAction): TC
         ? {
             step: CaptureStepEnum.Matching,
             qrPayloadBase64: state.qrPayloadBase64,
+            lines: state.lines,
             receipt: action.receipt,
             done: action.done,
             total: action.total,
@@ -75,12 +75,22 @@ export const captureReducer = (state: TCaptureState, action: TCaptureAction): TC
 
     case 'upload-succeeded':
       return state.step === CaptureStepEnum.Uploading || state.step === CaptureStepEnum.Matching
-        ? { step: CaptureStepEnum.Result, qrPayloadBase64: state.qrPayloadBase64, receipt: action.receipt }
+        ? {
+            step: CaptureStepEnum.Result,
+            qrPayloadBase64: state.qrPayloadBase64,
+            lines: state.lines,
+            receipt: action.receipt,
+          }
+        : state;
+
+    case 'saved':
+      return state.step === CaptureStepEnum.Result
+        ? { step: CaptureStepEnum.Saved, receiptId: action.receiptId, addedCount: action.addedCount }
         : state;
 
     case 'upload-failed':
       return state.step === CaptureStepEnum.Uploading
-        ? { step: CaptureStepEnum.Review, qrPayloadBase64: state.qrPayloadBase64, lines: state.lines, error: action.error }
+        ? { step: CaptureStepEnum.SendFailed, qrPayloadBase64: state.qrPayloadBase64, lines: state.lines, error: action.error }
         : state;
 
     // the server couldn't read the QR payload at all — scanning again is the only fix

@@ -1,11 +1,12 @@
 'use client';
 
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
+import type { ILineReview } from '@smetka/api-client';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowTrendingDownIcon, CheckCircleIcon, ExclamationTriangleIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
-import { HeartIcon } from '@heroicons/react/24/outline';
-import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
+import { ChevronDownIcon } from '@heroicons/react/20/solid';
+import { MATCHED_OPEN_MAX, openReviewLine, REVIEW_START, toggleReviewLine } from '@smetka/api-client';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
@@ -49,16 +50,17 @@ const formatQty = (qty: number) => (Number.isInteger(qty) ? String(qty) : qty.to
 // a receipt's lines in two groups: the ones we know (photo opening at full
 // size, name linking to the product, what was paid, the follow heart, and
 // "Change product" for a wrong match) and the ones we couldn't tell, each with "Find the product" opening its suggestions
-export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: IReceiptLineListProps) => {
+export const ReceiptLineList = ({ receipt, selection }: IReceiptLineListProps) => {
   const locale = useLocale();
-  const tFollow = useTranslations('Follow');
   const tAccount = useTranslations('Account');
   const tr = useTranslations('Receipts');
   const localName = useLocalName();
 
-  const [openLines, setOpenLines] = useState<string[]>(() =>
-    openUnmatched ? receipt.lines.filter((l) => !l.goldProductId).map((l) => l.id) : [],
-  );
+  // one line without a product open at a time; a scan opens the first, and the next after a pick
+  const [review, setReview] = useState<ILineReview>(selection ? REVIEW_START : { ...REVIEW_START, openId: null });
+
+  // a scan folds a longer receipt's matched lines: the ones to review matter
+  const [isMatchedOpen, setIsMatchedOpen] = useState(!selection || receipt.lines.length <= MATCHED_OPEN_MAX);
 
   // the matched product whose printed lines are being given another one
   const [changing, setChanging] = useState<string>();
@@ -69,14 +71,14 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
   );
   // today's prices for the matched products (the shopping list's query): one
   // with none is marked before it goes on the list
-  const today = useListProductsQuery(matched.map((l) => l.goldProductId as string));
+  const today = useListProductsQuery(selection ? [] : matched.map((l) => l.goldProductId as string));
   const pricedToday = new Set((today.data?.items ?? []).map((p) => p.goldProductId));
   const isUnavailable = (goldProductId: string | undefined) =>
     Boolean(today.data) && Boolean(goldProductId) && !pricedToday.has(goldProductId as string);
   const unmatched = receipt.lines.filter((l) => !l.goldProductId);
 
-  const toggle = (lineId: string) =>
-    setOpenLines((ids) => (ids.includes(lineId) ? ids.filter((id) => id !== lineId) : [...ids, lineId]));
+  const unmatchedIds = unmatched.map((l) => l.id);
+  const openLine = openReviewLine(review, unmatchedIds);
 
   const paid = (qty: number, unitPrice: number | null, lineTotal: number) =>
     qty === 1
@@ -96,7 +98,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
           <p className="mt-0.5 text-xs text-slate">{tr('notMatchedHint')}</p>
           <ul className="mt-2 flex flex-col gap-2">
             {unmatched.map((line) => {
-              const isOpen = openLines.includes(line.id);
+              const isOpen = openLine === line.id;
               return (
                 <li key={line.id} className="rounded-card border border-amber/40 p-3">
                   <div className="flex items-start gap-3">
@@ -107,7 +109,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                     <button
                       type="button"
                       aria-expanded={isOpen}
-                      onClick={() => toggle(line.id)}
+                      onClick={() => setReview((r) => toggleReviewLine(r, unmatchedIds, line.id))}
                       className="shrink-0 rounded-control px-2.5 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                     >
                       {isOpen ? tr('hide') : tr('findProduct')}
@@ -126,16 +128,28 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
       ) : null}
 
       <section aria-labelledby="matched-heading">
-        <h3 id="matched-heading" className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-          <CheckCircleIcon aria-hidden className="size-4 text-teal" />
-          {tr('matched', { count: matched.length })}
+        <h3 id="matched-heading" className="text-sm font-semibold text-foreground">
+          {selection && matched.length > 0 ? (
+            <button
+              type="button"
+              aria-expanded={isMatchedOpen}
+              onClick={() => setIsMatchedOpen((open) => !open)}
+              className="flex w-full items-center gap-1.5 rounded-control py-1.5 text-left focus-visible:outline-2 focus-visible:outline-teal"
+            >
+              <CheckCircleIcon aria-hidden className="size-4 text-teal" />
+              {tr('matched', { count: matched.length })}
+              <ChevronDownIcon aria-hidden className={`ml-auto size-5 text-slate transition-transform ${isMatchedOpen ? 'rotate-180' : ''}`} />
+            </button>
+          ) : (
+            <span className="flex items-center gap-1.5">
+              <CheckCircleIcon aria-hidden className="size-4 text-teal" />
+              {tr('matched', { count: matched.length })}
+            </span>
+          )}
         </h3>
-        {selection && matched.length > 0 ? (
-          <p className="mt-0.5 text-xs text-slate">{tr('heartHint')}</p>
-        ) : null}
         {matched.length === 0 ? (
           <p className="mt-1 text-sm text-slate">{tr('noneMatched')}</p>
-        ) : (
+        ) : !isMatchedOpen ? null : (
           <ul className="mt-2 flex flex-col divide-y divide-line rounded-card border border-line">
             {matched.map((line) => {
               const name = line.productName
@@ -147,8 +161,8 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <ProductPhotoButton imageUrl={line.productImageUrl} name={name} productId={line.goldProductId} />
                       <div className="min-w-0">
-                        {/* a product with no photo has no public page yet: plain text */}
-                        {line.productImageUrl ? (
+                        {/* a product with no photo has no public page yet: plain text; so in a scan, which a link would leave */}
+                        {line.productImageUrl && !selection ? (
                           <Link
                             href={`/products/${line.goldProductId}`}
                             className="line-clamp-2 rounded-control text-sm text-foreground hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
@@ -210,29 +224,21 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                         ) : null}
                       </div>
                     </div>
-                    {line.goldProductId && (
+                    {line.goldProductId && !selection ? (
                       <ProductActions
                         details={{ name: line.productName, nameEn: line.productNameEn, imageUrl: line.productImageUrl }}
                         goldProductId={line.goldProductId}
                         name={name}
                       />
-                    )}
+                    ) : null}
                     {selection ? (
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={selection.isSelected(line.goldProductId as string)}
+                      <input
+                        type="checkbox"
+                        checked={selection.isSelected(line.goldProductId as string)}
                         aria-label={tr('followLabel', { name })}
-                        title={tFollow(selection.isSelected(line.goldProductId as string) ? 'following' : 'follow')}
-                        onClick={() => selection.onToggle(line.goldProductId as string)}
-                        className="flex size-8 shrink-0 items-center justify-center rounded-control text-teal transition-colors hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-                      >
-                        {selection.isSelected(line.goldProductId as string) ? (
-                          <HeartSolidIcon aria-hidden className="size-5" />
-                        ) : (
-                          <HeartIcon aria-hidden className="size-5 text-slate" />
-                        )}
-                      </button>
+                        onChange={() => selection.onToggle(line.goldProductId as string)}
+                        className="size-5 shrink-0 accent-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                      />
                     ) : null}
                   </div>
                   {changing === line.goldProductId ? (

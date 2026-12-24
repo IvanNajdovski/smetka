@@ -45,16 +45,6 @@ export const useCaptureFlow = () => {
     dispatch({ type: 'qr-scanned', qrPayloadBase64: qrPayloadToBase64(data) });
   }, []);
 
-  const onPhotoTaken = useCallback(async (photoUri: string) => {
-    dispatch({ type: 'photo-taken' });
-    try {
-      const lines = await OcrServices.recognizeReceiptRows(photoUri);
-      dispatch({ type: 'ocr-succeeded', lines });
-    } catch {
-      dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.OcrFailed });
-    }
-  }, []);
-
   // a line that fails stays unmatched, for the suggestions
   const matchLines = useCallback(
     async (uploaded: IReceipt, run: number) => {
@@ -64,8 +54,8 @@ export const useCaptureFlow = () => {
       try {
         draft = await retry(() => receiptsService.getReceipt(uploaded.id), DRAFT_LOAD_WAITS_MS);
       } catch {
-        // without its lines nothing could be matched: back to Send, which
-        // replaces this draft
+        // without its lines nothing could be matched: Try again sends
+        // it once more, replacing this draft
         if (runRef.current === run) dispatch({ type: 'upload-failed', error: CaptureErrorEnum.UploadFailed });
         return;
       }
@@ -93,55 +83,80 @@ export const useCaptureFlow = () => {
     [queryClient],
   );
 
-  const onUpload = useCallback(async () => {
-    if (state.step !== CaptureStepEnum.Review) return;
-    dispatch({ type: 'upload-started' });
-    const run = runRef.current;
-    let uploaded: IReceipt;
-    try {
-      uploaded = await uploadMutation.mutateAsync({
-        qrPayloadBase64: state.qrPayloadBase64,
-        ocrLines: state.lines,
-        draft: true,
-      });
-    } catch (error) {
-      // 422: the server couldn't parse the QR payload at all
-      if (error instanceof ApiError && error.status === 422) {
-        dispatch({ type: 'qr-rejected', error: CaptureErrorEnum.QrRejected });
-      } else {
-        dispatch({ type: 'upload-failed', error: CaptureErrorEnum.UploadFailed });
+  const send = useCallback(
+    async (qrPayloadBase64: string, ocrLines: string[], run: number) => {
+      let uploaded: IReceipt;
+      try {
+        uploaded = await uploadMutation.mutateAsync({ qrPayloadBase64, ocrLines, draft: true });
+      } catch (error) {
+        if (runRef.current !== run) return;
+        const status = error instanceof ApiError ? error.status : undefined;
+        // 422: the server couldn't parse the QR payload at all
+        if (status === 422) dispatch({ type: 'qr-rejected', error: CaptureErrorEnum.QrRejected });
+        else {
+          dispatch({
+            type: 'upload-failed',
+            error: status === 409 ? CaptureErrorEnum.OtherAccount : CaptureErrorEnum.UploadFailed,
+          });
+        }
+        return;
       }
-      return;
-    }
-    // left while it uploaded: throw the draft away
-    if (runRef.current !== run) {
-      if (!uploaded.saved) void receiptsService.discardDraft(uploaded.id).catch(() => undefined);
-      return;
-    }
-    await matchLines(uploaded, run);
-  }, [state, uploadMutation, matchLines]);
+      // left while it uploaded: throw the draft away
+      if (runRef.current !== run) {
+        if (!uploaded.saved) void receiptsService.discardDraft(uploaded.id).catch(() => undefined);
+        return;
+      }
+      await matchLines(uploaded, run);
+    },
+    [uploadMutation, matchLines],
+  );
+
+  /** the photo is read on the phone, and its text sent straight away */
+  const onPhotoTaken = useCallback(
+    async (photoUri: string) => {
+      if (state.step !== CaptureStepEnum.Photo) return;
+      dispatch({ type: 'photo-taken' });
+      const run = runRef.current;
+      let lines: string[];
+      try {
+        lines = await OcrServices.recognizeReceiptRows(photoUri);
+      } catch {
+        if (runRef.current === run) dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.OcrFailed });
+        return;
+      }
+      if (runRef.current !== run) return;
+      dispatch({ type: 'ocr-succeeded', lines });
+      if (lines.length > 0) await send(state.qrPayloadBase64, lines, run);
+    },
+    [state, send],
+  );
+
+  const onSendAgain = useCallback(async () => {
+    if (state.step !== CaptureStepEnum.SendFailed) return;
+    dispatch({ type: 'upload-retried' });
+    await send(state.qrPayloadBase64, state.lines, runRef.current);
+  }, [state, send]);
 
   /**
    * Save: the server keeps the receipt and follows its products but for the
-   * unticked ones, both or neither. True when it went through and the user
-   * is still here.
+   * unticked ones, both or neither.
    */
   const onSave = useCallback(
     async (notFollowed: string[]) => {
-      if (state.step !== CaptureStepEnum.Result) return false;
+      if (state.step !== CaptureStepEnum.Result) return;
       const run = runRef.current;
       // from here on it's no longer a draft to throw away
       const draftId = draftIdRef.current;
       draftIdRef.current = undefined;
       try {
-        await saveMutation.mutateAsync({ receiptId: state.receipt.id, notFollowed });
+        const { id, addedCount } = await saveMutation.mutateAsync({ receiptId: state.receipt.id, notFollowed });
+        if (runRef.current === run) dispatch({ type: 'saved', receiptId: id, addedCount });
       } catch {
         if (runRef.current === run) draftIdRef.current = draftId;
         // left meanwhile: throw it away now (a Save that did land stays saved)
         else if (draftId) void receiptsService.discardDraft(draftId).catch(() => undefined);
-        return false; // shown under the lines; Save can be pressed again
+        // the error is shown under the lines; Save can be pressed again
       }
-      return runRef.current === run;
     },
     [state, saveMutation],
   );
@@ -165,7 +180,7 @@ export const useCaptureFlow = () => {
     saveError: saveMutation.error,
     onQrScanned,
     onPhotoTaken,
-    onUpload,
+    onSendAgain,
     onSave,
     onRetakePhoto,
     onRestart,

@@ -1,6 +1,6 @@
 import { groupReceiptsByMonth } from '@smetka/api-client';
 import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl, SectionList, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -9,8 +9,11 @@ import { ActionButton } from '@/components/buttons/action-button/action-button.c
 import { ReceiptCard } from '@/components/cards/receipt-card/receipt-card.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.component';
+import { SearchInput } from '@/components/inputs/search-input/search-input.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
+import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { formatDenars, formatMonth, monthOf } from '@/utils/helpers/format.helpers';
 
 // every scanned receipt under its month, with what that month's checked
@@ -18,7 +21,12 @@ import { formatDenars, formatMonth, monthOf } from '@/utils/helpers/format.helpe
 const ReceiptsScreen = () => {
   const { locale } = useLocale();
   const t = useTranslations('Receipts');
-  const receiptsQuery = useReceiptsInfiniteQuery();
+  const [search, setSearch] = useState('');
+  const [chainId, setChainId] = useState<string>();
+  const q = useDebounce(search.trim(), 300);
+  const isFiltered = Boolean(q || chainId);
+  const receiptsQuery = useReceiptsInfiniteQuery(true, { q: q || undefined, chainId });
+  const chains = receiptsQuery.data?.pages[0]?.chains ?? [];
   const spendingQuery = useSpendingQuery();
 
   const sections = useMemo(
@@ -48,11 +56,29 @@ const ReceiptsScreen = () => {
           <FormBanner tone="error">{t('loadError')}</FormBanner>
         </View>
       ) : null}
+      {sections.length > 0 || search || chainId ? (
+        <View className="gap-3 pb-1">
+          <View className="px-5">
+            <SearchInput label={t('search')} value={search} onChange={setSearch} />
+          </View>
+          {chains.length > 1 ? (
+            <View>
+              <FilterChips
+                label={t('storeFilter')}
+                options={[{ label: t('allStores') }, ...chains.map((c) => ({ value: c.id, label: c.name }))]}
+                value={chainId}
+                onChange={setChainId}
+              />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
       <SectionList
         sections={sections}
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) => {
-          const spent = spendingQuery.data?.months.find((m) => m.month === section.month);
+          // a month's whole spending, so not over a filtered list
+          const spent = isFiltered ? undefined : spendingQuery.data?.months.find((m) => m.month === section.month);
           return (
             <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 pt-1">
               <Text accessibilityRole="header" className="text-base font-semibold text-foreground">
@@ -86,7 +112,9 @@ const ReceiptsScreen = () => {
           receiptsQuery.isFetchingNextPage ? <ActivityIndicator className="py-4 text-teal" /> : null
         }
         ListEmptyComponent={
-          receiptsQuery.isError ? null : (
+          receiptsQuery.isError ? null : isFiltered ? (
+            <Text className="py-10 text-center text-base text-slate">{t('noResults')}</Text>
+          ) : (
             <View className="flex-1 items-center justify-center gap-4 px-6">
               <Text className="text-center text-xl font-semibold text-foreground">{t('emptyTitle')}</Text>
               <Text className="text-center text-base text-slate">{t('emptyText')}</Text>

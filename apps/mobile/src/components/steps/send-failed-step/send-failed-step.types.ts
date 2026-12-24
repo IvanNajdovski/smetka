@@ -1,9 +1,8 @@
 import type { CaptureErrorEnum } from '@/hooks/use-capture-flow/use-capture-flow.types';
 
-export interface IReviewStepProps {
+export interface ISendFailedStepProps {
+  error: CaptureErrorEnum;
   lines: string[];
-  error?: CaptureErrorEnum;
-  isUploading: boolean;
-  onUpload: () => void;
+  onRetry: () => void;
   onRetake: () => void;
 }
