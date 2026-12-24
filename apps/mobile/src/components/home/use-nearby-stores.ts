@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl';
 
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
+import { useAuth } from '@/context/auth/useAuth.hook';
 import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
 import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
 
@@ -14,18 +15,22 @@ import { localStores, type Place } from './home-place';
 // The position is read only while isEnabled (Search: once the map is opened)
 export const useNearbyStores = (isEnabled = true) => {
   const t = useTranslations();
-  const { town: savedTown, busy: loadingSettings, shop } = useUserSettings();
+  const { town: savedTown, busy, shop } = useUserSettings();
+  const { isUserFailed } = useAuth();
+  // an account that didn't load has no settings to wait for
+  const loadingSettings = busy && !isUserFailed;
   const savedPlace = savedShopPlace(shop, savedTown);
   // re-run the place lookup only when the saved place itself changes
   const savedPlaceKey = JSON.stringify(savedPlace ?? null);
   const [place, setPlace] = useState<Place>();
-  // where the shopper is has been looked up, found or not
+  // where the shopper is has been looked up, found or not; asked anew each time it's enabled
   const [isPlaceChecked, setIsPlaceChecked] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       void (async () => {
+        if (!isEnabled) setIsPlaceChecked(false);
         if (loadingSettings) return;
         // the saved shopping place first (docs/shopping-flow.md, section 3)
         if (savedPlace) {

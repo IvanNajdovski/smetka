@@ -9,6 +9,7 @@ import { MapLink } from './map-link';
 
 const api = vi.hoisted(() => ({
   settings: {} as Record<string, unknown>,
+  isUserFailed: false,
   getPosition: vi.fn(),
 }));
 
@@ -16,6 +17,7 @@ vi.mock('expo-router', () => ({ useFocusEffect: (effect: () => void) => useEffec
 vi.mock('use-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/api/queries/landing/landing.queries', () => ({ useChainDirectoryQuery: () => ({}) }));
 vi.mock('@/api/queries/user-settings/user-settings.queries', () => ({ useUserSettings: () => api.settings }));
+vi.mock('@/context/auth/useAuth.hook', () => ({ useAuth: () => ({ isUserFailed: api.isUserFailed }) }));
 vi.mock('@/utils/helpers/shop-place.helpers', () => ({
   savedShopPlace: (_: unknown, town?: string) => (town ? { town } : undefined),
 }));
@@ -35,6 +37,7 @@ describe('MapLink', () => {
 
   beforeEach(() => {
     api.settings = { busy: false };
+    api.isUserFailed = false;
     api.getPosition.mockReset();
   });
 
@@ -68,5 +71,45 @@ describe('MapLink', () => {
     expect(map().map).toEqual({});
     expect(map().nearby.place).toEqual({ town: 'Битола' });
     expect(api.getPosition).not.toHaveBeenCalled();
+  });
+
+  // the settings never come then: they stay busy until the account is back
+  it("opens when the account didn't load, without its saved place", async () => {
+    api.settings = { busy: true };
+    api.isUserFailed = true;
+    api.getPosition.mockResolvedValue({ status: 'ok', lat: 42, lng: 21 });
+    await show();
+    await tap();
+    expect(row().isLoading).toBe(false);
+    expect(map().map).toEqual({});
+    expect(map().nearby.start).toEqual({ lat: 42, lng: 21 });
+  });
+
+  it('opened again, waits for the new position instead of showing the last one', async () => {
+    api.getPosition.mockResolvedValueOnce({ status: 'ok', lat: 42, lng: 21 });
+    await show();
+    await tap();
+    await act(async () => map().onClose());
+    let answer: (result: unknown) => void = () => undefined;
+    api.getPosition.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await tap();
+    expect(row().isLoading).toBe(true);
+    expect(map().map).toBeUndefined();
+    await act(async () => answer({ status: 'ok', lat: 41, lng: 22 }));
+    expect(map().map).toEqual({});
+    expect(map().nearby.start).toEqual({ lat: 41, lng: 22 });
+  });
+
+  it('stays open while a place picked on it is being saved', async () => {
+    api.getPosition.mockResolvedValue({ status: 'denied' });
+    await show();
+    await tap();
+    api.settings = { busy: true };
+    await act(async () => map().nearby.setPlace({ town: 'Битола' }));
+    expect(map().map).toEqual({});
+    api.settings = { busy: false, town: 'Битола' };
+    await act(async () => tree.update(<MapLink />));
+    expect(map().map).toEqual({});
+    expect(map().nearby.place).toEqual({ town: 'Битола' });
   });
 });
