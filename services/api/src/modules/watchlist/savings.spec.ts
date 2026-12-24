@@ -30,7 +30,7 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)(
         excluded_from_comparison boolean default false, locator_only boolean default false,business_status text);
       create temp table silver_products_gold_product(gold_product_id uuid,silver_product_id int);
       create temp table silver_products(id int,check_status text);
-      create temp table raw_products(id int,silver_product_id int,second_class boolean,short_dated boolean default false);
+      create temp table raw_products(id int,silver_product_id int,second_class boolean,short_dated boolean default false, reduced boolean default false);
       create temp table prices(id int,raw_product_id int,price float8);
       create temp table store_days(store_no int,day date);
       create temp table chain_day_stores(chain_id uuid,day date, stores int);
@@ -45,7 +45,7 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)(
       create temp table shopping_lists(id uuid, user_id uuid,items jsonb);
       create temp table chains(id uuid primary key,name text,enabled boolean);
       create temp table gold_products(id uuid,status text,canonical_name text,canonical_name_en text);
-      create temp table gold_chain_prices(day date,gold_product_id uuid,chain_id uuid,price float8,regular float8,second_class boolean default false,short_dated boolean default false);
+      create temp table gold_chain_prices(day date,gold_product_id uuid,chain_id uuid,price float8,regular float8,second_class boolean default false,short_dated boolean default false, reduced boolean default false);
       create temp table unconfirmed_prices(day date,gold_product_id uuid,chain_id uuid);
       create temp table user_product_stats(user_id uuid,gold_product_id uuid,notify boolean,muted boolean);
       create temp table receipts(user_id uuid,chain_id uuid,saved boolean);

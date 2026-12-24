@@ -22,6 +22,7 @@ import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 import { PriceRange } from '@/components/indicators/price-range/price-range.component';
 import { PriceVerdict } from '@/components/indicators/price-verdict/price-verdict.component';
 import { ProduceGrade } from '@/components/indicators/produce-grade/produce-grade.component';
+import { ReducedChip } from '@/components/indicators/reduced-chip/reduced-chip.component';
 import { ShortDatedChip } from '@/components/indicators/short-dated-chip/short-dated-chip.component';
 import { StoreAvailability } from '@/components/indicators/store-availability/store-availability.component';
 import { ProduceGradeEnum } from '@smetka/shared-types';
@@ -91,6 +92,7 @@ export const ProductCard = ({ product, offers, currentCategoryId, footer }: IPro
         {o.grade !== undefined || o.secondClass ? <ProduceGrade grade={o.grade ?? ProduceGradeEnum.Second} /> : null}
         {/* no month here: a narrow card has no room for it */}
         {o.shortDated ? <ShortDatedChip /> : null}
+        {o.reduced ? <ReducedChip /> : null}
         {/* in a narrow card (two across on a phone) the old price goes under
             the new one, so the chain name keeps room */}
         {/* the price, with the store-availability pie under it, or before it

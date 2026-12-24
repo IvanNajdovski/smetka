@@ -654,6 +654,7 @@
     "unconfirmed": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj; nuk llogaritet si më i liri",
     "secondClass": "klasë më e ulët; nuk llogaritet si më e lira",
     "shortDated": "afat i shkurtër; nuk llogaritet si më i liri",
+    "reduced": "me zbritje; nuk llogaritet si më i liri",
     "neverCheapest": "nuk llogaritet si më i liri",
     "cheapest": "Më i liri",
     "spottedProblem": "Vutë re diçka të gabuar?",
@@ -1067,6 +1068,10 @@
     "label": "Afat i shkurtër",
     "labelUntil": "Afat i shkurtër {month}",
     "title": "Marketi e shet me afat të shkurtër skadence; nuk llogaritet si më i liri"
+  },
+  "Reduced": {
+    "label": "Me zbritje",
+    "title": "Marketi e shet një pjesë të stokut me çmim të ulur; nuk llogaritet si më i liri"
   },
   "PriceRange": {
     "label": "Çmimi ndryshon sipas dyqanit: {range}",

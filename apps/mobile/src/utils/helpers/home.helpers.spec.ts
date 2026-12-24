@@ -63,12 +63,13 @@ describe('pickMyDeals', () => {
     ]);
   });
 
-  it('skips unconfirmed, second-class and short-dated offers, and caps the count', () => {
+  it('skips unconfirmed, second-class, short-dated and reduced offers, and caps the count', () => {
     const deals = pickMyDeals(
       [
         product('a', [offer('Kipper', 10, { discountPct: 50, unconfirmed: { stores: 1, stores30d: 9 } })]),
         product('b', [offer('Kipper', 10, { discountPct: 50, secondClass: true })]),
         product('e', [offer('Kipper', 10, { discountPct: 50, shortDated: {} })]),
+        product('f', [offer('Kipper', 10, { discountPct: 50, reduced: true })]),
         product('c', [offer('Kipper', 10, { discountPct: 5 })]),
         product('d', [offer('Vero', 10, { discountPct: 6 })]),
       ],

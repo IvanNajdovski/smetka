@@ -53,7 +53,7 @@ with base as (
   from price_stores ps
   join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
   join prices p on p.id = ps.price_id
-  join raw_products r on r.id = p.raw_product_id and not r.short_dated
+  join raw_products r on r.id = p.raw_product_id and not r.short_dated and not r.reduced
   join silver_products s on s.id = r.silver_product_id and s.check_status in ('legacy', 'checked')
   join silver_products_gold_product l on l.silver_product_id = s.id
   join gold_products g on g.id = l.gold_product_id and g.status = 'released'
@@ -86,7 +86,7 @@ with cur as (
   from price_stores ps
   join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
   join prices p on p.id = ps.price_id
-  join raw_products r on r.id = p.raw_product_id and not r.short_dated
+  join raw_products r on r.id = p.raw_product_id and not r.short_dated and not r.reduced
   join silver_products s on s.id = r.silver_product_id and s.check_status in ('legacy', 'checked')
   join silver_products_gold_product l on l.silver_product_id = s.id
   join gold_products g on g.id = l.gold_product_id and g.status = 'released'
@@ -112,15 +112,16 @@ GOLD_CHAIN_PRICES_KEEP_DAYS = 7
 
 # second-class produce: a flagged listing (raw_products.second_class) on a Fruit & Vegetables
 # gold product; its own labelled offer, never cheapest, out of the median, deals and hero.
-# Short-dated stock (raw_products.short_dated, any department) is split off the same way
+# Short-dated and reduced stock (raw_products.short_dated / .reduced, any department) are
+# split off the same way
 GOLD_CHAIN_PRICES_SQL = """
 insert into gold_chain_prices (day, chain_id, gold_product_id, second_class, short_dated, best_before,
-                               price, regular, stores, price_low, price_high, grade)
-select %(day)s, chain_id, gold_product_id, sc, short_dated, best_before, q[2], regular, stores, q[1], q[3], grade
+                               reduced, price, regular, stores, price_low, price_high, grade)
+select %(day)s, chain_id, gold_product_id, sc, short_dated, best_before, reduced, q[2], regular, stores, q[1], q[3], grade
 from (
   select r.chain_id, l.gold_product_id,
          (r.second_class and coalesce(d.name_en = 'Fruit & Vegetables', false)) sc,
-         r.short_dated,
+         r.short_dated, r.reduced,
          -- the month, when the listings all name the same one and it isn't over
          case when count(r.best_before) = count(*) and min(r.best_before) = max(r.best_before)
                    and min(r.best_before) >= date_trunc('month', %(day)s::date)
@@ -149,7 +150,7 @@ from (
   left join categories d on d.id = coalesce(c.parent_id, c.id)
   where ps.first_seen <= %(day)s::date and ps.last_seen >= %(day)s::date and p.price > 0.2
   -- d.name_en: one per gold product, so no extra split
-  group by r.chain_id, l.gold_product_id, sc, r.short_dated, d.name_en
+  group by r.chain_id, l.gold_product_id, sc, r.short_dated, r.reduced, d.name_en
 ) x
 """
 
@@ -205,7 +206,7 @@ def fill_gold_chain_prices(cur, day: dt.date) -> tuple[int, dict]:
     cur.execute(CARRY_FROM_SQL, {'day': day, 'carry': CARRY_DAYS})
     carried = dict(cur.fetchall())
     carry_forward(cur, day, carried, 'gold_chain_prices',
-                  'gold_product_id, second_class, short_dated, best_before, price, regular, stores, '
+                  'gold_product_id, second_class, short_dated, best_before, reduced, price, regular, stores, '
                   'price_low, price_high, grade')
     if carried:
         cur.execute('select count(*) from gold_chain_prices where day = %s and chain_id = any(%s)',

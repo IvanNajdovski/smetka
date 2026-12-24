@@ -222,7 +222,7 @@ export class WatchlistService {
         -- Vero marks products "Не" that its stores sell (services/ingest
         -- CLAUDE.md, Availability), so its in_stock = false isn't "not sold";
         -- excluded stores (Vero's Џамбо toy/decor shops) aren't compared
-        where (pp.in_stock = true or c.slug = 'vero') and not r.short_dated
+        where (pp.in_stock = true or c.slug = 'vero') and not r.short_dated and not r.reduced
           and not st.excluded_from_comparison
           -- a product not re-observed in a while is stale, not current —
           -- real bug class found live 2026-08-31 comparing against

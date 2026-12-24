@@ -102,7 +102,7 @@ def find(conn) -> dict[str, tuple[str, str, list[str]]]:
     prices: dict[str, dict[str, float]] = {}
     for gid, chain, price in conn.execute(
             """select gold_product_id::text, chain_id::text, coalesce(regular, price) from gold_chain_prices
-               where day = (select max(day) from gold_chain_prices) and not second_class and not short_dated"""):
+               where day = (select max(day) from gold_chain_prices) and not second_class and not short_dated and not reduced"""):
         prices.setdefault(gid, {})[chain] = float(price)
     return {gid: (name, department, raws) for gid, name, department, sale_type, chains, raws in rows
             if is_sold_by_weight(department, sale_type, list(zip(chains, raws)), prices.get(gid, {}))}

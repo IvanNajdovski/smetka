@@ -17,6 +17,7 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 import { ReportProblemButton } from '@/components/buttons/report-problem-button/report-problem-button.component';
 import { PriceRange } from '@/components/indicators/price-range/price-range.component';
 import { ProduceGrade } from '@/components/indicators/produce-grade/produce-grade.component';
+import { ReducedChip } from '@/components/indicators/reduced-chip/reduced-chip.component';
 import { ShortDatedChip } from '@/components/indicators/short-dated-chip/short-dated-chip.component';
 import { StoreAvailability } from '@/components/indicators/store-availability/store-availability.component';
 import { ProduceGradeEnum } from '@smetka/shared-types';
@@ -182,7 +183,9 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                   ? t('unconfirmed', { stores: asideOnly.unconfirmed.stores, total: asideOnly.unconfirmed.stores30d })
                   : asideOnly.shortDated
                     ? t('shortDated')
-                    : t('secondClass')}
+                    : asideOnly.reduced
+                      ? t('reduced')
+                      : t('secondClass')}
               </p>
             </div>
           ) : (
@@ -254,11 +257,17 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                             {t('neverCheapest')}
                           </span>
                         ) : null}
+                        {o.reduced ? (
+                          <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-slate">
+                            <ReducedChip />
+                            {o.shortDated ? null : t('neverCheapest')}
+                          </span>
+                        ) : null}
                         {o.availability && !o.unconfirmed ? (
                           <StoreAvailability
                             availability={o.availability}
                             // the API lists the regular product's stores: not this row's
-                            stores={o.secondClass || o.shortDated ? undefined : { goldProductId: data.goldProductId, chain: o.chain }}
+                            stores={o.secondClass || o.shortDated || o.reduced ? undefined : { goldProductId: data.goldProductId, chain: o.chain }}
                             withLabel
                             className="mt-0.5"
                           />
