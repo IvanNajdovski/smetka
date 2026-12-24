@@ -5,7 +5,7 @@ current. Reads only.
     uv run python chain_text_report.py --days 30       # also words new in the last 30 days
     uv run python chain_text_report.py --chain zito    # one chain
 
-A marker is counted as handled when the 0082/0117 triggers flagged the row. A
+A marker is counted as handled when the 0082/0117/0118 triggers flagged the row. A
 class word outside Fruit & Vegetables is flagged but not used, on purpose.
 """
 
@@ -86,7 +86,7 @@ def main() -> None:
     with db.connect() as conn:
         conn.read_only = True
         rows = conn.execute(
-            """SELECT c.slug, r.raw_string, r.second_class OR r.short_dated, r.first_seen::date
+            """SELECT c.slug, r.raw_string, r.second_class OR r.short_dated OR r.reduced, r.first_seen::date
                FROM raw_products r JOIN chains c ON c.id = r.chain_id
                WHERE %(c)s::text IS NULL OR c.slug = %(c)s""",
             {"c": a.chain},
