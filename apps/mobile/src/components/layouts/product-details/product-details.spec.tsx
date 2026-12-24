@@ -129,9 +129,9 @@ describe('ProductDetails', () => {
     show();
     const order = parts().filter((part) => ['ChainOfferCard', 'PriceCheckCard', 'ProductTileRow'].includes(part));
     expect(order).toEqual(['ChainOfferCard', 'ChainOfferCard', 'PriceCheckCard', 'ProductTileRow', 'ProductTileRow']);
-    // one shown as cheaper isn't repeated as similar
+    // whole, in the server's order (the same product first), also when some are cheaper
     const similar = tree.root.findAllByType('ProductTileRow' as never)[1];
-    expect(similar?.props.products).toEqual([{ goldProductId: 'b' }]);
+    expect(similar?.props.products).toEqual([{ goldProductId: 'a' }, { goldProductId: 'b' }]);
   });
 
   it('a merged product stays on the scanner, and opens its page elsewhere', () => {
