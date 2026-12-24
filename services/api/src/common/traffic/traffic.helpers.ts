@@ -11,9 +11,12 @@
 // Limits are per IP per minute. Mobile carriers share one IP among many
 // customers (CGNAT), so they stay far above one person's browsing.
 
+import { isBarcode } from '../search/barcode.helpers.js';
+
 export interface ITrafficGroup {
   name: string;
-  test: (path: string, method: string) => boolean;
+  /** `q` is the request's search term, if any */
+  test: (path: string, method: string, q?: unknown) => boolean;
   perMinute: number;
 }
 
@@ -24,6 +27,9 @@ const path = (re: RegExp) => (p: string) => re.test(p);
 // stay in `other`: the home page alone asks for ~20 (each hero chain's new
 // products), and the whole catalogue is only ~290 pages of 60 anyway.
 export const TRAFFIC_GROUPS: ITrafficGroup[] = [
+  // a search for a whole barcode, on any route: the answer says which product
+  // it is, so a list of barcodes would rebuild our matching. One scan is one.
+  { name: 'barcode', test: (_p, _m, q) => isBarcode(q), perMinute: 20 },
   // one product's page, offers, stores, similar: what a catalogue copy loops
   // over. A product page makes ~2 of these from the browser.
   { name: 'product', test: path(/^\/landing\/products\/(?!rows$)[^/]+/), perMinute: 120 },
@@ -46,8 +52,8 @@ export const pathOf = (url: string): string => {
   return p || '/';
 };
 
-export const groupOf = (p: string, method: string, groups = TRAFFIC_GROUPS): ITrafficGroup =>
-  groups.find((g) => g.test(p, method)) ?? groups[groups.length - 1];
+export const groupOf = (p: string, method: string, q?: unknown, groups = TRAFFIC_GROUPS): ITrafficGroup =>
+  groups.find((g) => g.test(p, method, q)) ?? groups[groups.length - 1];
 
 interface IIpStats {
   requests: number;
@@ -73,14 +79,14 @@ export class TrafficCounter {
     private readonly now: () => number = Date.now,
   ) {}
 
-  hit(ip: string, p: string, method: string, userAgent = ''): ITrafficDecision {
+  hit(ip: string, p: string, method: string, userAgent = '', q?: unknown): ITrafficDecision {
     const t = this.now();
     const minute = Math.floor(t / 60_000) * 60_000;
     if (minute !== this.windowStart) {
       this.windowStart = minute;
       this.window.clear();
     }
-    const group = groupOf(p, method, this.groups);
+    const group = groupOf(p, method, q, this.groups);
     const key = `${ip} ${group.name}`;
     const count = (this.window.get(key) ?? 0) + 1;
     this.window.set(key, count);

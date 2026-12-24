@@ -23,7 +23,7 @@ export const registerTraffic = (fastify: FastifyInstance, counter = new TrafficC
     if (request.method === 'OPTIONS') return;
 
     const userAgent = String(request.headers['user-agent'] ?? '').slice(0, 120);
-    const decision = counter.hit(ip, p, request.method, userAgent);
+    const decision = counter.hit(ip, p, request.method, userAgent, (request.query as { q?: unknown } | undefined)?.q);
     if (decision.allowed) return;
 
     const minute = Math.floor(Date.now() / 60_000);

@@ -104,3 +104,9 @@ export const PRICE_CHECK_MIN_SHARE = 0.03;
 export const PRICE_CHECK_CACHE_MAX = 20_000;
 /** and for how long: a day's prices are filled in once or twice */
 export const PRICE_CHECK_CACHE_MS = 60 * 60 * 1000;
+
+// Diet facts, ingredients and nutrition on GET /landing/products/:id: not
+// read or sent while false, so a feature no app shows can't be copied out of
+// the API or the page's HTML. Turn on together with apps/web's and
+// apps/mobile's PRODUCT_LABEL_ENABLED (features.constants.ts).
+export const PRODUCT_LABEL_ENABLED: boolean = false;

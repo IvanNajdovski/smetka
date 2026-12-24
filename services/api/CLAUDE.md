@@ -23,8 +23,8 @@ Three processes from one build:
   (`API_INTERNAL_URL=https://smetka.mk/api`,
   `NEXT_PUBLIC_API_URL=http://localhost:<port>/api`): a direct cross-origin
   call from localhost is refused. Per-visitor limits (`common/traffic/`):
-  keyed on `cf-connecting-ip`, per minute: product routes 120, POST /shop/*
-  60, the rest 600; over it, 429 with `retry-after`. A request without that
+  keyed on `cf-connecting-ip`, per minute: searches for a whole barcode 20
+  (any route's `q`), product routes 120, POST /shop/* 60, the rest 600; over it, 429 with `retry-after`. A request without that
   header is the site's own server (SSR, sitemaps) and is never limited;
   `/landing/sitemap` answers only it. Logs the busiest IPs hourly. Change a
   limit in `TRAFFIC_GROUPS`, checking a real browsing session's calls first
@@ -1185,7 +1185,10 @@ category, brand and maker, every chain's price that day (`products()` with
 `kosher_certified`, 0064, only from a certificate), and ingredients and
 nutrition by barcode, `product_label_data` before `product_data`. When any
 of that came from Open Food Facts, `dataCredit` says so and the page must
-show it (ODbL).
+show it (ODbL). None of these (diet facts, ingredients, nutrition) is read
+or sent while `PRODUCT_LABEL_ENABLED` (`landing.constants.ts`) is false;
+turn it on together with the web's and the mobile app's. Barcodes are never
+sent to the public.
 
 `GET /landing/brands/directory` is the web `/brands` page: every brand with
 a released product with an image (own labels and logo-less brands too) with

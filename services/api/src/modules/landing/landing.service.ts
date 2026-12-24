@@ -57,6 +57,7 @@ import type {
 } from '@smetka/validation';
 import { SIMILAR_BY } from '@smetka/validation';
 
+import { isBarcode } from '../../common/search/barcode.helpers.js';
 import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import { escapeLike } from '../../common/search/admin-search.helpers.js';
 import { FUZZY_MIN_WORD_LENGTH, searchWords } from '../../common/search/search-skeleton.helpers.js';
@@ -85,7 +86,7 @@ import {
   MIN_SAVER_RATIO,
   PRODUCTS_PER_HIGHLIGHT,
   PROMO_DISCOUNT_BAND,
-  LANDING_PRODUCTS_WARM_PAGE_SIZE, PRODUCT_CACHE_MAX_ENTRIES, NEW_PRODUCT_DAYS, NEW_PRODUCT_CHAIN_TRUST_DAYS } from './landing.constants.js';
+  LANDING_PRODUCTS_WARM_PAGE_SIZE, PRODUCT_CACHE_MAX_ENTRIES, PRODUCT_LABEL_ENABLED, NEW_PRODUCT_DAYS, NEW_PRODUCT_CHAIN_TRUST_DAYS } from './landing.constants.js';
 import {
   attachBrands,
   type IProductBrands,
@@ -147,7 +148,7 @@ const wordMatch = (word: string, text: SQL, atStart = false): SQL => {
  *  Long words also match a near spelling. */
 const searchFilter = (q?: string) => {
   // UPC-A is also reported as EAN-13 with a leading zero on iOS.
-  if (q && /^(?:\d{8}|\d{12,14})$/.test(q)) {
+  if (isBarcode(q)) {
     const alternate = q.length === 12 ? '0' + q : /^0\d{12}$/.test(q) ? q.slice(1) : q;
     return sql`and g.id in (select gold_product_id from gold_product_barcodes where barcode in (${q}, ${alternate}))`;
   }
@@ -2392,31 +2393,35 @@ export class LandingService implements OnApplicationBootstrap {
       this.loadImageRows([id]),
       g.brand_id ? this.loadCatalogBrand(g.brand_id) : Promise.resolve(undefined),
       this.products({ page: 0, pageSize: 1 }, undefined, id),
-      this.db.execute<Record<string, unknown>>(sql`select * from gold_product_dietary where gold_product_id = ${id}::uuid`),
+      PRODUCT_LABEL_ENABLED
+        ? this.db.execute<Record<string, unknown>>(sql`select * from gold_product_dietary where gold_product_id = ${id}::uuid`)
+        : [],
       // the first source with data: the maker's own site, then the label
       // (GS1 MK, then other label sources), then Open Food Facts. Label rows
       // match by barcode, or name the product when the source has no barcode
-      this.db.execute<{
-        source: 'label' | 'off';
-        ingredients: string | null;
-        lang: string | null;
-        nutrition: Record<string, unknown> | null;
-      }>(sql`
-        select source, ingredients, lang, nutrition from (
-          select 'label' as source, l.ingredients_text as ingredients, l.ingredients_lang as lang, l.nutrition,
-                 case l.source when 'manufacturer' then 0 when 'gs1_mk' then 1 else 2 end as rank
-          from product_label_data l
-          where l.found and (l.gold_product_id = ${id}::uuid
-            or l.barcode in (select b.barcode from gold_product_barcodes b where b.gold_product_id = ${id}::uuid))
-          union all
-          select 'off', pd.ingredients_text, null,
-                 case when pd.energy_kcal is not null then json_build_object(
-                   'energy_kcal', pd.energy_kcal, 'fat', pd.fat, 'saturated_fat', pd.saturated_fat,
-                   'carbs', pd.carbohydrates, 'sugars', pd.sugars, 'fibre', pd.fiber,
-                   'protein', pd.proteins, 'salt', pd.salt)::jsonb end, 3
-          from gold_product_barcodes b join product_data pd on pd.barcode = b.barcode
-          where b.gold_product_id = ${id}::uuid
-        ) r order by rank`),
+      PRODUCT_LABEL_ENABLED
+        ? this.db.execute<{
+            source: 'label' | 'off';
+            ingredients: string | null;
+            lang: string | null;
+            nutrition: Record<string, unknown> | null;
+          }>(sql`
+            select source, ingredients, lang, nutrition from (
+              select 'label' as source, l.ingredients_text as ingredients, l.ingredients_lang as lang, l.nutrition,
+                     case l.source when 'manufacturer' then 0 when 'gs1_mk' then 1 else 2 end as rank
+              from product_label_data l
+              where l.found and (l.gold_product_id = ${id}::uuid
+                or l.barcode in (select b.barcode from gold_product_barcodes b where b.gold_product_id = ${id}::uuid))
+              union all
+              select 'off', pd.ingredients_text, null,
+                     case when pd.energy_kcal is not null then json_build_object(
+                       'energy_kcal', pd.energy_kcal, 'fat', pd.fat, 'saturated_fat', pd.saturated_fat,
+                       'carbs', pd.carbohydrates, 'sugars', pd.sugars, 'fibre', pd.fiber,
+                       'protein', pd.proteins, 'salt', pd.salt)::jsonb end, 3
+              from gold_product_barcodes b join product_data pd on pd.barcode = b.barcode
+              where b.gold_product_id = ${id}::uuid
+            ) r order by rank`)
+        : [],
       // pack contents (0101): an item links only when it has a public page
       this.db.execute<TPackRow & { label: string; quantity: number; unit_price: number | null }>(sql`
         select i.label, i.quantity, p.id, p.canonical_name as name, p.canonical_name_en as name_en, p.image_url,

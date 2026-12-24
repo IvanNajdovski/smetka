@@ -30,6 +30,17 @@ describe('registerTraffic', () => {
     }
   });
 
+  it('limits barcode searches on their own, however the query is written', async () => {
+    const live = Fastify();
+    registerTraffic(live, new TrafficCounter());
+    live.get('/landing/products', async () => 'ok');
+    const search = async (query: string) => (await live.inject({ url: `/landing/products?${query}`, headers: visitor })).statusCode;
+    for (let i = 0; i < 20; i++) expect(await search(`q=${5310000000000 + i}`)).toBe(200);
+    expect(await search('q=5310000000099')).toBe(429);
+    expect(await search('page=0&%71=%35310000000099+')).toBe(429);
+    expect(await search('q=milka')).toBe(200);
+  });
+
   it('serves the sitemap only to the site itself', async () => {
     expect((await app.inject({ url: '/landing/sitemap', headers: visitor })).statusCode).toBe(404);
     expect((await app.inject({ url: '/landing/sitemap' })).statusCode).toBe(200);

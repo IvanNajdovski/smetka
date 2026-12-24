@@ -19,6 +19,20 @@ describe('groupOf', () => {
   });
 });
 
+describe('groupOf with a search term', () => {
+  it.each([
+    ['5310123456789', 'barcode'],
+    [' 5310123456789 ', 'barcode'], // the route trims it too
+    ['53101234', 'barcode'],
+    ['531012345678', 'barcode'],
+    ['5310123', 'other'],
+    ['milka 100', 'other'],
+    [undefined, 'other'],
+  ])('q=%s -> %s', (q, g) => {
+    expect(groupOf('/landing/products', 'GET', q).name).toBe(g);
+  });
+});
+
 describe('pathOf / clientIp', () => {
   it('drops the query and a trailing slash', () => {
     expect(pathOf('/landing/products/?page=3')).toBe('/landing/products');

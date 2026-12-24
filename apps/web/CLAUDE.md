@@ -617,7 +617,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   left and the facts right: brand, name, size, best price,
   `indicators/diet-badges`, ingredients, allergens, additives, nutrition and
   the Open Food Facts credit when the API sends `dataCredit`, all hidden
-  while `PRODUCT_LABEL_ENABLED` (`features.constants.ts`) is false, as in
+  while `PRODUCT_LABEL_ENABLED` (`features.constants.ts`; the API has its own,
+  and sends none of it while off) is false, as in
   release 1; the best price says at how many of the chain's stores it is when
   not all, and with only unconfirmed or second-class prices it's never called
   cheapest; under the best price, every chain's price, cheapest first

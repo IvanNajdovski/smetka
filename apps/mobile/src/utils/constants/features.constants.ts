@@ -6,5 +6,6 @@ export const RECEIPTS_ENABLED = process.env.EXPO_PUBLIC_RECEIPTS_ENABLED === 'tr
 
 // Diet facts, ingredients and allergens on the product page: off, like
 // apps/web's PRODUCT_LABEL_ENABLED, until the data's coverage and credit line
-// are ready. Turn both on together.
+// are ready. Turn on together with the API's (landing.constants.ts), which
+// sends none of it while off.
 export const PRODUCT_LABEL_ENABLED = false;
