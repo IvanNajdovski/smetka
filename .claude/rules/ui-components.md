@@ -364,7 +364,7 @@ narrower row (Search's subcategories); `buttons/browse-link-button` a
 row that opens a browse screen; `indicators/brand-logo` the square brand
 logo on its plate.
 `indicators/chain-logo` puts a chain's logo on its `logo-plate`.
-`indicators/product-image` is a product's photo inside its plate, and the
+`indicators/product-image` (web and mobile) is a product's photo inside its plate, and the
 gray plate with a photo icon when there is none or it fails to load: use it
 for every product photo.
 `buttons/account-button` is the header's account circle.

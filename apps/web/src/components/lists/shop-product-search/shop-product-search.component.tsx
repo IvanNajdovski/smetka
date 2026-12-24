@@ -1,6 +1,7 @@
 'use client';
 
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
+import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions, Select } from '@headlessui/react';
@@ -18,7 +19,6 @@ import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
 import { AnalyticsServices } from '@/utils/services/analytics.services';
-import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import type { IShopProductSearchProps } from './shop-product-search.types';
@@ -207,10 +207,7 @@ export const ShopProductSearch = ({ onDone, initialDepartmentId, has, onToggle, 
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span className="size-11 shrink-0 overflow-hidden rounded-control bg-photo">
-                      {p.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={resolveThumbUrl(p.imageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
-                      ) : null}
+                      <ProductImage imageUrl={p.imageUrl} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 text-sm text-foreground">{name}</span>
