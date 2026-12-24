@@ -21,6 +21,10 @@ import type {
   IAdminUser,
   IAccountExport,
   AdminUserFilterEnum,
+  ITrafficBlock,
+  ITrafficRoute,
+  ITrafficVisitor,
+  TrafficFilterEnum,
   IBrand,
   IBrandProduct,
   IChain,
@@ -121,6 +125,9 @@ import type {
   TChangeEmailInput,
   TDeleteAccountInput,
   TUpdateAdminUserInput,
+  TCreateTrafficBlockInput,
+  TTrafficRoutesQuery,
+  TTrafficVisitorsQuery,
   TAdminCollectionProductsQuery,
   TRegisterInput,
   TResolveAuditFindingInput,
@@ -1388,6 +1395,29 @@ export class ApiClient {
   /** role, or disable / enable (disabling signs the user out) */
   updateUser(userId: string, body: TUpdateAdminUserInput): Promise<IAdminUser> {
     return this.patch(`/admin/users/${userId}`, body);
+  }
+
+  /** Admin > Traffic: the public API's visitors over the last days, who took most first */
+  pageTrafficVisitors(query: Partial<TTrafficVisitorsQuery>): Promise<IAdminPage<ITrafficVisitor, TrafficFilterEnum>> {
+    return this.get(`/admin/traffic/visitors${toQuery(query)}`);
+  }
+
+  /** the busiest routes over the last days */
+  listTrafficRoutes(query: Partial<TTrafficRoutesQuery>): Promise<ITrafficRoute[]> {
+    return this.get(`/admin/traffic/routes${toQuery(query)}`);
+  }
+
+  listTrafficBlocks(): Promise<ITrafficBlock[]> {
+    return this.get('/admin/traffic/blocks');
+  }
+
+  /** blocks an address (or one browser on it) from the public API, within a minute */
+  createTrafficBlock(body: TCreateTrafficBlockInput): Promise<ITrafficBlock> {
+    return this.post('/admin/traffic/blocks', body);
+  }
+
+  deleteTrafficBlock(id: string): Promise<void> {
+    return this.delete(`/admin/traffic/blocks/${id}`);
   }
 
   /** Admin > Collections: every seasonal collection, with its corrections' counts */

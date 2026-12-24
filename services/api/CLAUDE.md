@@ -27,7 +27,7 @@ Three processes from one build:
   (any route's `q`), product routes 120, POST /shop/* 60, the rest 600; over it, 429 with `retry-after`. A request without that
   header is the site's own server (SSR, sitemaps) and is never limited;
   `/landing/sitemap` answers only it. Daily limits per visitor
-  (`daily-usage.helpers.ts`, `DAILY_LIMITS`, in memory per UTC day, an IPv6
+  (`daily-usage.helpers.ts`, `DAILY_LIMITS`, per UTC day, an IPv6
   /64 is one visitor) count products served, not requests; over one, the log
   says so and `ALERT_WEBHOOK_URL` gets a message (masked IP, 10 a day at
   most), and only `TRAFFIC_DAILY_ENFORCE=true` answers 429. A new listing
@@ -236,6 +236,21 @@ bcryptjs hashes, JWTs via `@nestjs/jwt` carrying `{ sub, email, role, tv, sid }`
   rows, tokens cascade). Admin accounts are refused (their id is on review
   decisions): make them a user first. Emails are stored lower-case at
   sign-up; lookups are case-insensitive.
+
+### Traffic (`traffic-admin`, local API only; migration 0123)
+
+`dist/public` gathers each visitor's and route's counts in memory
+(`common/traffic/traffic-store.ts`), saves them every minute to
+`traffic_visitors` / `traffic_routes` (UTC days, deleted after 30, as the
+privacy page says), and reads `traffic_blocks` back at the same time: a
+blocked visitor gets 403 from every route. It never fails a request: without
+the database it warns, keeps the last blocks and the counts, and tries again.
+At start, today's counts are read back into the daily limits. A block is a
+whole address or one user agent on it (a shared IP). `GET /admin/traffic/visitors`
+(`days` 1/7/30, `sort`, search by IP or browser, filters overLimit / blocked /
+shared), `/routes`, `/blocks`, `POST /blocks` (again: replaces length and
+note), `DELETE /blocks/:id`. Server-rendered pages aren't counted: they come
+from the site's own server.
 
 ### Users (`users-admin`, local API only)
 

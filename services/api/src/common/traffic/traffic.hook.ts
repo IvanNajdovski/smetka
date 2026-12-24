@@ -1,17 +1,23 @@
 import { Logger } from '@nestjs/common';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
 
 import { DailyUsage, usageOf } from './daily-usage.helpers.js';
+import type { TrafficStore } from './traffic-store.js';
 import type { ITrafficAlert } from './traffic-alert.helpers.js';
 import { clientIp, INTERNAL_ONLY, pathOf, TrafficCounter } from './traffic.helpers.js';
 
 const logger = new Logger('Traffic');
 const REPORT_EVERY_MS = 60 * 60_000;
 
+const tooMany = (reply: FastifyReply, retryAfterSeconds: number) =>
+  reply.code(429).header('retry-after', String(retryAfterSeconds)).send({ statusCode: 429, message: 'Too Many Requests' });
+
 export interface IDailyOptions {
   usage?: DailyUsage;
   /** answer 429 over a daily limit; otherwise only log and alert */
   enforce?: boolean;
+  /** the admin's blocks, and the counts Admin > Traffic shows */
+  store?: Pick<TrafficStore, 'isBlocked' | 'record'>;
   onCrossed?: (alert: ITrafficAlert) => Promise<void>;
 }
 
@@ -19,7 +25,7 @@ export interface IDailyOptions {
 // goes over its limit in a minute, and every hour the busiest IPs:
 // `docker logs smetka-api | grep Traffic` on the NAS.
 export const registerTraffic = (fastify: FastifyInstance, counter = new TrafficCounter(), reportEveryMs = REPORT_EVERY_MS, daily: IDailyOptions = {}) => {
-  const { usage = new DailyUsage(), enforce = false, onCrossed } = daily;
+  const { usage = new DailyUsage(), enforce = false, store, onCrossed } = daily;
   const warned = new Set<string>();
   let warnedMinute = 0;
 
@@ -27,42 +33,49 @@ export const registerTraffic = (fastify: FastifyInstance, counter = new TrafficC
     const ip = clientIp(request.headers);
     if (!ip) return; // the site's own server
     const p = pathOf(request.url);
-    if (INTERNAL_ONLY.some((re) => re.test(p))) {
-      return reply.code(404).send({ statusCode: 404, message: 'Not Found' });
-    }
     if (request.method === 'OPTIONS') return;
 
     const userAgent = String(request.headers['user-agent'] ?? '').slice(0, 120);
-    const decision = counter.hit(ip, p, request.method, userAgent, (request.query as { q?: unknown } | undefined)?.q);
-    if (decision.allowed) {
-      const taken = usageOf(request.routeOptions.url, request.query as Record<string, unknown>);
-      if (!taken) return;
-      const today = usage.add(ip, taken.group, taken.units, userAgent);
-      if (today.crossed) {
-        logger.warn(`daily limit: ${ip} over ${today.limit} (${taken.group})${enforce ? ', blocked' : ', log only'} ua="${userAgent}"`);
-        void onCrossed?.({ ip, group: taken.group, decision: today, userAgent, enforced: enforce });
-      }
-      if (!today.over || !enforce) return;
-      return reply
-        .code(429)
-        .header('retry-after', String(today.secondsLeft))
-        .send({ statusCode: 429, message: 'Too Many Requests' });
+    const query = (request.query ?? {}) as Record<string, unknown>;
+    const pattern = request.routeOptions.url;
+    const route = pattern ? `${request.method} ${pattern}` : '(no such address)';
+    const record = (refused: boolean, usage?: ReturnType<typeof usageOf>) => store?.record({ ip, userAgent, route, refused, usage });
+
+    if (store?.isBlocked(ip, userAgent)) {
+      record(true);
+      return reply.code(403).send({ statusCode: 403, message: 'Forbidden' });
+    }
+    if (INTERNAL_ONLY.some((re) => re.test(p))) {
+      record(true);
+      return reply.code(404).send({ statusCode: 404, message: 'Not Found' });
     }
 
-    const minute = Math.floor(Date.now() / 60_000);
-    if (minute !== warnedMinute) {
-      warnedMinute = minute;
-      warned.clear();
+    const decision = counter.hit(ip, p, request.method, userAgent, query.q);
+    if (!decision.allowed) {
+      record(true);
+      const minute = Math.floor(Date.now() / 60_000);
+      if (minute !== warnedMinute) {
+        warnedMinute = minute;
+        warned.clear();
+      }
+      const key = `${ip} ${decision.group}`;
+      if (!warned.has(key)) {
+        warned.add(key);
+        logger.warn(`limit: ${ip} over the ${decision.group} limit (${request.method} ${p}) ua="${userAgent}"`);
+      }
+      return tooMany(reply, decision.retryAfterSeconds);
     }
-    const key = `${ip} ${decision.group}`;
-    if (!warned.has(key)) {
-      warned.add(key);
-      logger.warn(`limit: ${ip} over the ${decision.group} limit (${request.method} ${p}) ua="${userAgent}"`);
+
+    const taken = usageOf(pattern, query);
+    const today = taken && usage.add(ip, taken.group, taken.units, userAgent);
+    if (today?.crossed) {
+      logger.warn(`daily limit: ${ip} over ${today.limit} (${taken?.group})${enforce ? ', blocked' : ', log only'} ua="${userAgent}"`);
+      void onCrossed?.({ ip, group: taken!.group, decision: today, userAgent, enforced: enforce });
     }
-    return reply
-      .code(429)
-      .header('retry-after', String(decision.retryAfterSeconds))
-      .send({ statusCode: 429, message: 'Too Many Requests' });
+    const refused = Boolean(today?.over && enforce);
+    // the request that crosses is counted, so the day shows as over its limit
+    record(refused, refused && !today?.crossed ? undefined : taken);
+    if (refused) return tooMany(reply, today!.secondsLeft);
   });
 
   const timer = setInterval(() => {

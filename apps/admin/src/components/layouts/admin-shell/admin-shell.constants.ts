@@ -26,6 +26,9 @@ export const ADMIN_NAV_GROUPS: IAdminNavGroup[] = [
   },
   {
     label: 'People',
-    items: [{ href: '/users', label: 'Users' }],
+    items: [
+      { href: '/users', label: 'Users' },
+      { href: '/traffic', label: 'Traffic' },
+    ],
   },
 ];
