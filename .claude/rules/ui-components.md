@@ -343,9 +343,10 @@ markets and `modals/save-list-modal` names "Save as list".
 
 `components/layouts/` also holds the navigation pieces: `root-navigator`
 (the `Stack.Protected` guards and the native-header theme), `app-tab-bar`
-(custom tab bar: Home · Search · Scan button · List · More),
-`camera-permission-gate`, `app-settings` (Me's language and theme)
-and `notification-settings` (Me's notifications switch, signed in).
+(custom tab bar: Home · Search · Scan button · List · Receipts),
+`camera-permission-gate`, `settings-group` (Profile's titled rows with their value)
+and `notification-settings` (the notifications switch, signed in);
+`inputs/option-list` is a pick of a few, a row each (language, theme).
 `components/icons/app-icon` draws the tab icons (Heroicons outline paths,
 colored by a theme token read with `useUnstableNativeVariable`), and
 `icons/app-logo` the receipt mark beside "Сметка";
@@ -367,7 +368,8 @@ logo on its plate.
 `indicators/product-image` (web and mobile) is a product's photo inside its plate, and the
 gray plate with a photo icon when there is none or it fails to load: use it
 for every product photo.
-`buttons/account-button` is the header's account circle.
+`buttons/account-button` is the header's way to Profile, on every tab, guests
+included; `indicators/account-avatar` is its circle, larger on Profile.
 `carousels/season-carousel` is Home's and Search's "In season" row of
 `cards/collection-tile-card`s, hidden when nothing is in season; a tile
 whose photos fail shows `icons/collection-icon`, the site's drawing.

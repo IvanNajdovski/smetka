@@ -21,6 +21,7 @@ export enum AppIconEnum {
   Heart = 'heart',
   /** Heroicons 24/solid: drawn filled */
   HeartSolid = 'heartSolid',
+  Receipt = 'receipt',
   Bell = 'bell',
   BellSlash = 'bellSlash',
 }

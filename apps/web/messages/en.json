@@ -884,7 +884,7 @@
         "with": "accounts",
         "h": "Deleting your Сметка account",
         "p": [
-          "- In the app: More → Delete account, then your password.",
+          "- In the app: Profile → Delete account, then your password.",
           "- On the site: log in on smetka.mk → Account settings → Delete my account.",
           "- Can't log in? Write to {email} from the address of the account and we will delete it within 30 days.",
           "Deleting removes the account and everything in it at once: email address, password, shopping lists, followed products, receipts, settings and notification addresses. Server logs disappear within 30 days. You can also delete single lists and followed products without deleting the account."

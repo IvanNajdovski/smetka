@@ -20,16 +20,15 @@ import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
 
 interface IChainRailProps {
-  edit?: boolean;
   /** the chains nearby, nearest first */
   local?: string[];
   /** what a tap does; left out: the chain's page */
   onSelect?: (chainId: string) => void;
 }
-export const ChainRail = ({ edit = false, local = [], onSelect }: IChainRailProps) => {
+export const ChainRail = ({ local = [], onSelect }: IChainRailProps) => {
   const t = useTranslations();
   const { data } = useChainDirectoryQuery();
-  const { favourites, busy, error, update } = useUserSettings();
+  const { favourites } = useUserSettings();
   const chains = (data?.chains ?? [])
     .map((row) => row.chain)
     .filter((chain) => !local.length || local.includes(chain.id))
@@ -42,10 +41,9 @@ export const ChainRail = ({ edit = false, local = [], onSelect }: IChainRailProp
   return (
     <View className="gap-3">
       <SectionHeader
-        title={t(edit ? 'Today.favourites' : local.length ? 'Dashboard.nearby' : 'Browse.chains')}
+        title={t(local.length ? 'Dashboard.nearby' : 'Browse.chains')}
         action={{ label: t('Home.seeAll'), onPress: () => router.push('/chains') }}
       />
-      {edit ? <Text className="text-sm text-slate">{error ? t('Me.settingsError') : t('Today.pin')}</Text> : null}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -57,21 +55,14 @@ export const ChainRail = ({ edit = false, local = [], onSelect }: IChainRailProp
           return (
             <Pressable
               key={chain.id}
-              accessibilityRole={edit ? 'checkbox' : onSelect ? 'button' : 'link'}
-              disabled={edit && (busy || error)}
+              accessibilityRole={onSelect ? 'button' : 'link'}
               accessibilityLabel={chain.name}
-              accessibilityState={edit ? { checked: pinned } : undefined}
               onPress={() => {
-                if (!edit && onSelect) {
+                if (onSelect) {
                   onSelect(chain.id);
                   return;
                 }
-                if (!edit) {
-                  router.push({ pathname: '/chains/[slug]', params: { slug: chain.slug } });
-                  return;
-                }
-                const next = pinned ? favourites.filter((id) => id !== chain.id) : [...favourites, chain.id];
-                update({ favoriteChainIds: next });
+                router.push({ pathname: '/chains/[slug]', params: { slug: chain.slug } });
               }}
               className={`w-28 items-center rounded-card border py-4 ${pinned ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
             >

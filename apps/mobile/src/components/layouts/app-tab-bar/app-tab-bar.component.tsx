@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
+import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
 import { APP_TABS, SCAN_BUTTON_POSITION } from './app-tab-bar.constants';
 
@@ -50,16 +51,30 @@ export const AppTabBar = ({ state, navigation }: BottomTabBarProps) => {
       className="flex-row items-end border-t border-line bg-background px-2"
     >
       {state.routes.slice(0, SCAN_BUTTON_POSITION).map((route, index) => renderTab(route, index))}
-      <View className="flex-1 items-center pb-2 pt-1.5">
+      {RECEIPTS_ENABLED ? (
+        <View className="flex-1 items-center pb-2 pt-1.5">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('scanLabel')}
+            onPress={handleScan}
+            className="h-12 w-14 items-center justify-center rounded-control bg-ink active:bg-ink-hover"
+          >
+            <AppIcon name={AppIconEnum.Camera} token="paper" size={26} />
+          </Pressable>
+        </View>
+      ) : (
+        // four buttons have no middle for a raised one: it looks like the tabs
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('scanLabel')}
+          accessibilityLabel={t('scan')}
+          accessibilityHint={t('scanHint')}
           onPress={handleScan}
-          className="h-12 w-14 items-center justify-center rounded-control bg-ink active:bg-ink-hover"
+          className="flex-1 items-center gap-1 pb-2 pt-2.5"
         >
-          <AppIcon name={AppIconEnum.Camera} token="paper" size={26} />
+          <AppIcon name={AppIconEnum.Camera} token="slate" />
+          <Text className="text-xs font-medium text-slate">{t('scan')}</Text>
         </Pressable>
-      </View>
+      )}
       {state.routes.slice(SCAN_BUTTON_POSITION).map((route, index) => renderTab(route, index + SCAN_BUTTON_POSITION))}
     </View>
   );

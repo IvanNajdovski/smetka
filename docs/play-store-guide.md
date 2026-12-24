@@ -51,7 +51,7 @@ npx -y eas-cli@latest init          # project "smetka"
 id, put it in `app.json` as `expo.extra.eas.projectId` (and `expo.owner`),
 and commit it.
 
-Push (optional for the first build; without it More says this version can't
+Push (optional for the first build; without it Profile > Notifications says this version can't
 receive notifications):
 
 1. Firebase console: new project, Android app `mk.smetka.app`, download

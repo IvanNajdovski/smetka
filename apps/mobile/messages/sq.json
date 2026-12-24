@@ -131,8 +131,9 @@
     "search": "Kërko",
     "scan": "Skano",
     "scanLabel": "Skano faturën · Krahaso me barkod",
+    "scanHint": "Krahaso me barkod",
     "list": "Lista",
-    "me": "Më shumë"
+    "receipts": "Faturat"
   },
   "Today": {
     "saving": "Sot të njëjtat produkte kushtojnë {amount} më pak te {store} sesa te {own}.",
@@ -177,8 +178,6 @@
     "km": "{km} km",
     "noPins": "Nuk ka vendndodhje të sakta të dyqaneve këtu. Zgjidh një zonë tjetër.",
     "map": "Harta",
-    "favourites": "Të preferuara",
-    "deals": "Oferta",
     "nearby": "Dyqane afër",
     "pick": "Zgjidh qytetin"
   },
@@ -197,6 +196,7 @@
     "vsLastMonthMore": "{pct}% më shumë se muajin e kaluar ({amount})",
     "vsLastMonthLess": "{pct}% më pak se muajin e kaluar ({amount})",
     "vsLastMonthSame": "njësoj si muajin e kaluar ({amount})",
+    "viewSpending": "Shih shpenzimet",
     "cheapestNearby": "Dyqani më i lirë për të afër jush, {km} km",
     "cheapestInTown": "Dyqani më i lirë për të në {town}",
     "inflationTitle": "Inflacioni im",
@@ -263,17 +263,15 @@
   },
   "Me": {
     "accountLink": "Llogaria dhe cilësimet",
+    "emailConfirmed": "Email-i i konfirmuar",
+    "emailNotConfirmed": "Email-i i pakonfirmuar",
     "deleteAccount": "Fshirja e llogarisë",
     "notificationsNotSaved": "Zgjedhja nuk u ruajt në telefon dhe mund të kthehet kur të rihapet aplikacioni. Prek për të provuar sërish.",
     "accountError": "Llogaria nuk u ngarkua. Je ende i kyçur.",
-    "title": "Më shumë",
-    "signedInAs": "Keni hyrë si {email}",
-    "signedOutTitle": "Llogaria juaj",
+    "title": "Profili",
     "signedOutText": "Hyni për të ruajtur faturat, për të parë shpenzimet dhe për të ndjekur produkte. Shfletimi dhe lista e blerjeve punojnë edhe pa llogari.",
     "signIn": "Hyr",
     "createAccount": "Krijo llogari",
-    "receipts": "Faturat",
-    "spending": "Shpenzimet",
     "settings": "Cilësimet",
     "language": "Gjuha",
     "theme": "Pamja",
@@ -294,12 +292,12 @@
     "notificationsBlocked": "Njoftimet janë të çaktivizuara në cilësimet e telefonit. Hap cilësimet",
     "notificationsUnavailable": "Ky version i aplikacionit ende nuk mund të marrë njoftime.",
     "notificationsDenied": "Njoftimet nuk u lejuan.",
-    "listsTitle": "{count, plural, one {# listë blerjesh} other {# lista blerjesh}}",
-    "listsOpen": "E hapur: {name} · {count, plural, one {# produkt} other {# produkte}}",
-    "listsHint": "Të njëjtat lista i keni edhe në smetka.mk kur hyni atje, dhe nga faqja mund ta ndani një listë.",
     "signedOutListsText": "Pa llogari keni një listë blerjesh, të ruajtur në këtë telefon. Hyni për të mbajtur disa lista, për t’i përdorur edhe në smetka.mk dhe për t’i ndarë prej andej, si dhe për të ndjekur produkte e për të mësuar kur lirohen.",
     "privacy": "Politika e privatësisë",
-    "terms": "Kushtet e përdorimit"
+    "terms": "Kushtet e përdorimit",
+    "shopping": "Blerjet",
+    "about": "Rreth aplikacionit",
+    "marketsError": "Marketet nuk u ngarkuan."
   },
   "Auth": {
     "loginTitle": "Mirë se u kthyet",
@@ -376,7 +374,9 @@
     "search": "Kërko produkte ose dyqane",
     "storeFilter": "Dyqani",
     "allStores": "Të gjitha",
-    "noResults": "Nuk u gjet asnjë faturë."
+    "noResults": "Nuk u gjet asnjë faturë.",
+    "signedOutTitle": "Ruani faturat këtu",
+    "signedOutText": "Hyni për të skanuar fatura dhe për të parë sa shpenzoni çdo muaj."
   },
   "CostChart": {
     "titleAll": "Ndryshimi i çmimeve të produkteve tuaja",
@@ -761,7 +761,8 @@
     "brands": "Brendet",
     "brandsText": "Të gjitha brendet, së pari ato me më shumë produkte",
     "chains": "Marketet",
-    "chainsText": "Markete dhe barnatore, dyqanet dhe çmimet e tyre"
+    "chainsText": "Markete dhe barnatore, dyqanet dhe çmimet e tyre",
+    "mapText": "Dyqane pranë jush"
   },
   "Follow": {
     "follow": "Ndiq",

@@ -103,17 +103,19 @@ Local setup gotchas (macOS):
 src/
   app/                 Expo Router routes (file-based)
     _layout.tsx        Intl polyfills + global.css + Providers + RootNavigator
-    (tabs)/            Home (index) · Search · List · More (`me`), custom tab bar
+    (tabs)/            Home (index) · Search · List · Receipts, custom tab bar
+    profile.tsx        behind the header's account button: account, shopping preferences, settings; open to all
+    settings/          language, theme, markets (favourites), notifications (signed in)
     products/[id].tsx  the product page, native header, open to all
     shop.tsx           Shopping: one trip in three steps, native header ("Shopping")
     deals.tsx          today's promotions, department chips
     brands/, chains/   index (directory) and [id] / [slug] (one brand / chain)
     collections/[slug].tsx  one seasonal collection (no directory: Search shows them all)
     followed.tsx       My products: followed products, each with its bell; signed out, the phone's favourites (lists/guest-favourites)
-    town.tsx           Home's place picker (header and route map); not in Me
+    town.tsx           Home's place picker (header, route map, Profile)
     login.tsx, register.tsx   modals, signed out only
-    delete-account.tsx the account and all in it, password again; signed in only, from the end of More
-    receipts/          index (list) and [id] (detail), native header
+    delete-account.tsx the account and all in it, password again; signed in only, from the end of Profile
+    receipts/[id].tsx  one receipt, native header (the list is the tab)
     spending.tsx       native header
     capture.tsx        the capture flow, full-screen modal
   api/                 api-client instance, services/, queries/ (react-query)
@@ -134,14 +136,14 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
 - **Receipts are hidden for now** (`utils/constants/features.constants.ts`
   `RECEIPTS_ENABLED`, on only with `EXPO_PUBLIC_RECEIPTS_ENABLED=true` at
   build time; `eas.json` sets it for `preview` only). While off: the scanner (`/scan`) has no receipt option, the
-  receipts / spending / capture routes don't exist (their `Stack.Protected` guard includes the flag), Me
-  has no Receipts or Spending, and Home shows none of their cards. The
+  receipts / spending / capture routes don't exist (their `Stack.Protected` guard includes the flag), there is
+  no Receipts tab (four buttons, so Scan is drawn like a tab, not raised), and Home shows none of their cards. The
   account is pitched on lists: login and register show
   `lists/account-benefit-list` (several lists, the same lists on smetka.mk
-  and shared from there, followed products), Me opens with the lists at a
-  glance (count and the open list; signed out, the phone's one list and
-  what an account adds).
-- **Tabs: Home · Search · [Scan] · List · More** (route `me`, "Me" below) (`docs/tasks/mobile-app.md`).
+  and shared from there, followed products), and Profile says it signed out.
+- **Tabs: Home · Search · [Scan] · List · Receipts** (`docs/tasks/mobile-app.md`).
+  Receipts (`(tabs)/receipts`) is this month against the last (opens
+  Spending), the scan button and every receipt; signed out it asks to sign in.
   Scan is a button drawn by `layouts/app-tab-bar` between the tabs, not a
   tab, shown whether or not receipts are on: it opens `/scan`, a public
   barcode scanner that shows the product it finds (`layouts/product-details`,
@@ -225,14 +227,20 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   A department resets the subcategory; the typed text narrows within
   both. With nothing typed or picked it shows Browse: Promotions
   (`/deals`), Brands, Chains.
+- **Profile** (`/profile`) holds only the person's things, as rows with
+  their current value (`layouts/settings-group`): My products, favourite
+  markets and town; notifications, language and theme; the site's privacy
+  policy and terms (`layouts/legal-links`); sign out and delete. A new
+  setting gets a row there and a screen under `settings/`. Notifications is
+  listed signed out too, and leads to Sign in; while the account doesn't load
+  its row is gray and can't be opened.
 - **Home** (`(tabs)/index`) is kept short: town, search and
   the way to Shopping (`buttons/shop-button`, the site header's cart with
-  its count) and to the account (`buttons/account-button`, also on Search and
-  List: Sign in, or More once signed in), the trip under way (`continue-shopping`), the lists (`lists/home-lists`), one row
+  its count) and to the account (`buttons/account-button`, on every tab,
+  to Profile), the trip under way (`continue-shopping`), the lists (`lists/home-lists`), one row
   of promotions, the collections in season (nothing out of season) and the
   markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
-  Deals, Map, Favourites and Chains are on More (`layouts/more-links`);
-  the site's privacy policy and terms close it (`layouts/legal-links`).
+  Deals, Brands, Chains and the Map (`home/map-link`) are on Search.
   Every section's title is `layouts/section-header` (title, "View all →").
   The parts:
   - Never `flex-1` on a card in a sideways row: the phone gives it a zero
@@ -253,8 +261,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     summaries carry `chainName`, not an id. It needs no server route; a
     user with very many promotions would see only those in the first 60.
     With none, today's promotions (`carousels/deals-carousel`) take the row.
-  - `home/home-map`: the stores nearby, full screen, from More's Map
-    (all) or a market in the row (`ChainRail`'s `onSelect`: that market's
+  - `home/home-map`: the stores nearby, full screen, from Search's Map
+    (all; it reads the phone's position on the tap, not when Search opens) or a market in the row (`ChainRail`'s `onSelect`: that market's
     only); chips change the filter. `localStores` (`home/home-place.ts`)
     takes exact pins within `NEARBY_KM` of the position, or of the middle
     of the picked town's stores, nearest first. The nearest ten are
@@ -394,8 +402,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   "All markets" while none is picked; stored as the ones left out),
   Balanced / Cheapest basket / Closest market, and the trip's budget. **No
   pin map in the app, so the town list shows only when the location can't
-  be had** (denied, failed, timed out, outside North Macedonia); there is no
-  Me > Town. The place and prefs are `useUserSettings`' `shop` (the
+  be had** (denied, failed, timed out, outside North Macedonia); Profile's
+  Town opens Home's picker (`/town`). The place and prefs are `useUserSettings`' `shop` (the
   account's, else `smetka.shop.prefs`); a town saved before prefs existed
   still counts. With none saved, Shopping plans from the quiet position
   like Home, for that visit only. `useUserSettings().update({ shop })`
@@ -435,7 +443,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`components/layouts/app-tab-bar`). The native headers do take them:
   `root-navigator` reads `--background`, `--foreground` and `--line` from
   `global.css`, so a header is the page's color with a hairline. The user picks System /
-  Light / Dark in Me (`layouts/app-settings`); see
+  Light / Dark in Profile (`settings/theme`); see
   `.claude/rules/theming.md` for the mechanism.
 - **Fonts** are the site's: Geist (400-700) and PT Mono, bundled by
   `app.json`'s `expo-font` plugin from `@expo-google-fonts/*`, so a change
@@ -456,7 +464,7 @@ module that needs a new development build).
 
 When the app asks for permission:
 - `ProductActions` calls `askOnce()` after successfully enabling alerts.
-- Me > Settings > Notifications (`layouts/notification-settings`, signed
+- Profile > Notifications (`layouts/notification-settings`, signed
   in): On asks too.
 
 It never asks at launch. While notifications are on and someone is signed
@@ -475,7 +483,7 @@ sign-in and names the account, so sign-out never waits for it and it can't
 touch the next account. Requests go one at a time, and a registration
 checks the choice, account and live session when its turn comes and right
 before the request. An Off that can't be written removes the saved On; if
-that fails too, Me says so with a retry. Nothing is
+that fails too, that screen says so with a retry. Nothing is
 registered that the phone couldn't note there. No list at all means an app
 from before it: the signed-in account goes on it without a token, which is
 looked up when it has to be removed. The phone keeps
@@ -486,7 +494,7 @@ its choice on sign-out. A tap opens the notification's
 in `app.json`, from `eas init`) and Firebase (`google-services.json`, given
 to `app.config.js` as the EAS file variable `GOOGLE_SERVICES_JSON`, plus the
 FCM key uploaded to EAS; steps in `docs/play-store-guide.md`). Without
-them `getToken` returns `unavailable` and Me says this version can't
+them `getToken` returns `unavailable` and that screen says this version can't
 receive notifications. What the server sends is in
 `services/api/CLAUDE.md`, Push.
 
@@ -494,7 +502,7 @@ receive notifications. What the server sends is in
 
 - **use-intl** (the engine under the site's next-intl), `IntlProvider` in
   `context/locale`, time zone Europe/Skopje. Macedonian is the default; the
-  pick in Me is saved on the phone (the site uses the URL instead). Nothing
+  pick in Profile is saved on the phone (the site uses the URL instead). Nothing
   renders until the saved pick is read, so there's no flash of mk.
 - **UI text** in `messages/{en,mk,sq}.json`, one namespace per screen or
   feature; keys are typed from `en.json` (`src/global.d.ts`), so a wrong

@@ -6,7 +6,7 @@ import { DeleteAccountForm } from '@/components/forms/delete-account-form/delete
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
-// Opened from More, signed in only. The App Store and Google Play ask for it
+// Opened from Profile, signed in only. The App Store and Google Play ask for it
 // in any app that makes accounts.
 const DeleteAccountScreen = () => {
   const { user } = useAuth();

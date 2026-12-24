@@ -7,7 +7,7 @@ import { formatDenars, formatMonth } from '@/utils/helpers/format.helpers';
 
 import type { IMonthCompareCardProps } from './month-compare-card.types';
 
-// Home's "this month's spending vs last month"; opens Spending. The change
+// Home's and Receipts' "this month's spending vs last month"; opens Spending. The change
 // stays neutral: spending more isn't a price rise.
 export const MonthCompareCard = ({ comparison }: IMonthCompareCardProps) => {
   const { locale } = useLocale();
@@ -36,6 +36,7 @@ export const MonthCompareCard = ({ comparison }: IMonthCompareCardProps) => {
                   })
             }`}
       </Text>
+      <Text className="pt-1 text-sm font-medium text-teal">{t('viewSpending')} →</Text>
     </Pressable>
   );
 };

@@ -131,8 +131,9 @@
     "search": "Search",
     "scan": "Scan",
     "scanLabel": "Scan a receipt · Compare by barcode",
+    "scanHint": "Compare by barcode",
     "list": "List",
-    "me": "More"
+    "receipts": "Receipts"
   },
   "Today": {
     "saving": "Today the same products cost {amount} less at {store} than at {own}.",
@@ -177,8 +178,6 @@
     "km": "{km} km",
     "noPins": "No exact store locations here. Choose another area.",
     "map": "Map",
-    "favourites": "Favourites",
-    "deals": "Deals",
     "nearby": "Nearby stores",
     "pick": "Choose town"
   },
@@ -197,6 +196,7 @@
     "vsLastMonthMore": "{pct}% more than last month ({amount})",
     "vsLastMonthLess": "{pct}% less than last month ({amount})",
     "vsLastMonthSame": "same as last month ({amount})",
+    "viewSpending": "View spending",
     "cheapestNearby": "Cheapest store for it nearby, {km} km",
     "cheapestInTown": "Cheapest store for it in {town}",
     "inflationTitle": "My inflation",
@@ -263,17 +263,15 @@
   },
   "Me": {
     "accountLink": "Your account and settings",
+    "emailConfirmed": "Email confirmed",
+    "emailNotConfirmed": "Email not confirmed",
     "deleteAccount": "Delete account",
     "notificationsNotSaved": "This choice couldn't be saved on the phone and may change back when the app restarts. Tap to try again.",
     "accountError": "Couldn't load your account. You're still signed in.",
-    "title": "More",
-    "signedInAs": "Signed in as {email}",
-    "signedOutTitle": "Your account",
+    "title": "Profile",
     "signedOutText": "Sign in to keep your receipts, see your spending and follow products. Browsing and the shopping list work without an account.",
     "signIn": "Sign in",
     "createAccount": "Create an account",
-    "receipts": "Receipts",
-    "spending": "Spending",
     "settings": "Settings",
     "language": "Language",
     "theme": "Theme",
@@ -294,12 +292,12 @@
     "notificationsBlocked": "Notifications are off in your phone’s settings. Open settings",
     "notificationsUnavailable": "This version of the app can’t receive notifications yet.",
     "notificationsDenied": "Notifications weren’t allowed.",
-    "listsTitle": "{count, plural, one {# shopping list} other {# shopping lists}}",
-    "listsOpen": "Open: {name} · {count, plural, one {# product} other {# products}}",
-    "listsHint": "The same lists are on smetka.mk when you sign in there, and you can share a list from the site.",
     "signedOutListsText": "Without an account you have one shopping list, saved on this phone. Sign in to keep several lists, use them on smetka.mk too and share them from there, and follow products to hear when they get cheaper.",
     "privacy": "Privacy policy",
-    "terms": "Terms of use"
+    "terms": "Terms of use",
+    "shopping": "Shopping",
+    "about": "About",
+    "marketsError": "Couldn't load the markets."
   },
   "Auth": {
     "loginTitle": "Welcome back",
@@ -376,7 +374,9 @@
     "search": "Search products or stores",
     "storeFilter": "Store",
     "allStores": "All",
-    "noResults": "No receipts found."
+    "noResults": "No receipts found.",
+    "signedOutTitle": "Keep your receipts here",
+    "signedOutText": "Sign in to scan receipts and see what you spend each month."
   },
   "CostChart": {
     "titleAll": "Price changes in what you buy",
@@ -761,7 +761,8 @@
     "brands": "Brands",
     "brandsText": "Every brand, most products first",
     "chains": "Chains",
-    "chainsText": "Markets and pharmacies, their stores and prices"
+    "chainsText": "Markets and pharmacies, their stores and prices",
+    "mapText": "Stores near you"
   },
   "Follow": {
     "follow": "Follow",

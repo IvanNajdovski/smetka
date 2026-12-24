@@ -64,15 +64,19 @@ export const RootNavigator = () => {
         <Stack.Screen name="collections/[slug]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="town" options={{ headerShown: true, title: t('Town.title') }} />
         <Stack.Screen name="followed" options={{ headerShown: true, title: t('Followed.title') }} />
+        <Stack.Screen name="profile" options={{ headerShown: true, title: t('Me.title') }} />
+        <Stack.Screen name="settings/language" options={{ headerShown: true, title: t('Me.language') }} />
+        <Stack.Screen name="settings/theme" options={{ headerShown: true, title: t('Me.theme') }} />
+        <Stack.Screen name="settings/markets" options={{ headerShown: true, title: t('Today.favourites') }} />
         <Stack.Protected guard={isAuthenticated}>
+          <Stack.Screen name="settings/notifications" options={{ headerShown: true, title: t('Me.notifications') }} />
           <Stack.Screen
             name="delete-account"
             options={{ headerShown: true, title: t('AccountSettings.deleteTitle') }}
           />
         </Stack.Protected>
-        {/* receipts are hidden for now (RECEIPTS_ENABLED): their routes don't exist while off */}
+        {/* while RECEIPTS_ENABLED is off these routes don't exist (nor does the Receipts tab) */}
         <Stack.Protected guard={isAuthenticated && RECEIPTS_ENABLED}>
-          <Stack.Screen name="receipts/index" options={{ headerShown: true, title: t('Receipts.title') }} />
           <Stack.Screen name="receipts/[id]" options={{ headerShown: true, title: t('Receipts.detailTitle') }} />
           <Stack.Screen name="spending" options={{ headerShown: true, title: t('Spending.title') }} />
           <Stack.Screen name="capture" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />

@@ -24,7 +24,7 @@ import { compareMonths, INFLATION_MIN_MONTHS, monthsOfReceipts, personalInflatio
 
 // Kept short: Shopping in the header (and the trip under way), the
 // lists with their best trip, one row of promotions, what's in season, the
-// markets nearby. The rest is on Search and More.
+// markets nearby. The rest is on Search.
 const HomeScreen = () => {
   const { isAuthenticated } = useAuth();
   const { trip } = useShoppingList();

@@ -142,7 +142,7 @@ pattern this version doesn't use).
 `apps/web` has the header toggle described above. `apps/mobile` has the
 same shape: `context/theme` (`Theme.context.ts` + `.context.provider.tsx` +
 `.context.types.ts` + `useTheme.hook.ts`), the choice saved through
-`StorageServices` (AsyncStorage, `smetka.theme`), picked in Me > Settings
+`StorageServices` (AsyncStorage, `smetka.theme`), picked in Profile > Theme
 (System / Light / Dark). The mechanism is NativeWind's own
 `useColorScheme().setColorScheme()`, which flips `dark:` classes and
 `global.css`'s `prefers-color-scheme` variables alike; it needs

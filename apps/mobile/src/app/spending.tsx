@@ -9,6 +9,7 @@ import { CostOverTimeChart } from '@/components/charts/cost-over-time-chart/cost
 import { MonthSpendingChart } from '@/components/charts/month-spending-chart/month-spending-chart.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { WorthToday } from '@/components/discovery/worth-today';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 
 const RECENT_RECEIPTS = 3;
@@ -61,6 +62,7 @@ const SpendingScreen = () => {
         {spendingQuery.data && !isEmpty ? (
           <>
             <MonthSpendingChart months={spendingQuery.data.months} />
+            <WorthToday worth={spendingQuery.data.worthToday} />
             {costQuery.data && costQuery.data.weeks.length > 1 ? (
               <CostOverTimeChart data={costQuery.data} title={tCost('titleAll')} />
             ) : null}
@@ -83,7 +85,7 @@ const SpendingScreen = () => {
               <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
                 {t('recentReceipts')}
               </Text>
-              <Pressable accessibilityRole="link" hitSlop={10} onPress={() => router.push('/receipts')}>
+              <Pressable accessibilityRole="link" hitSlop={10} onPress={() => router.navigate('/receipts')}>
                 <Text className="text-sm font-medium text-teal">{t('allReceipts')}</Text>
               </Pressable>
             </View>
