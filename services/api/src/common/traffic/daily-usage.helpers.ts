@@ -1,7 +1,8 @@
 // How much of the catalogue one visitor takes in a day, for the public API.
 // The per-minute limits (traffic.helpers.ts) can't see a copy: the whole
 // catalogue is ~270 listing pages of 60. So this counts products served,
-// not requests. In memory, per UTC day: a deploy starts the count again.
+// not requests. Per UTC day; a restart takes today's counts back from the
+// database (traffic-store.ts).
 //
 // Routes are Fastify's own patterns, so an oddly encoded path still counts.
 
@@ -108,6 +109,16 @@ export class DailyUsage {
       limit,
       secondsLeft: Math.ceil(((this.day + 1) * DAY_MS - t) / 1000),
     };
+  }
+
+  /** what a visitor took today before this process started; added to
+   *  anything counted since */
+  seed(visitor: string, group: TDailyGroup, used: number): void {
+    this.rollOver(this.now());
+    const visitors = this.usage.get(group) ?? new Map<string, IUsage>();
+    this.usage.set(group, visitors);
+    const known = visitors.get(visitor);
+    visitors.set(visitor, { used: (known?.used ?? 0) + used, userAgent: known?.userAgent ?? '' });
   }
 
   /** today so far, per group: how many visitors, what 95% and 99% of them

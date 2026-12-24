@@ -58,6 +58,14 @@ describe('DailyUsage', () => {
     expect(usage.add('a', 'listing', 60)).toMatchObject({ over: false, used: 60 });
   });
 
+  it("takes back what a visitor had before a restart", () => {
+    const usage = new DailyUsage(limits, () => 0);
+    usage.add('a', 'listing', 10); // before the database answered
+    usage.seed('a', 'listing', 85);
+    expect(usage.add('a', 'listing', 5)).toMatchObject({ used: 100, over: false });
+    expect(usage.add('a', 'listing', 1).crossed).toBe(true);
+  });
+
   it('reports what most visitors stay under', () => {
     const usage = new DailyUsage(limits, () => 0);
     expect(usage.report()).toEqual([]);

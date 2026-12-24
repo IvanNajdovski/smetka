@@ -13,7 +13,7 @@ same as `apps/web`.
 ## Structure
 
 - **Routes** sit at the root: `/to-review`, `/reports`, `/runs`, `/manufacturers`,
-  `/chains`, `/brands`, `/silver`, `/gold` (plus `[id]` editors). `/`
+  `/chains`, `/brands`, `/silver`, `/gold`, `/users`, `/traffic` (plus `[id]` editors). `/`
   redirects to To review. Every page except `/login` is in the `(admin)`
   route group, whose layout is a client-side guard: anyone not signed in as
   an admin goes to `/login` (the API checks the role on every route anyway).
@@ -33,6 +33,15 @@ same as `apps/web`.
   `context/auth`, `context/theme` (no toggle: saved choice or system),
   `components/providers`, `forms/login-form`, the session and local-storage
   services. Change both copies if the auth or API wiring changes.
+
+## Traffic
+
+`/traffic`: who uses the public API most (`lists/traffic-visitor-list`,
+`cards/traffic-visitor-card` with Block), `lists/traffic-block-list` and
+`lists/traffic-route-list`. Range (`days`) and order (`sort`) are in the URL.
+An address with 5+ browsers (`TRAFFIC_SHARED_BROWSERS`) is marked "many
+browsers": its block starts on the busiest browser, and blocking everyone
+asks twice. Needs an API whose `DATABASE_URL` is the NAS's, like the rest.
 
 ## Collections
 

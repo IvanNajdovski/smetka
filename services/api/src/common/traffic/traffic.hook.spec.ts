@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DailyUsage } from './daily-usage.helpers.js';
 import type { ITrafficAlert } from './traffic-alert.helpers.js';
 import { TrafficCounter } from './traffic.helpers.js';
+import type { ITrafficRecord } from './traffic-store.js';
 import { registerTraffic } from './traffic.hook.js';
 
 const groups = [
@@ -47,6 +48,27 @@ describe('registerTraffic', () => {
     expect((await app.inject({ url: '/landing/sitemap', headers: visitor })).statusCode).toBe(404);
     expect((await app.inject({ url: '/landing/site%6Dap', headers: visitor })).statusCode).toBe(404);
     expect((await app.inject({ url: '/landing/sitemap' })).statusCode).toBe(200);
+  });
+
+  it("refuses a blocked visitor everywhere, and counts what each request took", async () => {
+    const live = Fastify();
+    const records: ITrafficRecord[] = [];
+    const store = { isBlocked: (_ip: string, ua: string) => ua === 'bad', record: (r: ITrafficRecord) => void records.push(r) };
+    registerTraffic(live, new TrafficCounter(), undefined, { store });
+    live.get('/landing/products', async () => 'ok');
+    const get = async (ua: string, url = '/landing/products?pageSize=12') =>
+      (await live.inject({ url, headers: { ...visitor, 'user-agent': ua } })).statusCode;
+    expect(await get('bad')).toBe(403);
+    expect(await get('bad', '/nowhere')).toBe(403);
+    expect(await get('good')).toBe(200);
+    expect(await get('good', '/nowhere')).toBe(404);
+    expect((await live.inject({ url: '/landing/products' })).statusCode).toBe(200); // the site itself: not counted
+    expect(records).toMatchObject([
+      { route: 'GET /landing/products', refused: true, usage: undefined },
+      { route: '(no such address)', refused: true },
+      { route: 'GET /landing/products', refused: false, usage: { group: 'listing', units: 12 } },
+      { route: '(no such address)', refused: false },
+    ]);
   });
 
   describe('daily limits', () => {

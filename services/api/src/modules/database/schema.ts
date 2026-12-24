@@ -2306,3 +2306,45 @@ export const userSettings = pgTable('user_settings', {
   // where and how they shop (IShopPrefs, migration 0113)
   shopPrefs: jsonb('shop_prefs').$type<Record<string, unknown>>().notNull().default({}),
 });
+
+// Admin > Traffic (migration 0123): what each visitor of the public API took
+// per UTC day, written by common/traffic/traffic-store.ts, kept 30 days
+export const trafficVisitors = pgTable('traffic_visitors', {
+  day: date('day').notNull(),
+  // an IPv4 address or an IPv6 /64 (visitorOf() in daily-usage.helpers.ts)
+  visitor: varchar('visitor', { length: 50 }).notNull(),
+  requests: integer('requests').notNull().default(0),
+  // answered 403 (blocked) or 429 (over a limit)
+  refused: integer('refused').notNull().default(0),
+  // what the daily limits count (DAILY_LIMITS)
+  listing: integer('listing').notNull().default(0),
+  product: integer('product').notNull().default(0),
+  priceCheck: integer('price_check').notNull().default(0),
+  barcode: integer('barcode').notNull().default(0),
+  // requests per user agent, the 20 busiest: many of them means a shared IP
+  browsers: jsonb('browsers').$type<Record<string, number>>().notNull().default({}),
+  lastSeen: timestamp('last_seen', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.day, t.visitor] })]);
+
+export const trafficRoutes = pgTable('traffic_routes', {
+  day: date('day').notNull(),
+  // method and route pattern, "GET /landing/products/:id"
+  route: varchar('route', { length: 160 }).notNull(),
+  requests: integer('requests').notNull().default(0),
+  refused: integer('refused').notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.day, t.route] })]);
+
+export const trafficBlocks = pgTable('traffic_blocks', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  visitor: varchar('visitor', { length: 50 }).notNull(),
+  // only this browser on that address (a shared IP); null blocks everyone on it
+  userAgent: varchar('user_agent', { length: 120 }),
+  note: text('note'),
+  createdBy: uuid('created_by').references(() => appUsers.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  // null: until unblocked
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
+}, (t) => [
+  uniqueIndex('traffic_blocks_target').on(t.visitor, sql`coalesce(${t.userAgent}, '')`),
+  index('traffic_blocks_by_creator').on(t.createdBy),
+]);
