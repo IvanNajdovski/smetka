@@ -1,16 +1,16 @@
 import { CameraView } from 'expo-camera';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
-import { useProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { CameraPermissionGate } from '@/components/layouts/camera-permission-gate/camera-permission-gate.component';
 import { ProductDetails } from '@/components/layouts/product-details/product-details.component';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { useBarcodeScan } from '@/hooks/use-barcode-scan/use-barcode-scan.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
 // short enough that the chains' prices start on the first screen
@@ -20,16 +20,7 @@ export default function ScanScreen() {
   const t = useTranslations();
   const { isAuthenticated } = useAuth();
   const [active, setActive] = useState(false);
-  const [code, setCode] = useState('');
-  const locked = useRef(false);
-  const query = useProductsInfiniteQuery({ q: code }, !!code);
-  const products = query.isPlaceholderData ? [] : (query.data?.pages.flatMap((page) => page.items) ?? []);
-  // a barcode belongs to one product: show it, not a card that leads to it
-  const scanned = code && products.length === 1 && !query.hasNextPage ? products[0] : undefined;
-  const rescan = () => {
-    locked.current = false;
-    setCode('');
-  };
+  const { code, query, products, scanned, handleScan, rescan, handleMerged } = useBarcodeScan();
   useFocusEffect(
     useCallback(() => {
       setActive(true);
@@ -37,11 +28,14 @@ export default function ScanScreen() {
     }, []),
   );
   if (scanned) {
+    // a barcode belongs to one product: show it, not a card that leads to it
     return (
       <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
         <ProductDetails
           key={scanned.goldProductId}
           goldProductId={scanned.goldProductId}
+          listed={scanned.listed}
+          onMerged={handleMerged}
           photoHeight={SCANNED_PHOTO_HEIGHT}
         />
         <View className="border-t border-line px-5 py-3">
@@ -90,11 +84,7 @@ export default function ScanScreen() {
             <CameraView
               style={StyleSheet.absoluteFill}
               barcodeScannerSettings={{ barcodeTypes: ['ean8', 'ean13', 'upc_a', 'itf14'] }}
-              onBarcodeScanned={({ data }) => {
-                if (locked.current || !/^(?:\d{8}|\d{12,14})$/.test(data)) return;
-                locked.current = true;
-                setCode(data);
-              }}
+              onBarcodeScanned={({ data }) => handleScan(data)}
             />
           </CameraPermissionGate>
         </View>

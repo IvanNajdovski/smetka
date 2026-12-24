@@ -146,7 +146,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   tab, shown whether or not receipts are on: it opens `/scan`, a public
   barcode scanner that shows the product it finds (`layouts/product-details`,
   the product page's own content with a shorter photo, and "Scan another
-  product" under it; a list only when a code finds none or several), with "scan a receipt" on top
+  product" under it, `hooks/use-barcode-scan`; it draws from the lookup's own
+  answer until the page's request does, and keeps it if that fails; a list
+  only when a code finds none or several), with "scan a receipt" on top
   while `RECEIPTS_ENABLED` (`/capture`, or `/login` when signed out). Icons are
   `icons/app-icon` (Heroicons outline paths copied from apps/web's package).
 - **Accounts are optional.** The tabs are open to everyone; receipts,
@@ -199,7 +201,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['deals', 'page', department, size]`, `['brands', 'directory', q]`,
   `['brands', id]`, `['chains']`, `['chains', slug]`, `['collections']`,
   `['collections', slug]`. Deals, collections and the chain directory stay fresh for an hour (prices change once a day).
-- **Product page** (`products/[id]`): `cards/price-check-card` says whether
+- **Product page** (`products/[id]`): the cheapest confirmed price and its
+  chain first, then every chain, the price history, and rows of cheaper and
+  similar products (`carousels/product-tile-row`, swipe or arrows).
+  `cards/price-check-card` says whether
   today's lowest price is good for the last 30 days (absent when the API has
   no answer or doesn't know the route yet); a merged product (404) opens the one
   it went to (`useProductRedirectQuery`), a gone one says so, any other

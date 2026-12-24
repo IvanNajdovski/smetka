@@ -136,6 +136,10 @@ export const useCollectionPageQuery = (slug: string) =>
 
 export const useCheaperQuery = (id: string) =>
   useQuery({ queryKey: ['cheaper', id], queryFn: () => landingService.getCheaper(id), staleTime: HOUR_MS });
+
+export const useSimilarQuery = (id: string) =>
+  useQuery({ queryKey: ['similar', id], queryFn: () => landingService.getSimilar(id), staleTime: HOUR_MS });
+
 export const useHighlightsQuery = () =>
   useQuery({ queryKey: ['chain-highlights'], queryFn: landingService.getHighlights, staleTime: HOUR_MS });
 
