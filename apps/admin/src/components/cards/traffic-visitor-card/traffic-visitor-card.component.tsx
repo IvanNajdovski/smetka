@@ -97,7 +97,7 @@ export const TrafficVisitorCard = ({ visitor: v }: ITrafficVisitorCardProps) => 
           .filter(([n]) => n > 0)
           .map(([n, label]) => `${n.toLocaleString()} ${label}`)
           .join(' · ') || 'no product data'}
-        {peak && !reasons.length ? <span className="text-slate"> · at most {peak.limitPercent}% of a daily limit</span> : null}
+        {peak && !reasons.length ? <span className="text-slate"> · {peak.limitPercent ? `at most ${peak.limitPercent}%` : 'under 1%'} of a daily limit</span> : null}
       </p>
       {v.daily.length > 1 ? (
         <details className="mt-2 text-xs">
