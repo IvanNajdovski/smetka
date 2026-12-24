@@ -141,8 +141,9 @@ export class GoldAdminService {
           select json_agg(json_build_object('id', i.id, 'url', i.url) order by i.position, i.created_at)
           from gold_product_images i where i.gold_product_id = p.id), '[]'::json) gallery,
           coalesce((
-          select json_agg(json_build_object('kind', k.kind, 'score', k.score, 'since', k.since) order by k.newest desc, k.score desc)
-          from (select f.kind, max(f.score)::float8 score, max(f.first_seen_day)::text since, max(f.created_at) newest from gold_audit_findings f
+          select json_agg(json_build_object('kind', k.kind, 'score', k.score, 'since', k.since, 'evidence', k.evidence) order by k.newest desc, k.score desc)
+          from (select f.kind, max(f.score)::float8 score, max(f.first_seen_day)::text since, max(f.created_at) newest,
+              (array_agg(f.evidence order by f.score desc))[1] evidence from gold_audit_findings f
             where (f.gold_product_id = p.id or f.other_gold_product_id = p.id) and ${sql.raw(OPEN_WARNING_SQL)}
             group by f.kind) k), '[]'::json) warnings
         from (

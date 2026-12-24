@@ -36,6 +36,8 @@ export interface IGoldWarning {
   score: number;
   /** the price day the newest of them was first found on (yyyy-mm-dd) */
   since: string;
+  /** what the highest one saw, shaped per kind */
+  evidence: Record<string, unknown>;
 }
 
 /** To review > Audit: one open gold_audit_findings row, its product (and

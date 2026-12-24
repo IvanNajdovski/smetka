@@ -7,6 +7,7 @@ import { GoldAdminFilterEnum, GoldStatusEnum } from '@smetka/shared-types';
 
 import { useMergeProductsMutation, useReviewQueueCountsQuery } from '@/api/queries/admin/admin.queries';
 import { useGoldPageQuery } from '@/api/queries/admin/admin-data.queries';
+import { evidenceLines } from '@/components/cards/audit-finding-card/audit-finding-card.helpers';
 import { WarningTag } from '@/components/indicators/warning-tag/warning-tag.component';
 import { BaseSelect } from '@/components/inputs/base-select/base-select.component';
 import { GoldRowImages } from '@/components/lists/gold-row-images/gold-row-images.component';
@@ -78,7 +79,7 @@ export const GoldAdminList = ({ fixedFilter, title, description }: IAdminListVie
       title={title ?? 'Gold'}
       description={
         description ??
-        "The products shoppers see, each made of chain listings. The most widely sold come first. Search finds any name (Macedonian, English, the listings' own text, the brand) or a barcode. Every image shows on its row: click one to see it full size or remove it, and use + (click or drop files) to add more. Open a product to order or credit its images, edit it, link, unlink or split listings. A tag under the name is a warning from the nightly audit: red is likely wrong, amber worth a look; open the product to settle it. Tick two or more to merge duplicates: listings, images and barcodes all move to the one you keep."
+        "The products shoppers see, each made of chain listings. The most widely sold come first. Search finds any name (Macedonian, English, the listings' own text, the brand) or a barcode. Every image shows on its row: click one to see it full size or remove it, and use + (click or drop files) to add more. Open a product to order or credit its images, edit it, link, unlink or split listings. A tag under the name is a warning from the nightly audit, with what it saw and since when (hover for what to do): red is likely wrong, amber worth a look; open the product to settle it. Tick two or more to merge duplicates: listings, images and barcodes all move to the one you keep."
       }
       searchPlaceholder="Search by any name or barcode…"
       toolbar={
@@ -146,11 +147,15 @@ export const GoldAdminList = ({ fixedFilter, title, description }: IAdminListVie
                     {row.canonicalNameEn ?? 'no English name'}
                   </div>
                   {row.warnings?.length ? (
-                    <div className="mt-1 flex flex-wrap gap-1">
+                    <ul className="mt-1 flex flex-col gap-1">
                       {row.warnings.map((w) => (
-                        <WarningTag key={w.kind} {...w} />
+                        <li key={w.kind} className="flex items-baseline gap-2 text-xs text-ink-2">
+                          <WarningTag kind={w.kind} score={w.score} since={w.since} />
+                          <span className="line-clamp-2 max-w-md">{evidenceLines(w)[0]}</span>
+                          <span className="whitespace-nowrap text-slate">{w.since}</span>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   ) : null}
                 </td>
                 <td className="px-3 py-2">{row.brandName ?? <span className="italic text-slate">—</span>}</td>

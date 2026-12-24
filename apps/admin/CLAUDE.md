@@ -84,7 +84,9 @@ chain edits) invalidate it too.
   Never fetch a whole list and slice it. The pager shows whenever a list has
   rows; `hooks/use-page-clamp` steps back when settling empties the last page.
 - Warnings: `indicators/warning-tag` (red from `AUDIT_LIKELY_SCORE`, amber
-  below) for each open `gold_audit_findings` kind on a Gold row, the `Has a
+  below) with what it saw and since when, for each open `gold_audit_findings`
+  kind on a Gold row (`AUDIT_KIND_HINTS`: what a kind means and what settles
+  it), the `Has a
   warning` filter, and "Newest warning first" (`sort=warning`). `/gold/[id]`
   opens with `lists/gold-warning-list`: that product's findings, newest first,
   as `audit-finding-card`s whose merge keeps the product on the page.
