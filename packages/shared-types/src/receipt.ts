@@ -112,6 +112,19 @@ export interface IReceiptPage {
   limit: number;
   offset: number;
   hasMore: boolean;
+  /** first page only: the chains the user has receipts from, for the store filter */
+  chains?: IReceiptPageChain[];
+}
+
+export interface IReceiptPageChain {
+  id: string;
+  name: string;
+}
+
+/** `POST /receipts/:id/save` response. */
+export interface ISavedReceipt extends IReceipt {
+  /** products this Save put on My products (ones already there don't count) */
+  addedCount: number;
 }
 
 /** A receipt line plus the gold product's canonical name, when the line resolved to one. */

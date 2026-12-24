@@ -34,6 +34,9 @@ export type TUploadReceipt = z.infer<typeof uploadReceiptSchema>;
 export const listReceiptsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
+  // a product, store or chain name; empty: no search
+  q: z.string().trim().max(100).optional(),
+  chainId: z.string().uuid().optional(),
 });
 export type TListReceiptsQueryInput = z.input<typeof listReceiptsQuerySchema>;
 export type TListReceiptsQuery = z.infer<typeof listReceiptsQuerySchema>;

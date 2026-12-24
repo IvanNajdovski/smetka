@@ -1817,6 +1817,11 @@ export const receiptLines = pgTable(
     // Gold, not silver: the same real product bought at two different
     // chains must count as the same product for a user's own stats.
     goldProductId: uuid('gold_product_id').references(() => goldProducts.id),
+    // which automatic step found the product (ReceiptMatchStepEnum; null: not
+    // tried, or scanned before migration 0122), and whether the user chose or
+    // changed it: what scripts/receipt-matching-report.sql measures
+    matchedBy: varchar('matched_by', { length: 20 }),
+    handPicked: boolean('hand_picked').notNull().default(false),
   },
   (table) => [
     // fetching a receipt's line items — every receipt-detail view

@@ -262,7 +262,7 @@ Tesseract also returns Cyrillic capitals as Latin look-alikes ("CANYH" =
 `cleanOcrLine` strips edge junk and reads digit VAT letters (Б as 6/5/8/b,
 А as 4). Each rule names the real receipt it came from in the code.
 
-`POST /receipts` (`{ qrPayloadBase64, ocrLines }`), `GET /receipts?limit=&offset=`,
+`POST /receipts` (`{ qrPayloadBase64, ocrLines }`), `GET /receipts?limit=&offset=&q=&chainId=`,
 `GET /receipts/spending`, `GET /receipts/:id`, `DELETE /receipts/:id` — all
 scoped to the caller. Summaries carry `matchedCount`; lines and suggestions
 carry the gold product's `productNameEn` and `productImageUrl`.
@@ -398,7 +398,7 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   flavours (Stobi Antigona, Nimm2) can only be told apart this way.
 - `POST /receipts/:id/save {notFollowed?}` does everything in one
   transaction: store, replace the earlier scan, stats, follow the matched
-  products. `notFollowed` are those unticked in the scan. A
+  products (the answer's `addedCount`: how many weren't there yet). `notFollowed` are those unticked in the scan. A
   new one is counted but gets a muted row; one the user already had is left as
   is. **Scanned products are followed with the bell off** (`notify` false,
   user 2026-12-24: regular scans mustn't flood people), a heart with it on.
@@ -416,6 +416,11 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   `receipts-stats.spec.ts` runs both against Postgres (`SAVINGS_TEST_SOCKET`).
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,
   ISO timestamps). `spending` is declared before `:id`.
+- **Match recording** (migration 0122): `receipt_lines.matched_by` is the
+  automatic step that found the product (`ReceiptMatchStepEnum`; `none` = no
+  listing, null = not tried or older), `hand_picked` that the user chose or
+  changed it. `scripts/receipt-matching-report.sql` turns them into figures
+  per chain. A new matching step in `resolveLines` needs its own enum value.
 - `receipt_lines` has no position column, so `GET /receipts/:id` doesn't
   guarantee the printed line order; add one if the UI needs it.
 - Tests: `receipts.service.spec.ts` uses a fake Drizzle builder, no DB.

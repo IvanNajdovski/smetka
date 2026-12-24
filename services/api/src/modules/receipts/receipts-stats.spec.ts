@@ -26,13 +26,13 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
     await pg.unsafe(`
       create schema ${SCHEMA};
       set search_path = ${SCHEMA};
-      create table stores(id uuid primary key);
+      create table stores(id uuid primary key, name text);
       create table receipts(id uuid primary key, user_id uuid, store_id uuid, chain_id uuid, device_serial text, receipt_number text, purchased_at timestamptz,
         total numeric(10,2), vat_total numeric(10,2), parse_status text, saved boolean, created_at timestamptz,
         unique (device_serial, receipt_number, saved));
       create table receipt_lines(id uuid primary key default gen_random_uuid(), receipt_id uuid, chain_sku text, raw_string text,
         qty numeric(10,3), unit_price numeric(10,2), line_total numeric(10,2), listed_price numeric(10,2),
-        vat_class text default 'A', gold_product_id uuid);
+        vat_class text default 'A', gold_product_id uuid, matched_by text, hand_picked boolean not null default false);
       create table silver_products(id uuid primary key, chain_id uuid, chain_sku text);
       create table silver_products_gold_product(silver_product_id uuid, gold_product_id uuid);
       create table gold_products(id uuid primary key, canonical_name text, canonical_name_en text, image_url text);
@@ -90,6 +90,53 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
     expect(await saveDraft([MILK])).toMatchObject({ purchase_count: 2, muted: false, notify: true });
     await pg.unsafe('update user_product_stats set muted = true');
     expect(await saveDraft([])).toMatchObject({ muted: false, notify: false });
+  });
+
+  it('says how many products a Save put on My products', async () => {
+    await pg.unsafe(`update receipts set saved = false;
+      insert into receipt_lines(receipt_id,raw_string,qty,unit_price,line_total,gold_product_id) values
+        ('${RECEIPT}','МЛЕКО',1,70,70,'${MILK}'),('${RECEIPT}','ЈОГУРТ',1,30,30,'${YOGURT}')`);
+    await milkRow('30 days');
+    expect(await service.save(USER, RECEIPT)).toMatchObject({ addedCount: 1 });
+    expect(await service.save(USER, RECEIPT)).toMatchObject({ addedCount: 0 });
+  });
+
+  it('records the step that matched a line, a miss too, and a product picked by hand', async () => {
+    const record = async () => (await pg.unsafe('select matched_by, hand_picked from receipt_lines'))[0];
+    await pg.unsafe('update receipts set saved = false; update receipt_lines set gold_product_id = null');
+    const resolving = service as unknown as { resolveLines: (lines: object[]) => Promise<object[]> };
+    const { resolveLines } = resolving;
+    const answer = (found: object) => {
+      resolving.resolveLines = async ([line]) => [{ ...line, ...found }];
+      return service.resolveLine(USER, RECEIPT, LINE);
+    };
+    try {
+      await answer({ matchedBy: 'none' });
+      expect(await record()).toEqual({ matched_by: 'none', hand_picked: false });
+      expect(await answer({ matchedBy: 'sku', goldProductId: MILK })).toMatchObject({ goldProductId: MILK });
+    } finally {
+      resolving.resolveLines = resolveLines;
+    }
+    await pick(MILK); // the one it had: still an automatic match
+    expect(await record()).toEqual({ matched_by: 'sku', hand_picked: false });
+    await pick(YOGURT);
+    expect(await record()).toEqual({ matched_by: 'sku', hand_picked: true });
+  });
+
+  it('finds receipts by product, printed text or chain, and by chain id', async () => {
+    const quiet = service as unknown as Record<string, unknown>;
+    quiet.usuallyCheaper = async () => ({ counts: new Map(), byProduct: new Map() });
+    const found = async (query: object) => (await service.list(USER, { limit: 20, offset: 0, ...query })).items.length;
+    expect(await found({ q: 'Млеко' })).toBe(1);
+    expect(await found({ q: 'МЛЕК' })).toBe(1);
+    expect(await found({ q: 'КАМ' })).toBe(1);
+    expect(await found({ q: 'Јогурт' })).toBe(0);
+    expect(await found({ q: '%' })).toBe(0);
+    expect(await found({ chainId: KAM })).toBe(1);
+    expect(await found({ chainId: VERO })).toBe(0);
+    const page = await service.list(USER, { limit: 20, offset: 0, chainId: VERO });
+    expect(page.chains).toEqual([{ id: KAM, name: 'КАМ' }]);
+    delete quiet.usuallyCheaper;
   });
 
   it('follows the products of a receipt that does not add up, without counting them', async () => {
