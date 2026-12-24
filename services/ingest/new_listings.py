@@ -7,8 +7,9 @@ parse.py links each price row to its silver product by (chain, raw_string).
 A listing seen for the first time has no silver row, so its prices stay
 unlinked and gold never sees it. This step:
 
-  1. finds the day's listings without silver: seen that day, first seen
-     in the last WINDOW_DAYS days, at chains that already have silver
+  1. finds the day's listings without silver: seen that day or up to
+     SEEN_DAYS before it (a slow chain's list can land after the night's
+     run), first seen in the last WINDOW_DAYS days, at chains that already have silver
      (chains without silver are set up by hand with the `silver-for-chain`
      skill, not here). The window gives a listing that missed its first
      day (quota, a failed chunk, dm's second reading) more tries, and keeps
@@ -72,7 +73,7 @@ TRANSLATE_ARGS = ["--order", "newest", "--limit", str(TRANSLATE_LIMIT), "--provi
 
 def new_listings(conn, day: date, until: date | None = None) -> list[tuple[str, str]]:
     """[(chain_slug, raw_string)] seen on `day` (or any day from `day` to
-    `until`), first seen WINDOW_DAYS before `day` or later, with no silver
+    `until`) or in the SEEN_DAYS before it, first seen WINDOW_DAYS before `day` or later, with no silver
     row yet, at chains that have silver; listings only ever at excluded
     stores (Vero's Џамбо) are left out."""
     return conn.execute(
@@ -84,7 +85,7 @@ def new_listings(conn, day: date, until: date | None = None) -> list[tuple[str, 
              and not exists (select 1 from silver_products sp where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string)
              and """ + SOLD_AT_COMPARED_STORE + """
            order by 1, 2""",
-        (day, until or day, window_start(day)),
+        (seen_since(day), until or day, window_start(day)),
     ).fetchall()
 
 
@@ -96,7 +97,7 @@ def link_day(conn, day: date, until: date | None = None) -> int:
            from silver_products sp
            where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string
              and r.last_seen between %s and %s and r.silver_product_id is null""",
-        (day, until or day),
+        (seen_since(day), until or day),
     ).rowcount
     conn.commit()
     return n
@@ -141,6 +142,15 @@ MIN_DAYS = {"dm_mk": 2}
 # backlog (2026-11-06: 3,388 of Vero's 3,480 were from 09-28..11-02 and
 # spent the morning's quota before the day's new products)
 WINDOW_DAYS = 7
+# how far back a listing may have been seen last. Tinex's list takes ~12 h
+# and mostly lands after the 00:30 run for its day; by the next night those
+# listings were "yesterday's" and never got silver (4,411 of 2026-12-02,
+# when it went from 7 stores to 37, and every one of 12-21..12-23)
+SEEN_DAYS = 3
+
+
+def seen_since(day: date) -> date:
+    return day - timedelta(days=SEEN_DAYS)
 
 
 def window_start(day: date) -> date:
@@ -181,7 +191,7 @@ def run(day: date, dry_run: bool = False, until: date | None = None, chains: lis
     passes = ([(plain, None)] if plain else []) + [([c], MIN_DAYS[c]) for c in sorted(per_chain) if c in MIN_DAYS]
     for n, (chains, min_days) in enumerate(passes):
         try:
-            build_silver_products.run(chains, SILVER_PROVIDER, since=day, min_days=min_days,
+            build_silver_products.run(chains, SILVER_PROVIDER, since=seen_since(day), min_days=min_days,
                                       first_seen_since=window_start(day))
         except DailyQuotaExhausted:
             # the next pass would fail the same way; the price import that

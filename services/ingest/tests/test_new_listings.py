@@ -22,9 +22,25 @@ def test_new_listings_are_the_days_listings_without_silver(conn, seed):
     seed.silver(vero, "ЛОСОС СВЕЖ")
     _price(conn, vs, "ЛОСОС СВЕЖ")
     _price(conn, vs, "НОВ ПРОИЗВОД")
-    _price(conn, vs, "ОД ВЧЕРА", day=date(2026, 10, 9))   # another day
+    _price(conn, vs, "ПОМИНАТО", day=new_listings.seen_since(DAY) - timedelta(days=1))   # gone since
     _price(conn, ds, "DM ARTIKAL")                           # chain without silver: set up by hand
     assert new_listings.new_listings(conn, DAY) == [("vero", "НОВ ПРОИЗВОД")]
+
+
+def test_a_list_that_lands_after_the_nights_run_is_picked_up_the_next_night(conn, seed):
+    """Tinex, 2026-12-02: its list landed at 03:47, after the 00:30 run for
+    that day, and the next runs only read listings seen on their own day"""
+    import build_silver_products
+    tinex = seed.chain("tinex")
+    seed.silver(tinex, "СТАРО")
+    _price(conn, seed.store(tinex), "ОРБИТ ГУМИ ЗА ЏВАКАЊЕ 16/1", day=DAY)
+    night = DAY + timedelta(days=1)  # Tinex's own list for this day isn't in yet
+    assert new_listings.new_listings(conn, night) == [("tinex", "ОРБИТ ГУМИ ЗА ЏВАКАЊЕ 16/1")]
+    rows = build_silver_products.target_rows(conn, ["tinex"], since=new_listings.seen_since(night),
+                                             first_seen_since=new_listings.window_start(night))
+    assert [r[3] for r in rows] == ["ОРБИТ ГУМИ ЗА ЏВАКАЊЕ 16/1"]
+    seed.silver(tinex, "ОРБИТ ГУМИ ЗА ЏВАКАЊЕ 16/1")
+    assert new_listings.link_day(conn, night) == 1
 
 
 def test_link_day_links_prices_once_silver_exists(conn, seed):
