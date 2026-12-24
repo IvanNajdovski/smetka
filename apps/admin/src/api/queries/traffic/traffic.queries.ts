@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { TrafficFilterEnum } from '@smetka/shared-types';
 import type { TCreateTrafficBlockInput, TTrafficRoutesQuery, TTrafficVisitorsQuery } from '@smetka/validation';
 
 import * as trafficService from '@/api/services/traffic/traffic.service';
@@ -14,6 +15,16 @@ export const useTrafficVisitorsQuery = (query: Partial<TTrafficVisitorsQuery>) =
     queryFn: () => trafficService.pageVisitors(query),
     placeholderData: keepPreviousData,
     refetchInterval: REFRESH_MS,
+  });
+
+/** how many visitors of the last 7 days look suspicious and aren't blocked:
+ *  the menu's count, and a link to exactly those */
+export const useSuspiciousVisitorsQuery = () =>
+  useQuery({
+    queryKey: [...TRAFFIC_KEY, 'suspicious'],
+    queryFn: async () => (await trafficService.pageVisitors({ days: 7, filter: TrafficFilterEnum.Suspicious, limit: 1 })).total,
+    refetchInterval: 5 * REFRESH_MS,
+    staleTime: REFRESH_MS,
   });
 
 export const useTrafficRoutesQuery = (query: Partial<TTrafficRoutesQuery>) =>

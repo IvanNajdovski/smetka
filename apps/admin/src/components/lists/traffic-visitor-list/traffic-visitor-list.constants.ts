@@ -4,6 +4,7 @@ import type { TTrafficVisitorsQuery } from '@smetka/validation';
 export const TRAFFIC_PAGE_SIZE = 20;
 
 export const TRAFFIC_FILTERS = [
+  { key: TrafficFilterEnum.Suspicious, label: 'Suspicious' },
   { key: TrafficFilterEnum.OverLimit, label: 'Over a daily limit' },
   { key: TrafficFilterEnum.Hosting, label: 'Hosting company' },
   { key: TrafficFilterEnum.Shared, label: 'Many browsers' },
@@ -22,6 +23,7 @@ export const TRAFFIC_SORTS: { value: TTrafficVisitorsQuery['sort']; label: strin
   { value: 'requests', label: 'Most requests' },
   { value: 'product', label: 'Most product pages' },
   { value: 'barcode', label: 'Most barcode searches' },
+  { value: 'last_seen', label: 'Last seen first' },
 ];
 
 /** the URL's `days`, or today for anything else */

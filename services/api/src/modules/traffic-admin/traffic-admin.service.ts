@@ -3,23 +3,17 @@ import { isIP } from 'node:net';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 
-import { TRAFFIC_SHARED_BROWSERS, TrafficFilterEnum } from '@smetka/shared-types';
-import type { IAdminPage, ITrafficBlock, ITrafficRoute, ITrafficVisitor } from '@smetka/shared-types';
+import { TrafficFilterEnum } from '@smetka/shared-types';
+import type { IAdminPage, ITrafficBlock, ITrafficDay, ITrafficRoute, ITrafficVisitor, TrafficReasonEnum } from '@smetka/shared-types';
 import type { TCreateTrafficBlockInput, TTrafficVisitorsQuery } from '@smetka/validation';
 import { escapeLike, filterCountColumns, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
 import { clientOf } from '../../common/traffic/client-kind.helpers.js';
-import { HOSTING_ASNS, networkOf } from '../../common/traffic/network.helpers.js';
-import { DAILY_LIMITS, visitorOf } from '../../common/traffic/daily-usage.helpers.js';
+import { networkOf } from '../../common/traffic/network.helpers.js';
+import { visitorOf } from '../../common/traffic/daily-usage.helpers.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
+import { DAY_AUTOMATED_SQL, DAY_HEAVY_SQL, DAY_LIMIT_PERCENT_SQL, DAY_OVER_SQL, DAY_SCRIPT_REQUESTS_SQL, FILTER_SQL, REASON_SQL, REASONS } from './traffic-admin.constants.js';
 
 const ROUTES_SHOWN = 30;
-
-const FILTER_SQL: Record<TrafficFilterEnum, string> = {
-  [TrafficFilterEnum.OverLimit]: 'v.days_over > 0',
-  [TrafficFilterEnum.Blocked]: 'v.is_blocked',
-  [TrafficFilterEnum.Shared]: `v.browser_count >= ${TRAFFIC_SHARED_BROWSERS}`,
-  [TrafficFilterEnum.Hosting]: `v.asn in (${HOSTING_ASNS.join(',')})`,
-};
 
 type TVisitorRow = {
   visitor: string;
@@ -35,6 +29,9 @@ type TVisitorRow = {
   days_over: number;
   last_seen: string;
   is_blocked: boolean;
+  reasons: TrafficReasonEnum[];
+  script_requests: number;
+  daily: ITrafficDay[];
 };
 
 type TBlockRow = {
@@ -80,8 +77,9 @@ export class TrafficAdminService {
         select t.visitor, (array_agg(t.asn order by t.day desc) filter (where t.asn is not null))[1] as asn, sum(t.requests)::int as requests, sum(t.refused)::int as refused, sum(t.listing)::int as listing,
           sum(t.product)::int as product, sum(t.price_check)::int as price_check, sum(t.barcode)::int as barcode,
           count(*)::int as days, max(t.last_seen) as last_seen,
-          (count(*) filter (where t.listing > ${DAILY_LIMITS.listing} or t.product > ${DAILY_LIMITS.product}
-            or t.price_check > ${DAILY_LIMITS['price-check']} or t.barcode > ${DAILY_LIMITS.barcode}))::int as days_over,
+          (count(*) filter (where ${sql.raw(DAY_OVER_SQL)}))::int as days_over,
+          sum(${sql.raw(DAY_SCRIPT_REQUESTS_SQL)})::int as script_requests,
+          bool_or(${sql.raw(DAY_HEAVY_SQL)}) as heavy, bool_or(${sql.raw(DAY_AUTOMATED_SQL)}) as automated,
           (select count(distinct k)::int from traffic_visitors b, jsonb_object_keys(b.browsers) k
            where b.visitor = t.visitor and b.day >= ${since(q.days)}) as browser_count,
           exists (select 1 from traffic_blocks b where b.visitor = t.visitor and (b.expires_at is null or b.expires_at > now())) as is_blocked
@@ -94,7 +92,10 @@ export class TrafficAdminService {
     const [rows, [counts]] = await Promise.all([
       this.db.execute<TVisitorRow>(sql`
         ${v}
-        select v.*, (
+        select v.*, array_remove(array[${sql.raw(REASONS.map((k) => `case when ${REASON_SQL[k]} then '${k}' end`).join(', '))}], null) as reasons, (
+          select json_agg(json_build_object('day', t.day, 'requests', t.requests, 'refused', t.refused, 'listing', t.listing, 'product', t.product,
+            'priceCheck', t.price_check, 'barcode', t.barcode, 'limitPercent', ${sql.raw(DAY_LIMIT_PERCENT_SQL)}) order by t.day desc)
+          from traffic_visitors t where t.visitor = v.visitor and t.day >= ${since(q.days)}) as daily, (
           select jsonb_object_agg(k, n) from (
             select k, sum(c::int)::int as n from traffic_visitors b, jsonb_each_text(b.browsers) e(k, c)
             where b.visitor = v.visitor and b.day >= ${since(q.days)} group by k order by n desc limit 20
@@ -119,6 +120,9 @@ export class TrafficAdminService {
           .sort((a, b) => b.requests - a.requests),
         days: r.days,
         daysOverLimit: r.days_over,
+        reasons: r.reasons,
+        scriptPercent: r.requests ? Math.round((100 * r.script_requests) / r.requests) : 0,
+        daily: r.daily,
         lastSeen: new Date(r.last_seen).toISOString(),
         isBlocked: r.is_blocked,
       })),

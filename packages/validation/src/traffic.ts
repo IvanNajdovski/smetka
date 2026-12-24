@@ -7,7 +7,7 @@ const days = z.coerce.number().pipe(z.union([z.literal(1), z.literal(7), z.liter
 // GET /admin/traffic/visitors: the public API's visitors over the last `days`
 export const trafficVisitorsQuerySchema = adminListQuerySchema.extend({
   days,
-  sort: z.enum(['listing', 'requests', 'product', 'barcode']).default('listing'),
+  sort: z.enum(['listing', 'requests', 'product', 'barcode', 'last_seen']).default('listing'),
 });
 export type TTrafficVisitorsQuery = z.infer<typeof trafficVisitorsQuerySchema>;
 

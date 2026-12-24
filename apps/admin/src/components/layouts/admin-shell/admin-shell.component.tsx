@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { useSuspiciousVisitorsQuery } from '@/api/queries/traffic/traffic.queries';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { SITE_URL } from '@/utils/constants/site.constants';
 
-import { ADMIN_NAV_GROUPS } from './admin-shell.constants';
+import { ADMIN_NAV_GROUPS, SUSPICIOUS_HREF, TRAFFIC_HREF } from './admin-shell.constants';
 import type { IAdminShellProps } from './admin-shell.types';
 
 // the admin section's frame — not AuthShell (login-page marketing chrome)
@@ -15,6 +16,15 @@ import type { IAdminShellProps } from './admin-shell.types';
 export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
   const { user, signOut } = useAuth();
   const pathname = usePathname();
+  const { data: suspicious = 0 } = useSuspiciousVisitorsQuery();
+  // the Traffic item opens the suspicious visitors while there are any
+  const linkOf = (href: string) => (href === TRAFFIC_HREF && suspicious ? SUSPICIOUS_HREF : href);
+  const countOf = (href: string) =>
+    href === TRAFFIC_HREF && suspicious ? (
+      <span className="ml-1.5 rounded-chip bg-danger-soft px-1.5 text-xs font-medium tabular-nums text-danger" title="Suspicious visitors in the last 7 days">
+        {suspicious}
+      </span>
+    ) : null;
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
@@ -32,7 +42,7 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
                 {group.items.map((item) => (
                   <li key={item.href}>
                     <Link
-                      href={item.href}
+                      href={linkOf(item.href)}
                       aria-current={isActive(item.href) ? 'page' : undefined}
                       className={`block rounded-lg px-3 py-1.5 text-sm transition-colors ${
                         isActive(item.href)
@@ -41,6 +51,7 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
                       }`}
                     >
                       {item.label}
+                      {countOf(item.href)}
                     </Link>
                   </li>
                 ))}
@@ -70,13 +81,14 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
             {ADMIN_NAV_GROUPS.flatMap((group) => group.items).map((item) => (
               <Link
                 key={item.href}
-                href={item.href}
+                href={linkOf(item.href)}
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 className={`shrink-0 rounded-chip px-3 py-1 text-sm ${
                   isActive(item.href) ? 'bg-teal-soft font-medium text-teal' : 'text-slate hover:text-foreground'
                 }`}
               >
                 {item.label}
+                {countOf(item.href)}
               </Link>
             ))}
           </nav>

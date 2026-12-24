@@ -11,6 +11,7 @@ import { BaseSelect } from '@/components/inputs/base-select/base-select.componen
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
 import { BLOCK_LENGTHS, BROWSERS_SHOWN, CLIENT_LABELS, EVERYONE, NETWORK_HINTS } from './traffic-visitor-card.constants';
+import { dayLabel, peakDay, reasonLines } from './traffic-visitor-card.helpers';
 import type { ITrafficVisitorCardProps } from './traffic-visitor-card.types';
 
 const nameOf = (userAgent: string) => userAgent || '(no browser name)';
@@ -33,6 +34,9 @@ export const TrafficVisitorCard = ({ visitor: v }: ITrafficVisitorCardProps) => 
   const [isArmed, setIsArmed] = useState(false);
 
   const networkHint = v.network && NETWORK_HINTS[v.network.kind];
+  const isSuspicious = v.reasons.length > 0 && !v.isBlocked;
+  const reasons = reasonLines(v);
+  const peak = peakDay(v.daily);
   const needsConfirm = isShared && target === EVERYONE;
   const figures = [
     [v.listing, 'products in lists'],
@@ -58,20 +62,23 @@ export const TrafficVisitorCard = ({ visitor: v }: ITrafficVisitorCardProps) => 
   };
 
   return (
-    <div className={`rounded-lg border bg-surface p-4 text-sm ${v.daysOverLimit ? 'border-danger' : 'border-line'}`}>
+    <div className={`rounded-lg border bg-surface p-4 text-sm ${isSuspicious ? 'border-danger' : 'border-line'}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-medium break-all text-foreground">{v.visitor}</span>
         <span className="flex flex-wrap gap-1.5 text-xs">
+          {isSuspicious ? <span className="rounded-chip bg-danger px-2 py-0.5 font-medium text-surface">suspicious</span> : null}
           {v.isBlocked ? <span className="rounded-chip bg-danger-soft px-2 py-0.5 font-medium text-danger">blocked</span> : null}
-          {v.daysOverLimit ? (
-            <span className="rounded-chip bg-danger-soft px-2 py-0.5 font-medium text-danger">
-              over a limit{v.days > 1 ? ` on ${v.daysOverLimit} of ${v.days} days` : ''}
-            </span>
-          ) : null}
           {isHosting ? <span className="rounded-chip bg-amber-soft px-2 py-0.5 font-medium text-foreground">hosting company</span> : null}
           {isManyBrowsers ? <span className="rounded-chip bg-amber-soft px-2 py-0.5 font-medium text-foreground">many browsers</span> : null}
         </span>
       </div>
+      {reasons.length ? (
+        <ul className="mt-2 flex flex-col gap-1 rounded-control bg-danger-soft px-3 py-2 text-xs text-foreground">
+          {reasons.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      ) : null}
       {v.network ? (
         <p className="mt-1 text-xs text-ink-2">
           {v.network.name ?? (
@@ -90,7 +97,39 @@ export const TrafficVisitorCard = ({ visitor: v }: ITrafficVisitorCardProps) => 
           .filter(([n]) => n > 0)
           .map(([n, label]) => `${n.toLocaleString()} ${label}`)
           .join(' · ') || 'no product data'}
+        {peak && !reasons.length ? <span className="text-slate"> · at most {peak.limitPercent}% of a daily limit</span> : null}
       </p>
+      {v.daily.length > 1 ? (
+        <details className="mt-2 text-xs">
+          <summary className="cursor-pointer text-teal">Day by day, since {dayLabel(v.daily[v.daily.length - 1].day)}</summary>
+          <div className="overflow-x-auto">
+            <table className="mt-1 w-full text-right tabular-nums text-ink-2">
+              <thead className="text-slate">
+                <tr>
+                  {['Day', 'Requests', 'Refused', 'In lists', 'Pages', 'Prices', 'Barcodes', 'Of a limit'].map((h) => (
+                    <th key={h} className="py-1 pr-2 font-normal first:text-left">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {v.daily.map((d) => (
+                  <tr key={d.day} className="border-t border-line">
+                    <td className="whitespace-nowrap py-1 pr-2 text-left">{dayLabel(d.day)}</td>
+                    {[d.requests, d.refused, d.listing, d.product, d.priceCheck, d.barcode].map((n, i) => (
+                      <td key={i} className="pr-2">
+                        {n.toLocaleString()}
+                      </td>
+                    ))}
+                    <td className={`pr-2 ${d.limitPercent > 100 ? 'font-medium text-danger' : ''}`}>{d.limitPercent}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      ) : null}
       <ul className="mt-2 flex flex-col gap-0.5 text-xs text-slate">
         {v.browsers.slice(0, BROWSERS_SHOWN).map((b) => (
           <li key={b.userAgent} className="flex items-baseline gap-2">
