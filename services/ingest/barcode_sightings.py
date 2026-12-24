@@ -31,7 +31,11 @@ blocks it.
 
     uv run python barcode_sightings.py backfill [--audit DIR] [--apply]
     uv run python barcode_sightings.py refresh
-    uv run python barcode_sightings.py promote [--apply]
+    uv run python barcode_sightings.py promote [--file CHECKED.csv] [--apply]
+    uv run python barcode_sightings.py load CHECKED.csv [--apply]
+
+`load` records a reviewed CSV (columns: `CHECKED_COLUMNS`); `promote --file`
+looks only at that file's codes.
 """
 
 from __future__ import annotations
@@ -267,7 +271,8 @@ def decide(rows: list[dict]) -> tuple[bool, str]:
     return False, "not enough local evidence"
 
 
-def promote(cur, apply: bool) -> list[dict]:
+def promote(cur, apply: bool, only: set[str] | None = None) -> list[dict]:
+    """`only`: limit to these gtin14 codes (default: every unowned code)."""
     cur.execute(CANDIDATES)
     cols = [c.name for c in cur.description]
     by_code: dict[str, list[dict]] = {}
@@ -276,6 +281,8 @@ def promote(cur, apply: bool) -> list[dict]:
         by_code.setdefault(r["gtin14"], []).append(r)
     results = []
     for code, rows in by_code.items():
+        if only is not None and code not in only:
+            continue
         ok, why = decide(rows)
         best = max((r for r in rows if r["kind"] in LOCAL_KINDS), key=lambda r: r["confidence"], default=rows[0])
         results.append({
@@ -404,6 +411,43 @@ def from_audit(folder: Path) -> Iterator[dict | None]:
                 )
 
 
+# ---------------------------------------------------------------- checked files
+
+CHECKED_COLUMNS = ("barcode", "gold_product_id", "product_name", "kind", "source", "source_url",
+                   "product_text", "status", "confidence", "note")
+
+
+def read_checked(path: Path) -> list[dict]:
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        if missing := set(CHECKED_COLUMNS) - set(reader.fieldnames or ()):
+            raise ValueError(f"{path.name}: missing columns {sorted(missing)}")
+        return list(reader)
+
+
+def load_checked(cur, rows: list[dict]) -> tuple[int, list[str]]:
+    """Record a reviewed file's rows. A row whose product is gone or renamed
+    since the review is skipped and reported: its check no longer holds."""
+    cur.execute("select id::text, canonical_name from gold_products where id = any(%s::uuid[])",
+                ([r["gold_product_id"] for r in rows],))
+    names = dict(cur.fetchall())
+    good, problems = [], []
+    for r in rows:
+        name = names.get(r["gold_product_id"])
+        if name != r["product_name"]:
+            problems.append(f"{r['barcode']} {r['product_name']}: " + (f"now {name}" if name else "product is gone"))
+            continue
+        s = sighting(r["barcode"], r["kind"], r["source"], source_url=r["source_url"] or None,
+                     product_text=r["product_text"] or None, gold_product_id=r["gold_product_id"],
+                     status=r["status"], confidence=float(r["confidence"]) if r["confidence"] else None,
+                     note=r["note"] or None)
+        if s is None:
+            problems.append(f"{r['barcode']} {r['product_name']}: not a GTIN")
+            continue
+        good.append(s)
+    return record_many(cur, good), problems
+
+
 def report(cur) -> None:
     cur.execute("""select kind, status, count(*) from barcode_sightings group by 1, 2 order by 1, 2""")
     for kind, status, n in cur.fetchall():
@@ -420,6 +464,10 @@ def main() -> None:
     sub.add_parser("refresh", help="recompute statuses")
     p = sub.add_parser("promote", help="copy proven codes into gold_product_barcodes")
     p.add_argument("--apply", action="store_true")
+    p.add_argument("--file", type=Path, help="only the codes in this checked CSV")
+    c = sub.add_parser("load", help="record a reviewed CSV")
+    c.add_argument("file", type=Path)
+    c.add_argument("--apply", action="store_true")
     args = ap.parse_args()
 
     with db.connect() as conn, conn.cursor() as cur:
@@ -439,11 +487,23 @@ def main() -> None:
             else:
                 conn.rollback()
                 print("dry run: nothing written (--apply to write)")
+        elif args.cmd == "load":
+            count, problems = load_checked(cur, read_checked(args.file))
+            print(f"{count} sightings recorded, {len(problems)} skipped")
+            for line in problems:
+                print(f"  skipped: {line}")
+            print("statuses:", refresh(cur))
+            if args.apply:
+                conn.commit()
+            else:
+                conn.rollback()
+                print("dry run: nothing written (--apply to write)")
         elif args.cmd == "refresh":
             print("statuses:", refresh(cur))
             conn.commit()
         else:
-            results = promote(cur, args.apply)
+            only = {gtin14(r["barcode"]) for r in read_checked(args.file)} if args.file else None
+            results = promote(cur, args.apply, only)
             yes = [r for r in results if r["promote"]]
             reasons: dict[str, int] = {}
             for r in results:

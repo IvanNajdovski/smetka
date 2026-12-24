@@ -131,3 +131,38 @@ def test_round_trip(conn, seed):
         assert cur.fetchone()[0] == 2
         # a second run finds nothing new
         assert not [r for r in bs.promote(cur, apply=True) if r["promote"]]
+
+
+def _checked(**kw):
+    base = dict(barcode="3850102522545", gold_product_id="", product_name="ЈАДРО Наполитанки Оригинал 430г",
+                kind="retailer_page", source="paket", source_url="https://paket.mk/product/x",
+                product_text="Јадро Оригинал Наполитанки 430гр", status="lead", confidence="0.95", note="")
+    return base | kw
+
+
+def test_read_checked_needs_every_column(tmp_path):
+    f = tmp_path / "c.csv"
+    f.write_text("barcode,gold_product_id\n1,2\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="missing columns"):
+        bs.read_checked(f)
+
+
+def test_load_checked_and_promote_only_that_file(conn, seed):
+    gold = seed.gold("ЈАДРО Наполитанки Оригинал 430г", status="released", size_value=430, size_unit="g")
+    renamed = seed.gold("ДАВ Део Стик 75мл", status="released", size_value=75, size_unit="ml")
+    outside = seed.gold("ДАВ Крем 50мл", status="released", size_value=50, size_unit="ml")
+    with conn.cursor() as cur:
+        bs.record(cur, "5310001289898", "retailer_page", "paket", gold_product_id=outside, confidence=0.95)
+        rows = [
+            _checked(gold_product_id=gold),
+            _checked(gold_product_id=renamed, barcode="59099611", product_name="ДАВ Део Стик 50мл"),
+            _checked(gold_product_id="11111111-1111-4111-8111-111111111111", barcode="5319991811058"),
+        ]
+        count, problems = bs.load_checked(cur, rows)
+        assert count == 1
+        assert "now ДАВ Део Стик 75мл" in problems[0] and "product is gone" in problems[1]
+        # the other product's code qualifies too, but isn't in the file
+        done = [r["barcode"] for r in bs.promote(cur, apply=True, only={bs.gtin14(r["barcode"]) for r in rows}) if r["promote"]]
+        assert done == ["3850102522545"]
+        cur.execute("select barcode from gold_product_barcodes")
+        assert cur.fetchall() == [("3850102522545",)]

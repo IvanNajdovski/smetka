@@ -1048,6 +1048,9 @@ Every merge goes through deterministic guards, whatever the model said:
   move sightings with the barcodes; listings' sightings follow their
   listing on each `refresh`. Not scheduled yet: `backfill` (dry run,
   `--apply`, `--audit DIR` for PR #249's CSVs) filled it once.
+  A reviewed CSV goes in with `load FILE [--apply]` (skips products gone or
+  renamed since the review), then `promote --file FILE [--apply]` assigns
+  only that file's codes.
 - **Loose goods** ("1КГ", "КГ", "REFUS" or no unit): `_size_keys()` counts an
   unbranded product with no size as 1 kg when a real 1 kg listing is beside
   it, so KAM's unit-less produce meets the others while an unbranded candle
