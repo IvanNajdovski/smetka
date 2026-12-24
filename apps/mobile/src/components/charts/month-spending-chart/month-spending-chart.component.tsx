@@ -64,7 +64,7 @@ export const MonthSpendingChart = ({ months }: IMonthSpendingChartProps) => {
                 <View style={{ height: CHART_HEIGHT }} className="w-full items-center justify-end border-b border-line">
                   <View
                     style={{ height: column.total > 0 ? Math.max(3, column.share * CHART_HEIGHT) : 0, maxWidth: 24 }}
-                    className={`w-full rounded-t ${isShown ? 'bg-teal' : 'bg-teal/40'}`}
+                    className={`w-full rounded-t bg-teal ${isShown ? '' : 'opacity-40'}`}
                   />
                 </View>
                 <Text numberOfLines={1} className={`text-[10px] ${isShown ? 'font-semibold text-foreground' : 'text-slate'}`}>
