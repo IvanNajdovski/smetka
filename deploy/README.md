@@ -140,7 +140,7 @@ To update the runner, change its image version in `synology/runner/docker-compos
 
 ### Web notification center
 
-Apply 0103_savings.sql, 0104_availability_alerts.sql and 0105_web_notifications.sql in order before deploying this branch. The web build needs accounts enabled. The worker writes inbox entries after price refreshes by default. Set WEB_NOTIFICATIONS_ENABLED=false to disable this. Mobile Expo delivery keeps its own PUSH_ENABLED flag.
+Apply 0103_savings.sql, 0104_availability_alerts.sql and 0105_web_notifications.sql in order before deploying this branch. The web build needs accounts enabled. The worker writes inbox entries after price refreshes by default. Set WEB_NOTIFICATIONS_ENABLED=false to disable this. Mobile Expo delivery has its own variable, `PUSH_ENABLED=true` (off when unset): the worker then sends app users at most one notification a day, after the day's prices are in. It takes effect once a deploy restarts the worker, which waits for a running ingest or gold run.
 
 The inbox works without browser credentials. To enable browser delivery, generate one stable key pair from services/api with `pnpm exec web-push generate-vapid-keys`. Set VAPID_PUBLIC_KEY as a deployment variable and VAPID_PRIVATE_KEY as a worker secret. Keep the private key out of the web build and public API. The optional VAPID_SUBJECT defaults to https://smetka.mk. Use HTTPS or localhost. A key change requires browsers to subscribe again.
 
