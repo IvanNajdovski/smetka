@@ -251,6 +251,11 @@ fetched that day.
 
 ### Chains
 
+How each chain writes its texts (short-dated, class, reduced, supplier
+codes, old fonts, cut-off lengths): `docs/chain-listing-texts.md`. Read it
+before adding a matching, naming or price rule. Refresh it monthly with
+`uv run python chain_text_report.py --days 30` (reads only).
+
 No two chains share code unless they share a platform. Verify a new chain
 live before assuming it matches anything here.
 
