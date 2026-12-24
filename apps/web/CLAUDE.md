@@ -143,9 +143,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   receipt routes anyway). Log in / Sign up's side panel pitches the account
   on shopping lists first (several lists, shared), then saved products and
   promotions. `NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED=true` adds
-  Scan receipt's "Let Google's Gemini read the photo" checkbox (remembered
-  in local storage) and, on a receipt that doesn't add up, "Read the photo
-  with Gemini instead": the photo (JPEG, 2000 px) goes to `POST /receipts`
+  Scan receipt's "Always let Google's Gemini read my photos" checkbox ("Always", remembered
+  in local storage) and, on a receipt that doesn't add up, "Read just this
+  photo with Gemini" (one photo, never sets the checkbox): the photo (JPEG, 2000 px) goes to `POST /receipts`
   instead of Tesseract's lines. Before turning it on in production the
   privacy text must name Google as a recipient. Locally set all three in `.env.local`; production
   sets only accounts. Account pages are out of robots and analytics
@@ -291,7 +291,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `@smetka/api-client`, shared with mobile's chart: change it there. A product with no price at any chain
   today gets `indicators/unavailable-badge` ("Not sold today", amber) on
   receipt and list lines. The account tabs are Lists · Receipts · My
-  products; Scan receipt stays on top of Receipts, whose cards carry
+  products; Scan receipt stays on top of Receipts, which starts with
+  `charts/month-spending-chart` and has a search and a store filter over its cards; those carry
   `cards/receipt-worth-today`, with the whole history's version on top
   (`worthToday` from the API). A receipt's name is chain · store · date, time
   (`receiptTitle`), with the chain's logo (`indicators/chain-mark`); its page
@@ -363,8 +364,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   agree, sent as a last "ДАТУМ ..." line (the page read took 27 for 77 and
   08 for 09; the server keeps the last plausible date). Only
   `{ qrPayloadBase64, ocrLines }` goes to `POST /receipts`; the photo never
-  leaves the device. The result lists Matched lines (follow heart, link to
-  the product) and Not matched ones, each opening
+  leaves the device. Three visible steps, as on mobile: Scan, Review,
+  Saved. Review (`cards/scan-summary-card`) lists the lines without a product
+  first, then the matched ones (folded past `MATCHED_OPEN_MAX`; one switch
+  and a checkbox each for My products, no product menu or link), Save stays
+  under the scrolling part, and a receipt whose total doesn't check out says
+  by how much and makes a new photo the main button. After Save
+  `cards/scan-saved-card` shows what the scan gave. Each unmatched line opens
   `lists/receipt-line-suggestions` (pick = `POST .../match`, the line moves
   over); a matched line has "Change product", which opens the same
   suggestions. Cancel or the X stops a scan at any point and deletes its

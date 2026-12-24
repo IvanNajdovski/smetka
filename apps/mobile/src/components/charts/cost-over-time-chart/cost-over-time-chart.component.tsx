@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { useTranslations } from 'use-intl';
 
+import { InfoNote } from '@/components/indicators/info-note/info-note.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars, formatLongDay, formatPercent, formatShortMonth } from '@/utils/helpers/format.helpers';
 
@@ -211,7 +212,7 @@ export const CostOverTimeChart = ({ data, title }: ICostOverTimeChartProps) => {
           </View>
         ) : null}
       </View>
-      <Text className="text-xs text-slate">{t('note', { lines: data.lines })}</Text>
+      <InfoNote label={t('how')} text={t('note', { lines: data.lines })} />
     </View>
   );
 };

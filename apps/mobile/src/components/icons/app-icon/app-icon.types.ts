@@ -14,6 +14,7 @@ export enum AppIconEnum {
   Home = 'home',
   Search = 'search',
   Camera = 'camera',
+  Info = 'info',
   List = 'list',
   User = 'user',
   Heart = 'heart',

@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import * as receiptsService from '@/api/services/receipts/receipts.service';
 
@@ -7,13 +7,15 @@ const RECEIPTS_PAGE_SIZE = 20;
 export const RECEIPTS_QUERY_KEY = ['receipts'];
 export const SPENDING_QUERY_KEY = ['spending'];
 
-export const useReceiptsInfiniteQuery = (enabled=true) =>
+export const useReceiptsInfiniteQuery = (enabled = true, filters: { q?: string; chainId?: string } = {}) =>
   useInfiniteQuery({
     enabled,
-    queryKey: RECEIPTS_QUERY_KEY,
+    // under RECEIPTS_QUERY_KEY, so whatever refreshes the receipts refreshes every search
+    queryKey: filters.q || filters.chainId ? [...RECEIPTS_QUERY_KEY, 'list', filters] : RECEIPTS_QUERY_KEY,
+    placeholderData: keepPreviousData,
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
-      receiptsService.listReceipts({ limit: RECEIPTS_PAGE_SIZE, offset: pageParam }),
+      receiptsService.listReceipts({ limit: RECEIPTS_PAGE_SIZE, offset: pageParam, ...filters }),
     getNextPageParam: (lastPage) =>
       lastPage.hasMore ? lastPage.offset + lastPage.items.length : undefined,
   });

@@ -1,4 +1,5 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
+import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -11,22 +12,26 @@ import { formatDenars, formatQty } from '@/utils/helpers/format.helpers';
 
 import type { IReceiptLineCardProps } from './receipt-line-card.types';
 
-export const ReceiptLineCard = ({ line, receiptId, canMatch, isSelected, onToggleSelected }: IReceiptLineCardProps) => {
+export const ReceiptLineCard = ({ line, receiptId, canMatch, selection }: IReceiptLineCardProps) => {
   const { locale } = useLocale();
   const t = useTranslations('Receipts');
-  const tFollow = useTranslations('Follow');
 
   const [isPicking, setIsPicking] = useState(false);
   // a register cuts long names short; the user can pick which listing it was,
   // or change a wrong match
   const pickLabel = line.goldProductId ? t('changeProduct') : t('chooseProduct');
 
+  const name = line.productName ?? line.rawString;
+
   return (
-    <View className="border-b border-ink-2 py-3">
+    <View className="border-b border-line py-3">
       <View className="flex-row items-start justify-between gap-3">
+        {line.goldProductId ? (
+          <ProductPhotoButton imageUrl={line.productImageUrl} name={name} productId={line.goldProductId} size={48} />
+        ) : null}
         <View className="flex-1 gap-0.5">
           {/* the matched product's name when there is one, the printed text otherwise */}
-          <Text className="text-base text-foreground">{line.productName ?? line.rawString}</Text>
+          <Text className="text-base text-foreground">{name}</Text>
           {line.productName ? <Text className="text-xs text-slate">{line.rawString}</Text> : null}
           <Text className="text-sm text-slate">
             {formatQty(line.qty, locale)} × {formatDenars(line.unitPrice, locale)}
@@ -41,27 +46,23 @@ export const ReceiptLineCard = ({ line, receiptId, canMatch, isSelected, onToggl
         </View>
         <View className="items-end gap-2">
           <Text className="text-base font-medium text-foreground">{formatDenars(line.lineTotal, locale)}</Text>
-          {line.goldProductId && (
+          {line.goldProductId && !selection ? (
             <ProductActions
               details={{ name: line.productName, nameEn: line.productNameEn, imageUrl: line.productImageUrl }}
               goldProductId={line.goldProductId}
-              name={line.productName ?? line.rawString}
+              name={name}
             />
-          )}
-          {onToggleSelected && line.goldProductId ? (
+          ) : null}
+          {selection ? (
             <Pressable
               accessibilityRole="checkbox"
-              accessibilityLabel={tFollow('follow')}
-              accessibilityState={{ checked: isSelected }}
-              onPress={onToggleSelected}
-              hitSlop={8}
-              className={`size-10 items-center justify-center rounded-control border ${isSelected ? 'border-teal' : 'border-line'}`}
+              accessibilityLabel={t('addToMineOf', { name })}
+              accessibilityState={{ checked: selection.isSelected }}
+              onPress={selection.onToggle}
+              hitSlop={10}
+              className={`size-7 items-center justify-center rounded-md border-2 ${selection.isSelected ? 'border-teal bg-teal' : 'border-slate'}`}
             >
-              <AppIcon
-                name={isSelected ? AppIconEnum.HeartSolid : AppIconEnum.Heart}
-                token={isSelected ? 'teal' : 'slate'}
-                size={20}
-              />
+              {selection.isSelected ? <AppIcon name={AppIconEnum.Check} token="paper" size={18} /> : null}
             </Pressable>
           ) : null}
         </View>

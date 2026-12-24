@@ -1,10 +1,10 @@
-import type { TMatchReceiptLineInput, TUploadReceiptInput } from '@smetka/validation';
+import type { TListReceiptsQueryInput, TMatchReceiptLineInput, TUploadReceiptInput } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
 
 export const uploadReceipt = (input: TUploadReceiptInput) => apiClient.uploadReceipt(input);
 
-export const listReceipts = (offset: number, limit: number) => apiClient.listReceipts({ offset, limit });
+export const listReceipts = (params: TListReceiptsQueryInput) => apiClient.listReceipts(params);
 
 export const getReceipt = (receiptId: string) => apiClient.getReceipt(receiptId);
 
