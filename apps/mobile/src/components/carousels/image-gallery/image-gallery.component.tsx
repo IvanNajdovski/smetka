@@ -12,7 +12,7 @@ const PLACEHOLDER_ICON_SIZE = 72;
 
 // The product page's photos: swipe between them, dots under, a tap opens
 // one full size. Photos sit on the light `photo` plate (theming.md).
-export const ImageGallery = ({ imageUrls, name, productId }: IImageGalleryProps) => {
+export const ImageGallery = ({ imageUrls, name, productId, height = GALLERY_HEIGHT }: IImageGalleryProps) => {
   const { width } = useWindowDimensions();
   const t = useTranslations('Photo');
 
@@ -23,7 +23,7 @@ export const ImageGallery = ({ imageUrls, name, productId }: IImageGalleryProps)
 
   if (imageUrls.length === 0) {
     return (
-      <View style={{ height: GALLERY_HEIGHT }} className="overflow-hidden rounded-card">
+      <View style={{ height }} className="overflow-hidden rounded-card">
         <ProductImage iconSize={PLACEHOLDER_ICON_SIZE} />
       </View>
     );
@@ -43,7 +43,7 @@ export const ImageGallery = ({ imageUrls, name, productId }: IImageGalleryProps)
             accessibilityRole="imagebutton"
             accessibilityLabel={t('open')}
             onPress={() => setOpenUrl(item)}
-            style={{ width: slideWidth, height: GALLERY_HEIGHT }}
+            style={{ width: slideWidth, height }}
             className="overflow-hidden rounded-card bg-photo p-4"
           >
             <ProductImage imageUrl={item} label={name} iconSize={PLACEHOLDER_ICON_SIZE} />

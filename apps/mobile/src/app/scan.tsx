@@ -8,9 +8,13 @@ import { useTranslations } from 'use-intl';
 import { useProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { CameraPermissionGate } from '@/components/layouts/camera-permission-gate/camera-permission-gate.component';
+import { ProductDetails } from '@/components/layouts/product-details/product-details.component';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
+
+// short enough that the chains' prices start on the first screen
+const SCANNED_PHOTO_HEIGHT = 160;
 
 export default function ScanScreen() {
   const t = useTranslations();
@@ -19,12 +23,33 @@ export default function ScanScreen() {
   const [code, setCode] = useState('');
   const locked = useRef(false);
   const query = useProductsInfiniteQuery({ q: code }, !!code);
+  const products = query.isPlaceholderData ? [] : (query.data?.pages.flatMap((page) => page.items) ?? []);
+  // a barcode belongs to one product: show it, not a card that leads to it
+  const scanned = code && products.length === 1 && !query.hasNextPage ? products[0] : undefined;
+  const rescan = () => {
+    locked.current = false;
+    setCode('');
+  };
   useFocusEffect(
     useCallback(() => {
       setActive(true);
       return () => setActive(false);
     }, []),
   );
+  if (scanned) {
+    return (
+      <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
+        <ProductDetails
+          key={scanned.goldProductId}
+          goldProductId={scanned.goldProductId}
+          photoHeight={SCANNED_PHOTO_HEIGHT}
+        />
+        <View className="border-t border-line px-5 py-3">
+          <ActionButton variant="secondary" label={t('Today.rescan')} onPress={rescan} />
+        </View>
+      </SafeAreaView>
+    );
+  }
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 gap-4 bg-background py-4">
       <View className="gap-3 px-5">
@@ -43,14 +68,11 @@ export default function ScanScreen() {
             <ActionButton
               variant="secondary"
               label={t('Today.rescan')}
-              onPress={() => {
-                locked.current = false;
-                setCode('');
-              }}
+              onPress={rescan}
             />
           </View>
           <ProductList
-            products={query.isPlaceholderData ? [] : (query.data?.pages.flatMap((page) => page.items) ?? [])}
+            products={products}
             isLoading={query.isPending || query.isPlaceholderData}
             isError={query.isError}
             errorText={t('Search.loadError')}

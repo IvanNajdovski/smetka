@@ -144,7 +144,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
 - **Tabs: Home · Search · [Scan] · List · More** (route `me`, "Me" below) (`docs/tasks/mobile-app.md`).
   Scan is a button drawn by `layouts/app-tab-bar` between the tabs, not a
   tab, shown whether or not receipts are on: it opens `/scan`, a public
-  barcode scanner that looks the product up, with "scan a receipt" on top
+  barcode scanner that shows the product it finds (`layouts/product-details`,
+  the product page's own content with a shorter photo, and "Scan another
+  product" under it; a list only when a code finds none or several), with "scan a receipt" on top
   while `RECEIPTS_ENABLED` (`/capture`, or `/login` when signed out). Icons are
   `icons/app-icon` (Heroicons outline paths copied from apps/web's package).
 - **Accounts are optional.** The tabs are open to everyone; receipts,
