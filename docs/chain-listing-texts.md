@@ -19,19 +19,21 @@ normal gold product, with a label, and must never set the chain's price.
 |---|---|---|---|---|
 | Vero | `(КРАТОК РОК)`, at the end or the start, sometimes with no space before it (839) | `2 КЛАСА` (5) | none | yes |
 | Zegin | leading `ROK`, often with the month: `ROK 02.2027 …` (919) | none | none | yes |
-| Zito | none | trailing ` Б`; ` А` is first class (56 / 53) | **trailing `-50%`** (98) | class yes, **`-50%` no** |
-| Tinex | none | none | **`50% НАМАЛУВАЊЕ`** (3, all Milka) | **no** |
+| Zito | none | trailing ` Б`; ` А` is first class (56 / 53) | trailing `-50%` (98), once `-5%` | yes |
+| Tinex | none | none | `50% НАМАЛУВАЊЕ` (3, all Milka) | yes |
 | Dim, Zur | none | `2КЛАСА`, `НАМАЛЕН/А/О/И`, often both (81 / 73) | same words | yes |
-| Spar | none | `NAMALENA/-I/-O` (21) | same words; **trailing `-30%`** on Ptuj chicken (6) | `NAMAL…` yes, **`-30%` no** |
+| Spar | none | `NAMALENA/-I/-O` (21) | same words; trailing `-30%` on Ptuj chicken (6) | yes |
 | Montenegro | none | `2 КЛАСА` (4) | none | yes |
 | KAM | none | `2 / 3 КЛАСА` (7) | none | yes |
 | Kipper | none | `2 КЛАСА` (3); `ПРВА КЛАСА` | none | yes |
 | Ramstore | none | `2 КЛАСА` (1) | none | yes |
-| Stokomak | none | none | leading `акција` (35), see below | no |
+| Stokomak | none | none | leading `акција` (35), see below | **no** |
 | Viola, Eurofarm, Amaro, dm, Coslovemetics, Atanasovski | none found | none found | none found | - |
 
-"Handled" = the triggers from migrations 0072, 0082 and 0117
-(`produce_grade()`, `is_short_dated_listing()`).
+"Handled" = the triggers from migrations 0072, 0082, 0117 and 0118
+(`produce_grade()`, `is_short_dated_listing()`, `is_reduced_listing()`): the
+listing gets its own labelled price row ("2nd class", "Краток рок",
+"Намалено"). `НАМАЛЕН…` on produce counts as second class, not as reduced.
 
 How much cheaper, against the chain's own listing with the same text minus
 the marker (median; few pairs except Zito):
@@ -47,19 +49,21 @@ the marker (median; few pairs except Zito):
 
 ### Open gaps
 
-- **Zito `-50%`**: mostly bread and bakery (59), frozen and prepared food
-  (24), meat (10). Not flagged, so it is priced as normal stock. 99 gold
-  products hold such a listing; 88 are public and only 7 also hold Zito's
-  normal listing. 49 public ones had a Zito price on the latest day, some of
-  them the half price ("Лиснат Ѓеврек 160гр -50%", 15 den). Guess: end-of-day
-  stock.
-- **Tinex `50% НАМАЛУВАЊЕ`** (3) and **Spar `-30%`** (6): same problem.
-- **A trailing percentage is not always a reduction**: on spirits it is the
-  strength ("ВИСКИ ГЛЕНЛИВЕТ 18 ЈО 0.7Л - 40%": Vero 11, Ramstore 2, Tinex
-  1). A rule needs the chain, or must skip drinks.
-- **Stokomak `акција`**: a second listing for a promotion, about 30% below
-  the normal one. A promotion is a real price, so it should count, but as a
-  promotion of the normal product.
+- **A trailing percentage counts as reduced only at Zito and Spar**, never on
+  a drink: elsewhere it is a spirit's strength ("ВИСКИ ГЛЕНЛИВЕТ 18 ЈО 0.7Л -
+  40%": Vero 11, Ramstore 2, Tinex 1) or a pack's offer (Ramstore's soup
+  "3Х49ГР -33%"). A chain that starts writing it needs a new migration.
+- **8 Zito `-50%` listings have no normal listing** to join ("БАНИЧКА СО
+  СИРЕЊЕ 160гр -50%"), so their product has only the reduced price.
+- **Zito's `-50%`** is mostly bread and bakery, frozen and prepared food, and
+  roasted meat. Guess: end-of-day stock. The text is the normal listing's
+  plus the marker, sometimes shortened to fit 40 characters (`ЕК.` for
+  `ЕКОНОМИК`), so an exact match misses about one in eight.
+- **Stokomak `акција`** at the start is reduced stock, not a promotion:
+  each such listing is at 1 or 2 of its 81 stores on its latest day,
+  usually beside the same store's normal price, about 30% below it. Not
+  flagged yet. The chain's median hides it where both listings share a
+  product; alone in a product it is the only price shown.
 - **`КЛАСА` is not always a grade**: `ЕКСТРА КЛАСА` rice, `1 КЛАСА` pickles,
   egg sizes (`М-КЛАСА`), sausage `2KLASA` and pellets `А КЛАСА` are part of
   the product. That is why grades count only on Fruit & Vegetables.
@@ -84,7 +88,7 @@ the marker (median; few pairs except Zito):
 | `1+1 ГРАТИС`, `3+1`, `5+1` | Vero most (263 `1+1`), all large chains | a multipack at one price: its own product, or the unit price is wrong |
 | `ПОДАРОК` | Ramstore 105, Vero 252 | a pack with a gift, but also gift bags ("КЕСА ЗА ПОДАРОК") |
 | `(50% ПОПУСТ НА ВТОРИОТ ПРОИЗВОД)` | Vero | two pieces, the second at half price |
-| `акција …` at the start | Stokomak 35 | promotion duplicate of a normal listing |
+| `акција …` at the start | Stokomak 35 | reduced stock at one or two stores, see the open gaps |
 | `… АКЦИЈА` at the end | KAM 28; a few at Ramstore (notebooks) and Montenegro (textiles) | at KAM a promotion duplicate, usually at the same price |
 | `(СЕЗОНСКИ)` | Vero 23 | a seasonal listing, priced as the normal one where both exist |
 | `(ПРОИЗВОДСТВО)`, `(ЗА ПРОИЗВОДСТВО)` | Vero 47 | guess: made in store, or supplies for its bakery |
