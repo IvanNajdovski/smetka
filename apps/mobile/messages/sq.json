@@ -383,6 +383,7 @@
     "cheaper": "Kushton më pak se paguat",
     "paidLine": "paguar {amount}",
     "bought": "blerë",
+    "priced": "{priced} nga {lines} produkte me çmim atë javë",
     "weekOf": "Java e {day}",
     "sameAsPaid": "njësoj si paguat",
     "moreThanPaid": "{amount} më shumë se paguat",

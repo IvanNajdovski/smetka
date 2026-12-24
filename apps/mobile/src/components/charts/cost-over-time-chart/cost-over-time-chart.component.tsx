@@ -111,7 +111,10 @@ export const CostOverTimeChart = ({ data, title }: ICostOverTimeChartProps) => {
           <Text className="font-semibold text-foreground">{formatDenars(current.total, locale)}</Text>
           {` · ${versusPaid(current.total)}`}
         </Text>
-        <Text className="text-xs text-slate">{t('weekOf', { day: formatLongDay(current.week, locale) })}</Text>
+        <Text className="text-xs text-slate">
+          {t('weekOf', { day: formatLongDay(current.week, locale) })} ·{' '}
+          {t('priced', { priced: current.priced, lines: data.lines })}
+        </Text>
       </View>
 
       <View

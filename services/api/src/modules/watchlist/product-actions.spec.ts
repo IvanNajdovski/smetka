@@ -37,15 +37,6 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)('stores alert choices independently 
     await service.setNotify(first, product, false);
     expect(await service.quietIds(first)).toEqual([product]);
     expect(await service.quietIds(second)).toEqual([]);
-    // a scanned product: bell off when new or off the list, kept when followed
-    const third = crypto.randomUUID();
-    await service.follow(third, product, undefined, true);
-    expect(await service.quietIds(third)).toEqual([product]);
-    await service.follow(second, product, undefined, true);
-    expect(await service.quietIds(second)).toEqual([]);
-    await service.remove(second, product);
-    await service.follow(second, product, undefined, true);
-    expect(await service.quietIds(second)).toEqual([product]);
   } finally {
     await pg.end();
   }

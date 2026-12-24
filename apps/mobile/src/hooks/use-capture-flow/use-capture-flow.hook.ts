@@ -8,12 +8,11 @@ import {
   useSaveReceiptMutation,
   useUploadReceiptMutation,
 } from '@/api/queries/receipts/receipts.queries';
-import { useFollowManyMutation } from '@/api/queries/watchlist/watchlist.queries';
 import * as receiptsService from '@/api/services/receipts/receipts.service';
 import { qrPayloadToBase64 } from '@/utils/helpers/qr-payload.helpers';
 import { OcrServices } from '@/utils/services/ocr.services';
 
-import { captureReducer, DRAFT_LOAD_TRIES, INITIAL_CAPTURE_STATE, retry } from './use-capture-flow.helpers';
+import { captureReducer, DRAFT_LOAD_WAITS_MS, INITIAL_CAPTURE_STATE, retry } from './use-capture-flow.helpers';
 import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
 
 // apps/web's receipt scan: the receipt goes up as a draft, its lines are
@@ -24,7 +23,6 @@ export const useCaptureFlow = () => {
   const queryClient = useQueryClient();
   const uploadMutation = useUploadReceiptMutation();
   const saveMutation = useSaveReceiptMutation();
-  const followManyMutation = useFollowManyMutation();
 
   // the unsaved draft's id, deleted if the user leaves without Save
   const draftIdRef = useRef<string>(undefined);
@@ -39,7 +37,7 @@ export const useCaptureFlow = () => {
     runRef.current += 1;
     const draftId = draftIdRef.current;
     draftIdRef.current = undefined;
-    if (draftId) void receiptsService.deleteReceipt(draftId).catch(() => undefined);
+    if (draftId) void receiptsService.discardDraft(draftId).catch(() => undefined);
   }, []);
 
   /** `data` is expo-camera's decoded QR string — see qr-payload.helpers.ts for why it can't be raw bytes. */
@@ -64,7 +62,7 @@ export const useCaptureFlow = () => {
       draftIdRef.current = uploaded.id;
       let draft: IReceiptWithLines;
       try {
-        draft = await retry(() => receiptsService.getReceipt(uploaded.id), DRAFT_LOAD_TRIES);
+        draft = await retry(() => receiptsService.getReceipt(uploaded.id), DRAFT_LOAD_WAITS_MS);
       } catch {
         // without its lines nothing could be matched: back to Send, which
         // replaces this draft
@@ -117,26 +115,35 @@ export const useCaptureFlow = () => {
     }
     // left while it uploaded: throw the draft away
     if (runRef.current !== run) {
-      if (!uploaded.saved) void receiptsService.deleteReceipt(uploaded.id).catch(() => undefined);
+      if (!uploaded.saved) void receiptsService.discardDraft(uploaded.id).catch(() => undefined);
       return;
     }
     await matchLines(uploaded, run);
   }, [state, uploadMutation, matchLines]);
 
-  /** Save: the receipt is kept (its unticked products only counted), then the ticked ones are followed. True when both went through. */
+  /**
+   * Save: the server keeps the receipt and follows its products but for the
+   * unticked ones, both or neither. True when it went through and the user
+   * is still here.
+   */
   const onSave = useCallback(
-    async (followIds: string[], notFollowed: string[]) => {
+    async (notFollowed: string[]) => {
       if (state.step !== CaptureStepEnum.Result) return false;
+      const run = runRef.current;
+      // from here on it's no longer a draft to throw away
+      const draftId = draftIdRef.current;
+      draftIdRef.current = undefined;
       try {
         await saveMutation.mutateAsync({ receiptId: state.receipt.id, notFollowed });
-        draftIdRef.current = undefined;
-        await followManyMutation.mutateAsync(followIds);
       } catch {
+        if (runRef.current === run) draftIdRef.current = draftId;
+        // left meanwhile: throw it away now (a Save that did land stays saved)
+        else if (draftId) void receiptsService.discardDraft(draftId).catch(() => undefined);
         return false; // shown under the lines; Save can be pressed again
       }
-      return true;
+      return runRef.current === run;
     },
-    [state, saveMutation, followManyMutation],
+    [state, saveMutation],
   );
 
   const onRetakePhoto = useCallback(() => {
@@ -154,8 +161,8 @@ export const useCaptureFlow = () => {
 
   return {
     state,
-    isSaving: saveMutation.isPending || followManyMutation.isPending,
-    saveError: saveMutation.error ?? followManyMutation.error,
+    isSaving: saveMutation.isPending,
+    saveError: saveMutation.error,
     onQrScanned,
     onPhotoTaken,
     onUpload,

@@ -45,8 +45,8 @@ export const matchReceiptLineSchema = z.object({
 });
 export type TMatchReceiptLineInput = z.infer<typeof matchReceiptLineSchema>;
 
-// POST /receipts/:id/save: `notFollowed` are the matched products the user
-// unticked, so their purchases count without putting them on My products
+// POST /receipts/:id/save follows the matched products, bell off, but for
+// `notFollowed`: the ones the user unticked, which are only counted
 export const saveReceiptSchema = z.object({
   notFollowed: z.array(z.string().uuid()).max(500).default([]),
 });
@@ -59,9 +59,10 @@ export const lineSuggestionsQuerySchema = z.object({
 });
 export type TLineSuggestionsQuery = z.infer<typeof lineSuggestionsQuerySchema>;
 
-// GET /receipts/cost-over-time: all saved receipts, or one, weekly over the last `weeks`
+// GET /receipts/cost-over-time: all saved receipts, or one, weekly over the last
+// `weeks` (53 by default: this week and the 52 before, so a full year's change)
 export const costOverTimeQuerySchema = z.object({
   receiptId: z.string().uuid().optional(),
-  weeks: z.coerce.number().int().min(4).max(104).default(52),
+  weeks: z.coerce.number().int().min(4).max(104).default(53),
 });
 export type TCostOverTimeQuery = z.infer<typeof costOverTimeQuerySchema>;

@@ -65,6 +65,8 @@ export const useSaveReceiptMutation = () => {
   return useMutation({
     mutationFn: receiptsService.saveReceipt,
     onSuccess: () => {
+      // Save follows the ticked products too
+      void queryClient.invalidateQueries({ queryKey: ['watchlist'] });
       void queryClient.invalidateQueries({ queryKey: RECEIPTS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: SPENDING_QUERY_KEY });
     },
@@ -86,8 +88,8 @@ export const useDeleteReceiptMutation = () => {
 /** a year of weekly basket prices: every saved receipt (Home's inflation, Spending's chart), or one */
 export const useCostOverTimeQuery = (enabled: boolean, receiptId?: string) =>
   useQuery({
-    queryKey: [...RECEIPTS_QUERY_KEY, 'cost', 53, receiptId ?? 'all'],
-    queryFn: () => receiptsService.getCostOverTime(53, receiptId),
+    queryKey: [...RECEIPTS_QUERY_KEY, 'cost', receiptId ?? 'all'],
+    queryFn: () => receiptsService.getCostOverTime(receiptId),
     enabled,
     staleTime: 60 * 60 * 1000,
   });

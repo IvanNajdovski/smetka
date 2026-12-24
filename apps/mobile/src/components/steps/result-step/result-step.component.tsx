@@ -41,7 +41,7 @@ export const ResultStep = ({ receipt, isSaving, hasSaveError, onSave, onSaved, o
     setUnticked((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
   const handleSave = async () => {
-    if (await onSave(tickedIds, unticked)) onSaved(tickedIds.length > 0);
+    if (await onSave(unticked)) onSaved(tickedIds.length > 0);
   };
 
   if (receiptQuery.isLoading) return <ScreenLoader />;
@@ -108,7 +108,7 @@ export const ResultStep = ({ receipt, isSaving, hasSaveError, onSave, onSaved, o
           loadingLabel={t('saving')}
           onPress={() => void handleSave()}
         />
-        {!isOk ? <ActionButton label={t('retake')} variant="secondary" onPress={onRetake} /> : null}
+        {!isOk ? <ActionButton label={t('retake')} variant="secondary" disabled={isSaving} onPress={onRetake} /> : null}
       </View>
     </View>
   );

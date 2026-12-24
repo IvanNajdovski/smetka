@@ -747,11 +747,6 @@ export class ApiClient {
   }
 
   /** takes it off the watchlist (purchase history is kept) */
-  /** A scanned receipt's product: followed with its bell off, unless the user follows it already. */
-  followScannedProduct(goldProductId: string): Promise<{ goldProductId: string; muted: boolean }> {
-    return this.post(`/watchlist/${goldProductId}`, { quiet: true });
-  }
-
   unfollowProduct(goldProductId: string): Promise<unknown> {
     return this.delete(`/watchlist/${goldProductId}`);
   }
@@ -845,6 +840,11 @@ export class ApiClient {
   /** Removes one of the caller's receipts (a wrong scan); its products' stats are rebuilt. */
   deleteReceipt(receiptId: string): Promise<void> {
     return this.delete(`/receipts/${encodeURIComponent(receiptId)}`);
+  }
+
+  /** Throws away a scan left without Save. Never deletes a saved receipt, even while its Save is on the way. */
+  discardReceiptDraft(receiptId: string): Promise<void> {
+    return this.delete(`/receipts/${encodeURIComponent(receiptId)}/draft`);
   }
 
   /** A draft's line matched automatically (the upload's matching, one line at a time, so a client can show progress). */

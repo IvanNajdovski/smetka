@@ -82,25 +82,6 @@ export const useToggleFollowMutation = () => {
   });
 };
 
-// follow several products at once (a scanned receipt's Save); the ones
-// already followed are skipped
-export const useFollowManyMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (goldProductIds: string[]) => {
-      const followed = new Set(queryClient.getQueryData<string[]>(WATCHLIST_IDS_QUERY_KEY) ?? []);
-      await Promise.all(
-        goldProductIds.filter((id) => !followed.has(id)).map((id) => watchlistService.followScannedProduct(id)),
-      );
-    },
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: WATCHLIST_QUIET_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: WATCHLIST_IDS_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: ['watchlist', 'products'] });
-    },
-  });
-};
-
 // My products by category: a row per department of the followed products,
 // or one department's subcategories (under ['watchlist', 'products'], so an
 // unfollow refreshes them too)

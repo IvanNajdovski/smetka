@@ -8,6 +8,7 @@ import { ReceiptsService } from './receipts.service.js';
 
 const id = (n: number) => `${String(n).repeat(8)}-0000-4000-8000-000000000000`;
 const [USER, RECEIPT, LINE, MILK, YOGURT, BREAD, SILVER, KAM, VERO] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(id);
+const DRAFT = 'aaaaaaaa-0000-4000-8000-000000000000';
 const SCHEMA = `receipts_test_${process.pid}`;
 
 // The stats of a changed or removed purchase, and what "today" counts, on a
@@ -27,7 +28,8 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
       set search_path = ${SCHEMA};
       create table stores(id uuid primary key);
       create table receipts(id uuid primary key, user_id uuid, store_id uuid, chain_id uuid, device_serial text, receipt_number text, purchased_at timestamptz,
-        total numeric(10,2), vat_total numeric(10,2), parse_status text, saved boolean, created_at timestamptz);
+        total numeric(10,2), vat_total numeric(10,2), parse_status text, saved boolean, created_at timestamptz,
+        unique (device_serial, receipt_number, saved));
       create table receipt_lines(id uuid primary key default gen_random_uuid(), receipt_id uuid, chain_sku text, raw_string text,
         qty numeric(10,3), unit_price numeric(10,2), line_total numeric(10,2), listed_price numeric(10,2),
         vat_class text default 'A', gold_product_id uuid);
@@ -56,7 +58,7 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
   beforeEach(async () => {
     await pg.unsafe(`
       delete from user_product_stats; delete from receipt_lines; delete from receipts; delete from gold_chain_prices;
-      insert into receipts(id,user_id,store_id,chain_id,purchased_at,total,parse_status,saved,created_at) values ('${RECEIPT}','${USER}',null,'${KAM}',now() - interval '2 days',70,'ok',true,now() - interval '1 day');
+      insert into receipts(id,user_id,store_id,chain_id,device_serial,receipt_number,purchased_at,total,parse_status,saved,created_at) values ('${RECEIPT}','${USER}',null,'${KAM}','AC1','1',now() - interval '2 days',70,'ok',true,now() - interval '1 day');
       insert into receipt_lines(id,receipt_id,raw_string,qty,unit_price,line_total,gold_product_id)
         values ('${LINE}','${RECEIPT}','МЛЕКО',1,70,70,'${MILK}');`);
   });
@@ -86,6 +88,84 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
     await pg.unsafe('delete from user_product_stats');
     await milkRow('30 days');
     expect(await saveDraft([MILK])).toMatchObject({ purchase_count: 2, muted: false, notify: true });
+    await pg.unsafe('update user_product_stats set muted = true');
+    expect(await saveDraft([])).toMatchObject({ muted: false, notify: false });
+  });
+
+  it('follows the products of a receipt that does not add up, without counting them', async () => {
+    await pg.unsafe("update receipts set saved = false, total = 99");
+    expect(await service.save(USER, RECEIPT)).toMatchObject({ saved: true, parseStatus: 'total_mismatch' });
+    expect((await stats())[MILK]).toMatchObject({ purchase_count: 0, muted: false, notify: false });
+  });
+
+  // the same paper scanned again: a draft beside the saved receipt
+  const scanAgain = (status: string) =>
+    pg.unsafe(`
+      update receipts set parse_status = '${status}';
+      insert into receipts(id,user_id,chain_id,device_serial,receipt_number,purchased_at,total,parse_status,saved,created_at)
+        values ('${DRAFT}','${USER}','${KAM}','AC1','1',now() - interval '2 days',70,'ok',false,now());
+      insert into receipt_lines(receipt_id,raw_string,qty,unit_price,line_total,gold_product_id) values ('${DRAFT}','МЛЕКО',1,70,70,'${MILK}');`);
+  const receiptIds = async () => (await pg.unsafe('select id from receipts')).map((r) => r.id as string);
+
+  it('keeps the saved receipt when a rescan is cancelled', async () => {
+    await scanAgain('total_mismatch');
+    await service.discardDraft(USER, DRAFT);
+    expect(await receiptIds()).toEqual([RECEIPT]);
+    expect(await pg.unsafe('select receipt_id from receipt_lines')).toMatchObject([{ receipt_id: RECEIPT }]);
+  });
+
+  it('replaces the saved receipt when the rescan is saved', async () => {
+    await scanAgain('total_mismatch');
+    await service.save(USER, DRAFT);
+    expect(await receiptIds()).toEqual([DRAFT]);
+    expect((await stats())[MILK]).toMatchObject({ purchase_count: 1 });
+  });
+
+  it('counts the purchase once when the saved receipt became ok meanwhile', async () => {
+    await milkRow('1 hour');
+    await scanAgain('ok');
+    await service.save(USER, DRAFT);
+    expect(await receiptIds()).toEqual([DRAFT]);
+    expect((await stats())[MILK]).toMatchObject({ purchase_count: 1 });
+  });
+
+  it("never discards a saved receipt or another user's draft", async () => {
+    await service.discardDraft(USER, RECEIPT);
+    await scanAgain('total_mismatch');
+    await service.discardDraft(BREAD, DRAFT);
+    expect(await receiptIds()).toHaveLength(2);
+  });
+
+  it('keeps the receipt when the scan is left while it saves', async () => {
+    await pg.unsafe('update receipts set saved = false');
+    // a second connection saves: it holds the row, then discard has to wait for it
+    const other = postgres({
+      host: process.env.SAVINGS_TEST_SOCKET,
+      database: 'postgres',
+      max: 1,
+      onnotice: () => undefined,
+      connection: { search_path: SCHEMA },
+    });
+    try {
+      let discarding: Promise<void> | undefined;
+      await other.begin(async (tx) => {
+        await tx.unsafe(`select id from receipts where id = '${RECEIPT}' for update`);
+        discarding = service.discardDraft(USER, RECEIPT);
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        await tx.unsafe(`update receipts set saved = true where id = '${RECEIPT}'`);
+      });
+      await discarding;
+    } finally {
+      await other.end();
+    }
+    expect(await receiptIds()).toEqual([RECEIPT]);
+  });
+
+  it('saves nothing when following fails, so Save can be pressed again', async () => {
+    // the stats table refuses bread
+    await pg.unsafe(`update receipts set saved = false, total = 99; update receipt_lines set gold_product_id = '${BREAD}'`);
+    await expect(service.save(USER, RECEIPT)).rejects.toThrow();
+    expect(await pg.unsafe('select saved from receipts')).toMatchObject([{ saved: false }]);
   });
 
   it('moves the purchase, and drops a row only the receipt made', async () => {

@@ -262,7 +262,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     (`compareMonths`), kept neutral in colour.
   - `cards/personal-inflation-card`: once receipts span 3 calendar months
     (`monthsOfReceipts`). It compares the latest week of
-    `/receipts/cost-over-time?weeks=53` with 13, 26 and 52 weeks before,
+    `/receipts/cost-over-time` (53 weeks) with 13, 26 and 52 weeks before,
     showing only the periods the series reaches; nothing shows while no
     line matched.
   With saved receipts the restock card, the month and inflation come last;

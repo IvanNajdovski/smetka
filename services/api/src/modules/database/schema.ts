@@ -1780,9 +1780,12 @@ export const receipts = pgTable(
     ...createdAt,
   },
   (table) => [
-    uniqueIndex('receipts_device_serial_receipt_number_idx').on(
+    // one saved row per paper receipt, and one draft beside it while it's
+    // scanned again (migration 0121)
+    uniqueIndex('receipts_device_serial_receipt_number_saved_idx').on(
       table.deviceSerial,
       table.receiptNumber,
+      table.saved,
     ),
     // a user's receipt list/history — the main query the receipts screen runs
     index('receipts_user_id_idx').on(table.userId),

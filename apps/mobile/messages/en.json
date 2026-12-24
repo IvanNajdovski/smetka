@@ -383,6 +383,7 @@
     "cheaper": "Costs less than you paid",
     "paidLine": "paid {amount}",
     "bought": "bought",
+    "priced": "{priced} of {lines} products priced that week",
     "weekOf": "Week of {day}",
     "sameAsPaid": "same as you paid",
     "moreThanPaid": "{amount} more than you paid",

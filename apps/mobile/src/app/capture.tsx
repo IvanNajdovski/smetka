@@ -64,11 +64,24 @@ const CaptureScreen = () => {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <View className="flex-row items-center justify-between px-5 py-3">
-        <Pressable accessibilityRole="button" onPress={handleClose}>
+        {/* not while it saves: leaving then would only hide whether it did */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: isSaving }}
+          disabled={isSaving}
+          onPress={handleClose}
+          className={isSaving ? 'opacity-40' : ''}
+        >
           <Text className="text-base text-teal">{tCommon('close')}</Text>
         </Pressable>
         {state.step !== CaptureStepEnum.ScanQr ? (
-          <Pressable accessibilityRole="button" onPress={onRestart}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: isSaving }}
+            disabled={isSaving}
+            onPress={onRestart}
+            className={isSaving ? 'opacity-40' : ''}
+          >
             <Text className="text-base text-slate">{t('startOver')}</Text>
           </Pressable>
         ) : null}

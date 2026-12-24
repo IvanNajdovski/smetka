@@ -90,6 +90,8 @@ export const useSaveReceiptMutation = () => {
   return useMutation({
     mutationFn: receiptsService.saveReceipt,
     onSuccess: (_receipt, { receiptId }) => {
+      // Save follows the ticked products too
+      queryClient.invalidateQueries({ queryKey: ['watchlist'] });
       queryClient.invalidateQueries({ queryKey: receiptKey(receiptId) });
       queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'list'] });
       queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'spending'] });

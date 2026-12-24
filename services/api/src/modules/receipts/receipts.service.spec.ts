@@ -301,6 +301,7 @@ describe('ReceiptsService.upload', () => {
     const { db, calls } = createFakeDb([
       [receiptRow({ saved: false })], // dedup lookup: an ok draft never saved
       [], // fiscal device lookup: unregistered
+      [{ id: RECEIPT_ID }], // the old one is still a draft
       [], // delete old lines
       [], // delete old receipt
       [receiptRow({ id: 'new-id', saved: false })], // insert receipt ... returning
@@ -318,6 +319,24 @@ describe('ReceiptsService.upload', () => {
     expect(calls.filter((c) => c.method === 'values')[0].args[0]).toMatchObject({ saved: false });
     // the receipt and its lines; no stats until it's saved
     expect(calls.filter((c) => c.method === 'insert')).toHaveLength(2);
+  });
+
+  it('keeps a saved receipt while it is scanned again: the new scan is a draft beside it', async () => {
+    const { db, calls } = createFakeDb([
+      [receiptRow({ saved: true, parseStatus: ReceiptParseStatusEnum.TotalMismatch })], // dedup lookup
+      [], // fiscal device lookup: unregistered
+      [receiptRow({ id: 'new-id', saved: false })], // insert receipt ... returning
+      [], // insert lines
+    ]);
+
+    const receipt = await new ReceiptsService(db).upload(USER_ID, {
+      qrPayloadBase64: QR_BASE64,
+      ocrLines: OK_LINES,
+      draft: true,
+    });
+
+    expect(receipt).toMatchObject({ id: 'new-id', saved: false });
+    expect(calls.some((c) => c.method === 'delete')).toBe(false);
   });
 
   it('stores a mismatching parse as total_mismatch and skips stats', async () => {
@@ -396,6 +415,7 @@ describe('ReceiptsService.save', () => {
     const { db, calls } = createFakeDb([
       [receiptRow({ saved: false, parseStatus: ReceiptParseStatusEnum.TotalMismatch })],
       [lineRow()],
+      [], // no earlier saved scan
       [receiptRow({ saved: true })],
     ]);
 

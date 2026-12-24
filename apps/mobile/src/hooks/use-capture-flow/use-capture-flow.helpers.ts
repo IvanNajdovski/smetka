@@ -3,18 +3,19 @@ import type { TCaptureAction, TCaptureState } from './use-capture-flow.types';
 
 export const INITIAL_CAPTURE_STATE: TCaptureState = { step: CaptureStepEnum.ScanQr };
 
-/** a dropped connection right after the upload shouldn't cost the products' matches */
-export const DRAFT_LOAD_TRIES = 3;
+/** a dropped connection right after the upload shouldn't cost the products' matches: the waits before trying again */
+export const DRAFT_LOAD_WAITS_MS = [1000, 3000];
 
-/** `load`, tried again at once after a failure; the last failure is thrown. */
-export const retry = async <T>(load: () => Promise<T>, tries: number): Promise<T> => {
-  for (let left = tries - 1; ; left -= 1) {
+/** `load`, tried again after each wait; the last failure is thrown. */
+export const retry = async <T>(load: () => Promise<T>, waitsMs: number[]): Promise<T> => {
+  for (const wait of waitsMs) {
     try {
       return await load();
-    } catch (error) {
-      if (left <= 0) throw error;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, wait));
     }
   }
+  return load();
 };
 
 /**

@@ -115,16 +115,16 @@ describe('captureReducer', () => {
 });
 
 describe('retry', () => {
-  it('gives the first success, and throws once the tries run out', async () => {
+  it('gives the first success, and throws once the waits run out', async () => {
     let calls = 0;
     const failing = (times: number) => async () => {
       calls += 1;
       if (calls <= times) throw new Error(`try ${calls}`);
       return 'draft';
     };
-    await expect(retry(failing(2), 3)).resolves.toBe('draft');
+    await expect(retry(failing(2), [0, 0])).resolves.toBe('draft');
     calls = 0;
-    await expect(retry(failing(9), 3)).rejects.toThrow('try 3');
+    await expect(retry(failing(9), [0, 0])).rejects.toThrow('try 3');
     expect(calls).toBe(3);
   });
 });

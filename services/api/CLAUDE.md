@@ -290,7 +290,7 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   from its first real receipt.
 - Upload: dedup on `(deviceSerial, receiptNumber)`. An existing `ok`
   receipt is returned; the same user's non-`ok` receipt is replaced (a
-  retake); another user's is a 409. `RECEIPTS_ALLOW_RESCAN=true` (local
+  retake), by a draft only once it's saved; another user's is a 409. `RECEIPTS_ALLOW_RESCAN=true` (local
   testing only, never deployed) replaces any existing receipt with the new
   parse, without counting an already-`ok` one in the stats again. `parseStatus` is `ok` only when line
   totals add up to the total within 0.5 ден (KAM rounds the total to the
@@ -303,8 +303,12 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   `POST /receipts/:id/save`, which settles `parseStatus` from the
   database-priced lines and counts an `ok` receipt's stats. Drafts are left
   out of the list, spending and stats, and `matchLine` doesn't count them;
-  a re-upload replaces a draft. Leaving the scan without saving deletes
-  the draft; one left behind by a closed tab or a killed app stays
+  a re-upload replaces a draft. Scanning a saved non-`ok` receipt again
+  puts the draft **beside** it (unique on serial, number and `saved`,
+  migration 0121): only `save` replaces the saved one. Leaving the scan
+  without saving calls `DELETE /receipts/:id/draft`, which never deletes a
+  saved receipt and waits (row lock) for a `save` in progress; use it, not
+  `DELETE /receipts/:id`, for every cleanup; one left behind by a closed tab or a killed app stays
   (nothing cleans them up yet).
 - Lines resolve through `silverProducts` by `(chainId, chainSku)`, then by
   exact `(chainId, rawString)` (learning the SKU back onto the row), then by
@@ -392,7 +396,9 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   writes the receipt's code onto the listing when it has none, and counts an
   `ok` receipt's line in `userProductStats` if it was unmatched. Same-price
   flavours (Stobi Antigona, Nimm2) can only be told apart this way.
-- `POST /receipts/:id/save {notFollowed?}`: products unticked in the scan. A
+- `POST /receipts/:id/save {notFollowed?}` does everything in one
+  transaction: store, replace the earlier scan, stats, follow the matched
+  products. `notFollowed` are those unticked in the scan. A
   new one is counted but gets a muted row; one the user already had is left as
   is. **Scanned products are followed with the bell off** (`notify` false,
   user 2026-12-24: regular scans mustn't flood people), a heart with it on.
@@ -420,8 +426,7 @@ No table of its own: the watchlist is a user's `userProductStats` rows with
 `muted = false`, filled by receipt uploads and by the web's product-card
 heart: `POST /watchlist/:productId` follows (upserts a 0-purchase row, or
 unmutes an existing row). Optional JSON `{ notify: boolean }` sets the bell
-in the same write; `{ quiet: true }` (a scan's products) starts a new one
-with it off and never changes a followed one. Omitting both preserves the preference on existing rows
+in the same write. Omitting it preserves the preference on existing rows
 and uses the database default on insert. `GET /watchlist/products` pages them like
 `/landing/products` (LandingService.products with `followedBy`: only
 released gold with a photo and a price today shows), `GET /watchlist/ids` lists the

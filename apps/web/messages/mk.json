@@ -1324,6 +1324,8 @@
     "costCheaper": "Чини помалку од платеното",
     "costPaidLine": "платено {amount}",
     "costBought": "купено",
+    "costPricedColumn": "Производи со цена",
+    "costPriced": "{priced} од {lines} производи со цена таа недела",
     "costWeekOf": "Недела од {day}",
     "costSameAsPaid": "исто колку што плативте",
     "costMoreThanPaid": "{amount} повеќе од платеното",

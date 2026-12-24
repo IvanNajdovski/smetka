@@ -200,6 +200,7 @@ export const CostOverTimeChart = ({ data, title }: ICostOverTimeChartProps) => {
             <p className="text-sm font-semibold text-foreground">{formatDenars(shown.total, locale)}</p>
             <p className="text-ink-2">{versusPaid(shown.total)}</p>
             <p className="text-slate">{t('costWeekOf', { day: formatDay(shown.week, locale) })}</p>
+            <p className="text-slate">{t('costPriced', { priced: shown.priced, lines: data.lines })}</p>
           </div>
         ) : null}
       </div>
@@ -226,6 +227,7 @@ export const CostOverTimeChart = ({ data, title }: ICostOverTimeChartProps) => {
           <tr>
             <th scope="col">{t('costWeek')}</th>
             <th scope="col">{t('costTotal')}</th>
+            <th scope="col">{t('costPricedColumn')}</th>
           </tr>
         </thead>
         <tbody>
@@ -233,6 +235,7 @@ export const CostOverTimeChart = ({ data, title }: ICostOverTimeChartProps) => {
             <tr key={p.week}>
               <td>{formatDay(p.week, locale)}</td>
               <td>{formatDenars(p.total, locale)}</td>
+              <td>{t('costPriced', { priced: p.priced, lines: data.lines })}</td>
             </tr>
           ))}
         </tbody>

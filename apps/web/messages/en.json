@@ -1324,6 +1324,8 @@
     "costCheaper": "Costs less than you paid",
     "costPaidLine": "paid {amount}",
     "costBought": "bought",
+    "costPricedColumn": "Products priced",
+    "costPriced": "{priced} of {lines} products priced that week",
     "costWeekOf": "Week of {day}",
     "costSameAsPaid": "same as you paid",
     "costMoreThanPaid": "{amount} more than you paid",

@@ -23,8 +23,11 @@ export const resolveReceiptLine = (receiptId: string, lineId: string) => apiClie
 export const saveReceipt = ({ receiptId, notFollowed }: { receiptId: string; notFollowed: string[] }) =>
   apiClient.saveReceipt(receiptId, notFollowed);
 
-/** a wrong scan, or a draft the user left without saving */
+/** a wrong scan */
 export const deleteReceipt = (receiptId: string) => apiClient.deleteReceipt(receiptId);
 
+/** a scan left without Save; never touches a saved receipt */
+export const discardDraft = (receiptId: string) => apiClient.discardReceiptDraft(receiptId);
+
 /** one receipt's basket, or every saved receipt's, priced week by week */
-export const getCostOverTime = (weeks: number, receiptId?: string) => apiClient.getCostOverTime({ weeks, receiptId });
+export const getCostOverTime = (receiptId?: string) => apiClient.getCostOverTime({ receiptId });

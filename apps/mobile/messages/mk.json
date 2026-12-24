@@ -383,6 +383,7 @@
     "cheaper": "Чини помалку од платеното",
     "paidLine": "платено {amount}",
     "bought": "купено",
+    "priced": "{priced} од {lines} производи со цена таа недела",
     "weekOf": "Недела од {day}",
     "sameAsPaid": "исто колку што плативте",
     "moreThanPaid": "{amount} повеќе од платеното",

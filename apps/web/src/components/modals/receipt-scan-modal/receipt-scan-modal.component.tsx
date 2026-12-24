@@ -19,7 +19,6 @@ import {
   useUploadReceiptMutation,
 } from '@/api/queries/receipts/receipts.queries';
 import * as receiptsService from '@/api/services/receipts/receipts.service';
-import { useFollowManyMutation } from '@/api/queries/watchlist/watchlist.queries';
 import { RECEIPT_PHOTO_READ_ENABLED } from '@/utils/constants/features.constants';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { LocalStorageService } from '@/utils/services/local-storage.services';
@@ -79,7 +78,6 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   };
   // matched products start ticked; Save follows the ticked ones
   const [unticked, setUnticked] = useState<string[]>([]);
-  const followMany = useFollowManyMutation();
   const saveReceipt = useSaveReceiptMutation();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -101,25 +99,27 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     isSelected: (id: string) => !unticked.includes(id),
     onToggle: (id: string) => setUnticked((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])),
   };
-  const isSaving = saveReceipt.isPending || followMany.isPending;
-  const saveError = saveReceipt.error ?? followMany.error;
-  // Save: the receipt is stored, then the ticked products are followed
+  const isSaving = saveReceipt.isPending;
+  const saveError = saveReceipt.error;
+  // Save: the server stores the receipt and follows the ticked products, both or neither
   const save = async () => {
     if (!receiptId) return;
+    const run = runRef.current;
     // from here on it's no longer a draft to throw away
     const draftId = draftIdRef.current;
     draftIdRef.current = undefined;
     try {
       await saveReceipt.mutateAsync({ receiptId, notFollowed: unticked });
     } catch {
-      draftIdRef.current = draftId;
+      // closed meanwhile: throw it away now (a Save that did land stays saved)
+      if (isStale(run)) {
+        if (draftId) void receiptsService.discardDraft(draftId).catch(() => undefined);
+      } else {
+        draftIdRef.current = draftId;
+      }
       return; // shown under the lines; Save can be pressed again
     }
-    try {
-      await followMany.mutateAsync(tickedIds);
-    } catch {
-      return; // shown under the lines; Save can be pressed again
-    }
+    if (isStale(run)) return; // closed meanwhile: saved, but don't navigate
     onClose();
     router.push(tickedIds.length > 0 ? '/my-products' : `/receipts/${receiptId}`);
   };
@@ -130,7 +130,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     runRef.current += 1;
     const draftId = draftIdRef.current;
     draftIdRef.current = undefined;
-    if (draftId) void receiptsService.deleteReceipt(draftId).catch(() => undefined);
+    if (draftId) void receiptsService.discardDraft(draftId).catch(() => undefined);
   }, []);
   useEffect(() => discard, [discard]);
 
@@ -193,7 +193,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     }
     // cancelled while it uploaded: the draft goes too
     if (isStale(run)) {
-      if (!uploaded.saved) void receiptsService.deleteReceipt(uploaded.id).catch(() => undefined);
+      if (!uploaded.saved) void receiptsService.discardDraft(uploaded.id).catch(() => undefined);
       return;
     }
     await matchLines(uploaded, run);

@@ -182,7 +182,8 @@ export class ReceiptsService {
     // idempotent re-upload: same physical receipt scanned twice just
     // returns what's already stored, rather than erroring or duplicating —
     // (deviceSerial, receiptNumber) is the schema's own dedup key
-    const [existing] = await this.db
+    // (one saved row, and one draft beside it while it's scanned again)
+    const existing = await this.db
       .select()
       .from(receipts)
       .where(
@@ -195,18 +196,18 @@ export class ReceiptsService {
     // uploaded it, don't hand this user someone else's row (the dedup key
     // is global, not per-user)
     const rescan = this.allowRescan;
-    if (existing && existing.userId !== userId && !rescan) {
+    if (existing.some((r) => r.userId !== userId) && !rescan) {
       throw new ConflictException('This receipt was already added by another account');
     }
-    // a saved ok receipt is returned as it is; a draft (an earlier website
-    // scan that was never saved) is replaced like a bad parse
-    if (existing && existing.parseStatus === ReceiptParseStatusEnum.Ok && existing.saved !== false && !rescan) {
-      return toReceipt(existing);
+    // a saved ok receipt is returned as it is
+    const savedBefore = existing.find((r) => r.saved !== false);
+    if (savedBefore?.parseStatus === ReceiptParseStatusEnum.Ok && !rescan) {
+      return toReceipt(savedBefore);
     }
     const draft = input.draft === true;
-    // existing but not ok (total_mismatch / manual): this upload is the
-    // retake the app asks for, so it replaces the earlier bad parse below
-    // instead of being swallowed by the dedup check
+    // saved but not ok (total_mismatch / manual): this upload is the retake
+    // the app asks for. A draft replaces only an earlier draft; the saved
+    // receipt stays until save() swaps them, so leaving the scan loses nothing
 
     const body = await this.parseUpload(input);
 
@@ -241,9 +242,9 @@ export class ReceiptsService {
     }
 
     const receipt = await this.db.transaction(async (tx) => {
-      if (existing) {
-        await tx.delete(receiptLines).where(eq(receiptLines.receiptId, existing.id));
-        await tx.delete(receipts).where(eq(receipts.id, existing.id));
+      for (const old of existing) {
+        if (old.saved === false) await this.deleteDraft(tx, old.id);
+        else if (!draft) await this.deleteRows(tx, old.id);
       }
 
       const [inserted] = await tx
@@ -288,7 +289,7 @@ export class ReceiptsService {
     // itself, the receipt/lines are already durably stored either way.
     // a rescan (RECEIPTS_ALLOW_RESCAN) of a receipt that was ok was counted
     // by its first upload already
-    const countedBefore = existing?.parseStatus === ReceiptParseStatusEnum.Ok && existing.saved !== false;
+    const countedBefore = savedBefore?.parseStatus === ReceiptParseStatusEnum.Ok;
     if (!draft && parseStatus === ReceiptParseStatusEnum.Ok && !countedBefore) {
       await this.recomputeStats(
         this.db,
@@ -357,10 +358,34 @@ export class ReceiptsService {
     // would only drop products the user follows by hand
     const isCounted = receipt.saved && receipt.parseStatus === ReceiptParseStatusEnum.Ok;
     await this.db.transaction(async (tx) => {
-      await tx.delete(receiptLines).where(eq(receiptLines.receiptId, receiptId));
-      await tx.delete(receipts).where(eq(receipts.id, receiptId));
+      await this.deleteRows(tx, receiptId);
       if (isCounted && goldIds.length > 0) await this.rebuildStats(tx, userId, goldIds, receipt.createdAt);
     });
+  }
+
+  /**
+   * Throws away a scan the user left. Never a saved receipt: the row lock
+   * makes it wait for a save() in progress, and then there's no draft.
+   * Nothing to discard is fine, so the apps can call it blindly.
+   */
+  async discardDraft(userId: string, receiptId: string): Promise<void> {
+    await this.db.transaction((tx) => this.deleteDraft(tx, receiptId, userId));
+  }
+
+  private async deleteDraft(db: TStatsDb, receiptId: string, userId?: string): Promise<void> {
+    const [draft] = await db
+      .select({ id: receipts.id })
+      .from(receipts)
+      .where(
+        and(eq(receipts.id, receiptId), eq(receipts.saved, false), userId ? eq(receipts.userId, userId) : undefined),
+      )
+      .for('update');
+    if (draft) await this.deleteRows(db, draft.id);
+  }
+
+  private async deleteRows(db: TStatsDb, receiptId: string): Promise<void> {
+    await db.delete(receiptLines).where(eq(receiptLines.receiptId, receiptId));
+    await db.delete(receipts).where(eq(receipts.id, receiptId));
   }
 
   /** One receipt with its lines. 404 (not 403) for someone else's receipt, so ids can't be probed. */
@@ -744,52 +769,116 @@ export class ReceiptsService {
 
   /**
    * Stores a draft: it's listed from now on, its status is settled from the
-   * (printed) lines, and an ok receipt's matched lines reach the
-   * stats. Saving a saved receipt changes nothing. A product in
-   * `notFollowed` (unticked in the scan) that the user didn't have yet is
-   * counted but muted: not on My products, and no notifications.
+   * (printed) lines, it replaces an earlier saved scan of the same paper, an
+   * ok receipt's matched lines reach the stats, and its matched products are
+   * followed with the bell off. All of it or none, so Save can simply be
+   * pressed again. A product in `notFollowed` (unticked in the scan) that the
+   * user didn't have yet is counted but muted. Saving a saved receipt only
+   * follows.
    */
   async save(userId: string, receiptId: string, notFollowed: string[] = []): Promise<IReceipt> {
-    const [receipt] = await this.db
-      .select()
-      .from(receipts)
-      .where(and(eq(receipts.id, receiptId), eq(receipts.userId, userId)));
-    if (!receipt) {
-      throw new NotFoundException('Receipt not found');
-    }
-    if (receipt.saved) {
-      return toReceipt(receipt);
-    }
-    const lines = await this.db.select().from(receiptLines).where(eq(receiptLines.receiptId, receiptId));
+    return this.db.transaction(async (tx) => {
+      // locked against discardDraft() and another save()
+      const [receipt] = await tx
+        .select()
+        .from(receipts)
+        .where(and(eq(receipts.id, receiptId), eq(receipts.userId, userId)))
+        .for('update');
+      if (!receipt) {
+        throw new NotFoundException('Receipt not found');
+      }
+      const lines = await tx.select().from(receiptLines).where(eq(receiptLines.receiptId, receiptId));
+      const unticked = new Set(notFollowed);
+      const stored = receipt.saved ? receipt : await this.storeDraft(tx, receipt, lines, unticked);
+      await this.followQuietly(
+        tx,
+        userId,
+        lines.map((l) => l.goldProductId).filter((id): id is string => id != null && !unticked.has(id)),
+      );
+      return toReceipt(stored);
+    });
+  }
+
+  private async storeDraft(
+    tx: TStatsDb,
+    draft: typeof receipts.$inferSelect,
+    lines: (typeof receiptLines.$inferSelect)[],
+    notFollowed: ReadonlySet<string>,
+  ): Promise<typeof receipts.$inferSelect> {
     const parsed = lines.map(toParsedLine);
     // manual (no total read, or no lines) stays manual
     const parseStatus =
-      receipt.parseStatus === ReceiptParseStatusEnum.Manual
+      draft.parseStatus === ReceiptParseStatusEnum.Manual
         ? ReceiptParseStatusEnum.Manual
-        : Math.abs(sum(parsed.map((l) => l.lineTotal)) - Number(receipt.total)) > TOTAL_TOLERANCE
+        : Math.abs(sum(parsed.map((l) => l.lineTotal)) - Number(draft.total)) > TOTAL_TOLERANCE
           ? ReceiptParseStatusEnum.TotalMismatch
           : ReceiptParseStatusEnum.Ok;
-    const [updated] = await this.db
+
+    const [earlier] = await tx
+      .select()
+      .from(receipts)
+      .where(
+        and(
+          eq(receipts.deviceSerial, draft.deviceSerial),
+          eq(receipts.receiptNumber, draft.receiptNumber),
+          eq(receipts.saved, true),
+        ),
+      )
+      .for('update');
+    const earlierLines = earlier
+      ? await tx.select().from(receiptLines).where(eq(receiptLines.receiptId, earlier.id))
+      : [];
+    if (earlier) await this.deleteRows(tx, earlier.id);
+
+    const [stored] = await tx
       .update(receipts)
       .set({
         saved: true,
         parseStatus,
         vatTotal: sum(parsed.map((l) => deriveLineVat(l.lineTotal, l.vatClass))).toFixed(2),
       })
-      .where(eq(receipts.id, receiptId))
+      .where(eq(receipts.id, draft.id))
       .returning();
-    if (parseStatus === ReceiptParseStatusEnum.Ok) {
+
+    if (earlier?.parseStatus === ReceiptParseStatusEnum.Ok) {
+      // it became ok while it was scanned again (a line matched by hand), so
+      // it's in the stats: count these products over instead of twice
+      const goldIds = [
+        ...new Set([...earlierLines, ...lines].map((l) => l.goldProductId).filter((id): id is string => id != null)),
+      ];
+      if (goldIds.length > 0) await this.rebuildStats(tx, draft.userId, goldIds, earlier.createdAt, notFollowed);
+    } else if (parseStatus === ReceiptParseStatusEnum.Ok) {
       await this.recomputeStats(
-        this.db,
-        userId,
+        tx,
+        draft.userId,
         lines
           .filter((l) => l.goldProductId != null)
           .map((l) => ({ ...toParsedLine(l), goldProductId: l.goldProductId as string })),
-        receipt.purchasedAt,
-        new Set(notFollowed),
-      ).catch(this.onStatsFailed);
+        draft.purchasedAt,
+        notFollowed,
+      );
     }
-    return toReceipt(updated);
+    return stored;
+  }
+
+  /**
+   * A scan's products on My products, the bell off when they weren't there
+   * (regular scans mustn't flood people); ones already followed keep theirs.
+   */
+  private async followQuietly(db: TStatsDb, userId: string, goldIds: string[]): Promise<void> {
+    const ids = [...new Set(goldIds)].sort();
+    if (ids.length === 0) return;
+    await db
+      .insert(userProductStats)
+      .values(ids.map((goldProductId) => ({ userId, goldProductId, muted: false, notify: false })))
+      .onConflictDoUpdate({
+        target: [userProductStats.userId, userProductStats.goldProductId],
+        set: {
+          muted: false,
+          notify: sql`${userProductStats.notify} and not ${userProductStats.muted}`,
+          updatedAt: new Date(),
+        },
+      });
   }
 
   /** A total_mismatch receipt whose lines now add up to its total becomes ok (VAT re-derived) and its matched lines are counted in the stats. */
@@ -1690,7 +1779,7 @@ export class ReceiptsService {
    * Run it in the transaction that changes the lines, so both or neither
    * happen.
    */
-  private async rebuildStats(db: TStatsDb, userId: string, goldIds: string[], receiptAddedAt: Date): Promise<void> {
+  private async rebuildStats(db: TStatsDb, userId: string, goldIds: string[], receiptAddedAt: Date, notFollowed?: ReadonlySet<string>): Promise<void> {
     // first, as it also locks the rows against another change of them
     await db
       .update(userProductStats)
@@ -1715,6 +1804,7 @@ export class ReceiptsService {
         userId,
         [{ ...toParsedLine(r.line), goldProductId: r.line.goldProductId as string }],
         r.purchasedAt,
+        notFollowed,
       );
     }
     const held = new Set(remaining.map((r) => r.line.goldProductId));

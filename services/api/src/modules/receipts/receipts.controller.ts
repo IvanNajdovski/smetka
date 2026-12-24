@@ -78,6 +78,13 @@ export class ReceiptsController {
     await this.receiptsService.remove(user.sub, id);
   }
 
+  /** leaving a scan without Save; never deletes a saved receipt */
+  @Delete(':id/draft')
+  @HttpCode(204)
+  async discardDraft(@CurrentUser() user: IAuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    await this.receiptsService.discardDraft(user.sub, id);
+  }
+
   @Get(':id/lines/:lineId/suggestions')
   async lineSuggestions(
     @CurrentUser() user: IAuthenticatedUser,

@@ -1324,6 +1324,8 @@
     "costCheaper": "Kushton më pak se paguat",
     "costPaidLine": "paguar {amount}",
     "costBought": "blerë",
+    "costPricedColumn": "Produkte me çmim",
+    "costPriced": "{priced} nga {lines} produkte me çmim atë javë",
     "costWeekOf": "Java e {day}",
     "costSameAsPaid": "njësoj si paguat",
     "costMoreThanPaid": "{amount} më shumë se paguat",

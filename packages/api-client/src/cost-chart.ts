@@ -20,6 +20,8 @@ export interface ICostChartBox {
 export interface ICostChartPoint {
   week: string;
   total: number;
+  /** products with a price of that very week; the rest carry their nearest one */
+  priced: number;
   x: number;
   y: number;
 }
@@ -95,6 +97,7 @@ export const buildCostChart = (
   const points = weeks.map((w, i) => ({
     week: w.week,
     total: w.total,
+    priced: w.priced,
     x: round(pad.left + (i / (weeks.length - 1)) * plotW),
     y: yOf(w.total),
   }));

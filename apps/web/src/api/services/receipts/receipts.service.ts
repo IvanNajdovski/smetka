@@ -14,6 +14,9 @@ export const getSpendingSummary = () => apiClient.getSpendingSummary();
 
 export const deleteReceipt = (receiptId: string) => apiClient.deleteReceipt(receiptId);
 
+/** a scan left without Save; never touches a saved receipt */
+export const discardDraft = (receiptId: string) => apiClient.discardReceiptDraft(receiptId);
+
 export const getLineSuggestions = (receiptId: string, lineId: string, q?: string) =>
   apiClient.getReceiptLineSuggestions(receiptId, lineId, q);
 
