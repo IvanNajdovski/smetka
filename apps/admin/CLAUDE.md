@@ -83,6 +83,11 @@ chain edits) invalidate it too.
   expanded run's items, a brand card's products and a maker card's brands.
   Never fetch a whole list and slice it. The pager shows whenever a list has
   rows; `hooks/use-page-clamp` steps back when settling empties the last page.
+- Warnings: `indicators/warning-tag` (red from `AUDIT_LIKELY_SCORE`, amber
+  below) for each open `gold_audit_findings` kind on a Gold row, the `Has a
+  warning` filter, and "Newest warning first" (`sort=warning`). `/gold/[id]`
+  opens with `lists/gold-warning-list`: that product's findings, newest first,
+  as `audit-finding-card`s whose merge keeps the product on the page.
 - Gold list rows show every image (`lists/gold-row-images`, from the list
   row's `gallery`, aggregated in SQL for the page's rows only). A thumbnail
   opens `image-preview-modal` with Remove (asks once more); the separate
@@ -115,7 +120,7 @@ chain edits) invalidate it too.
   count.
 - To review > Audit (searchable, chain select, score select, kind chips with
   counts): open `gold_audit_findings` scored 4+ (the select: 5+, 3+ or all,
-  `score` in the URL) from
+  `score` in the URL; `sort=newest` by when it was found) from
   `services/ingest/audit_gold_findings.py`, highest score first
   (`GET /admin/audit-findings`, the kind travels as `blocker`). One
   `cards/audit-finding-card` each: the evidence in words, the product(s)

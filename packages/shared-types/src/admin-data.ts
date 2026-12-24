@@ -1,3 +1,4 @@
+import type { IGoldWarning } from './gold-audit';
 import type { IGoldProductImage } from './gold-product';
 import type { GoldStatusEnum, SetKindEnum } from './gold-product';
 import type { BrandMatchStatusEnum, SaleTypeEnum } from './product';
@@ -48,6 +49,8 @@ export enum GoldAdminFilterEnum {
   SingleListing = 'singleListing',
   ThreePlusChains = 'threePlusChains',
   FlaggedMember = 'flaggedMember',
+  /** the nightly audit has an open finding on it */
+  HasWarning = 'hasWarning',
 }
 
 /** Manufacturers page quick filters */
@@ -164,6 +167,8 @@ export interface IAdminGoldRow {
   listingCount: number;
   /** every image, in display order: the gold list's thumbnails */
   gallery?: IAdminGoldImage[];
+  /** open audit findings, one per kind, newest first (the list only) */
+  warnings?: IGoldWarning[];
 }
 
 /** one image on a gold list row (remove it by id) */

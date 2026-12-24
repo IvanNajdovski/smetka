@@ -1,10 +1,10 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 
-import { adminListQuerySchema, createGoldPackItemSchema, linkGoldListingSchema, updateGoldPackItemSchema,
+import { adminGoldListQuerySchema, createGoldPackItemSchema, linkGoldListingSchema, updateGoldPackItemSchema,
   splitGoldListingsSchema,
   type TSplitGoldListingsInput, updateAdminGoldSchema } from '@smetka/validation';
 import type {
-  TAdminListQuery,
+  TAdminGoldListQuery,
   TCreateGoldPackItemInput,
   TLinkGoldListingInput,
   TUpdateAdminGoldInput,
@@ -25,7 +25,7 @@ export class GoldAdminController {
   constructor(private readonly gold: GoldAdminService) {}
 
   @Get()
-  list(@Query(new ZodValidationPipe(adminListQuerySchema)) query: TAdminListQuery) {
+  list(@Query(new ZodValidationPipe(adminGoldListQuerySchema)) query: TAdminGoldListQuery) {
     return this.gold.list(query);
   }
 

@@ -1,5 +1,6 @@
 import type {
   TAdminCollectionProductsQuery,
+  TAdminGoldListQuery,
   TAdminListQuery,
   TAdminSilverListQuery,
   TUpdateAdminGoldInput,
@@ -30,7 +31,7 @@ export const pageSilver = (query: Partial<TAdminSilverListQuery>) => apiClient.p
 export const getSilver = (id: string) => apiClient.getSilver(id);
 export const updateSilver = (id: string, body: TUpdateAdminSilverInput) => apiClient.updateSilver(id, body);
 
-export const pageGold = (query: Partial<TAdminListQuery>) => apiClient.pageGold(query);
+export const pageGold = (query: Partial<TAdminGoldListQuery>) => apiClient.pageGold(query);
 export const getGold = (id: string) => apiClient.getGold(id);
 export const updateGold = (id: string, body: TUpdateAdminGoldInput) => apiClient.updateGold(id, body);
 export const checkGoldLink = (goldId: string, silverId: string) => apiClient.checkGoldLink(goldId, silverId);

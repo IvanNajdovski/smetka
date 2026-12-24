@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 
-import { resolveAuditFindingSchema, reviewQueueQuerySchema } from '@smetka/validation';
-import type { TResolveAuditFindingInput, TReviewQueueQuery } from '@smetka/validation';
+import { auditFindingsQuerySchema, resolveAuditFindingSchema } from '@smetka/validation';
+import type { TAuditFindingsQuery, TResolveAuditFindingInput } from '@smetka/validation';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -14,9 +14,9 @@ import { GoldAuditService } from './gold-audit.service.js';
 export class GoldAuditController {
   constructor(private readonly goldAuditService: GoldAuditService) {}
 
-  /** paged open findings (To review -> Audit); `blocker` is the kind */
+  /** paged open findings (To review -> Audit, a gold product's page); `blocker` is the kind */
   @Get()
-  async list(@Query(new ZodValidationPipe(reviewQueueQuerySchema)) q: TReviewQueueQuery) {
+  async list(@Query(new ZodValidationPipe(auditFindingsQuerySchema)) q: TAuditFindingsQuery) {
     return this.goldAuditService.list(q);
   }
 

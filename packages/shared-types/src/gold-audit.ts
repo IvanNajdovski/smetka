@@ -25,6 +25,19 @@ export enum GoldAuditStatusEnum {
   Gone = 'gone',
 }
 
+/** a finding scored this high is likely right; below it most are false
+ *  alarms (a small price gap, two generic products) */
+export const AUDIT_LIKELY_SCORE = 4;
+
+/** a gold list row's warning tag: one kind of open finding on the product */
+export interface IGoldWarning {
+  kind: GoldAuditKindEnum;
+  /** the highest, when it has several of the kind */
+  score: number;
+  /** the price day the newest of them was first found on (yyyy-mm-dd) */
+  since: string;
+}
+
 /** To review > Audit: one open gold_audit_findings row, its product (and
  *  the pair's other product for same_name / near_duplicate / line_split)
  *  hydrated with every listing. A line_split with no duplicate pair has

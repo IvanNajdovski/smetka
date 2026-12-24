@@ -8,13 +8,14 @@ import {
 } from '@/api/queries/admin/admin.queries';
 
 import type { IGoldProductWithMembers } from '@smetka/shared-types';
+import { WarningTag } from '@/components/indicators/warning-tag/warning-tag.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FormBanner } from '@smetka/ui';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
 import { sizeLabel } from '../duplicate-pair-card/duplicate-pair-card.helpers';
 import { AUDIT_PAIR_KINDS } from './audit-finding-card.constants';
-import { auditKindLabel, evidenceLines, flaggedChains } from './audit-finding-card.helpers';
+import { evidenceLines, flaggedChains } from './audit-finding-card.helpers';
 import type { IAuditFindingCardProps } from './audit-finding-card.types';
 
 // One open finding of the nightly gold audit (services/ingest/
@@ -23,7 +24,7 @@ import type { IAuditFindingCardProps } from './audit-finding-card.types';
 // records that a person checked it, so it never comes back. A wrong match is
 // fixed on the product's page (Split the odd listings off), then "Fixed". A
 // duplicate pair merges here, into the product with more listings.
-export const AuditFindingCard = ({ finding, onResolved }: IAuditFindingCardProps) => {
+export const AuditFindingCard = ({ finding, onResolved, currentProductId }: IAuditFindingCardProps) => {
   const resolve = useResolveAuditFindingMutation();
   const merge = useMergeProductsMutation();
 
@@ -32,10 +33,13 @@ export const AuditFindingCard = ({ finding, onResolved }: IAuditFindingCardProps
   const flagged = flaggedChains(finding);
   const products = [finding.product, finding.other].filter((p): p is IGoldProductWithMembers => p !== null);
   const isPair = AUDIT_PAIR_KINDS.includes(finding.kind) && products.length === 2;
-  const [keeper, dropped] = [...products].sort((a, b) => b.memberCount - a.memberCount);
+  const [keeper, dropped] = [...products].sort(
+    (a, b) => Number(b.id === currentProductId) - Number(a.id === currentProductId) || b.memberCount - a.memberCount,
+  );
+  const shown = products.filter((p) => p.id !== currentProductId);
 
   const settle = (status: 'correct' | 'fixed') =>
-    resolve.mutate({ id: finding.id, body: { status } }, { onSuccess: () => onResolved(finding.id) });
+    resolve.mutate({ id: finding.id, body: { status } }, { onSuccess: () => onResolved?.(finding.id) });
 
   const mergePair = () => {
     if (!keeper || !dropped) return;
@@ -45,7 +49,7 @@ export const AuditFindingCard = ({ finding, onResolved }: IAuditFindingCardProps
   return (
     <div className="rounded-lg border border-line bg-surface p-4 text-sm">
       <div className="flex flex-wrap items-baseline gap-2">
-        <span className="rounded-chip border border-amber px-2 py-0.5 text-xs font-medium text-amber">{auditKindLabel(finding.kind)}</span>
+        <WarningTag kind={finding.kind} score={finding.score} />
         <span className="text-xs text-slate">
           score {finding.score.toFixed(1)} · since {finding.firstSeenDay}
         </span>
@@ -56,8 +60,8 @@ export const AuditFindingCard = ({ finding, onResolved }: IAuditFindingCardProps
         ))}
       </ul>
 
-      <div className={`mt-3 grid gap-4 ${products.length > 1 ? 'md:grid-cols-2' : ''}`}>
-        {products.map((g) => (
+      <div className={`mt-3 grid gap-4 ${shown.length > 1 ? 'md:grid-cols-2' : ''}`}>
+        {shown.map((g) => (
           <div key={g.id} className="min-w-0 rounded-control border border-line p-3">
             <Link href={`/gold/${g.id}`} className="font-medium text-foreground hover:text-teal hover:underline">
               {g.canonicalName}
@@ -93,7 +97,7 @@ export const AuditFindingCard = ({ finding, onResolved }: IAuditFindingCardProps
         </ActionButton>
         {isPair ? (
           <ActionButton variant="primary" onClick={mergePair} disabled={busy} loading={merge.isPending}>
-            Merge into the one with {keeper?.memberCount} listings
+            {currentProductId ? 'Merge it into this product' : `Merge into the one with ${keeper?.memberCount} listings`}
           </ActionButton>
         ) : null}
         <ActionButton variant="neutral" onClick={() => settle('fixed')} disabled={busy}>

@@ -21,6 +21,18 @@ export const GOLD_IMAGE_FLAGS_JOIN = `
            bool_or(${IMAGE_CHAIN_PHOTO_SQL}) chain_photo
     from gold_product_images i group by 1) im on im.gold_product_id = g.id`;
 
+/** an open finding that still says something about its product: a pair with
+ *  one side merged away doesn't */
+export const OPEN_WARNING_SQL = `f.status = 'open' and (f.kind not in ('same_name', 'near_duplicate')
+  or (f.gold_product_id is not null and f.other_gold_product_id is not null))`;
+
+/** each product's newest warning, joined as `w`: a pair counts for both */
+export const GOLD_WARNINGS_JOIN = `
+  left join (
+    select p.id gold_product_id, max(f.created_at) newest
+    from gold_audit_findings f cross join lateral (values (f.gold_product_id), (f.other_gold_product_id)) p(id)
+    where ${OPEN_WARNING_SQL} and p.id is not null group by 1) w on w.gold_product_id = g.id`;
+
 export const GOLD_FILTER_SQL: Record<GoldAdminFilterEnum, string> = {
   [GoldAdminFilterEnum.NoImage]: 'g.image_url is null',
   [GoldAdminFilterEnum.CopyrightConflict]: 'im.conflict',
@@ -35,6 +47,7 @@ export const GOLD_FILTER_SQL: Record<GoldAdminFilterEnum, string> = {
   [GoldAdminFilterEnum.ThreePlusChains]: 'm.chains >= 3',
   // counted in the service's per-product pass (an exists per product was slow)
   [GoldAdminFilterEnum.FlaggedMember]: 'm.flagged > 0',
+  [GoldAdminFilterEnum.HasWarning]: 'w.newest is not null',
 };
 
 export const GOLD_FILTERS = Object.values(GoldAdminFilterEnum);
