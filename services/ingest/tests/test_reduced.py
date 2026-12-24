@@ -1,6 +1,6 @@
 """Reduced stock (Zito's "-50%", Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ", Stokomak's
 leading "акција") is its own price row, so it never sets a chain's price (migrations
-0118 and 0119, chain_stats.py)."""
+0118 to 0120, chain_stats.py)."""
 
 import datetime as dt
 
@@ -17,6 +17,9 @@ LISTINGS = [
     ("zito", "КРОАСАН ЕК.СО ВРШЛА,СЕНФ100гр ЗАМРЗ.-50%", True),
     ("spar", "KOPAN KRATOK PTUJ 2.5KG REFUS SVEЖO-30%", True),
     ("spar", "PILE NP PTUJ 1.6KG -30%", True),
+    ("spar", "PILE GRIL CEKIN SVEЖO 30% POPUST", True),
+    ("spar", "KOPANI CEKIN TACNA SVEЖI 30%POPUST", True),
+    ("spar", "PILE.KOPAN SO NADK PP 500-600GR SVEЖO30%", True),
     ("tinex", "МИЛКА АЛПИНЕ ЧОКОЛАДО 90ГР 50% НАМАЛУВАЊЕ", True),
     ("stokomak", "акција СИРЕЊЕ КАМЕМБЕРТ 120гр", True),
     ("stokomak", "Акција СОК ОД ПОРТОКАЛ 100% 1Л ЦФ", True),
@@ -36,6 +39,11 @@ LISTINGS = [
     ("zito", "МЛЕКО БИТОЛСКО 1л 3.2%", False),
     ("eurofarm", "ВЕЛЕДА серум капки со вит.Ц за намалување пори 30мл", False),
     ("spar", "KRASTAVICA NAMALENA", False),
+    ("spar", "SOK FRUKTAL 200ML PORTOKAL 50%", False),
+    ("spar", "GAUDA OLDENBURG 45%", False),
+    ("spar", "PANIRANA FILETA VICI 400 GR 65%", False),
+    ("spar", "AIRVIK REZERVA 19ML VANILA NA VTOR 50%", False),
+    ("vero", "СЕТ ЛЕБ ЖИТО ЛУКС СЕНДВИЧ ТОСТ 2 ПАРЧИЊА (50% ПОПУСТ НА ВТОРИОТ ПРОИЗВОД)", False),
 ]
 
 

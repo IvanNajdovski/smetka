@@ -1108,7 +1108,7 @@ and the chain's own price (unless it's all the chain has).
 
 **Short-dated stock** (`raw_products.short_dated` and `best_before`, same
 trigger, migration 0117: Vero's "(КРАТОК РОК)", Zegin's leading "ROK
-03.2027") works the same way in every department: `gold_chain_prices` splits
+03.2027", Tinex's trailing "РОК" (0120)) works the same way in every department: `gold_chain_prices` splits
 it off (`short_dated`, `best_before`), and the offer row carries
 `shortDated: { until?: '2027-03' }`. Any query that filters `second_class`
 filters `short_dated` too, and one that reads `raw_products` prices for a
@@ -1118,7 +1118,7 @@ still sees them: people buy them.
 
 **Reduced stock** (`raw_products.reduced`, same trigger, migration 0118:
 Zito's trailing "-50%", Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ", and
-Stokomak's leading "акција" (0119); a trailing
+Stokomak's leading "акција" (0119) and Spar's "30% POPUST" (0120); a trailing
 percentage on a drink is its strength, not this) is one more such split:
 `gold_chain_prices.reduced`, `reduced: true` on the offer, and `not
 x.reduced` wherever a query says `not x.short_dated`. A promotion with a

@@ -1,5 +1,6 @@
-"""Short-dated stock ("КРАТОК РОК", Zegin's "ROK 03.2027") is its own price row,
-so it never sets a chain's price (migration 0117, chain_stats.py)."""
+"""Short-dated stock ("КРАТОК РОК", Zegin's "ROK 03.2027", Tinex's trailing
+"РОК") is its own price row, so it never sets a chain's price (migrations 0117
+and 0120, chain_stats.py)."""
 
 import datetime as dt
 
@@ -19,6 +20,12 @@ LISTINGS = [
     ("vero", "ЈОГУРТ 1200Г 3% АЛПСКО (КРАТОК РОК)", True, None),
     ("vero", "(КРАТОК РОК)КОЛАЧИ САНДЕЈ БИСКОТИ 350 ГР", True, None),
     ("vero", "БИСКВИТИ БАМБИ ПЛАЗМА 150Г(краток рок)", True, None),
+    ("tinex", "МИЛКА АЛПИНЕ ЧОКОЛАДО 250ГР РОК", True, None),
+    ("tinex", "КОУКАКИС КЕФИР 330МЛ РОК", True, None),
+    ("tinex", "СОК ЈАБОЛКО И КИВИ 0.5Л РОК", False, None),
+    ("tinex", "КАРДУ АМБЕР РОК ВИСКИ 0.7Л", False, None),
+    ("tinex", "НИСКА ЧАША РОК БАР", False, None),
+    ("montenegro", "СОК ПРАСКА И МАНДАРИНА 0.5Л РОК", False, None),
     # "Рок" the juice and biscuit brand, and words that only look like it
     ("vero", "ПИЈАЛАК РОК МУЛТИВИТАМИН 500МЛ", False, None),
     ("vero", "ОБРОК АКТИВИА СО ЈАГОДА 163ГР", False, None),

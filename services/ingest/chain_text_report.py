@@ -19,8 +19,8 @@ import db
 # Text that says "the same product in another condition", in both scripts.
 # Words that only look like it (docs/chain-listing-texts.md) are kept out.
 MARKERS = {
-    "short-dated": r"\bкраток\s*рок\b|^\s*rok\b",
-    "reduced": r"\bнамален[аои]?\b|\bnamalen[aoi]?\b|%\s*намалување\b|-\s*\d{1,2}\s*%\s*$",
+    "short-dated": r"\bкраток\s*рок\b|^\s*rok\b|\bрок\s*$",
+    "reduced": r"\bнамален[аои]?\b|\bnamalen[aoi]?\b|%\s*(?:намалување|popust)\s*$|-\s*\d{1,2}\s*%\s*$|\bsveж[oai]?\s*\d{2}\s*%\s*$",
     "class": r"\b(?:[23]|втора|трета|ii|iii)\s*класа\b|\b[23]\s*klasa\b",
     "promotion copy": r"^\s*акција\b|\bакција\s*$",
     "not for sale": r"^\s*(?:gratis|гратис|tester|тестер)\b",
@@ -34,8 +34,10 @@ EDGE_MIN = 5  # a new first/last word or bracket counts from this many listings
 def markers(chain: str, text: str) -> list[str]:
     """The condition markers in a listing's text."""
     found = [k for k, rx in _MARKERS.items() if rx.search(text)]
-    if "short-dated" in found and chain != "zegin" and not re.search(r"краток\s*рок", text, re.IGNORECASE):
-        found.remove("short-dated")  # "ROK 0.5L" elsewhere is the juice brand
+    if "short-dated" in found and not re.search(r"краток\s*рок", text, re.IGNORECASE):
+        own = {"zegin": r"^\s*rok\b", "tinex": r"^(?!.*\bсок(?:ови)?\b).*\bрок\s*$"}.get(chain)
+        if not own or not re.search(own, text, re.IGNORECASE):
+            found.remove("short-dated")  # "ROK 0.5L" elsewhere is the juice brand
     if "reduced" in found and text.rstrip().endswith("%") and _DRINK.search(text):
         found.remove("reduced")
     if chain == "stokomak" and "promotion copy" in found:

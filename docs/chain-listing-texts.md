@@ -20,9 +20,9 @@ normal gold product, with a label, and must never set the chain's price.
 | Vero | `(КРАТОК РОК)`, at the end or the start, sometimes with no space before it (839) | `2 КЛАСА` (5) | none | yes |
 | Zegin | leading `ROK`, often with the month: `ROK 02.2027 …` (919) | none | none | yes |
 | Zito | none | trailing ` Б`; ` А` is first class (56 / 53) | trailing `-50%` (98), once `-5%` | yes |
-| Tinex | none | none | `50% НАМАЛУВАЊЕ` (3, all Milka) | yes |
+| Tinex | trailing `РОК` (10, Milka and Koukakis) | none | `50% НАМАЛУВАЊЕ` (3, all Milka) | yes |
 | Dim, Zur | none | `2КЛАСА`, `НАМАЛЕН/А/О/И`, often both (81 / 73) | same words | yes |
-| Spar | none | `NAMALENA/-I/-O` (21) | same words; trailing `-30%` on Ptuj chicken (6) | yes |
+| Spar | none | `NAMALENA/-I/-O` (21) | same words; on chicken, trailing `-30%` (6), `30% POPUST` (4) and once `SVEЖO30%` | yes |
 | Montenegro | none | `2 КЛАСА` (4) | none | yes |
 | KAM | none | `2 / 3 КЛАСА` (7) | none | yes |
 | Kipper | none | `2 КЛАСА` (3); `ПРВА КЛАСА` | none | yes |
@@ -30,7 +30,7 @@ normal gold product, with a label, and must never set the chain's price.
 | Stokomak | none | none | leading `акција` (35), see below | yes |
 | Viola, Eurofarm, Amaro, dm, Coslovemetics, Atanasovski | none found | none found | none found | - |
 
-"Handled" = the triggers from migrations 0072, 0082, 0117, 0118 and 0119
+"Handled" = the triggers from migrations 0072, 0082 and 0117 to 0120
 (`produce_grade()`, `is_short_dated_listing()`, `is_reduced_listing()`): the
 listing gets its own labelled price row ("2nd class", "Краток рок",
 "Намалено"). `НАМАЛЕН…` on produce counts as second class, not as reduced.
@@ -42,6 +42,7 @@ the marker (median; few pairs except Zito):
 |---|---|---|
 | Zito `-50%` | 78 | 0.50 |
 | Tinex `50% НАМАЛУВАЊЕ` | 1 | 0.47 |
+| Tinex trailing `РОК` | 7 | 0.47 |
 | Spar `NAMALEN…` | 7 | 0.68 |
 | Dim `НАМАЛЕН…` | 8 | 0.70 |
 | Stokomak `акција` | 13 | 0.70 |
@@ -53,6 +54,9 @@ the marker (median; few pairs except Zito):
   a drink: elsewhere it is a spirit's strength ("ВИСКИ ГЛЕНЛИВЕТ 18 ЈО 0.7Л -
   40%": Vero 11, Ramstore 2, Tinex 1) or a pack's offer (Ramstore's soup
   "3Х49ГР -33%"). A chain that starts writing it needs a new migration.
+- **Tinex's trailing `РОК`** is our reading ("краток рок" shortened): 1 to 4
+  stores each, about half price. Not on a juice: Montenegro ends "СОК ЈАБОЛКО
+  И КИВИ 0.5Л РОК" with the brand.
 - **8 Zito `-50%` listings have no normal listing** to join ("БАНИЧКА СО
   СИРЕЊЕ 160гр -50%"), so their product has only the reduced price.
 - **Zito's `-50%`** is mostly bread and bakery, frozen and prepared food, and
