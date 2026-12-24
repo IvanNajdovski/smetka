@@ -5,4 +5,6 @@ export interface IScrollRowProps {
   children: ReactNode;
   /** the row's accessible name */
   label: string;
+  /** tall items (product tiles): the buttons float over them, nothing is covered at the sides */
+  hasFloatingButtons?: boolean;
 }

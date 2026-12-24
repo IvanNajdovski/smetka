@@ -49,6 +49,8 @@ export const getCollections = () => apiClient.getCollections();
 export const getCollectionPage = (slug: string) => apiClient.getCollectionPage(slug);
 
 export const getCheaper = (id: string) => apiClient.getLandingSimilarProducts(id, { by: 'cheaper', pageSize: 6 });
+/** the same product's other sizes and packs, then others in its subcategory */
+export const getSimilar = (id: string) => apiClient.getLandingSimilarProducts(id, { pageSize: 12 });
 export const getHighlights = () => apiClient.getLandingHero();
 
 /** one card's price check; cards that appear together share a request */
