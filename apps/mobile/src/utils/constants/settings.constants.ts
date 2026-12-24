@@ -8,10 +8,3 @@ export const LANGUAGE_NAMES: Record<TAppLocale, string> = {
   [LocaleEnum.En]: 'English',
   [LocaleEnum.Sq]: 'Shqip',
 };
-
-/** the theme picker's values: the two themes plus following the system */
-export enum ThemeChoiceEnum {
-  System = 'system',
-  Light = 'light',
-  Dark = 'dark',
-}

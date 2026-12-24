@@ -1,10 +1,11 @@
-import { Alert, Linking, Pressable, Text, View } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { SettingsGroup } from '@/components/layouts/settings-group/settings-group.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { legalUrl, LegalPageEnum } from '@/utils/helpers/site-url.helpers';
 
-// More's last line: the site's privacy policy and terms, in the app's
+// Profile > About: the site's privacy policy and terms, in the app's
 // language. Google Play wants the policy reachable inside the app.
 export const LegalLinks = () => {
   const { locale } = useLocale();
@@ -19,12 +20,9 @@ export const LegalLinks = () => {
     void Linking.openURL(legalUrl(page, locale)).catch(() => Alert.alert(today('shareFailed')));
 
   return (
-    <View className="flex-row flex-wrap justify-center gap-x-6">
-      {links.map(({ page, label }) => (
-        <Pressable key={page} accessibilityRole="link" hitSlop={8} onPress={() => open(page)} className="py-2">
-          <Text className="text-sm text-slate">{label}</Text>
-        </Pressable>
-      ))}
-    </View>
+    <SettingsGroup
+      title={t('about')}
+      rows={links.map(({ page, label }) => ({ label, onPress: () => open(page) }))}
+    />
   );
 };

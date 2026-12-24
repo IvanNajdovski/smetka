@@ -9,7 +9,7 @@ import { LocationResultEnum, LocationServices } from '@/utils/services/location.
 
 import { localStores, type Place } from './home-place';
 
-// Where the shopper is (Home and More's map): the saved shopping place, else
+// Where the shopper is (Home and Search's map): the saved shopping place, else
 // the phone's position when location was allowed before, and the stores near it
 export const useNearbyStores = () => {
   const t = useTranslations();

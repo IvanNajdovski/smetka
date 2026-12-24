@@ -6,19 +6,24 @@ import { useTranslations } from 'use-intl';
 
 import { useReceiptsInfiniteQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { AccountButton } from '@/components/buttons/account-button/account-button.component';
+import { MonthCompareCard } from '@/components/cards/month-compare-card/month-compare-card.component';
 import { ReceiptCard } from '@/components/cards/receipt-card/receipt-card.component';
+import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
+import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { formatDenars, formatMonth, monthOf } from '@/utils/helpers/format.helpers';
+import { compareMonths } from '@/utils/helpers/home.helpers';
 
-// every scanned receipt under its month, with what that month's checked
+// This month against the last (opens Spending), then every scanned receipt under its month, with what that month's checked
 // receipts come to (the server's sum, not just the loaded ones)
-const ReceiptsScreen = () => {
+const AccountReceipts = () => {
   const { locale } = useLocale();
   const t = useTranslations('Receipts');
   const [search, setSearch] = useState('');
@@ -42,15 +47,11 @@ const ReceiptsScreen = () => {
   };
 
   if (receiptsQuery.isLoading) {
-    return (
-      <ScreenShell edges={['bottom']}>
-        <ScreenLoader />
-      </ScreenShell>
-    );
+    return <ScreenLoader />;
   }
 
   return (
-    <ScreenShell edges={['bottom']}>
+    <View className="flex-1">
       {receiptsQuery.isError ? (
         <View className="px-5 pb-3">
           <FormBanner tone="error">{t('loadError')}</FormBanner>
@@ -108,6 +109,16 @@ const ReceiptsScreen = () => {
             }}
           />
         }
+        ListHeaderComponent={
+          sections.length > 0 && !isFiltered ? (
+            <View className="gap-3">
+              {spendingQuery.data?.months.length ? (
+                <MonthCompareCard comparison={compareMonths(spendingQuery.data.months, new Date())} />
+              ) : null}
+              <ActionButton label={t('scan')} onPress={() => router.push('/capture')} />
+            </View>
+          ) : null
+        }
         ListFooterComponent={
           receiptsQuery.isFetchingNextPage ? <ActivityIndicator className="py-4 text-teal" /> : null
         }
@@ -123,6 +134,31 @@ const ReceiptsScreen = () => {
           )
         }
       />
+    </View>
+  );
+};
+
+// The Receipts tab, open to all: signed out it says what an account does here
+const ReceiptsScreen = () => {
+  const { isAuthenticated, isUserFailed } = useAuth();
+  const t = useTranslations();
+
+  return (
+    <ScreenShell title={t('Receipts.title')} headerRight={<AccountButton />} edges={['top']}>
+      {isAuthenticated ? (
+        <AccountReceipts />
+      ) : isUserFailed ? (
+        <View className="px-5 py-4">
+          <AccountError />
+        </View>
+      ) : (
+        <View className="flex-1 justify-center gap-4 px-6">
+          <Text className="text-center text-xl font-semibold text-foreground">{t('Receipts.signedOutTitle')}</Text>
+          <Text className="text-center text-base text-slate">{t('Receipts.signedOutText')}</Text>
+          <ActionButton label={t('Me.signIn')} onPress={() => router.push('/login')} />
+          <ActionButton label={t('Me.createAccount')} variant="secondary" onPress={() => router.push('/register')} />
+        </View>
+      )}
     </ScreenShell>
   );
 };

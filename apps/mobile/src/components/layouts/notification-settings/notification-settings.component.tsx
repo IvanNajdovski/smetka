@@ -5,7 +5,7 @@ import { SegmentedControl } from '@/components/inputs/segmented-control/segmente
 import { usePush } from '@/context/push/usePush.hook';
 import { PushTokenResultEnum } from '@/utils/services/push.services';
 
-// Me > Settings > Notifications (signed in): on asks the phone the first
+// Profile > Notifications (signed in): on asks the phone the first
 // time; a refusal in the phone's settings links there. At most one a day:
 // followed products that got cheaper or went on promotion, and list
 // products on promotion at the chains the user shops at.
@@ -15,7 +15,6 @@ export const NotificationSettings = () => {
 
   return (
     <View className="gap-2">
-      <Text className="text-sm text-slate">{t('notifications')}</Text>
       <SegmentedControl
         label={t('notifications')}
         options={[
@@ -27,7 +26,7 @@ export const NotificationSettings = () => {
           if (!isBusy) void setOn(value === 'on');
         }}
       />
-      <Text className="text-xs text-slate">{t('notificationsHint')}</Text>
+      <Text className="text-sm text-slate">{t('notificationsHint')}</Text>
       {isNotSaved ? (
         <Pressable accessibilityRole="button" onPress={retrySave} hitSlop={8}>
           <Text accessibilityRole="alert" className="text-sm text-danger">

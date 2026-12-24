@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { IBrowseLinkButtonProps } from './browse-link-button.types';
 
-// A row that opens a browse screen (Search tab: Promotions, Brands, Chains)
+// A row that opens a browse screen (Search tab: Promotions, Brands, Chains, Map)
 export const BrowseLinkButton = ({ title, text, onPress }: IBrowseLinkButtonProps) => {
   return (
     <Pressable

@@ -1,6 +1,7 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { ChainRail, PriceMoves } from '@/components/discovery/discovery';
+import { MapLink } from '@/components/home/map-link';
 import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
 import { SeasonCarousel } from '@/components/carousels/season-carousel/season-carousel.component';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
@@ -32,7 +33,7 @@ import { localName } from '@/utils/helpers/locale-name.helpers';
 // Product search across every chain, narrowed by department and then
 // subcategory chips (apps/web's /products). A department alone lists its
 // products; with nothing typed or picked, the ways to browse: promotions,
-// brands, chains.
+// brands, chains and the map of stores nearby.
 const SearchScreen = () => {
   const { locale } = useLocale();
   const t = useTranslations();
@@ -213,6 +214,7 @@ const SearchScreen = () => {
             text={t('Browse.chainsText')}
             onPress={() => router.push('/chains')}
           />
+          <MapLink />
         </ScrollView>
       )}
     </ScreenShell>

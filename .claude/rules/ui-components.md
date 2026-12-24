@@ -343,9 +343,10 @@ markets and `modals/save-list-modal` names "Save as list".
 
 `components/layouts/` also holds the navigation pieces: `root-navigator`
 (the `Stack.Protected` guards and the native-header theme), `app-tab-bar`
-(custom tab bar: Home · Search · Scan button · List · More),
-`camera-permission-gate`, `app-settings` (Me's language and theme)
-and `notification-settings` (Me's notifications switch, signed in).
+(custom tab bar: Home · Search · Scan button · List · Receipts),
+`camera-permission-gate`, `settings-group` (Profile's titled rows with their value)
+and `notification-settings` (the notifications switch, signed in);
+`inputs/option-list` is a pick of a few, a row each (language, theme).
 `components/icons/app-icon` draws the tab icons (Heroicons outline paths,
 colored by a theme token read with `useUnstableNativeVariable`), and
 `icons/app-logo` the receipt mark beside "Сметка";
