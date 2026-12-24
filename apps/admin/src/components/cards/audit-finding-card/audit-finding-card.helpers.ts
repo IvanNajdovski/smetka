@@ -77,8 +77,13 @@ export const evidenceLines = (f: Pick<IGoldAuditFinding, 'kind' | 'evidence'>): 
       return Object.entries((e.groups as Record<string, string[]>) ?? {}).map(([cat, raws]) => `${cat}: ${raws.join(' | ')}`);
     case 'same_name':
       return [`both named “${String(e.name ?? '')}” (${list(e.sizes).join(' / ')})`, `shared chains: ${list(e.shared_chains).join(', ') || 'none'}`];
-    case 'near_duplicate':
-      return [`names ${Math.round(Number(e.token_set ?? 0))}% alike (word order ${Math.round(Number(e.token_sort ?? 0))}%)`];
+    case 'near_duplicate': {
+      const prices = list(e.prices).map(Number).filter((n) => n > 0);
+      return [
+        `${list(e.names).map((n) => `“${n}”`).join(' and ')}: names ${Math.round(Number(e.token_set ?? 0))}% alike (word order ${Math.round(Number(e.token_sort ?? 0))}%)`,
+        ...(prices.length === 2 ? [`prices ${prices.map((n) => `${n} ден`).join(' and ')}`] : []),
+      ];
+    }
     case 'line_split':
       return lineSplitLines(e);
     default:
