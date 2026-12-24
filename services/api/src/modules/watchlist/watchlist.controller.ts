@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
 
-import { landingProductRowsQuerySchema, landingProductsQuerySchema, watchlistNotifySchema } from '@smetka/validation';
+import { landingProductRowsQuerySchema, watchlistProductsQuerySchema, watchlistNotifySchema } from '@smetka/validation';
 import type { TLandingProductRowsQuery, TLandingProductsQuery, TWatchlistNotifyInput } from '@smetka/validation';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
@@ -62,7 +62,7 @@ export class WatchlistController {
   @Get('products')
   async products(
     @CurrentUser() user: IAuthenticatedUser,
-    @Query(new ZodValidationPipe(landingProductsQuerySchema)) query: TLandingProductsQuery,
+    @Query(new ZodValidationPipe(watchlistProductsQuerySchema)) query: TLandingProductsQuery,
   ) {
     return this.landingService.products(query, user.sub);
   }

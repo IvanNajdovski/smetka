@@ -1,6 +1,8 @@
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
 
+import { DailyUsage } from './daily-usage.helpers.js';
+import type { ITrafficAlert } from './traffic-alert.helpers.js';
 import { TrafficCounter } from './traffic.helpers.js';
 import { registerTraffic } from './traffic.hook.js';
 
@@ -43,6 +45,35 @@ describe('registerTraffic', () => {
 
   it('serves the sitemap only to the site itself', async () => {
     expect((await app.inject({ url: '/landing/sitemap', headers: visitor })).statusCode).toBe(404);
+    expect((await app.inject({ url: '/landing/site%6Dap', headers: visitor })).statusCode).toBe(404);
     expect((await app.inject({ url: '/landing/sitemap' })).statusCode).toBe(200);
+  });
+
+  describe('daily limits', () => {
+    const start = (enforce: boolean) => {
+      const alerts: ITrafficAlert[] = [];
+      const live = Fastify();
+      const usage = new DailyUsage({ listing: 120, product: 100, 'price-check': 100, barcode: 100 });
+      registerTraffic(live, new TrafficCounter(), undefined, { usage, enforce, onCrossed: async (a) => void alerts.push(a) });
+      live.get('/landing/products', async () => 'ok');
+      const page = async (path = '/landing/products') => live.inject({ url: `${path}?pageSize=60`, headers: visitor });
+      return { alerts, page };
+    };
+
+    it('only logs and alerts, once, unless enforced', async () => {
+      const { alerts, page } = start(false);
+      for (let i = 0; i < 4; i++) expect((await page()).statusCode).toBe(200);
+      expect(alerts).toHaveLength(1);
+      expect(alerts[0]).toMatchObject({ ip: '203.0.113.7', group: 'listing', enforced: false, decision: { used: 180, limit: 120 } });
+    });
+
+    it('blocks until midnight when enforced, however the path is written', async () => {
+      const { page } = start(true);
+      expect((await page()).statusCode).toBe(200);
+      expect((await page('/landing/%70roducts')).statusCode).toBe(200);
+      const over = await page();
+      expect(over.statusCode).toBe(429);
+      expect(Number(over.headers['retry-after'])).toBeGreaterThan(0);
+    });
   });
 });

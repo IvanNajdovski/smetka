@@ -1,4 +1,6 @@
 import { ActivityIndicator, FlatList, Keyboard, Text, View } from 'react-native';
+import { LISTING_MAX_PRODUCTS } from '@smetka/validation';
+import { useTranslations } from 'use-intl';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ProductRowCard } from '@/components/cards/product-row-card/product-row-card.component';
@@ -25,6 +27,7 @@ export const ProductList = ({
   footer,
   dismissKeyboardOnScroll,
 }: IProductListProps) => {
+  const t = useTranslations('Common');
   const handleEndReached = () => {
     // after a failure only the button tries again: the footer's new height
     // counts as reaching the end once more, and would retry forever
@@ -54,7 +57,9 @@ export const ProductList = ({
             <FormBanner tone="error">{errorText}</FormBanner>
             {retry ? <ActionButton variant="secondary" label={retry.label} onPress={fetchNextPage} /> : null}
           </View>
-        ) : hasNextPage ? null : (
+        ) : hasNextPage ? null : products.length >= LISTING_MAX_PRODUCTS ? (
+          <Text className="px-5 py-6 text-base text-slate">{t('narrowList')}</Text>
+        ) : (
           footer
         )
       }

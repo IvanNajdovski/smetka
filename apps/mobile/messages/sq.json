@@ -124,7 +124,8 @@
     "brand": "Сметка",
     "loading": "Po ngarkohet…",
     "close": "Mbyll",
-    "clear": "Pastro"
+    "clear": "Pastro",
+    "narrowList": "Zgjidhni një kategori ose kërkoni për të parë pjesën tjetër."
   },
   "Tabs": {
     "home": "Kreu",

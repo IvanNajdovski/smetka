@@ -1,5 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { IBrandPage, ICollectionList, ICollectionPage, ICompanyDirectory, ICompanyPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, ILandingProductsPage, IProductPage, TSimilarBy } from '@smetka/shared-types';
+import { nextListingPage } from '@smetka/validation';
 
 import * as landingService from '@/api/services/landing/landing.service';
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
@@ -67,7 +68,7 @@ export const useLandingDealsInfiniteQuery = ({
     queryFn: ({ pageParam }) =>
       landingService.getLandingDealsPage({ departmentId, q, page: pageParam, pageSize: LANDING_DEALS_PAGE_SIZE }),
     initialPageParam: 0,
-    getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
+    getNextPageParam: nextListingPage,
     staleTime: 10 * 60 * 1000,
   });
 
@@ -123,7 +124,8 @@ export const useLandingProductsInfiniteQuery = ({
       return followed ? watchlistService.getWatchlistProducts(query) : landingService.getLandingProducts(query);
     },
     initialPageParam: 0,
-    getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
+    // the user's own list has no cap
+    getNextPageParam: (last) => (followed ? ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined) : nextListingPage(last)),
     staleTime: 10 * 60 * 1000,
   });
 
@@ -184,7 +186,7 @@ export const useCompanyDealsInfiniteQuery = (id: string) =>
     queryKey: ['landing', 'company', id, 'deals'],
     queryFn: ({ pageParam }) => landingService.getCompanyDeals(id, { page: pageParam, pageSize: LANDING_DEALS_PAGE_SIZE }),
     initialPageParam: 0,
-    getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
+    getNextPageParam: nextListingPage,
     staleTime: 10 * 60 * 1000,
   });
 
@@ -303,7 +305,7 @@ export const useSimilarProductsInfiniteQuery = (id: string, by: TSimilarBy) =>
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) => landingService.getSimilarProducts(id, { by, page: pageParam, pageSize: LANDING_PRODUCTS_PAGE_SIZE }),
     initialPageParam: 0,
-    getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
+    getNextPageParam: nextListingPage,
     staleTime: 10 * 60 * 1000,
   });
 

@@ -1,8 +1,21 @@
 import { z } from 'zod';
 
+/** products one public listing pages through at most; every subcategory is
+ *  smaller (the largest had 555, 2026-12), so a longer list is narrowed by
+ *  category or search instead */
+export const LISTING_MAX_PRODUCTS = 600;
+
+const withinListing = (query: { page: number; pageSize: number }) => query.page * query.pageSize < LISTING_MAX_PRODUCTS;
+const LISTING_ERROR = { message: `a listing ends after ${LISTING_MAX_PRODUCTS} products`, path: ['page'] };
+
+/** the page after `last`, or undefined at the end of the listing or its cap */
+export const nextListingPage = (last: { page: number; pageSize: number; total: number }): number | undefined =>
+  (last.page + 1) * last.pageSize < Math.min(last.total, LISTING_MAX_PRODUCTS) ? last.page + 1 : undefined;
+
 // GET /landing/products — every comparable product, paged; optionally one
 // department and/or the products one chain sells (by slug), and a search
-export const landingProductsQuerySchema = z.object({
+// GET /watchlist/products takes it as it is: the user's own list has no cap
+export const watchlistProductsQuerySchema = z.object({
   departmentId: z.string().uuid().optional(),
   chain: z
     .string()
@@ -40,6 +53,7 @@ export const landingProductsQuerySchema = z.object({
   page: z.coerce.number().int().min(0).max(1000).default(0),
   pageSize: z.coerce.number().int().min(1).max(60).default(24),
 });
+export const landingProductsQuerySchema = watchlistProductsQuerySchema.refine(withinListing, LISTING_ERROR);
 export type TLandingProductsQuery = z.infer<typeof landingProductsQuerySchema>;
 
 // GET /landing/deals/page — one page of today's deals, optionally one
@@ -50,7 +64,7 @@ export const landingDealsQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(0).max(1000).default(0),
   pageSize: z.coerce.number().int().min(1).max(60).default(24),
-});
+}).refine(withinListing, LISTING_ERROR);
 export type TLandingDealsQuery = z.infer<typeof landingDealsQuerySchema>;
 
 // GET /landing/companies — the companies directory, a page at a time,
@@ -70,7 +84,7 @@ export type TLandingCompanyDirectoryQuery = z.infer<typeof landingCompanyDirecto
 export const landingCompanyDealsQuerySchema = z.object({
   page: z.coerce.number().int().min(0).max(1000).default(0),
   pageSize: z.coerce.number().int().min(1).max(60).default(24),
-});
+}).refine(withinListing, LISTING_ERROR);
 export type TLandingCompanyDealsQuery = z.infer<typeof landingCompanyDealsQuerySchema>;
 
 // GET /landing/brands/:id and /landing/products/:id
@@ -138,7 +152,7 @@ export const landingSimilarQuerySchema = z.object({
   by: z.enum(SIMILAR_BY).default('all'),
   page: z.coerce.number().int().min(0).max(1000).default(0),
   pageSize: z.coerce.number().int().min(1).max(60).default(24),
-});
+}).refine(withinListing, LISTING_ERROR);
 export type TLandingSimilarQuery = z.infer<typeof landingSimilarQuerySchema>;
 
 // GET /landing/chains/:slug

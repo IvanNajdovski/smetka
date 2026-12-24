@@ -347,7 +347,8 @@
     "loading": "Loading…",
     "loadMore": "Load more",
     "retry": "Try again",
-    "loadMoreError": "Couldn't load more."
+    "loadMoreError": "Couldn't load more.",
+    "narrowList": "Choose a category or search to see the rest."
   },
   "Compare": {
     "searchLabel": "Search {label}",

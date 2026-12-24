@@ -124,7 +124,8 @@
     "brand": "Сметка",
     "loading": "Loading…",
     "close": "Close",
-    "clear": "Clear"
+    "clear": "Clear",
+    "narrowList": "Choose a category or search to see the rest."
   },
   "Tabs": {
     "home": "Home",
