@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { LISTING_MAX_PRODUCTS } from '@smetka/validation';
 
 import { ProductCard } from '@/components/cards/product-card/product-card.component';
 import { ProductListSkeleton } from '@/components/indicators/product-list-skeleton/product-list-skeleton.component';
@@ -66,6 +67,9 @@ export const ProductGrid = ({
         </p>
         {isLoadMoreError && !isFetchingNextPage ? (
           <p role="alert" className="text-sm text-slate">{tc('loadMoreError')}</p>
+        ) : null}
+        {!hasNextPage && products.length >= LISTING_MAX_PRODUCTS && total > products.length ? (
+          <p className="text-sm text-slate">{tc('narrowList')}</p>
         ) : null}
         {hasNextPage ? (
           <button

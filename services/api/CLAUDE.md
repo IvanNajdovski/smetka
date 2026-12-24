@@ -26,7 +26,14 @@ Three processes from one build:
   keyed on `cf-connecting-ip`, per minute: searches for a whole barcode 20
   (any route's `q`), product routes 120, POST /shop/* 60, the rest 600; over it, 429 with `retry-after`. A request without that
   header is the site's own server (SSR, sitemaps) and is never limited;
-  `/landing/sitemap` answers only it. Logs the busiest IPs hourly. Change a
+  `/landing/sitemap` answers only it. Daily limits per visitor
+  (`daily-usage.helpers.ts`, `DAILY_LIMITS`, in memory per UTC day, an IPv6
+  /64 is one visitor) count products served, not requests; over one, the log
+  says so and `ALERT_WEBHOOK_URL` gets a message (masked IP, 10 a day at
+  most), and only `TRAFFIC_DAILY_ENFORCE=true` answers 429. A new listing
+  route goes in `LISTING_ROUTES`. Public listings end after
+  `LISTING_MAX_PRODUCTS` (600, `@smetka/validation`), 400 beyond it; the apps
+  page with `nextListingPage()`. Logs the busiest IPs and the day's usage hourly. Change a
   limit in `TRAFFIC_GROUPS`, checking a real browsing session's calls first
   (the home page alone makes ~20 listing calls). A module the public site
   needs goes into `public.module.ts` too; never admin. `receipts` is added

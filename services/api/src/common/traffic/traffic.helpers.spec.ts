@@ -37,6 +37,8 @@ describe('pathOf / clientIp', () => {
   it('drops the query and a trailing slash', () => {
     expect(pathOf('/landing/products/?page=3')).toBe('/landing/products');
     expect(pathOf('/')).toBe('/');
+    expect(pathOf('/landing/%70roducts/x')).toBe('/landing/products/x');
+    expect(pathOf('/bad%')).toBe('/bad%');
   });
 
   it('reads cf-connecting-ip only', () => {

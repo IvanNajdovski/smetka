@@ -48,8 +48,15 @@ export const clientIp = (headers: Record<string, string | string[] | undefined>)
 };
 
 export const pathOf = (url: string): string => {
-  const p = url.split('?')[0].replace(/\/+$/, '');
-  return p || '/';
+  const raw = url.split(/[?#;]/)[0];
+  let p = raw;
+  try {
+    // the router decodes too: /landing/site%6Dap is /landing/sitemap
+    p = decodeURI(raw);
+  } catch {
+    // malformed: the router refuses it
+  }
+  return p.replace(/\/+$/, '') || '/';
 };
 
 export const groupOf = (p: string, method: string, q?: unknown, groups = TRAFFIC_GROUPS): ITrafficGroup =>

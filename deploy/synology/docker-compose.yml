@@ -105,6 +105,9 @@ services:
       # NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED); the photo is never stored
       RECEIPT_PHOTO_READ_ENABLED: "${RECEIPT_PHOTO_READ_ENABLED:-false}"
       GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      # daily per-visitor limits: logged and alerted only, until "true" blocks
+      TRAFFIC_DAILY_ENFORCE: "${TRAFFIC_DAILY_ENFORCE:-false}"
+      ALERT_WEBHOOK_URL: "${ALERT_WEBHOOK_URL:-}"
       # Shop now's road routes (the osrm service below; straight lines while it's down)
       OSRM_URL: "http://osrm:5000"
     volumes:

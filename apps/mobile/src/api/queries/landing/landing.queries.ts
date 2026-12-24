@@ -1,4 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { nextListingPage } from '@smetka/validation';
 
 import * as landingService from '@/api/services/landing/landing.service';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
@@ -29,7 +30,7 @@ export const useProductsInfiniteQuery = (filter: TProductFilter, enabled = true)
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
       landingService.getProducts({ ...filter, page: pageParam, pageSize: PRODUCTS_PAGE_SIZE }),
-    getNextPageParam: nextPage,
+    getNextPageParam: nextListingPage,
     enabled,
     // a new category or an unrelated search starts from the skeletons, never the last one's products
     placeholderData: (previous, previousQuery) =>
@@ -102,7 +103,7 @@ export const useDealsInfiniteQuery = (departmentId?: string, pageSize = PRODUCTS
     queryKey: ['deals', 'page', departmentId ?? 'all', pageSize],
     initialPageParam: 0,
     queryFn: ({ pageParam }) => landingService.getDealsPage({ departmentId, page: pageParam, pageSize }),
-    getNextPageParam: nextPage,
+    getNextPageParam: nextListingPage,
     staleTime: HOUR_MS,
   });
 

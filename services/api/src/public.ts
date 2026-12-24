@@ -1,10 +1,13 @@
 import { join } from 'node:path';
 
 import fastifyStatic from '@fastify/static';
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 
 import { corsOrigins, PUBLIC_CORS_METHODS } from './common/cors/cors.helpers.js';
+import { createAlerter } from './common/traffic/traffic-alert.helpers.js';
+import { TrafficCounter } from './common/traffic/traffic.helpers.js';
 import { registerTraffic } from './common/traffic/traffic.hook.js';
 import { PublicModule } from './public.module.js';
 
@@ -30,8 +33,14 @@ async function bootstrap() {
     origin: corsOrigins(process.env.CORS_ORIGINS),
     methods: PUBLIC_CORS_METHODS,
   });
-  // per-visitor limits and the hourly busiest-IPs log (traffic.helpers.ts)
-  registerTraffic(app.getHttpAdapter().getInstance());
+  // per-visitor limits and the hourly busiest-IPs log (traffic.helpers.ts),
+  // and the daily ones (daily-usage.helpers.ts), which only log and alert
+  // until TRAFFIC_DAILY_ENFORCE=true
+  const logger = new Logger('Traffic');
+  registerTraffic(app.getHttpAdapter().getInstance(), new TrafficCounter(), undefined, {
+    enforce: process.env.TRAFFIC_DAILY_ENFORCE === 'true',
+    onCrossed: createAlerter(process.env.ALERT_WEBHOOK_URL, (message) => logger.warn(message)),
+  });
   await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
 }
 await bootstrap();

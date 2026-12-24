@@ -347,7 +347,8 @@
     "loading": "Po ngarkohet…",
     "loadMore": "Ngarko më shumë",
     "retry": "Provo përsëri",
-    "loadMoreError": "Nuk u ngarkuan më shumë."
+    "loadMoreError": "Nuk u ngarkuan më shumë.",
+    "narrowList": "Zgjidhni një kategori ose kërkoni për të parë pjesën tjetër."
   },
   "Compare": {
     "searchLabel": "Kërko {label}",
