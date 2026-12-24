@@ -107,6 +107,13 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "6fa1a90b-0b00-4efc-8ad0-5c1ee70f6a95"
+      }
+    },
+    "owner": "ivan-najdovski"
   }
 }
