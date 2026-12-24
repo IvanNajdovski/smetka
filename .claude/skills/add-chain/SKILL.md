@@ -29,3 +29,6 @@ Work in `services/ingest`. Read its `CLAUDE.md` "Archiving and parsing" and
    store look sane, no store skipped for a missing `stores` row.
 7. Add one row to the Chains table in `services/ingest/CLAUDE.md` with the
    quirks you found. Silver comes later (`silver-for-chain` skill).
+8. Run `uv run python chain_text_report.py --chain <chain>`, read ~50 of its
+   texts, and add the chain to `docs/chain-listing-texts.md`: how it writes
+   short-dated, class and reduced stock, its codes, letters and cut-off length.
