@@ -27,7 +27,7 @@ from chain_text_report import markers, report
         ("dim", "ЗЕЛКА 2КЛАСА НАМАЛЕНА 1КГ", ["reduced", "class"]),
         ("montenegro", "ЖЕНСКИ СЕТ 0150 НАМАЛДИ НЗР", []),
         ("vero", "КАФЕ ГРАНД ИНСТАНТ 2 ВО 1 КЛАСИК 14ГР", []),
-        ("stokomak", "акција СИРЕЊЕ КАМЕМБЕРТ 120гр", ["promotion copy"]),
+        ("stokomak", "акција СИРЕЊЕ КАМЕМБЕРТ 120гр", ["reduced"]),
         ("kam", "ЧОКО.АЛПИКО 100ГР АКЦИЈА", ["promotion copy"]),
         ("zegin", "TESTER MAL LUVUM WITCH HAZEL", ["not for sale"]),
     ],

@@ -5,7 +5,7 @@ current. Reads only.
     uv run python chain_text_report.py --days 30       # also words new in the last 30 days
     uv run python chain_text_report.py --chain zito    # one chain
 
-A marker is counted as handled when the 0082/0117/0118 triggers flagged the row. A
+A marker is counted as handled when the 0082/0117/0118/0119 triggers flagged the row. A
 class word outside Fruit & Vegetables is flagged but not used, on purpose.
 """
 
@@ -38,6 +38,8 @@ def markers(chain: str, text: str) -> list[str]:
         found.remove("short-dated")  # "ROK 0.5L" elsewhere is the juice brand
     if "reduced" in found and text.rstrip().endswith("%") and _DRINK.search(text):
         found.remove("reduced")
+    if chain == "stokomak" and "promotion copy" in found:
+        found[found.index("promotion copy")] = "reduced"  # leftover stock at a store or two
     return found
 
 
