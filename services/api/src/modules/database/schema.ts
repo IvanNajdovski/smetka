@@ -2321,6 +2321,8 @@ export const trafficVisitors = pgTable('traffic_visitors', {
   product: integer('product').notNull().default(0),
   priceCheck: integer('price_check').notNull().default(0),
   barcode: integer('barcode').notNull().default(0),
+  // the network's AS number, from Cloudflare (0124); null when not sent
+  asn: integer('asn'),
   // requests per user agent, the 20 busiest: many of them means a shared IP
   browsers: jsonb('browsers').$type<Record<string, number>>().notNull().default({}),
   lastSeen: timestamp('last_seen', { withTimezone: true }).notNull().defaultNow(),

@@ -212,6 +212,8 @@ export interface IApiClientOptions {
   tokenStore?: IAuthTokenStore;
   /** gives up (AbortError) on a read not answered in this time; left out: never */
   readTimeoutMs?: number;
+  /** what the mobile app calls itself (a browser sends its own) */
+  userAgent?: string;
 }
 
 /** routes whose 401 means wrong credentials, not an expired access token */
@@ -261,8 +263,14 @@ export class ApiClient {
     return fresh && accountOf(fresh) === accountOf(token) ? this.fetchOnce(path, build(fresh), isRead) : res;
   }
 
+  private named(init: RequestInit): RequestInit {
+    const { userAgent } = this.options;
+    return userAgent ? { ...init, headers: { ...(init.headers as Record<string, string> | undefined), 'User-Agent': userAgent } } : init;
+  }
+
   /** only a read is given up on: repeating it changes nothing */
-  private async fetchOnce(path: string, init: RequestInit, isRead: boolean): Promise<Response> {
+  private async fetchOnce(path: string, request: RequestInit, isRead: boolean): Promise<Response> {
+    const init = this.named(request);
     const { baseUrl, readTimeoutMs } = this.options;
     if (!readTimeoutMs || !isRead) return fetch(`${baseUrl}${path}`, init);
     const giveUp = new AbortController();
@@ -295,11 +303,11 @@ export class ApiClient {
     }
     let res: Response;
     try {
-      res = await fetch(`${this.options.baseUrl}/auth/refresh`, {
+      res = await fetch(`${this.options.baseUrl}/auth/refresh`, this.named({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
-      });
+      }));
     } catch {
       return undefined; // offline: keep the session, the request fails as it would anyway
     }

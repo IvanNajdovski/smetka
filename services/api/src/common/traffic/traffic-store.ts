@@ -21,6 +21,7 @@ const GROUP_COLUMN: Record<TDailyGroup, 'listing' | 'product' | 'price_check' | 
 
 export interface ITrafficRecord {
   ip: string;
+  asn?: number;
   userAgent: string;
   route: string;
   refused: boolean;
@@ -30,6 +31,7 @@ export interface ITrafficRecord {
 interface IVisitorRow {
   day: string;
   visitor: string;
+  asn?: number;
   requests: number;
   refused: number;
   listing: number;
@@ -73,7 +75,7 @@ export class TrafficStore {
     return this.blocks.has(blockKey(visitor, null)) || this.blocks.has(blockKey(visitor, userAgent));
   }
 
-  record({ ip, userAgent, route, refused, usage }: ITrafficRecord): void {
+  record({ ip, asn, userAgent, route, refused, usage }: ITrafficRecord): void {
     const day = dayOf(this.now());
     const visitor = visitorOf(ip);
     const key = `${day} ${visitor}`;
@@ -83,6 +85,7 @@ export class TrafficStore {
       this.visitors.set(key, v);
     }
     if (v) {
+      if (asn) v.asn = asn;
       v.requests += 1;
       if (refused) v.refused += 1;
       if (usage) v[GROUP_COLUMN[usage.group]] += usage.units;
@@ -144,11 +147,12 @@ export class TrafficStore {
     // both or neither, so a retry never counts twice
     await this.db.transaction(async (tx) => {
       await tx.execute(sql`
-        insert into traffic_visitors as t (day, visitor, requests, refused, listing, product, price_check, barcode, browsers, last_seen)
-        select day, visitor, requests, refused, listing, product, price_check, barcode, browsers, now()
+        insert into traffic_visitors as t (day, visitor, asn, requests, refused, listing, product, price_check, barcode, browsers, last_seen)
+        select day, visitor, asn, requests, refused, listing, product, price_check, barcode, browsers, now()
         from jsonb_to_recordset(${JSON.stringify(visitors)}::text::jsonb) as r(
-          day date, visitor text, requests int, refused int, listing int, product int, price_check int, barcode int, browsers jsonb)
+          day date, visitor text, asn int, requests int, refused int, listing int, product int, price_check int, barcode int, browsers jsonb)
         on conflict (day, visitor) do update set
+          asn = coalesce(excluded.asn, t.asn),
           requests = t.requests + excluded.requests,
           refused = t.refused + excluded.refused,
           listing = t.listing + excluded.listing,
@@ -179,6 +183,7 @@ export class TrafficStore {
         continue;
       }
       for (const c of ['requests', 'refused', 'listing', 'product', 'price_check', 'barcode'] as const) o[c] += n[c];
+      o.asn = n.asn ?? o.asn;
       const browsers = { ...o.browsers };
       for (const [ua, c] of Object.entries(n.browsers)) browsers[ua] = (browsers[ua] ?? 0) + c;
       o.browsers = browsers;

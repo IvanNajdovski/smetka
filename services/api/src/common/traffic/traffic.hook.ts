@@ -4,6 +4,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { DailyUsage, usageOf } from './daily-usage.helpers.js';
 import type { TrafficStore } from './traffic-store.js';
 import type { ITrafficAlert } from './traffic-alert.helpers.js';
+import { asnOf } from './network.helpers.js';
 import { clientIp, INTERNAL_ONLY, pathOf, TrafficCounter } from './traffic.helpers.js';
 
 const logger = new Logger('Traffic');
@@ -39,7 +40,8 @@ export const registerTraffic = (fastify: FastifyInstance, counter = new TrafficC
     const query = (request.query ?? {}) as Record<string, unknown>;
     const pattern = request.routeOptions.url;
     const route = pattern ? `${request.method} ${pattern}` : '(no such address)';
-    const record = (refused: boolean, usage?: ReturnType<typeof usageOf>) => store?.record({ ip, userAgent, route, refused, usage });
+    const asn = asnOf(request.headers);
+    const record = (refused: boolean, usage?: ReturnType<typeof usageOf>) => store?.record({ ip, asn, userAgent, route, refused, usage });
 
     if (store?.isBlocked(ip, userAgent)) {
       record(true);

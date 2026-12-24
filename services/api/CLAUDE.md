@@ -237,7 +237,7 @@ bcryptjs hashes, JWTs via `@nestjs/jwt` carrying `{ sub, email, role, tv, sid }`
   decisions): make them a user first. Emails are stored lower-case at
   sign-up; lookups are case-insensitive.
 
-### Traffic (`traffic-admin`, local API only; migration 0123)
+### Traffic (`traffic-admin`, local API only; migrations 0123, 0124)
 
 `dist/public` gathers each visitor's and route's counts in memory
 (`common/traffic/traffic-store.ts`), saves them every minute to
@@ -250,7 +250,11 @@ whole address or one user agent on it (a shared IP). `GET /admin/traffic/visitor
 (`days` 1/7/30, `sort`, search by IP or browser, filters overLimit / blocked /
 shared), `/routes`, `/blocks`, `POST /blocks` (again: replaces length and
 note), `DELETE /blocks/:id`. Server-rendered pages aren't counted: they come
-from the site's own server.
+from the site's own server. Each browser gets a `client` label from its user
+agent (`clientOf()`; the mobile app names itself `SmetkaApp/<version>`), and
+each visitor a `network` (`networkOf()`, names in `networks.data.ts`) from the
+AS number Cloudflare sends as `x-visitor-asn` (migration 0124). Both are only
+shown to the admin: never let one lift a limit.
 
 ### Users (`users-admin`, local API only)
 

@@ -5,6 +5,7 @@ export const TRAFFIC_PAGE_SIZE = 20;
 
 export const TRAFFIC_FILTERS = [
   { key: TrafficFilterEnum.OverLimit, label: 'Over a daily limit' },
+  { key: TrafficFilterEnum.Hosting, label: 'Hosting company' },
   { key: TrafficFilterEnum.Shared, label: 'Many browsers' },
   { key: TrafficFilterEnum.Blocked, label: 'Blocked' },
 ];
