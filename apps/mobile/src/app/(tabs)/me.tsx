@@ -17,10 +17,10 @@ import { useAuth } from '@/context/auth/useAuth.hook';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
-// The More tab: Deals, Map, Favourites and Chains, the account (or how to
-// get one) and the app's settings. Of the account, the lists come first: signed in, how many lists and the open one;
-// signed out, the phone's one list and what an account adds (several lists,
-// the same lists on smetka.mk, shared from there). Receipts and Spending
+// The More tab, where the header's account button leads: who is signed in
+// (or how to), then Deals, Map, Favourites and Chains, the lists, and the
+// app's settings. Signed out, the top says what an account adds (several
+// lists, the same lists on smetka.mk, shared from there). Receipts and Spending
 // only show while receipts are on (RECEIPTS_ENABLED).
 const MeScreen = () => {
   const { isAuthenticated, isUserFailed, user, signOut } = useAuth();
@@ -64,10 +64,23 @@ const MeScreen = () => {
   return (
     <ScreenShell title={t('title')} edges={['top']}>
       <ScrollView contentContainerClassName="gap-8 px-5 pb-8">
+        {isAuthenticated ? (
+          <Text className="text-base text-foreground">{t('signedInAs', { email: user?.email ?? '' })}</Text>
+        ) : isUserFailed ? (
+          <AccountError />
+        ) : (
+          <View className="gap-4">
+            <View className="gap-1">
+              <Text className="text-lg font-semibold text-foreground">{t('signedOutTitle')}</Text>
+              <Text className="text-base text-slate">{RECEIPTS_ENABLED ? t('signedOutText') : t('signedOutListsText')}</Text>
+            </View>
+            <ActionButton label={t('signIn')} onPress={() => router.push('/login')} />
+            <ActionButton label={t('createAccount')} variant="secondary" onPress={() => router.push('/register')} />
+          </View>
+        )}
         <MoreLinks />
         {isAuthenticated ? (
           <View className="gap-3">
-            <Text className="text-sm text-slate">{t('signedInAs', { email: user?.email ?? '' })}</Text>
             {listsSummary}
             <Text className="text-sm text-slate">{t('listsHint')}</Text>
             {data?.months.length ? <MonthCompareCard comparison={compareMonths(data.months, new Date())} /> : null}
@@ -88,18 +101,8 @@ const MeScreen = () => {
               </View>
             ) : null}
           </View>
-        ) : isUserFailed ? (
-          <AccountError />
-        ) : (
-          <View className="gap-4">
-            {listsSummary}
-            <View className="gap-1">
-              <Text className="text-lg font-semibold text-foreground">{t('signedOutTitle')}</Text>
-              <Text className="text-base text-slate">{RECEIPTS_ENABLED ? t('signedOutText') : t('signedOutListsText')}</Text>
-            </View>
-            <ActionButton label={t('signIn')} onPress={() => router.push('/login')} />
-            <ActionButton label={t('createAccount')} variant="secondary" onPress={() => router.push('/register')} />
-          </View>
+        ) : isUserFailed ? null : (
+          listsSummary
         )}
 
         <ChainRail edit />

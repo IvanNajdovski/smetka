@@ -14,6 +14,7 @@ import {
   useProductCategoriesQuery,
   useProductsInfiniteQuery,
 } from '@/api/queries/landing/landing.queries';
+import { AccountButton } from '@/components/buttons/account-button/account-button.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { BrowseLinkButton } from '@/components/buttons/browse-link-button/browse-link-button.component';
 import { ResultCount } from '@/components/indicators/result-count/result-count.component';
@@ -67,9 +68,12 @@ const SearchScreen = () => {
   return (
     <ScreenShell
       headerRight={
-        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/scan')}>
-          <Text className="font-medium text-teal">{t('Tabs.scan')}</Text>
-        </Pressable>
+        <View className="flex-row items-center gap-4">
+          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/scan')}>
+            <Text className="font-medium text-teal">{t('Tabs.scan')}</Text>
+          </Pressable>
+          <AccountButton />
+        </View>
       }
       title={t('Search.title')}
       edges={['top']}

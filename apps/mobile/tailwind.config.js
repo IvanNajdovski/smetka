@@ -23,6 +23,7 @@ module.exports = {
         danger: 'var(--danger)',
         surface: 'var(--surface)',
         photo: 'var(--photo)',
+        'photo-empty': 'var(--photo-empty)',
         'logo-plate': 'var(--logo-plate)',
         'logo-plate-dark': 'var(--logo-plate-dark)',
         line: 'var(--line)',

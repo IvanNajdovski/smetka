@@ -5,10 +5,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
 import { FormBanner, Skeleton } from '@smetka/ui';
 
+import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { useLineSuggestionsQuery, useMatchLineMutation } from '@/api/queries/receipts/receipts.queries';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
-import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
@@ -83,14 +83,7 @@ export const ReceiptLineSuggestions = ({ receiptId, line, onMatched }: IReceiptL
           return (
             <li key={s.silverProductId} className="flex items-center gap-3 p-2.5">
               <div className="size-11 shrink-0 overflow-hidden rounded-control bg-photo">
-                {s.productImageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={resolveThumbUrl(s.productImageUrl)}
-                    alt=""
-                    className="size-full object-contain mix-blend-multiply"
-                  />
-                ) : null}
+                <ProductImage imageUrl={s.productImageUrl} />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 text-sm text-foreground">{name}</p>

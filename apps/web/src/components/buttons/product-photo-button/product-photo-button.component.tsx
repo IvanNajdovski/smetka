@@ -1,11 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { PhotoIcon } from '@heroicons/react/24/outline';
 
+import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { useModal } from '@/context/modal/useModal.hook';
 import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
-import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 
 import type { IProductPhotoButtonProps } from './product-photo-button.types';
 
@@ -20,7 +19,7 @@ export const ProductPhotoButton = ({ imageUrl, name, productId, className = 'siz
   if (!imageUrl) {
     return (
       <span className={tile}>
-        <PhotoIcon aria-hidden className="size-full p-2.5 text-slate" />
+        <ProductImage />
       </span>
     );
   }
@@ -31,8 +30,7 @@ export const ProductPhotoButton = ({ imageUrl, name, productId, className = 'siz
       aria-label={t('open', { name })}
       className={`${tile} cursor-zoom-in transition-shadow hover:ring-2 hover:ring-teal/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={resolveThumbUrl(imageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
+      <ProductImage imageUrl={imageUrl} />
     </button>
   );
 };

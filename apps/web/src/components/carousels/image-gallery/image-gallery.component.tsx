@@ -6,9 +6,8 @@ import { Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import useEmblaCarousel from 'embla-carousel-react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
-import { PhotoIcon } from '@heroicons/react/24/outline';
 
-import { resolveAssetUrl, resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { ownDragOnly } from '@/utils/helpers/carousel.helpers';
 
 import type { IImageGalleryProps } from './image-gallery.types';
@@ -18,7 +17,7 @@ import type { IImageGalleryProps } from './image-gallery.types';
 // plate is inset with rounded corners, a framed photo in the dark card
 const FRAME_CLASS = 'aspect-square bg-surface dark:p-2';
 const PLATE_CLASS = 'h-full overflow-hidden bg-photo dark:rounded-control';
-const IMAGE_CLASS = 'h-full w-full object-contain p-3 mix-blend-multiply select-none';
+const IMAGE_CLASS = 'p-3 select-none';
 const ARROW_CLASS =
   'absolute top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-control border border-line bg-surface/90 text-ink-2 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-teal disabled:hidden';
 
@@ -43,7 +42,6 @@ export const ImageGallery = ({ images, alt, alts, href, onOpen, full = false, cl
     [emblaApi],
   );
 
-  const src = full ? resolveAssetUrl : resolveThumbUrl;
   // a link around the photo (not the arrows or dots); Embla swallows the
   // click that ends a drag, so a swipe doesn't open the page
   const linked = (img: ReactNode, i: number) =>
@@ -79,16 +77,12 @@ export const ImageGallery = ({ images, alt, alts, href, onOpen, full = false, cl
         <div className={PLATE_CLASS}>
           {images[0]
             ? linked(
-                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                <img src={src(images[0])} alt={alt} loading="lazy" draggable={false} className={IMAGE_CLASS} />,
+                <ProductImage imageUrl={images[0]} alt={alt} full={full} loading="lazy" className={IMAGE_CLASS} />,
                 0,
               )
             : (
-                // no photo yet (a product only My products shows): a faint
-                // placeholder on the plate (ink, as the plate is light in both themes)
-                <div className="flex h-full items-center justify-center" aria-hidden>
-                  <PhotoIcon className="size-1/3 text-ink/20" />
-                </div>
+                // no photo yet (a product only My products shows)
+                <ProductImage />
               )}
         </div>
       </div>
@@ -113,8 +107,13 @@ export const ImageGallery = ({ images, alt, alts, href, onOpen, full = false, cl
               className="h-full min-w-0 shrink-0 grow-0 basis-full"
             >
               {linked(
-                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                <img src={src(url)} alt={i === 0 ? alt : (alts?.[i] ?? '')} loading="lazy" draggable={false} className={IMAGE_CLASS} />,
+                <ProductImage
+                  imageUrl={url}
+                  alt={i === 0 ? alt : (alts?.[i] ?? '')}
+                  full={full}
+                  loading="lazy"
+                  className={IMAGE_CLASS}
+                />,
                 i,
               )}
             </div>

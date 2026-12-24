@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl';
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppLogo } from '@/components/icons/app-logo/app-logo.component';
 import { AppIconEnum as Icon } from '@/components/icons/app-icon/app-icon.types';
+import { AccountButton } from '@/components/buttons/account-button/account-button.component';
 import { ShopButton } from '@/components/buttons/shop-button/shop-button.component';
 
 export function HomeHeader({ town }: { town?: string }) {
@@ -17,7 +18,7 @@ export function HomeHeader({ town }: { town?: string }) {
             {t('Common.brand')}
           </Text>
         </View>
-        <View className="shrink flex-row items-center gap-4 pl-4">
+        <View className="shrink flex-row items-center gap-3 pl-3">
           <Pressable
             className="shrink flex-row items-center gap-1"
             hitSlop={10}
@@ -31,6 +32,7 @@ export function HomeHeader({ town }: { town?: string }) {
             <AppIcon name={Icon.ChevronDown} token="teal" size={14} />
           </Pressable>
           <ShopButton />
+          <AccountButton />
         </View>
       </View>
       <View className="flex-row items-center rounded-card border border-line bg-surface">

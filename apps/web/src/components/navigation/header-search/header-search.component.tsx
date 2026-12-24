@@ -1,6 +1,7 @@
 'use client';
 
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
+import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { useRef, useState } from 'react';
 import type { FocusEvent, FormEvent, KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -16,7 +17,6 @@ import {
   MIN_SEARCH_LENGTH,
   SEARCH_DEBOUNCE_MS,
 } from '@/components/lists/compare-product-list/compare-product-list.constants';
-import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { HEADER_SEARCH_RESULTS } from './header-search.constants';
@@ -123,14 +123,7 @@ export const HeaderSearch = ({ autoFocus = false, onNavigate, className = '' }: 
                         className="flex min-w-0 flex-1 items-center gap-3 rounded-control p-2 hover:bg-background focus-visible:bg-background focus-visible:outline-2 focus-visible:outline-teal"
                       >
                         <span className="size-10 shrink-0 overflow-hidden rounded-control bg-photo">
-                          {p.imageUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={resolveThumbUrl(p.imageUrl)}
-                              alt=""
-                              className="size-full object-contain mix-blend-multiply"
-                            />
-                          ) : null}
+                          <ProductImage imageUrl={p.imageUrl} />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="line-clamp-2 text-sm text-foreground">{name}</span>

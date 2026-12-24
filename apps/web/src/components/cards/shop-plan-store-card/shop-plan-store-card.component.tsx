@@ -1,12 +1,12 @@
 'use client';
 
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
+import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { useLocale, useTranslations } from 'next-intl';
 import { isWeighed, kgUnit, quantityLabel } from '@smetka/api-client';
 import type { IShopPlanItem } from '@smetka/shared-types';
 import { Disclosure, DisclosureButton, DisclosurePanel, Field, Label, Switch } from '@headlessui/react';
 import { ArrowTopRightOnSquareIcon, ChevronDownIcon, MapPinIcon } from '@heroicons/react/20/solid';
-import { PhotoIcon } from '@heroicons/react/24/outline';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
@@ -142,16 +142,7 @@ export const ShopPlanStoreCard = ({
                   // not on the site yet: no product page to open
                   <div className="flex items-center gap-3 px-3 py-2">
                     <div className="size-9 shrink-0 overflow-hidden rounded-control bg-photo">
-                      {item.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={resolveThumbUrl(item.imageUrl)}
-                          alt=""
-                          className="size-full object-contain mix-blend-multiply"
-                        />
-                      ) : (
-                        <PhotoIcon aria-hidden className="size-full p-2 text-slate" />
-                      )}
+                      <ProductImage imageUrl={item.imageUrl} />
                     </div>
                     <p className="line-clamp-2 min-w-0 flex-1 text-sm text-foreground">
                       {localName({ mk: item.name, en: item.nameEn })}
@@ -176,16 +167,7 @@ export const ShopPlanStoreCard = ({
                     className="flex items-center gap-3 px-3 py-2 hover:bg-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal"
                   >
                     <div className="size-9 shrink-0 overflow-hidden rounded-control bg-photo">
-                      {item.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={resolveThumbUrl(item.imageUrl)}
-                          alt=""
-                          className="size-full object-contain mix-blend-multiply"
-                        />
-                      ) : (
-                        <PhotoIcon aria-hidden className="size-full p-2 text-slate" />
-                      )}
+                      <ProductImage imageUrl={item.imageUrl} />
                     </div>
                     <p className="line-clamp-2 min-w-0 flex-1 text-sm text-foreground">
                       {localName({ mk: item.name, en: item.nameEn })}

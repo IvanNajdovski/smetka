@@ -31,6 +31,7 @@
   /* product photos' plate: light in both themes (most photos have a white
      background); photos multiply onto it, so near-white backgrounds vanish */
   --photo: #ffffff;
+  --photo-empty: #e4e7e5;
   /* logo plates, fixed in both themes: most logos are dark ink on
      transparency (light plate); the few in light ink (logoOnDark from the
      API) sit on the dark one */
@@ -60,6 +61,7 @@
   --danger: #f87171;
   --surface: #1a201c;
   --photo: #e4e8e5;
+  --photo-empty: #2a302d;
   --logo-plate: #eef1ef;
   --logo-plate-dark: #262c29;
   --line: #29312c;
@@ -82,6 +84,7 @@
   --color-danger: var(--danger);
   --color-surface: var(--surface);
   --color-photo: var(--photo);
+  --color-photo-empty: var(--photo-empty);
   --color-logo-plate: var(--logo-plate);
   --color-logo-plate-dark: var(--logo-plate-dark);
   --color-line: var(--line);

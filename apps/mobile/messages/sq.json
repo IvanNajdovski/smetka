@@ -262,6 +262,7 @@
     "adminDelete": "Llogaritë e administratorëve mund t'i heqë vetëm një administrator tjetër."
   },
   "Me": {
+    "accountLink": "Llogaria dhe cilësimet",
     "deleteAccount": "Fshirja e llogarisë",
     "notificationsNotSaved": "Zgjedhja nuk u ruajt në telefon dhe mund të kthehet kur të rihapet aplikacioni. Prek për të provuar sërish.",
     "accountError": "Llogaria nuk u ngarkua. Je ende i kyçur.",

@@ -1,13 +1,14 @@
-import { Image } from 'expo-image';
 import { useState } from 'react';
 import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { ImagePreviewModal } from '@/components/modals/image-preview-modal/image-preview-modal.component';
 
 import type { IImageGalleryProps } from './image-gallery.types';
 
 const GALLERY_HEIGHT = 280;
+const PLACEHOLDER_ICON_SIZE = 72;
 
 // The product page's photos: swipe between them, dots under, a tap opens
 // one full size. Photos sit on the light `photo` plate (theming.md).
@@ -21,7 +22,11 @@ export const ImageGallery = ({ imageUrls, name, productId }: IImageGalleryProps)
   const slideWidth = width - 40;
 
   if (imageUrls.length === 0) {
-    return <View style={{ height: GALLERY_HEIGHT }} className="rounded-card border border-line bg-surface" />;
+    return (
+      <View style={{ height: GALLERY_HEIGHT }} className="overflow-hidden rounded-card">
+        <ProductImage iconSize={PLACEHOLDER_ICON_SIZE} />
+      </View>
+    );
   }
 
   return (
@@ -41,7 +46,7 @@ export const ImageGallery = ({ imageUrls, name, productId }: IImageGalleryProps)
             style={{ width: slideWidth, height: GALLERY_HEIGHT }}
             className="overflow-hidden rounded-card bg-photo p-4"
           >
-            <Image source={{ uri: item }} style={{ flex: 1 }} contentFit="contain" accessibilityLabel={name} />
+            <ProductImage imageUrl={item} label={name} iconSize={PLACEHOLDER_ICON_SIZE} />
           </Pressable>
         )}
       />

@@ -1,13 +1,12 @@
 'use client';
 
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
+import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import { PhotoIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
-import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 
 import type { IShopPlanMissingCardProps } from './shop-plan-missing-card.types';
 
@@ -32,16 +31,7 @@ export const ShopPlanMissingCard = ({ items, storeCount }: IShopPlanMissingCardP
         {items.map((item) => (
           <li key={item.goldProductId} className="flex items-center gap-3 px-4 py-2">
             <span className="size-9 shrink-0 overflow-hidden rounded-control bg-photo">
-              {item.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={resolveThumbUrl(item.imageUrl)}
-                  alt=""
-                  className="size-full object-contain mix-blend-multiply"
-                />
-              ) : (
-                <PhotoIcon aria-hidden className="size-full p-2 text-slate" />
-              )}
+              <ProductImage imageUrl={item.imageUrl} />
             </span>
             <span className="line-clamp-2 min-w-0 flex-1 text-sm text-foreground">
               {localName({ mk: item.name, en: item.nameEn })}

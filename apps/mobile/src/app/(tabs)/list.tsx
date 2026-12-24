@@ -12,6 +12,7 @@ import { useTranslations } from 'use-intl';
 import { formatWeight, isWeighed, withByWeight } from '@smetka/api-client';
 
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
+import { AccountButton } from '@/components/buttons/account-button/account-button.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ListLineCard } from '@/components/cards/list-line-card/list-line-card.component';
@@ -81,25 +82,28 @@ const ListScreen = () => {
       title={title}
       edges={['top']}
       headerRight={
-        isSaved ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setIsListsOpen(true)}
-            hitSlop={8}
-            className="rounded-control border border-line px-3 py-1.5 active:bg-surface"
-          >
-            <Text className="text-sm font-medium text-foreground">{t('lists')}</Text>
-          </Pressable>
-        ) : !isAuthenticated ? (
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={home('listSignIn')}
-            onPress={() => router.push('/login')}
-            hitSlop={8}
-          >
-            <Text className="font-medium text-teal">＋ {t('lists')}</Text>
-          </Pressable>
-        ) : undefined
+        <View className="shrink-0 flex-row items-center gap-4">
+          {isSaved ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setIsListsOpen(true)}
+              hitSlop={8}
+              className="rounded-control border border-line px-3 py-1.5 active:bg-surface"
+            >
+              <Text className="text-sm font-medium text-foreground">{t('lists')}</Text>
+            </Pressable>
+          ) : !isAuthenticated ? (
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={home('listSignIn')}
+              onPress={() => router.push('/login')}
+              hitSlop={8}
+            >
+              <Text className="font-medium text-teal">＋ {t('lists')}</Text>
+            </Pressable>
+          ) : null}
+          <AccountButton />
+        </View>
       }
     >
       {isLoadFailed ? (
