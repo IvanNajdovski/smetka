@@ -1,0 +1,72 @@
+import { useEffect } from 'react';
+import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { MapLink } from './map-link';
+
+// The real row and its place lookup; the map, the requests and the phone's
+// position are replaced
+
+const api = vi.hoisted(() => ({
+  settings: {} as Record<string, unknown>,
+  getPosition: vi.fn(),
+}));
+
+vi.mock('expo-router', () => ({ useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) }));
+vi.mock('use-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('@/api/queries/landing/landing.queries', () => ({ useChainDirectoryQuery: () => ({}) }));
+vi.mock('@/api/queries/user-settings/user-settings.queries', () => ({ useUserSettings: () => api.settings }));
+vi.mock('@/utils/helpers/shop-place.helpers', () => ({
+  savedShopPlace: (_: unknown, town?: string) => (town ? { town } : undefined),
+}));
+vi.mock('@/utils/services/location.services', () => ({
+  LocationResultEnum: { Ok: 'ok', Denied: 'denied' },
+  LocationServices: { getPositionIfAllowed: api.getPosition },
+}));
+vi.mock('@/components/buttons/browse-link-button/browse-link-button.component', () => ({ BrowseLinkButton: 'Row' }));
+vi.mock('./nearby-map', () => ({ NearbyMap: 'NearbyMap' }));
+
+describe('MapLink', () => {
+  let tree: ReactTestRenderer;
+  const show = () => act(async () => void (tree = create(<MapLink />)));
+  const row = () => tree.root.findByType('Row' as never).props;
+  const map = () => tree.root.findByType('NearbyMap' as never).props;
+  const tap = () => act(async () => row().onPress());
+
+  beforeEach(() => {
+    api.settings = { busy: false };
+    api.getPosition.mockReset();
+  });
+
+  it('does not read the position until the map is opened', async () => {
+    api.getPosition.mockResolvedValue({ status: 'ok', lat: 42, lng: 21 });
+    await show();
+    expect(api.getPosition).not.toHaveBeenCalled();
+    await tap();
+    expect(api.getPosition).toHaveBeenCalledTimes(1);
+    expect(map().map).toEqual({});
+    expect(map().nearby.start).toEqual({ lat: 42, lng: 21 });
+  });
+
+  it('waits for the position with a spinner, then opens', async () => {
+    let answer: (result: unknown) => void = () => undefined;
+    api.getPosition.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await show();
+    await tap();
+    expect(row().isLoading).toBe(true);
+    expect(map().map).toBeUndefined();
+    // location not allowed: it still opens, on the place picker
+    await act(async () => answer({ status: 'denied' }));
+    expect(row().isLoading).toBe(false);
+    expect(map().map).toEqual({});
+  });
+
+  it('opens at once on the saved place, without the position', async () => {
+    api.settings = { busy: false, town: 'Битола' };
+    await show();
+    await tap();
+    expect(map().map).toEqual({});
+    expect(map().nearby.place).toEqual({ town: 'Битола' });
+    expect(api.getPosition).not.toHaveBeenCalled();
+  });
+});

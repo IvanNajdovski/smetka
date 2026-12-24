@@ -14,16 +14,18 @@ export const SettingsGroup = ({ title, rows }: ISettingsGroupProps) => {
           <Pressable
             key={row.label}
             accessibilityRole="link"
+            accessibilityState={{ disabled: !row.onPress }}
+            disabled={!row.onPress}
             onPress={row.onPress}
             className={`flex-row items-center gap-3 px-4 py-4 active:bg-background ${index > 0 ? 'border-t border-line' : ''}`}
           >
-            <Text className="flex-1 text-base text-foreground">{row.label}</Text>
+            <Text className={`flex-1 text-base ${row.onPress ? 'text-foreground' : 'text-slate'}`}>{row.label}</Text>
             {row.value ? (
               <Text numberOfLines={1} className="max-w-[50%] text-base text-slate">
                 {row.value}
               </Text>
             ) : null}
-            <Text className="text-base text-slate">›</Text>
+            {row.onPress ? <Text className="text-base text-slate">›</Text> : null}
           </Pressable>
         ))}
       </View>

@@ -131,6 +131,7 @@
     "search": "Kërko",
     "scan": "Skano",
     "scanLabel": "Skano faturën · Krahaso me barkod",
+    "scanHint": "Krahaso me barkod",
     "list": "Lista",
     "receipts": "Faturat"
   },
@@ -195,6 +196,7 @@
     "vsLastMonthMore": "{pct}% më shumë se muajin e kaluar ({amount})",
     "vsLastMonthLess": "{pct}% më pak se muajin e kaluar ({amount})",
     "vsLastMonthSame": "njësoj si muajin e kaluar ({amount})",
+    "viewSpending": "Shih shpenzimet",
     "cheapestNearby": "Dyqani më i lirë për të afër jush, {km} km",
     "cheapestInTown": "Dyqani më i lirë për të në {town}",
     "inflationTitle": "Inflacioni im",
@@ -261,6 +263,8 @@
   },
   "Me": {
     "accountLink": "Llogaria dhe cilësimet",
+    "emailConfirmed": "Email-i i konfirmuar",
+    "emailNotConfirmed": "Email-i i pakonfirmuar",
     "deleteAccount": "Fshirja e llogarisë",
     "notificationsNotSaved": "Zgjedhja nuk u ruajt në telefon dhe mund të kthehet kur të rihapet aplikacioni. Prek për të provuar sërish.",
     "accountError": "Llogaria nuk u ngarkua. Je ende i kyçur.",

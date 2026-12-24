@@ -2,7 +2,8 @@ export interface ISettingsRow {
   label: string;
   /** what it is set to now */
   value?: string;
-  onPress: () => void;
+  /** left out: the row can't be opened now, drawn gray without the arrow */
+  onPress?: () => void;
 }
 
 export interface ISettingsGroupProps {

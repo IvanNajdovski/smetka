@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl';
 
 import { usePhoneSettings, useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { AccountAvatar } from '@/components/indicators/account-avatar/account-avatar.component';
 import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { LegalLinks } from '@/components/layouts/legal-links/legal-links.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
@@ -48,8 +49,18 @@ const ProfileScreen = () => {
   return (
     <ScreenShell edges={['bottom']}>
       <ScrollView contentContainerClassName="gap-7 px-5 pb-8 pt-4">
-        {isAuthenticated ? (
-          <Text className="text-lg font-semibold text-foreground">{user?.email}</Text>
+        {isAuthenticated && user ? (
+          <View className="flex-row items-center gap-4">
+            <AccountAvatar size={56} />
+            <View className="flex-1 items-start gap-1.5">
+              <Text className="text-lg font-semibold text-foreground">{user.email}</Text>
+              <Text
+                className={`overflow-hidden rounded-chip px-2 py-0.5 text-xs font-medium ${user.emailVerified ? 'bg-teal-soft text-teal' : 'bg-amber-soft text-foreground'}`}
+              >
+                {t(user.emailVerified ? 'Me.emailConfirmed' : 'Me.emailNotConfirmed')}
+              </Text>
+            </View>
+          </View>
         ) : isUserFailed ? (
           <AccountError />
         ) : (
@@ -92,14 +103,18 @@ const ProfileScreen = () => {
         <SettingsGroup
           title={t('Me.settings')}
           rows={[
-            // always listed: signed out, it says what it needs
+            // always listed: signed out, it says what it needs; while the
+            // account doesn't load it can't be opened (AccountError has "Try again")
             {
               label: t('Me.notifications'),
-              value: isAuthenticated ? t(isPushOn ? 'Me.notificationsOn' : 'Me.notificationsOff') : t('Me.signIn'),
-              onPress: () => {
-                if (isAuthenticated) router.push('/settings/notifications');
-                else if (!isUserFailed) router.push('/login');
-              },
+              ...(isAuthenticated
+                ? {
+                    value: t(isPushOn ? 'Me.notificationsOn' : 'Me.notificationsOff'),
+                    onPress: () => router.push('/settings/notifications'),
+                  }
+                : isUserFailed
+                  ? {}
+                  : { value: t('Me.signIn'), onPress: () => router.push('/login') }),
             },
             {
               label: t('Me.language'),

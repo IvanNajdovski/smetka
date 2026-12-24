@@ -137,7 +137,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `RECEIPTS_ENABLED`, on only with `EXPO_PUBLIC_RECEIPTS_ENABLED=true` at
   build time; `eas.json` sets it for `preview` only). While off: the scanner (`/scan`) has no receipt option, the
   receipts / spending / capture routes don't exist (their `Stack.Protected` guard includes the flag), there is
-  no Receipts tab (four buttons), and Home shows none of their cards. The
+  no Receipts tab (four buttons, so Scan is drawn like a tab, not raised), and Home shows none of their cards. The
   account is pitched on lists: login and register show
   `lists/account-benefit-list` (several lists, the same lists on smetka.mk
   and shared from there, followed products), and Profile says it signed out.
@@ -232,7 +232,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   markets and town; notifications, language and theme; the site's privacy
   policy and terms (`layouts/legal-links`); sign out and delete. A new
   setting gets a row there and a screen under `settings/`. Notifications is
-  listed signed out too, and leads to Sign in.
+  listed signed out too, and leads to Sign in; while the account doesn't load
+  its row is gray and can't be opened.
 - **Home** (`(tabs)/index`) is kept short: town, search and
   the way to Shopping (`buttons/shop-button`, the site header's cart with
   its count) and to the account (`buttons/account-button`, on every tab,
@@ -261,7 +262,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     user with very many promotions would see only those in the first 60.
     With none, today's promotions (`carousels/deals-carousel`) take the row.
   - `home/home-map`: the stores nearby, full screen, from Search's Map
-    (all) or a market in the row (`ChainRail`'s `onSelect`: that market's
+    (all; it reads the phone's position on the tap, not when Search opens) or a market in the row (`ChainRail`'s `onSelect`: that market's
     only); chips change the filter. `localStores` (`home/home-place.ts`)
     takes exact pins within `NEARBY_KM` of the position, or of the middle
     of the picked town's stores, nearest first. The nearest ten are

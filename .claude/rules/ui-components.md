@@ -368,7 +368,8 @@ logo on its plate.
 `indicators/product-image` (web and mobile) is a product's photo inside its plate, and the
 gray plate with a photo icon when there is none or it fails to load: use it
 for every product photo.
-`buttons/account-button` is the header's account circle.
+`buttons/account-button` is the header's way to Profile, on every tab, guests
+included; `indicators/account-avatar` is its circle, larger on Profile.
 `carousels/season-carousel` is Home's and Search's "In season" row of
 `cards/collection-tile-card`s, hidden when nothing is in season; a tile
 whose photos fail shows `icons/collection-icon`, the site's drawing.

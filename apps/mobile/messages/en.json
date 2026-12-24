@@ -131,6 +131,7 @@
     "search": "Search",
     "scan": "Scan",
     "scanLabel": "Scan a receipt · Compare by barcode",
+    "scanHint": "Compare by barcode",
     "list": "List",
     "receipts": "Receipts"
   },
@@ -195,6 +196,7 @@
     "vsLastMonthMore": "{pct}% more than last month ({amount})",
     "vsLastMonthLess": "{pct}% less than last month ({amount})",
     "vsLastMonthSame": "same as last month ({amount})",
+    "viewSpending": "View spending",
     "cheapestNearby": "Cheapest store for it nearby, {km} km",
     "cheapestInTown": "Cheapest store for it in {town}",
     "inflationTitle": "My inflation",
@@ -261,6 +263,8 @@
   },
   "Me": {
     "accountLink": "Your account and settings",
+    "emailConfirmed": "Email confirmed",
+    "emailNotConfirmed": "Email not confirmed",
     "deleteAccount": "Delete account",
     "notificationsNotSaved": "This choice couldn't be saved on the phone and may change back when the app restarts. Tap to try again.",
     "accountError": "Couldn't load your account. You're still signed in.",
