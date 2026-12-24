@@ -71,8 +71,9 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   probe): `archiver.py` -> `seed_stores.py` ->
   `parse.py` for today (links each price row to its silver row) ->
   `new_listings.py`: listings without silver, at chains that already have
-  silver, seen that day and first seen in the last `WINDOW_DAYS` (7), get
-  silver (`build_silver_products.run(since=, first_seen_since=)`,
+  silver, seen that day or up to `SEEN_DAYS` (3) before it (Tinex's list
+  mostly lands after the night's run for its day) and first seen in the last
+  `WINDOW_DAYS` (7), get silver (`build_silver_products.run(since=, first_seen_since=)`,
   newest first in one pass over all chains, dm's `min_days` pass after;
   it links their prices) and English names, and a report in
   `data/logs/new_products_<date>.md` (what came in, what needs a person).
