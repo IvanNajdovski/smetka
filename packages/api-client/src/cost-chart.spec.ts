@@ -28,7 +28,11 @@ describe('niceTicks', () => {
 describe('costRanges', () => {
   it('offers only periods shorter than the history', () => {
     expect(costRanges(10)).toEqual([]);
-    expect(costRanges(13)).toEqual([]);
+    // 3 months is 14 weeks, 6 months 27: with just those it would repeat All
+    expect(costRanges(14)).toEqual([]);
+    expect(costRanges(15)).toEqual([3]);
+    expect(costRanges(27)).toEqual([3]);
+    expect(costRanges(28)).toEqual([3, 6]);
     expect(costRanges(20)).toEqual([3]);
     expect(costRanges(52)).toEqual([3, 6]);
   });

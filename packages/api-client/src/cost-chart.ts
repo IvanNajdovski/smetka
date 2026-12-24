@@ -57,9 +57,9 @@ export const niceTicks = (min: number, max: number, count = Y_TICKS): number[] =
   return Array.from({ length: last - first + 1 }, (_, i) => Math.round((first + i) * step * 100) / 100);
 };
 
-/** The periods worth offering: those shorter than the history. Empty when the whole of it is all there is. */
+/** The periods that show less than the whole history (costWeeksIn takes one week more than the period). */
 export const costRanges = (weekCount: number): number[] =>
-  WEEKS_IN_MONTHS.filter((r) => r.weeks < weekCount).map((r) => r.months);
+  WEEKS_IN_MONTHS.filter((r) => r.weeks + 1 < weekCount).map((r) => r.months);
 
 /** The last `months` of weeks; all of them without one. */
 export const costWeeksIn = (weeks: ICostWeek[], months?: number): ICostWeek[] => {
