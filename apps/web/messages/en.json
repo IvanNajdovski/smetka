@@ -653,6 +653,8 @@
     "pricesSubtitle": "Cheapest first. Each price is the median across the chain's stores.",
     "unconfirmed": "Only at {stores} of the {total} stores that had it this month; not counted as cheapest",
     "secondClass": "lower class; never counted as the cheapest",
+    "shortDated": "short-dated; never counted as the cheapest",
+    "neverCheapest": "never counted as the cheapest",
     "cheapest": "Cheapest",
     "spottedProblem": "Spotted something wrong?",
     "similarTitle": "Similar products",
@@ -1060,6 +1062,11 @@
     "third": "Class 3",
     "title": "Quality as the chain labels it",
     "lowTitle": "Lower class as the chain labels it; never counted as the cheapest"
+  },
+  "ShortDated": {
+    "label": "Short-dated",
+    "labelUntil": "Best before {month}",
+    "title": "The chain lists it as close to its best-before date; never counted as the cheapest"
   },
   "PriceRange": {
     "label": "Price varies by store: {range}",

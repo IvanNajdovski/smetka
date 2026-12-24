@@ -81,7 +81,8 @@ kind-by-kind to what each app actually ends up needing):
   indicators (web `save-status-icon`: whether the account's lists are
   saved, one icon (tick, turning arrows, a warning that retries), beside
   `/shop`'s location line and `/lists`' search; `diet-badges`: the product page's known diet facts as
-  token-colored badges; admin `ingest-status-legend`: what every ingest
+  token-colored badges; `short-dated-chip`: "Краток рок" beside a chain's
+  short-dated price; admin `ingest-status-legend`: what every ingest
   status means, on the Runs board and the Chains page, from the same `hint`s
   the badges show as tooltips)
 - `components/cards/` — self-contained review/display units that don't

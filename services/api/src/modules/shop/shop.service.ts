@@ -188,7 +188,7 @@ export class ShopService {
              ld.day::text as day
       from silver_products_gold_product l
       join silver_products s on s.id = l.silver_product_id and s.check_status in ('legacy', 'checked')
-      join raw_products r on r.silver_product_id = s.id and not r.second_class
+      join raw_products r on r.silver_product_id = s.id and not r.second_class and not r.short_dated
       join prices p on p.raw_product_id = r.id and p.price > 0.2
       join price_stores ps on ps.price_id = p.id
       join stores st on st.store_no = ps.store_no

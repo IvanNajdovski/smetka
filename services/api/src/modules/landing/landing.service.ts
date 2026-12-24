@@ -570,8 +570,10 @@ export class LandingService implements OnApplicationBootstrap {
       offers: ICompareOfferRow[];
       total: number;
     }>(sql`
+      -- sc: an aside, second-class or short-dated; its own row, out of every comparison
       with cur as (
-        select gcp.chain_id, gcp.gold_product_id as gid, gcp.second_class as sc, gcp.price, gcp.regular,
+        select gcp.chain_id, gcp.gold_product_id as gid, (gcp.second_class or gcp.short_dated) as sc,
+               gcp.second_class, gcp.short_dated, gcp.best_before, gcp.price, gcp.regular,
                gcp.stores as avail, cds.stores as avail_of, gcp.price_low as lo, gcp.price_high as hi, gcp.grade
         from gold_chain_prices gcp
         join chains ch on ch.id = gcp.chain_id and ch.enabled
@@ -609,7 +611,8 @@ export class LandingService implements OnApplicationBootstrap {
       marked as (
         select cur.*, u.stores as u_stores, u.stores_30d as u_stores30
         from cur left join unconfirmed_prices u
-          on u.day = ${day}::date and u.chain_id = cur.chain_id and u.gold_product_id = cur.gid),
+          on u.day = ${day}::date and u.chain_id = cur.chain_id and u.gold_product_id = cur.gid
+            and not cur.short_dated),
       prod as (
         select gid, count(distinct chain_id)::int as n,
                case when count(*) filter (where u_stores is null and not sc) >= 2
@@ -625,7 +628,8 @@ export class LandingService implements OnApplicationBootstrap {
                coalesce(max(regular) filter (where chain_id = ${own} and not sc), max(regular) filter (where chain_id = ${own})) as own_regular,
                coalesce(bool_or(u_stores is not null) filter (where chain_id = ${own} and not sc), true) as own_unconfirmed,
                json_agg(json_build_object('chain_id', chain_id, 'price', price, 'regular', regular,
-                                          'stores', u_stores, 'stores_30d', u_stores30, 'second_class', sc,
+                                          'stores', u_stores, 'stores_30d', u_stores30, 'second_class', second_class,
+                                          'short_dated', short_dated, 'best_before', best_before,
                                           'avail', avail, 'avail_of', avail_of, 'lo', lo, 'hi', hi, 'grade', grade)
                         order by u_stores is not null or sc, price, regular is null) as offers
         from marked group by gid
@@ -718,6 +722,7 @@ export class LandingService implements OnApplicationBootstrap {
         cg as (
           select r.chain_id, m.gold_product_id as gid, min(r.first_seen) as fs
           from raw_products r join silver_products_gold_product m on m.silver_product_id = r.silver_product_id
+          where not r.short_dated
           group by 1, 2),
         w as (
           select cg.chain_id, cg.gid, cg.fs, cg.fs >= t.since as ok,
@@ -972,7 +977,7 @@ export class LandingService implements OnApplicationBootstrap {
         join gold_products g on g.id = gcp.gold_product_id and g.status = 'released' and g.image_url is not null
         join categories c on c.id = g.category_id
         join categories d on d.id = coalesce(c.parent_id, c.id) and d.name_en in (${departments})
-        where gcp.day = ${day}::date and not gcp.second_class
+        where gcp.day = ${day}::date and not gcp.second_class and not gcp.short_dated
           and not exists (select 1 from unconfirmed_prices u where u.day = ${day}::date
                             and u.chain_id = gcp.chain_id and u.gold_product_id = gcp.gold_product_id)),
       sold as (select gid, count(*) as n from cur group by 1),
@@ -1022,7 +1027,7 @@ export class LandingService implements OnApplicationBootstrap {
               [...new Set(rows.map((r) => r.gid))].map((id) => sql`${id}::uuid`),
               sql`, `,
             )})
-              and gcp.day = ${day}::date and not gcp.second_class
+              and gcp.day = ${day}::date and not gcp.second_class and not gcp.short_dated
               and not exists (select 1 from unconfirmed_prices u where u.day = ${day}::date
                                 and u.chain_id = gcp.chain_id and u.gold_product_id = gcp.gold_product_id)),
           ranked as (
@@ -1279,8 +1284,8 @@ export class LandingService implements OnApplicationBootstrap {
                coalesce(b.regular, b.price) as new_price, coalesce(a.regular, a.price) as old_price
         from span s
         join chains ch on ch.id = s.chain_id and ch.enabled
-        join gold_chain_prices a on a.chain_id = s.chain_id and a.day = s.d0 and not a.second_class
-        join gold_chain_prices b on b.chain_id = s.chain_id and b.day = s.d1 and not b.second_class
+        join gold_chain_prices a on a.chain_id = s.chain_id and a.day = s.d0 and not a.second_class and not a.short_dated
+        join gold_chain_prices b on b.chain_id = s.chain_id and b.day = s.d1 and not b.second_class and not b.short_dated
           and b.gold_product_id = a.gold_product_id
         join gold_products g on g.id = a.gold_product_id and g.status = 'released'
         join categories c on c.id = g.category_id
@@ -1498,7 +1503,7 @@ export class LandingService implements OnApplicationBootstrap {
         with p as (
           select g.brand_id, g.id as gid, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
                  count(distinct gcp.chain_id) as n,
-                 min(gcp.price) filter (where not gcp.second_class) as min_price
+                 min(gcp.price) filter (where not gcp.second_class and not gcp.short_dated) as min_price
           from gold_products g
           left join gold_chain_prices gcp on gcp.gold_product_id = g.id and gcp.day = ${day}::date
           ${inDepartment(departmentId)}
@@ -1651,7 +1656,7 @@ export class LandingService implements OnApplicationBootstrap {
         join gold_products g on g.id = gcp.gold_product_id and g.status = 'released'
         join categories c on c.id = g.category_id
         join categories d on d.id = coalesce(c.parent_id, c.id) and d.name_en in (${departments})
-        where gcp.day = ${day}::date and not gcp.second_class
+        where gcp.day = ${day}::date and not gcp.second_class and not gcp.short_dated
           and not exists (select 1 from unconfirmed_prices u where u.day = ${day}::date
                             and u.chain_id = gcp.chain_id and u.gold_product_id = gcp.gold_product_id)
           ${only.departmentId ? sql`and d.id = ${only.departmentId}::uuid` : sql``}),
@@ -1818,7 +1823,7 @@ export class LandingService implements OnApplicationBootstrap {
                ${byDepartment ? sql`coalesce(c.parent_id, c.id)` : sql`c.id`} as row_id,
                count(distinct gcp.chain_id) as n,
                max(100 * (1 - gcp.price / gcp.regular)) filter (
-                 where gcp.regular > gcp.price and not gcp.second_class
+                 where gcp.regular > gcp.price and not gcp.second_class and not gcp.short_dated
                    and 100 * (1 - gcp.price / gcp.regular) between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max}
                ) as best_cut
         from gold_chain_prices gcp
@@ -1965,7 +1970,7 @@ export class LandingService implements OnApplicationBootstrap {
     const [countRows, rows] = await Promise.all([
       this.db.execute<{ chain_id: string; products: number; promos: number }>(sql`
         select gcp.chain_id, count(distinct gcp.gold_product_id)::int as products,
-               (count(distinct gcp.gold_product_id) filter (where ${isPromo} and not gcp.second_class))::int as promos
+               (count(distinct gcp.gold_product_id) filter (where ${isPromo} and not gcp.second_class and not gcp.short_dated))::int as promos
         from gold_chain_prices gcp
         join gold_products g on g.id = gcp.gold_product_id and g.status = 'released' and g.image_url is not null
         where gcp.day = ${day}::date
@@ -1990,7 +1995,7 @@ export class LandingService implements OnApplicationBootstrap {
           join chains ch on ch.id = gcp.chain_id and ch.enabled
           join gold_products g on g.id = gcp.gold_product_id and g.status = 'released' and g.image_url is not null
           join n on n.gid = gcp.gold_product_id
-          where gcp.day = ${day}::date and not gcp.second_class
+          where gcp.day = ${day}::date and not gcp.second_class and not gcp.short_dated
             and not exists (select 1 from unconfirmed_prices u where u.day = ${day}::date
                               and u.chain_id = gcp.chain_id and u.gold_product_id = gcp.gold_product_id)),
         ranked as (
@@ -2191,7 +2196,8 @@ export class LandingService implements OnApplicationBootstrap {
       left join categories d on d.id = coalesce(c.parent_id, c.id)
       left join chain_day_stores cds on cds.day = ${day}::date and cds.chain_id = ch.id
       where g.id = ${id}::uuid and g.status = 'released'
-        -- second-class produce is its own offer row: the stores here match the regular one
+        -- second-class produce and short-dated stock are their own offer rows: the stores here match the regular one
+        and not r.short_dated
         and not (r.second_class and coalesce(d.name_en = 'Fruit & Vegetables', false))
       group by ch.id, cds.stores, st.id
       order by st.town nulls last, st.name`);
@@ -2284,13 +2290,14 @@ export class LandingService implements OnApplicationBootstrap {
       priced as (
         select product.id as gold_id, cp.chain_id, cp.day, cp.price
         from gold_chain_prices cp join product on product.id = cp.gold_product_id
-        where cp.day = ${day}::date and not cp.second_class and cp.price > 0
+        where cp.day = ${day}::date and not cp.second_class and not cp.short_dated and cp.price > 0
         union all
         select product.id, r.chain_id, days.day, percentile_cont(0.5) within group (order by p.price::float8)
         from product
         join silver_products_gold_product l on l.gold_product_id = product.id
         join silver_products s on s.id = l.silver_product_id and s.check_status in ('legacy', 'checked')
-        join raw_products r on r.silver_product_id = s.id and not (r.second_class and product.produce)
+        join raw_products r on r.silver_product_id = s.id and not r.short_dated
+          and not (r.second_class and product.produce)
         join prices p on p.raw_product_id = r.id and p.price > 0.2
         join price_stores ps on ps.price_id = p.id
         join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
@@ -2410,7 +2417,7 @@ export class LandingService implements OnApplicationBootstrap {
                 from gold_chain_prices cp
                 join chains ch on ch.id = cp.chain_id and ch.enabled
                 where cp.gold_product_id = p.id and cp.day = (select max(day) from gold_chain_prices)
-                  and not cp.second_class and cp.price > 0
+                  and not cp.second_class and not cp.short_dated and cp.price > 0
                   and not exists (
                     select 1 from unconfirmed_prices u
                     where u.day = cp.day and u.chain_id = cp.chain_id and u.gold_product_id = cp.gold_product_id

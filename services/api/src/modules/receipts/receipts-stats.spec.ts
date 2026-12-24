@@ -35,7 +35,7 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
       create table silver_products_gold_product(silver_product_id uuid, gold_product_id uuid);
       create table gold_products(id uuid primary key, canonical_name text, canonical_name_en text, image_url text);
       create table chains(id uuid primary key, name text, slug text, logo_url text, logo_on_dark boolean default false);
-      create table gold_chain_prices(day date, gold_product_id uuid, chain_id uuid, price numeric, second_class boolean default false);
+      create table gold_chain_prices(day date, gold_product_id uuid, chain_id uuid, price numeric, second_class boolean default false, short_dated boolean default false);
       create table user_product_stats(user_id uuid, gold_product_id uuid check (gold_product_id <> '${BREAD}'),
         purchase_count int not null default 0, avg_interval_days numeric(8,2), last_purchased_at timestamptz,
         avg_price_paid numeric(10,2), muted boolean not null default false, notify boolean not null default true,

@@ -101,3 +101,9 @@ export const formatSize = (
   const one = `${formatQty(value, locale)} ${units[unit] ?? unit}`;
   return size.packageSize > 1 ? `${size.packageSize} × ${one}` : one;
 };
+
+/** "2027-03" -> "03.2027", as a pack prints its best-before month (the same in every language) */
+export const formatMonthNumber = (month: string): string => {
+  const [year, number] = month.split('-');
+  return `${number}.${year}`;
+};

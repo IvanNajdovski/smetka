@@ -293,7 +293,11 @@ live before assuming it matches anything here.
 - In the same transaction it writes the day's `gold_chain_prices`
   (migration 0080): each chain's median price per gold product over its
   stores, the median regular price of its live promotions, whether the
-  row is second-class produce (on Fruit & Vegetables only) and how many of
+  row is second-class produce (on Fruit & Vegetables only) or short-dated
+  stock (any department; `raw_products.short_dated`, set by the 0117 trigger
+  from "(КРАТОК РОК)" or Zegin's leading "ROK", with the `best_before` month
+  while it isn't over; kept out of `unconfirmed_prices` and the price index;
+  such listings belong in the normal gold product) and how many of
   the chain's stores list it (`stores`, migration 0081), plus
   `chain_day_stores`: each chain's stores with any price list that day (the
   site's "at 23 of 40 stores"; dm and Eurofarm have one national list, 1).

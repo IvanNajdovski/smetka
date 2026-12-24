@@ -208,6 +208,10 @@ export interface ILandingOffer {
    *  its own row beside the chain's regular price, shown last, never
    *  "cheapest", outside the market average */
   secondClass?: boolean;
+  /** stock near its best-before date (Vero's "(КРАТОК РОК)", Zegin's "ROK
+   *  03.2027"), `until` the month ("2027-03") when the listing names one that
+   *  isn't over: its own row too, treated like `secondClass` */
+  shortDated?: { until?: string };
   /** how many of the chain's stores list it today, of those with a price
    *  list today; absent for a chain with one list for every store (dm,
    *  Eurofarm) */

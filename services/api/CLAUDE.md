@@ -1106,6 +1106,16 @@ offers and the hero; in `products()` a chain gets a separate offer row with
 `secondClass: true`, listed last, outside the market median, the best cut
 and the chain's own price (unless it's all the chain has).
 
+**Short-dated stock** (`raw_products.short_dated` and `best_before`, same
+trigger, migration 0117: Vero's "(КРАТОК РОК)", Zegin's leading "ROK
+03.2027") works the same way in every department: `gold_chain_prices` splits
+it off (`short_dated`, `best_before`), and the offer row carries
+`shortDated: { until?: '2027-03' }`. Any query that filters `second_class`
+filters `short_dated` too, and one that reads `raw_products` prices for a
+comparison (shop plan, alerts, stores, price check, receipts' other chains)
+needs `not r.short_dated`. Matching a receipt line to a listing by price
+still sees them: people buy them.
+
 Every landing product carries `imageUrls` (`gold_product_images` by
 position, `attachImages()`) and its `brand` (name, English name, logo;
 `attachBrands()`), or, only without a brand, its subcategory with its
