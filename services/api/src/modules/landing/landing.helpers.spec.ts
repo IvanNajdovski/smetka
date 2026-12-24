@@ -298,6 +298,22 @@ describe('compareProduct', () => {
     expect(p).toMatchObject({ price: 120, chain: { id: 'kam' } });
     expect(p.offers.map((o) => o.secondClass)).toEqual([undefined, true]);
   });
+
+  it("labels a chain's short-dated row, with the best-before month when known", () => {
+    const p = compareProduct(
+      {
+        ...row,
+        offers: [
+          { chain_id: 'kam', price: 120, regular: null, short_dated: false, best_before: null },
+          { chain_id: 'kam', price: 60, regular: null, short_dated: true, best_before: '2027-03-01' },
+          { chain_id: 'kam', price: 70, regular: null, short_dated: true, best_before: null },
+        ],
+      },
+      chains,
+    );
+    expect(p).toMatchObject({ price: 120, chain: { id: 'kam' } });
+    expect(p.offers.map((o) => o.shortDated)).toEqual([undefined, { until: '2027-03' }, {}]);
+  });
 });
 
 describe('toOffer', () => {

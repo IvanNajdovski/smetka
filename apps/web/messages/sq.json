@@ -653,6 +653,8 @@
     "pricesSubtitle": "Fillimisht më të lirët. Çdo çmim është mediana në dyqanet e marketit.",
     "unconfirmed": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj; nuk llogaritet si më i liri",
     "secondClass": "klasë më e ulët; nuk llogaritet si më e lira",
+    "shortDated": "afat i shkurtër; nuk llogaritet si më i liri",
+    "neverCheapest": "nuk llogaritet si më i liri",
     "cheapest": "Më i liri",
     "spottedProblem": "Vutë re diçka të gabuar?",
     "similarTitle": "Produkte të ngjashme",
@@ -1060,6 +1062,11 @@
     "third": "Klasa 3",
     "title": "Cilësia sipas etiketës së marketit",
     "lowTitle": "Klasë më e ulët sipas etiketës së marketit; nuk llogaritet si më e lira"
+  },
+  "ShortDated": {
+    "label": "Afat i shkurtër",
+    "labelUntil": "Afat i shkurtër {month}",
+    "title": "Marketi e shet me afat të shkurtër skadence; nuk llogaritet si më i liri"
   },
   "PriceRange": {
     "label": "Çmimi ndryshon sipas dyqanit: {range}",

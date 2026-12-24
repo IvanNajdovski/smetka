@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatDenars, formatLongDay, formatMonth, formatQty, formatSize, monthOf, receiptPlace } from './format.helpers';
+import { formatDate, formatDenars, formatLongDay, formatMonth, formatMonthNumber, formatQty, formatSize, monthOf, receiptPlace } from './format.helpers';
 
 describe('formatDenars', () => {
   it('matches apps/web: whole denars without decimals, mk/sq decimal comma, en decimal point', () => {
@@ -67,5 +67,11 @@ describe('formatSize', () => {
     expect(formatSize({ value: 1500, unit: 'ml', packageSize: 4 })).toBe('4 × 1,5 л');
     expect(formatSize({ value: 2, unit: 'count', packageSize: 1 }, 'en')).toBe('2 pcs');
     expect(formatSize({ value: 0, unit: 'g', packageSize: 1 })).toBeUndefined();
+  });
+});
+
+describe('formatMonthNumber', () => {
+  it('prints a best-before month as packs do', () => {
+    expect(formatMonthNumber('2027-03')).toBe('03.2027');
   });
 });

@@ -1197,6 +1197,11 @@ export const rawProducts = pgTable(
     // the grade the text names: 0 екстра, 1, 2 (= second_class), 3; null for
     // none. Same trigger (migration 0082)
     produceGrade: smallint('produce_grade'),
+    // stock near its best-before date by the chain's own text (Vero's
+    // "(КРАТОК РОК)", Zegin's leading "ROK 03.2027"), and the month it names
+    // (its first day). Same trigger (migration 0117)
+    shortDated: boolean('short_dated').notNull().default(false),
+    bestBefore: date('best_before', { mode: 'string' }),
     ...createdAt,
     // the ingest run that first saw the listing (migration 0051, set by
     // price_store.py's insert from the session)
@@ -2162,7 +2167,7 @@ export const unconfirmedPrices = pgTable(
  * services/ingest's chain_stats.py with that day's chainDepartmentStats. The
  * landing pages read it instead of recomputing medians over price_stores. The
  * median price over the chain's stores, and the median regular price of its live
- * promotions; split by `secondClass` (produce flagged second class, Fruit & Vegetables only). Only listings the
+ * promotions; split by `secondClass` (produce flagged second class, Fruit & Vegetables only) and `shortDated`. Only listings the
  * app prices at compared stores; gold status/image and chain enabled are checked
  * when read. A week is kept.
  */
@@ -2177,6 +2182,10 @@ export const goldChainPrices = pgTable(
       .notNull()
       .references(() => goldProducts.id, { onDelete: 'cascade' }),
     secondClass: boolean('second_class').notNull(),
+    /** stock near its best-before date, any department (migration 0117) */
+    shortDated: boolean('short_dated').notNull().default(false),
+    /** its month (first day), when the listings agree and it isn't over */
+    bestBefore: date('best_before', { mode: 'string' }),
     price: doublePrecision('price').notNull(),
     regular: doublePrecision('regular'),
     /** the chain's compared stores listing it that day (null on rows filled before 0081) */
@@ -2189,7 +2198,7 @@ export const goldChainPrices = pgTable(
     ...createdAt,
   },
   (table) => [
-    primaryKey({ columns: [table.day, table.chainId, table.goldProductId, table.secondClass] }),
+    primaryKey({ columns: [table.day, table.chainId, table.goldProductId, table.secondClass, table.shortDated] }),
     index('gold_chain_prices_day_gold_product_id_idx').on(table.day, table.goldProductId),
     index('gold_chain_prices_gold_product_id_idx').on(table.goldProductId),
   ],

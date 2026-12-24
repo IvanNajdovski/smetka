@@ -43,7 +43,7 @@ export const basketPrices = async (
         from gold_chain_prices g join chains c on c.id=g.chain_id and c.enabled
         join gold_products gp on gp.id=g.gold_product_id and gp.status='released'
         where g.gold_product_id=(line->>'id')::uuid and g.day in (${day}::date,${day}::date-7)
-          and not g.second_class and not exists (select 1 from unconfirmed_prices p
+          and not g.second_class and not g.short_dated and not exists (select 1 from unconfirmed_prices p
             where p.day=g.day and p.chain_id=g.chain_id and p.gold_product_id=g.gold_product_id)
       ) prices
     ) totals

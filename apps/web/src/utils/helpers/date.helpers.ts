@@ -27,6 +27,12 @@ export const formatMonth = (month: string, locale: string): string => {
   return `${MONTHS_LONG[(locale in MONTHS_LONG ? locale : 'mk') as TLocale][number - 1]} ${year}`;
 };
 
+/** "2027-03" -> "03.2027", as a pack prints its best-before month (the same in every language) */
+export const formatMonthNumber = (month: string): string => {
+  const [year, number] = month.split('-');
+  return `${number}.${year}`;
+};
+
 /** "19 Nov 2026" / "19 ное 2026" / "19 nën 2026" */
 export const formatDay = (iso: string, locale: string): string => {
   const [year, month, day] = iso.split('-').map(Number);

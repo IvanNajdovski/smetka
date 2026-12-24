@@ -4,7 +4,8 @@ import { useTranslations } from 'use-intl';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { unitCost } from '@/utils/helpers/shopping.helpers';
-import { formatDenars, formatSize } from '@/utils/helpers/format.helpers';
+import { formatDenars, formatMonthNumber, formatSize } from '@/utils/helpers/format.helpers';
+import { isAsideOffer } from '@/utils/helpers/offer.helpers';
 
 import type { IChainOfferCardProps } from './chain-offer-card.types';
 
@@ -25,7 +26,7 @@ export const ChainOfferCard = ({
 
   const unit = unitCost(offer.price, size);
   const isPromo = offer.regularPrice !== undefined && offer.regularPrice > offer.price;
-  const isAside = Boolean(offer.unconfirmed || offer.secondClass);
+  const isAside = isAsideOffer(offer);
 
   return (
     <View className={`gap-2 border-b border-line py-3 ${isAside ? 'opacity-70' : ''}`}>
@@ -59,6 +60,18 @@ export const ChainOfferCard = ({
             </Text>
           ) : null}
           {offer.secondClass ? <Text className="text-xs text-slate">{t('ProductPage.secondClass')}</Text> : null}
+          {offer.shortDated ? (
+            <View className="flex-row flex-wrap items-center gap-x-1.5">
+              <View className="rounded-chip border border-amber px-1">
+                <Text className="text-xs font-medium text-amber">
+                  {offer.shortDated.until
+                    ? t('ProductPage.shortDatedUntil', { month: formatMonthNumber(offer.shortDated.until) })
+                    : t('ProductPage.shortDated')}
+                </Text>
+              </View>
+              <Text className="text-xs text-slate">{t('ProductPage.neverCheapest')}</Text>
+            </View>
+          ) : null}
         </View>
         <View className="items-end gap-0.5">
           <Text className={`text-base font-semibold ${isPromo ? 'text-teal' : 'text-foreground'}`}>

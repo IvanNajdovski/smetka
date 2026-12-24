@@ -1,5 +1,7 @@
 import type { ICostWeek, IMonthlySpending, TLandingDeal } from '@smetka/shared-types';
 
+import { isAsideOffer } from './offer.helpers';
+
 // The personal Home's sums (docs/tasks/mobile-app.md, Navigation > Home),
 // pure so they are unit-tested
 
@@ -47,7 +49,7 @@ export const pickMyDeals = (products: TLandingDeal[], myChainNames: Set<string>,
   products
     .flatMap((product) => {
       const offer = product.offers
-        .filter((o) => o.discountPct && !o.unconfirmed && !o.secondClass && myChainNames.has(o.chain.name))
+        .filter((o) => o.discountPct && !isAsideOffer(o) && myChainNames.has(o.chain.name))
         .sort((a, b) => (b.discountPct ?? 0) - (a.discountPct ?? 0))[0];
       return offer
         ? [{ ...product, chain: offer.chain, price: offer.price, regularPrice: offer.regularPrice, discountPct: offer.discountPct }]

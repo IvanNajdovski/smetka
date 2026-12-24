@@ -28,6 +28,7 @@ import { PRODUCT_LABEL_ENABLED } from '@/utils/constants/features.constants';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { formatDenars, formatSize } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
+import { isAsideOffer, offerKey } from '@/utils/helpers/offer.helpers';
 
 // The site's product page on a phone: photos, every chain's price (stores
 // on demand), Add to list, and (when PRODUCT_LABEL_ENABLED) diet facts,
@@ -84,7 +85,7 @@ const ProductScreen = () => {
   const category = product.category
     ? localName(locale, { mk: product.category.name, en: product.category.nameEn, sq: product.category.nameSq })
     : undefined;
-  const firstConfirmed = product.offers.find((offer) => !offer.unconfirmed && !offer.secondClass);
+  const firstConfirmed = product.offers.find((offer) => !isAsideOffer(offer));
   const dietary = product.dietary;
   const allergens = dietary?.allergens ?? [];
 
@@ -136,7 +137,7 @@ const ProductScreen = () => {
             <Text className="py-3 text-base text-slate">{t('ProductPage.notPriced')}</Text>
           ) : (
             product.offers.map((offer) => {
-              const key = `${offer.chain.id}${offer.secondClass ? ':2' : ''}`;
+              const key = offerKey(offer);
               const isOpen = openChainId === key;
               return (
                 <ChainOfferCard
