@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
 
-import { landingProductRowsQuerySchema, landingProductsQuerySchema, watchlistNotifySchema } from '@smetka/validation';
-import type { TLandingProductRowsQuery, TLandingProductsQuery, TWatchlistNotifyInput } from '@smetka/validation';
+import { landingProductRowsQuerySchema, landingProductsQuerySchema, followProductSchema, watchlistNotifySchema } from '@smetka/validation';
+import type { TLandingProductRowsQuery, TLandingProductsQuery, TFollowProduct, TWatchlistNotifyInput } from '@smetka/validation';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -72,9 +72,9 @@ export class WatchlistController {
   async follow(
     @CurrentUser() user: IAuthenticatedUser,
     @Param('productId', ParseUUIDPipe) productId: string,
-    @Body(new ZodValidationPipe(watchlistNotifySchema.partial().nullish())) input?: Partial<TWatchlistNotifyInput>,
+    @Body(new ZodValidationPipe(followProductSchema.nullish())) input?: TFollowProduct,
   ) {
-    return this.watchlistService.follow(user.sub, productId, input?.notify);
+    return this.watchlistService.follow(user.sub, productId, input?.notify, input?.quiet);
   }
 
   @Delete(':productId')

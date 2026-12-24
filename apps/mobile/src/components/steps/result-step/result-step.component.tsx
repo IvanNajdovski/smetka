@@ -41,7 +41,7 @@ export const ResultStep = ({ receipt, isSaving, hasSaveError, onSave, onSaved, o
     setUnticked((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
   const handleSave = async () => {
-    if (await onSave(tickedIds)) onSaved(tickedIds.length > 0);
+    if (await onSave(tickedIds, unticked)) onSaved(tickedIds.length > 0);
   };
 
   if (receiptQuery.isLoading) return <ScreenLoader />;
@@ -86,6 +86,7 @@ export const ResultStep = ({ receipt, isSaving, hasSaveError, onSave, onSaved, o
                 {receipt.parseStatus === ReceiptParseStatusEnum.TotalMismatch ? t('scanMismatch') : t('manual')}
               </FormBanner>
             ) : null}
+            {detail.matchedCount > 0 ? <Text className="text-xs text-slate">{t('heartHint')}</Text> : null}
           </View>
         }
         renderItem={({ item }) => (

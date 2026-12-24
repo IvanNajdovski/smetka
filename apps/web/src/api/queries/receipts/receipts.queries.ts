@@ -89,7 +89,7 @@ export const useSaveReceiptMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: receiptsService.saveReceipt,
-    onSuccess: (_receipt, receiptId) => {
+    onSuccess: (_receipt, { receiptId }) => {
       queryClient.invalidateQueries({ queryKey: receiptKey(receiptId) });
       queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'list'] });
       queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'spending'] });

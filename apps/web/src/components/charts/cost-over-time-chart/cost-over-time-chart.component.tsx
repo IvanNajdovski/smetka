@@ -1,158 +1,224 @@
 'use client';
 
+import type { KeyboardEvent, PointerEvent } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { buildCostChart, costRanges, costWeeksIn, nearestPoint } from '@smetka/api-client';
+import { FilterChip } from '@smetka/ui';
 
 import { formatDay, formatShortDay, formatShortMonth } from '@/utils/helpers/date.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
-import { CHART_HEIGHT, CHART_PAD, CHART_Y_TICKS } from './cost-over-time-chart.constants';
-import { nearestIndex, niceTicks } from './cost-over-time-chart.helpers';
+import { CHART_HEIGHT, CHART_MIN_WIDTH, CHART_PAD } from './cost-over-time-chart.constants';
 import type { ICostOverTimeChartProps } from './cost-over-time-chart.types';
 
-// the same products, same quantities, same chains, week by week: one teal
-// line, a dashed line at what was paid, a mark on the purchase week (one
-// receipt), and a crosshair with the week's cost on hover or tap; a table
-// for screen readers
+// the same products, same quantities, same chains, week by week: the cost as
+// one line, tinted against the dashed "paid" line (red while it costs more
+// than was paid, teal while less), a dot on the purchase week (one receipt),
+// and the picked period's change on top. Pointer, tap or arrow keys show a
+// week; a table for screen readers. The geometry is @smetka/api-client's
+// buildCostChart, shared with the mobile app.
 export const CostOverTimeChart = ({ data, title }: ICostOverTimeChartProps) => {
   const t = useTranslations('Account');
   const locale = useLocale();
-  const titleId = useId();
+  const id = useId();
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
-  const [hover, setHover] = useState<number | null>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const [months, setMonths] = useState<number>();
 
   useEffect(() => {
     const box = boxRef.current;
     if (!box) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(280, Math.round(entry.contentRect.width))));
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(Math.max(CHART_MIN_WIDTH, Math.round(entry.contentRect.width))),
+    );
     observer.observe(box);
     return () => observer.disconnect();
   }, []);
 
-  const weeks = data.weeks;
-  if (weeks.length < 2) {
+  const weeks = costWeeksIn(data.weeks, months);
+  const chart = buildCostChart(weeks, data, { width, height: CHART_HEIGHT, pad: CHART_PAD });
+  if (!chart) {
     return <p className="text-sm text-slate">{t('costNotEnough')}</p>;
   }
 
-  const plotW = width - CHART_PAD.left - CHART_PAD.right;
-  const plotH = CHART_HEIGHT - CHART_PAD.top - CHART_PAD.bottom;
-  const values = weeks.map((w) => w.total);
-  const ticks = niceTicks(Math.min(...values, data.paid), Math.max(...values, data.paid), CHART_Y_TICKS);
-  const yMin = ticks[0];
-  const yMax = ticks[ticks.length - 1];
-  const x = (i: number) => CHART_PAD.left + (i / (weeks.length - 1)) * plotW;
-  const y = (v: number) => CHART_PAD.top + (1 - (v - yMin) / (yMax - yMin || 1)) * plotH;
-  const path = weeks.map((w, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(w.total).toFixed(1)}`).join(' ');
-  const day = (iso: string, withYear = false) => (withYear ? formatDay(iso, locale) : formatShortDay(iso, locale));
-  // month labels: the first week of each month, thinned to fit
-  const monthStarts = weeks
-    .map((w, i) => ({ i, w }))
-    .filter(({ w, i }) => i === 0 || w.week.slice(0, 7) !== weeks[i - 1].week.slice(0, 7));
-  const every = Math.max(1, Math.ceil(monthStarts.length / Math.max(2, Math.floor(plotW / 70))));
-  const purchaseIndex = data.purchasedOn
-    ? weeks.findIndex((w, i) => w.week <= data.purchasedOn! && (weeks[i + 1]?.week ?? '9999') > data.purchasedOn!)
-    : -1;
+  const { points, paidY, boughtIndex, changePct } = chart;
+  const lastIndex = points.length - 1;
+  const right = width - CHART_PAD.right;
+  const bottom = CHART_HEIGHT - CHART_PAD.bottom;
+  const ranges = costRanges(data.weeks.length);
+  const shown = active !== null ? points[active] : undefined;
+  const bought = boughtIndex !== undefined ? points[boughtIndex] : undefined;
+  const changeText = `${changePct > 0 ? '+' : ''}${changePct.toLocaleString(locale, { maximumFractionDigits: 1 })}%`;
 
-  const first = weeks[0].total;
-  const last = weeks[weeks.length - 1].total;
-  const change = first > 0 ? ((last - first) / first) * 100 : 0;
-  const changeText = `${change > 0 ? '+' : ''}${change.toLocaleString(locale, { maximumFractionDigits: 1 })}%`;
-  const shown = hover !== null ? weeks[hover] : undefined;
+  const versusPaid = (total: number) => {
+    const diff = Math.round((total - data.paid) * 100) / 100;
+    if (diff === 0) return t('costSameAsPaid');
+    return diff > 0
+      ? t('costMoreThanPaid', { amount: formatDenars(diff, locale) })
+      : t('costLessThanPaid', { amount: formatDenars(-diff, locale) });
+  };
+
+  const pickRange = (next?: number) => {
+    setMonths(next);
+    setActive(null);
+  };
+  const onPoint = (e: PointerEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setActive(nearestPoint(points, ((e.clientX - rect.left) / rect.width) * width));
+  };
+  const onKeyDown = (e: KeyboardEvent<SVGSVGElement>) => {
+    const from = active ?? lastIndex;
+    const to = { ArrowLeft: from - 1, ArrowRight: from + 1, Home: 0, End: lastIndex }[e.key];
+    if (e.key === 'Escape') setActive(null);
+    if (to === undefined) return;
+    e.preventDefault();
+    setActive(Math.max(0, Math.min(lastIndex, to)));
+  };
+  const current = shown ?? points[lastIndex];
 
   return (
-    <figure aria-labelledby={titleId} className="flex flex-col gap-2">
-      <figcaption id={titleId} className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-sm font-semibold text-foreground">{title}</span>
-        <span className="text-xs text-slate">
-          {t('costChange', { from: day(weeks[0].week), change: changeText })}
-        </span>
-      </figcaption>
+    <figure aria-labelledby={`${id}-title`} className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <figcaption>
+          <span id={`${id}-title`} className="block text-sm font-semibold text-foreground">
+            {title}
+          </span>
+          <span className="mt-1 flex items-baseline gap-1.5">
+            <span
+              className={`text-2xl font-semibold ${changePct > 0 ? 'text-danger' : changePct < 0 ? 'text-teal' : 'text-foreground'}`}
+            >
+              {changeText}
+            </span>
+            <span className="text-xs text-slate">{t('costSince', { from: formatShortDay(points[0].week, locale) })}</span>
+          </span>
+        </figcaption>
+        {ranges.length > 0 ? (
+          <div role="group" aria-label={t('costPeriod')} className="flex flex-wrap gap-1.5">
+            {ranges.map((m) => (
+              <FilterChip key={m} label={t('costMonths', { months: m })} checked={months === m} onChange={() => pickRange(m)} />
+            ))}
+            <FilterChip label={t('costAll')} checked={months === undefined} onChange={() => pickRange()} />
+          </div>
+        ) : null}
+      </div>
       <div ref={boxRef} className="relative w-full">
         <svg
           viewBox={`0 0 ${width} ${CHART_HEIGHT}`}
           width="100%"
           height={CHART_HEIGHT}
-          role="img"
-          aria-label={t('costChartLabel', {
-            from: day(weeks[0].week),
-            first: formatDenars(first, locale),
-            last: formatDenars(last, locale),
-          })}
-          className="touch-none overflow-visible select-none"
-          onPointerMove={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            setHover(nearestIndex(((e.clientX - rect.left) / rect.width) * width, CHART_PAD.left, plotW, weeks.length));
+          role="slider"
+          tabIndex={0}
+          aria-labelledby={`${id}-title`}
+          aria-valuemin={0}
+          aria-valuemax={lastIndex}
+          aria-valuenow={active ?? lastIndex}
+          aria-valuetext={`${t('costWeekOf', { day: formatDay(current.week, locale) })}: ${formatDenars(current.total, locale)}, ${versusPaid(current.total)}`}
+          // pan-y: a finger on the chart still scrolls the page
+          className="touch-pan-y rounded-control select-none not-focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onPointerDown={onPoint}
+          onPointerMove={onPoint}
+          onPointerLeave={(e) => {
+            // a tapped week stays until the next tap or until focus leaves
+            if (e.pointerType === 'mouse') setActive(null);
           }}
-          onPointerLeave={() => setHover(null)}
+          onPointerCancel={() => setActive(null)}
+          onBlur={() => setActive(null)}
+          onKeyDown={onKeyDown}
         >
-          {/* recessive grid and y labels */}
-          {ticks.map((v) => (
-            <g key={v}>
-              <line x1={CHART_PAD.left} x2={width - CHART_PAD.right} y1={y(v)} y2={y(v)} className="stroke-line" strokeWidth={1} />
-              <text x={CHART_PAD.left - 8} y={y(v)} dy="0.32em" textAnchor="end" className="fill-slate text-[11px] tabular-nums">
-                {formatDenars(v, locale)}
+          <defs>
+            <clipPath id={`${id}-dearer`}>
+              <rect x={0} y={0} width={width} height={paidY} />
+            </clipPath>
+            <clipPath id={`${id}-cheaper`}>
+              <rect x={0} y={paidY} width={width} height={CHART_HEIGHT - paidY} />
+            </clipPath>
+          </defs>
+          {chart.yTicks.map(({ value, y }) => (
+            <g key={value}>
+              <line x1={CHART_PAD.left} x2={right} y1={y} y2={y} className="stroke-line" strokeWidth={1} />
+              <text x={CHART_PAD.left - 8} y={y} dy="0.32em" textAnchor="end" className="fill-slate text-[11px] tabular-nums">
+                {formatDenars(value, locale)}
               </text>
             </g>
           ))}
-          {monthStarts
-            .filter((_, k) => k % every === 0)
-            .map(({ i, w }) => (
-              <text key={w.week} x={x(i)} y={CHART_HEIGHT - 8} textAnchor="middle" className="fill-slate text-[11px]">
-                {formatShortMonth(w.week, locale)}
-              </text>
-            ))}
-          {/* what was paid */}
-          <line
-            x1={CHART_PAD.left}
-            x2={width - CHART_PAD.right}
-            y1={y(data.paid)}
-            y2={y(data.paid)}
-            className="stroke-slate"
-            strokeWidth={1.5}
-            strokeDasharray="4 4"
-          />
-          <text x={width - CHART_PAD.right} y={y(data.paid) - 6} textAnchor="end" className="fill-slate text-[11px]">
+          {chart.xTicks.map(({ week, x, anchor }) => (
+            <text key={week} x={x} y={CHART_HEIGHT - 8} textAnchor={anchor} className="fill-slate text-[11px]">
+              {formatShortMonth(week, locale)}
+            </text>
+          ))}
+          <path d={chart.area} clipPath={`url(#${id}-dearer)`} className="fill-danger/15" />
+          <path d={chart.area} clipPath={`url(#${id}-cheaper)`} className="fill-teal/15" />
+          <line x1={CHART_PAD.left} x2={right} y1={paidY} y2={paidY} className="stroke-slate" strokeWidth={1.5} strokeDasharray="6 4" />
+          <path d={chart.line} fill="none" className="stroke-foreground" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          {/* labels keep a ring of the card's color, so a line behind them stays readable */}
+          <text
+            x={right}
+            y={chart.isPaidLabelAbove ? paidY - 7 : paidY + 15}
+            textAnchor="end"
+            className="fill-ink-2 stroke-background text-[11px]"
+            strokeWidth={3}
+            paintOrder="stroke"
+          >
             {t('costPaidLine', { amount: formatDenars(data.paid, locale) })}
           </text>
-          {purchaseIndex >= 0 ? (
+          {bought ? (
             <g>
-              <line x1={x(purchaseIndex)} x2={x(purchaseIndex)} y1={CHART_PAD.top} y2={CHART_PAD.top + plotH} className="stroke-amber" strokeWidth={1.5} />
-              <text x={x(purchaseIndex) + 4} y={CHART_PAD.top + 10} className="fill-foreground text-[11px]">
+              <circle cx={bought.x} cy={bought.y} r={4.5} className="fill-background stroke-foreground" strokeWidth={2} />
+              <text
+                x={bought.x}
+                y={bought.y - 11}
+                textAnchor={bought.x - CHART_PAD.left < 24 ? 'start' : right - bought.x < 24 ? 'end' : 'middle'}
+                className="fill-foreground stroke-background text-[11px]"
+                strokeWidth={3}
+                paintOrder="stroke"
+              >
                 {t('costBought')}
               </text>
             </g>
           ) : null}
-          <path d={path} fill="none" className="stroke-teal" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-          {/* the latest week, labelled */}
-          <circle cx={x(weeks.length - 1)} cy={y(last)} r={4} className="fill-teal stroke-surface" strokeWidth={2} />
-          {shown && hover !== null ? (
+          {boughtIndex !== lastIndex ? (
+            <circle cx={points[lastIndex].x} cy={points[lastIndex].y} r={4} className="fill-foreground stroke-background" strokeWidth={2} />
+          ) : null}
+          {shown ? (
             <g pointerEvents="none">
-              <line x1={x(hover)} x2={x(hover)} y1={CHART_PAD.top} y2={CHART_PAD.top + plotH} className="stroke-slate/60" strokeWidth={1} />
-              <circle cx={x(hover)} cy={y(shown.total)} r={5} className="fill-teal stroke-surface" strokeWidth={2} />
+              <line x1={shown.x} x2={shown.x} y1={CHART_PAD.top} y2={bottom} className="stroke-slate/60" strokeWidth={1} />
+              <circle cx={shown.x} cy={shown.y} r={5} className="fill-foreground stroke-background" strokeWidth={2} />
             </g>
           ) : null}
         </svg>
-        {shown && hover !== null ? (
+        {shown ? (
           <div
-            className="pointer-events-none absolute top-0 z-10 rounded-control border border-line bg-surface px-2.5 py-1.5 text-xs shadow-md"
+            aria-hidden
+            className="pointer-events-none absolute top-0 z-10 w-max max-w-44 rounded-control border border-line bg-surface px-2.5 py-1.5 text-xs shadow-md"
             style={{
-              left: `${(x(hover) / width) * 100}%`,
-              transform: `translateX(${hover > weeks.length / 2 ? 'calc(-100% - 8px)' : '8px'})`,
+              left: `${(shown.x / width) * 100}%`,
+              transform: `translateX(${shown.x > width / 2 ? 'calc(-100% - 10px)' : '10px'})`,
             }}
           >
-            <p className="text-slate">{t('costWeekOf', { day: day(shown.week, true) })}</p>
-            <p className="font-semibold text-foreground tabular-nums">{formatDenars(shown.total, locale)}</p>
-            <p className="text-slate tabular-nums">
-              {shown.total === data.paid
-                ? t('costSameAsPaid')
-                : shown.total > data.paid
-                  ? t('costMoreThanPaid', { amount: formatDenars(shown.total - data.paid, locale) })
-                  : t('costLessThanPaid', { amount: formatDenars(data.paid - shown.total, locale) })}
-            </p>
+            <p className="text-sm font-semibold text-foreground">{formatDenars(shown.total, locale)}</p>
+            <p className="text-ink-2">{versusPaid(shown.total)}</p>
+            <p className="text-slate">{t('costWeekOf', { day: formatDay(shown.week, locale) })}</p>
           </div>
         ) : null}
       </div>
+      {chart.hasDearer || chart.hasCheaper ? (
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
+          {chart.hasDearer ? (
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden className="size-3 rounded-chip border border-danger/40 bg-danger/15" />
+              {t('costDearer')}
+            </li>
+          ) : null}
+          {chart.hasCheaper ? (
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden className="size-3 rounded-chip border border-teal/40 bg-teal/15" />
+              {t('costCheaper')}
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
       <p className="text-xs text-slate">{t('costNote', { lines: data.lines })}</p>
       <table className="sr-only">
         <caption>{title}</caption>
@@ -163,10 +229,10 @@ export const CostOverTimeChart = ({ data, title }: ICostOverTimeChartProps) => {
           </tr>
         </thead>
         <tbody>
-          {weeks.map((w) => (
-            <tr key={w.week}>
-              <td>{day(w.week, true)}</td>
-              <td>{formatDenars(w.total, locale)}</td>
+          {points.map((p) => (
+            <tr key={p.week}>
+              <td>{formatDay(p.week, locale)}</td>
+              <td>{formatDenars(p.total, locale)}</td>
             </tr>
           ))}
         </tbody>

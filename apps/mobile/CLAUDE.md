@@ -133,7 +133,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `expo-router` itself is deprecated in 57.
 - **Receipts are hidden for now** (`utils/constants/features.constants.ts`
   `RECEIPTS_ENABLED`, on only with `EXPO_PUBLIC_RECEIPTS_ENABLED=true` at
-  build time). While off: the scanner (`/scan`) has no receipt option, the
+  build time; `eas.json` sets it for `preview` only). While off: the scanner (`/scan`) has no receipt option, the
   receipts / spending / capture routes don't exist (their `Stack.Protected` guard includes the flag), Me
   has no Receipts or Spending, and Home shows none of their cards. The
   account is pitched on lists: login and register show
@@ -173,7 +173,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   a pick invalidates that receipt and spending. It needs only the chain, so
   it shows with the branch unknown too; on a matched line it reads "Change
   product". The list groups receipts by month; totals are labelled by
-  `receiptTotalKind()`. Public data:
+  `receiptTotalKind()`. A receipt (under its lines) and Spending show
+  `charts/cost-over-time-chart`, apps/web's chart drawn with
+  react-native-svg over the same `buildCostChart()`; the touched week reads
+  above the plot. Not yet seen on a device. Public data:
   `['products', 'search', q]` (infinite, 24 a page), `['products', id]`,
   `['products', id, 'stores']` (loaded when a chain's Stores opens),
   `['products', 'list', ids]` (the list's prices, one request),

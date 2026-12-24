@@ -284,8 +284,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   "Route in Google Maps" without `origin`, so our location never goes in a
   URL).
   Receipts and a receipt page draw `charts/cost-over-time-chart` (hand-written
-  SVG, one teal line, dashed "paid" line, crosshair tooltip, sr-only table)
-  from `GET /receipts/cost-over-time`. A product with no price at any chain
+  SVG: the change in % on top, 3 / 6 months / All once the history is longer,
+  one line tinted red above and teal below the dashed "paid" line, a dot on
+  the purchase week, pointer, tap and arrow keys, sr-only table) from
+  `GET /receipts/cost-over-time`. Its geometry is `buildCostChart()` in
+  `@smetka/api-client`, shared with mobile's chart: change it there. A product with no price at any chain
   today gets `indicators/unavailable-badge` ("Not sold today", amber) on
   receipt and list lines. The account tabs are Lists · Receipts · My
   products; Scan receipt stays on top of Receipts, whose cards carry

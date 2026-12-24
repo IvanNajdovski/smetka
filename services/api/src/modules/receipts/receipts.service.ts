@@ -745,9 +745,11 @@ export class ReceiptsService {
   /**
    * Stores a draft: it's listed from now on, its status is settled from the
    * (printed) lines, and an ok receipt's matched lines reach the
-   * stats. Saving a saved receipt changes nothing.
+   * stats. Saving a saved receipt changes nothing. A product in
+   * `notFollowed` (unticked in the scan) that the user didn't have yet is
+   * counted but muted: not on My products, and no notifications.
    */
-  async save(userId: string, receiptId: string): Promise<IReceipt> {
+  async save(userId: string, receiptId: string, notFollowed: string[] = []): Promise<IReceipt> {
     const [receipt] = await this.db
       .select()
       .from(receipts)
@@ -784,6 +786,7 @@ export class ReceiptsService {
           .filter((l) => l.goldProductId != null)
           .map((l) => ({ ...toParsedLine(l), goldProductId: l.goldProductId as string })),
         receipt.purchasedAt,
+        new Set(notFollowed),
       ).catch(this.onStatsFailed);
     }
     return toReceipt(updated);
@@ -1740,6 +1743,7 @@ export class ReceiptsService {
     userId: string,
     lines: (IParsedReceiptLine & { goldProductId: string })[],
     purchasedAt: Date,
+    notFollowed: ReadonlySet<string> = new Set(),
   ): Promise<void> {
     for (const line of lines) {
       const [existing] = await db
@@ -1759,6 +1763,11 @@ export class ReceiptsService {
           purchaseCount: 1,
           lastPurchasedAt: purchasedAt,
           avgPricePaid: line.unitPrice.toFixed(2),
+          // on My products with its bell off, so regular scans don't pile up
+          // notifications; an unticked one is off the list, and a heart
+          // later follows it like any product, bell on
+          muted: notFollowed.has(line.goldProductId),
+          notify: notFollowed.has(line.goldProductId),
         });
         continue;
       }

@@ -6,7 +6,7 @@ export interface IResultStepProps {
   isSaving: boolean;
   hasSaveError: boolean;
   /** keeps the receipt and follows `followIds`; true when it went through */
-  onSave: (followIds: string[]) => Promise<boolean>;
+  onSave: (followIds: string[], notFollowed: string[]) => Promise<boolean>;
   /** after Save: where to go next (My products when something was followed) */
   onSaved: (hasFollowed: boolean) => void;
   onRetake: () => void;

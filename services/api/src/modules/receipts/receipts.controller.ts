@@ -12,12 +12,13 @@ import {
 } from '@nestjs/common';
 
 import { lineSuggestionsQuerySchema, listReceiptsQuerySchema,
-  costOverTimeQuerySchema, matchReceiptLineSchema, uploadReceiptSchema } from '@smetka/validation';
+  costOverTimeQuerySchema, matchReceiptLineSchema, saveReceiptSchema, uploadReceiptSchema } from '@smetka/validation';
 import type {
   TLineSuggestionsQuery,
   TListReceiptsQuery,
   TCostOverTimeQuery,
   TMatchReceiptLineInput,
+  TSaveReceipt,
   TUploadReceipt,
 } from '@smetka/validation';
 
@@ -88,8 +89,12 @@ export class ReceiptsController {
   }
 
   @Post(':id/save')
-  async save(@CurrentUser() user: IAuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
-    return this.receiptsService.save(user.sub, id);
+  async save(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(saveReceiptSchema)) body: TSaveReceipt,
+  ) {
+    return this.receiptsService.save(user.sub, id, body.notFollowed);
   }
 
   @Post(':id/lines/:lineId/resolve')

@@ -83,11 +83,11 @@ export const useDeleteReceiptMutation = () => {
   });
 };
 
-/** a year of weekly basket prices, for Home's personal inflation */
-export const useCostOverTimeQuery = (enabled: boolean) =>
+/** a year of weekly basket prices: every saved receipt (Home's inflation, Spending's chart), or one */
+export const useCostOverTimeQuery = (enabled: boolean, receiptId?: string) =>
   useQuery({
-    queryKey: [...RECEIPTS_QUERY_KEY, 'cost', 53],
-    queryFn: () => receiptsService.getCostOverTime(53),
+    queryKey: [...RECEIPTS_QUERY_KEY, 'cost', 53, receiptId ?? 'all'],
+    queryFn: () => receiptsService.getCostOverTime(53, receiptId),
     enabled,
     staleTime: 60 * 60 * 1000,
   });

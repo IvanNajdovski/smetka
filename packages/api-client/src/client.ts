@@ -747,6 +747,11 @@ export class ApiClient {
   }
 
   /** takes it off the watchlist (purchase history is kept) */
+  /** A scanned receipt's product: followed with its bell off, unless the user follows it already. */
+  followScannedProduct(goldProductId: string): Promise<{ goldProductId: string; muted: boolean }> {
+    return this.post(`/watchlist/${goldProductId}`, { quiet: true });
+  }
+
   unfollowProduct(goldProductId: string): Promise<unknown> {
     return this.delete(`/watchlist/${goldProductId}`);
   }
@@ -851,8 +856,8 @@ export class ApiClient {
   }
 
   /** Stores a draft: listed, and counted in spending and stats when its lines add up. */
-  saveReceipt(receiptId: string): Promise<IReceipt> {
-    return this.post(`/receipts/${encodeURIComponent(receiptId)}/save`, {});
+  saveReceipt(receiptId: string, notFollowed: string[] = []): Promise<IReceipt> {
+    return this.post(`/receipts/${encodeURIComponent(receiptId)}/save`, { notFollowed });
   }
 
   /** The user's pick from the suggestions: the line gets that product, and the chain's code on the receipt is learned. */

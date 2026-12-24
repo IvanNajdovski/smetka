@@ -392,6 +392,10 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   writes the receipt's code onto the listing when it has none, and counts an
   `ok` receipt's line in `userProductStats` if it was unmatched. Same-price
   flavours (Stobi Antigona, Nimm2) can only be told apart this way.
+- `POST /receipts/:id/save {notFollowed?}`: products unticked in the scan. A
+  new one is counted but gets a muted row; one the user already had is left as
+  is. **Scanned products are followed with the bell off** (`notify` false,
+  user 2026-12-24: regular scans mustn't flood people), a heart with it on.
 - `DELETE /receipts/:id` removes the receipt and its lines. If it counted
   (saved and `ok`), `rebuildStats()` starts its products' `userProductStats`
   over and replays the user's other `ok` receipts, in the same transaction.
@@ -416,7 +420,8 @@ No table of its own: the watchlist is a user's `userProductStats` rows with
 `muted = false`, filled by receipt uploads and by the web's product-card
 heart: `POST /watchlist/:productId` follows (upserts a 0-purchase row, or
 unmutes an existing row). Optional JSON `{ notify: boolean }` sets the bell
-in the same write. Omitting it preserves the preference on existing rows
+in the same write; `{ quiet: true }` (a scan's products) starts a new one
+with it off and never changes a followed one. Omitting both preserves the preference on existing rows
 and uses the database default on insert. `GET /watchlist/products` pages them like
 `/landing/products` (LandingService.products with `followedBy`: only
 released gold with a photo and a price today shows), `GET /watchlist/ids` lists the

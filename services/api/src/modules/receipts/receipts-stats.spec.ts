@@ -26,8 +26,8 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
       create schema ${SCHEMA};
       set search_path = ${SCHEMA};
       create table stores(id uuid primary key);
-      create table receipts(id uuid primary key, user_id uuid, store_id uuid, chain_id uuid, purchased_at timestamptz,
-        total numeric(10,2), parse_status text, saved boolean, created_at timestamptz);
+      create table receipts(id uuid primary key, user_id uuid, store_id uuid, chain_id uuid, device_serial text, receipt_number text, purchased_at timestamptz,
+        total numeric(10,2), vat_total numeric(10,2), parse_status text, saved boolean, created_at timestamptz);
       create table receipt_lines(id uuid primary key default gen_random_uuid(), receipt_id uuid, chain_sku text, raw_string text,
         qty numeric(10,3), unit_price numeric(10,2), line_total numeric(10,2), listed_price numeric(10,2),
         vat_class text default 'A', gold_product_id uuid);
@@ -56,7 +56,7 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
   beforeEach(async () => {
     await pg.unsafe(`
       delete from user_product_stats; delete from receipt_lines; delete from receipts; delete from gold_chain_prices;
-      insert into receipts values ('${RECEIPT}','${USER}',null,'${KAM}',now() - interval '2 days',70,'ok',true,now() - interval '1 day');
+      insert into receipts(id,user_id,store_id,chain_id,purchased_at,total,parse_status,saved,created_at) values ('${RECEIPT}','${USER}',null,'${KAM}',now() - interval '2 days',70,'ok',true,now() - interval '1 day');
       insert into receipt_lines(id,receipt_id,raw_string,qty,unit_price,line_total,gold_product_id)
         values ('${LINE}','${RECEIPT}','МЛЕКО',1,70,70,'${MILK}');`);
   });
@@ -73,6 +73,20 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
     Object.fromEntries(
       (await pg.unsafe('select * from user_product_stats')).map((r) => [r.gold_product_id as string, r]),
     );
+
+  it('follows a scanned product with its bell off, not an unticked one, and leaves one already followed alone', async () => {
+    const saveDraft = async (notFollowed: string[]) => {
+      await pg.unsafe('update receipts set saved = false');
+      await service.save(USER, RECEIPT, notFollowed);
+      return (await stats())[MILK];
+    };
+    expect(await saveDraft([MILK])).toMatchObject({ purchase_count: 1, muted: true, notify: true });
+    await pg.unsafe('delete from user_product_stats');
+    expect(await saveDraft([])).toMatchObject({ purchase_count: 1, muted: false, notify: false });
+    await pg.unsafe('delete from user_product_stats');
+    await milkRow('30 days');
+    expect(await saveDraft([MILK])).toMatchObject({ purchase_count: 2, muted: false, notify: true });
+  });
 
   it('moves the purchase, and drops a row only the receipt made', async () => {
     await milkRow('1 hour');

@@ -19,7 +19,8 @@ export const getLineSuggestions = (receiptId: string, lineId: string, q?: string
 
 export const resolveLine = (receiptId: string, lineId: string) => apiClient.resolveReceiptLine(receiptId, lineId);
 
-export const saveReceipt = (receiptId: string) => apiClient.saveReceipt(receiptId);
+export const saveReceipt = ({ receiptId, notFollowed }: { receiptId: string; notFollowed: string[] }) =>
+  apiClient.saveReceipt(receiptId, notFollowed);
 
 export const matchLine = (receiptId: string, lineId: string, input: TMatchReceiptLineInput) =>
   apiClient.matchReceiptLine(receiptId, lineId, input);

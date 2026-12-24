@@ -45,6 +45,13 @@ export const matchReceiptLineSchema = z.object({
 });
 export type TMatchReceiptLineInput = z.infer<typeof matchReceiptLineSchema>;
 
+// POST /receipts/:id/save: `notFollowed` are the matched products the user
+// unticked, so their purchases count without putting them on My products
+export const saveReceiptSchema = z.object({
+  notFollowed: z.array(z.string().uuid()).max(500).default([]),
+});
+export type TSaveReceipt = z.infer<typeof saveReceiptSchema>;
+
 // GET /receipts/:id/lines/:lineId/suggestions: `q` searches the store's
 // catalogued products by name instead of suggesting from the printed text
 export const lineSuggestionsQuerySchema = z.object({

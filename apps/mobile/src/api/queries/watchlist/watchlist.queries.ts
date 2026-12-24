@@ -103,7 +103,7 @@ export const useFollowManyMutation = () => {
     mutationFn: async (goldProductIds: string[]) => {
       const followed = new Set(queryClient.getQueryData<string[]>(WATCHLIST_IDS_QUERY_KEY) ?? []);
       await Promise.all(
-        goldProductIds.filter((id) => !followed.has(id)).map((id) => watchlistService.followProduct(id)),
+        goldProductIds.filter((id) => !followed.has(id)).map((id) => watchlistService.followScannedProduct(id)),
       );
     },
     onSettled: () => {

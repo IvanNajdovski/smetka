@@ -372,6 +372,23 @@
     "removeConfirm": "Të hiqet fatura?",
     "deleteFailed": "Fatura nuk u fshi. Provoni përsëri."
   },
+  "CostChart": {
+    "titleAll": "Faturat tuaja me kalimin e kohës",
+    "titleOne": "Kjo faturë me kalimin e kohës",
+    "since": "që nga {from}",
+    "period": "Periudha",
+    "months": "{months} muaj",
+    "all": "Të gjitha",
+    "dearer": "Kushton më shumë se paguat",
+    "cheaper": "Kushton më pak se paguat",
+    "paidLine": "paguar {amount}",
+    "bought": "blerë",
+    "weekOf": "Java e {day}",
+    "sameAsPaid": "njësoj si paguat",
+    "moreThanPaid": "{amount} më shumë se paguat",
+    "lessThanPaid": "{amount} më pak se paguat",
+    "note": "{lines, plural, one {I njëjti # produkt} other {Të njëjtat # produkte}} në të njëjtat sasi në të njëjtat markete, me çmimin e mesëm të dyqaneve çdo javë. Produktet pa çmim atë javë mbajnë më të afërtin; rreshtat e papërputhur llogariten me sa paguat."
+  },
   "Spending": {
     "title": "Shpenzimet",
     "intro": "Vetëm nga faturat e kontrolluara: një faturë me total që nuk përputhet nuk llogaritet derisa të fotografohet sërish.",
@@ -413,6 +430,7 @@
     "save": "Ruaj",
     "saving": "Po ruhet…",
     "saveFollow": "Ruaj · {count} te Produktet e mia",
+    "heartHint": "Produktet me zemër shkojnë te Produktet e mia kur ruani. Njoftimet mbeten të fikura derisa të ndizni zilen atje.",
     "savedBefore": "E keni ruajtur këtë faturë më parë; Ruaj vetëm përditëson Produktet e mia.",
     "scanMismatch": "Rreshtat nuk përputhen me totalin e faturës. Mund ta ruani gjithsesi, por nuk do të llogaritet në shpenzimet tuaja; një skanim i ri me foto më të qartë e zëvendëson.",
     "saveFailed": "Fatura nuk u ruajt. Shtypni Ruaj përsëri."

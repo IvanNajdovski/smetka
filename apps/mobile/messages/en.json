@@ -372,6 +372,23 @@
     "removeConfirm": "Remove receipt?",
     "deleteFailed": "The receipt couldn’t be deleted. Try again."
   },
+  "CostChart": {
+    "titleAll": "Your receipts over time",
+    "titleOne": "This receipt over time",
+    "since": "since {from}",
+    "period": "Period",
+    "months": "{months} months",
+    "all": "All",
+    "dearer": "Costs more than you paid",
+    "cheaper": "Costs less than you paid",
+    "paidLine": "paid {amount}",
+    "bought": "bought",
+    "weekOf": "Week of {day}",
+    "sameAsPaid": "same as you paid",
+    "moreThanPaid": "{amount} more than you paid",
+    "lessThanPaid": "{amount} less than you paid",
+    "note": "The same {lines, plural, one {# product} other {# products}} in the same quantities at the same chains, at the middle of their store prices each week. Products with no price that week keep their nearest one; unmatched lines count at what you paid."
+  },
   "Spending": {
     "title": "Spending",
     "intro": "From your checked receipts only: a receipt with a total mismatch isn't counted until it's retaken.",
@@ -413,6 +430,7 @@
     "save": "Save",
     "saving": "Saving…",
     "saveFollow": "Save · {count} to My products",
+    "heartHint": "Products with a heart go to My products when you save. Notifications stay off until you turn on the bell there.",
     "savedBefore": "You saved this receipt before; Save just updates My products.",
     "scanMismatch": "The lines don’t add up to the receipt’s total. You can still save it, but it won’t count in your spending; scanning it again with a sharper photo replaces it.",
     "saveFailed": "The receipt couldn’t be saved. Try Save again."

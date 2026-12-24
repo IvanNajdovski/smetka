@@ -13,7 +13,7 @@ import * as receiptsService from '@/api/services/receipts/receipts.service';
 import { qrPayloadToBase64 } from '@/utils/helpers/qr-payload.helpers';
 import { OcrServices } from '@/utils/services/ocr.services';
 
-import { captureReducer, INITIAL_CAPTURE_STATE } from './use-capture-flow.helpers';
+import { captureReducer, DRAFT_LOAD_TRIES, INITIAL_CAPTURE_STATE, retry } from './use-capture-flow.helpers';
 import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
 
 // apps/web's receipt scan: the receipt goes up as a draft, its lines are
@@ -64,10 +64,14 @@ export const useCaptureFlow = () => {
       draftIdRef.current = uploaded.id;
       let draft: IReceiptWithLines;
       try {
-        draft = await receiptsService.getReceipt(uploaded.id);
+        draft = await retry(() => receiptsService.getReceipt(uploaded.id), DRAFT_LOAD_TRIES);
       } catch {
-        return dispatch({ type: 'upload-succeeded', receipt: uploaded });
+        // without its lines nothing could be matched: back to Send, which
+        // replaces this draft
+        if (runRef.current === run) dispatch({ type: 'upload-failed', error: CaptureErrorEnum.UploadFailed });
+        return;
       }
+      if (runRef.current !== run) return;
       const pending = draft.lines.filter((line) => !line.goldProductId);
       const lines = [...draft.lines];
       for (const [index, line] of pending.entries()) {
@@ -119,12 +123,12 @@ export const useCaptureFlow = () => {
     await matchLines(uploaded, run);
   }, [state, uploadMutation, matchLines]);
 
-  /** Save: the receipt is kept, then the ticked products are followed. True when both went through. */
+  /** Save: the receipt is kept (its unticked products only counted), then the ticked ones are followed. True when both went through. */
   const onSave = useCallback(
-    async (followIds: string[]) => {
+    async (followIds: string[], notFollowed: string[]) => {
       if (state.step !== CaptureStepEnum.Result) return false;
       try {
-        await saveMutation.mutateAsync(state.receipt.id);
+        await saveMutation.mutateAsync({ receiptId: state.receipt.id, notFollowed });
         draftIdRef.current = undefined;
         await followManyMutation.mutateAsync(followIds);
       } catch {

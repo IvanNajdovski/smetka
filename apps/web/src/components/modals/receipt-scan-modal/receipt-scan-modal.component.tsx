@@ -110,7 +110,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     const draftId = draftIdRef.current;
     draftIdRef.current = undefined;
     try {
-      await saveReceipt.mutateAsync(receiptId);
+      await saveReceipt.mutateAsync({ receiptId, notFollowed: unticked });
     } catch {
       draftIdRef.current = draftId;
       return; // shown under the lines; Save can be pressed again

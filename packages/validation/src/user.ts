@@ -81,4 +81,8 @@ export type TUpdateAdminUserInput = z.infer<typeof updateAdminUserSchema>;
 
 // PATCH /watchlist/:productId/notify: the bell on a followed product
 export const watchlistNotifySchema = z.object({ notify: z.boolean() });
+// POST /watchlist/:productId: `notify` sets the bell; `quiet` (a scanned
+// receipt's products) starts a newly followed one with it off
+export const followProductSchema = z.object({ notify: z.boolean().optional(), quiet: z.boolean().optional() });
+export type TFollowProduct = z.infer<typeof followProductSchema>;
 export type TWatchlistNotifyInput = z.infer<typeof watchlistNotifySchema>;

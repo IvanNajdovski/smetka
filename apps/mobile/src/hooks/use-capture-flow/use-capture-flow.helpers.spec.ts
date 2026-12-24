@@ -2,7 +2,7 @@ import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import type { IReceipt } from '@smetka/shared-types';
 import { describe, expect, it } from 'vitest';
 
-import { captureReducer, INITIAL_CAPTURE_STATE } from './use-capture-flow.helpers';
+import { captureReducer, INITIAL_CAPTURE_STATE, retry } from './use-capture-flow.helpers';
 import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
 import type { TCaptureAction, TCaptureState } from './use-capture-flow.types';
 
@@ -111,5 +111,20 @@ describe('captureReducer', () => {
 
   it('restarts from anywhere', () => {
     expect(run([{ type: 'qr-scanned', qrPayloadBase64: QR }, { type: 'restart' }])).toBe(INITIAL_CAPTURE_STATE);
+  });
+});
+
+describe('retry', () => {
+  it('gives the first success, and throws once the tries run out', async () => {
+    let calls = 0;
+    const failing = (times: number) => async () => {
+      calls += 1;
+      if (calls <= times) throw new Error(`try ${calls}`);
+      return 'draft';
+    };
+    await expect(retry(failing(2), 3)).resolves.toBe('draft');
+    calls = 0;
+    await expect(retry(failing(9), 3)).rejects.toThrow('try 3');
+    expect(calls).toBe(3);
   });
 });

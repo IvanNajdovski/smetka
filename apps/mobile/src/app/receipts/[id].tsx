@@ -7,10 +7,11 @@ import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
-import { useDeleteReceiptMutation, useReceiptQuery } from '@/api/queries/receipts/receipts.queries';
+import { useCostOverTimeQuery, useDeleteReceiptMutation, useReceiptQuery } from '@/api/queries/receipts/receipts.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ReceiptLineCard } from '@/components/cards/receipt-line-card/receipt-line-card.component';
+import { CostOverTimeChart } from '@/components/charts/cost-over-time-chart/cost-over-time-chart.component';
 import { ParseStatusBadge } from '@/components/indicators/parse-status-badge/parse-status-badge.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
@@ -22,6 +23,8 @@ const ReceiptDetailScreen = () => {
   const t = useTranslations('Receipts');
   const { id } = useLocalSearchParams<{ id: string }>();
   const receiptQuery = useReceiptQuery(id);
+  const costQuery = useCostOverTimeQuery(Boolean(receiptQuery.data), id);
+  const tCost = useTranslations('CostChart');
   const deleteMutation = useDeleteReceiptMutation();
 
   const list = useShoppingList();
@@ -109,6 +112,13 @@ const ReceiptDetailScreen = () => {
         renderItem={({ item }) => (
           <ReceiptLineCard line={item} receiptId={receipt.id} canMatch={Boolean(receipt.chainName)} />
         )}
+        ListFooterComponent={
+          costQuery.data && costQuery.data.weeks.length > 1 ? (
+            <View className="pt-6">
+              <CostOverTimeChart data={costQuery.data} title={tCost('titleOne')} />
+            </View>
+          ) : null
+        }
         ListEmptyComponent={<Text className="py-6 text-center text-base text-slate">{t('noItems')}</Text>}
       />
     </SafeAreaView>

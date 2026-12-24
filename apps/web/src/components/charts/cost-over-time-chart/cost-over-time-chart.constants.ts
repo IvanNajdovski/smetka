@@ -1,5 +1,4 @@
-/** the plot's drawing box (scaled to the container's width by the viewBox) */
-export const CHART_HEIGHT = 220;
-export const CHART_PAD = { top: 16, right: 16, bottom: 28, left: 56 } as const;
-/** horizontal gridlines (nice steps) */
-export const CHART_Y_TICKS = 4;
+/** the chart's height, and the room around the plot for the labels */
+export const CHART_HEIGHT = 240;
+export const CHART_PAD = { top: 20, right: 12, bottom: 28, left: 72 } as const;
+export const CHART_MIN_WIDTH = 260;

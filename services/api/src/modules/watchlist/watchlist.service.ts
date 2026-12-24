@@ -87,19 +87,25 @@ export class WatchlistService {
   /**
    * Following a product from a card: a stats row with no purchases yet
    * (a later receipt fills the counts in, see ReceiptsService), or an
-   * existing muted row unmuted.
+   * existing muted row unmuted. `quiet` (a scanned receipt's product) starts
+   * it with the bell off; one already followed keeps its bell.
    */
-  async follow(userId: string, goldProductId: string, notify?: boolean) {
+  async follow(userId: string, goldProductId: string, notify?: boolean, quiet = false) {
     // A plain follow (including Undo) preserves an existing notification preference.
     const preference = notify === undefined ? {} : { notify };
+    const isQuiet = quiet && notify === undefined;
     const [gold] = await this.db.select({ id: goldProducts.id }).from(goldProducts).where(eq(goldProducts.id, goldProductId));
     if (!gold) throw new NotFoundException('Gold product not found');
     const [row] = await this.db
       .insert(userProductStats)
-      .values({ userId, goldProductId, muted: false, ...preference })
+      .values({ userId, goldProductId, muted: false, ...(isQuiet ? { notify: false } : preference) })
       .onConflictDoUpdate({
         target: [userProductStats.userId, userProductStats.goldProductId],
-        set: { muted: false, ...preference, updatedAt: new Date() },
+        set: {
+          muted: false,
+          ...(isQuiet ? { notify: sql`${userProductStats.notify} and not ${userProductStats.muted}` } : preference),
+          updatedAt: new Date(),
+        },
       })
       .returning({ goldProductId: userProductStats.goldProductId, muted: userProductStats.muted });
     return row;
