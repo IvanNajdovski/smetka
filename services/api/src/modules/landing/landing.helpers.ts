@@ -344,6 +344,8 @@ export interface ICompareOfferRow {
   /** short-dated stock: its own row too, with the best-before month's first day when known (migration 0117) */
   short_dated?: boolean | null;
   best_before?: string | null;
+  /** reduced stock: its own row too (migration 0118) */
+  reduced?: boolean | null;
   /** the chain's stores listing it that day, and with a list that day (migration 0081) */
   avail?: number | null;
   avail_of?: number | null;
@@ -388,7 +390,7 @@ export const toOffer = (chain: ILandingChainRef, price: number, regular?: number
 
 /**
  * A compare-list row as a card: every chain's price (cheapest first, as the
- * row has them, unconfirmed, second-class and short-dated prices last and marked; unknown chains dropped), the top line from the cheapest
+ * row has them, unconfirmed, second-class, short-dated and reduced prices last and marked; unknown chains dropped), the top line from the cheapest
  * chain, or from `ownChainId` on a list filtered to one chain.
  */
 export const compareProduct = (
@@ -409,6 +411,7 @@ export const compareProduct = (
     }
     if (o.second_class) offer.secondClass = true;
     if (o.short_dated) offer.shortDated = o.best_before ? { until: o.best_before.slice(0, 7) } : {};
+    if (o.reduced) offer.reduced = true;
     if (o.grade !== null && o.grade !== undefined && Object.values(ProduceGradeEnum).includes(Number(o.grade))) {
       offer.grade = Number(o.grade) as ProduceGradeEnum;
     }

@@ -302,7 +302,9 @@ live before assuming it matches anything here.
   stock (any department; `raw_products.short_dated`, set by the 0117 trigger
   from "(КРАТОК РОК)" or Zegin's leading "ROK", with the `best_before` month
   while it isn't over; kept out of `unconfirmed_prices` and the price index;
-  such listings belong in the normal gold product) and how many of
+  such listings belong in the normal gold product) or reduced stock
+  (`raw_products.reduced`, the 0118 trigger: Zito's trailing "-50%", Spar's
+  "-30%", Tinex's "50% НАМАЛУВАЊЕ"; same treatment) and how many of
   the chain's stores list it (`stores`, migration 0081), plus
   `chain_day_stores`: each chain's stores with any price list that day (the
   site's "at 23 of 40 stores"; dm and Eurofarm have one national list, 1).

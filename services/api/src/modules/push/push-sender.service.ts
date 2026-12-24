@@ -275,7 +275,7 @@ export class PushSenderService {
         from gold_chain_prices g
         join chains c on c.id = g.chain_id and c.enabled
         join gold_products gp on gp.id = g.gold_product_id and gp.status = 'released'
-        where g.day in (${day}::date, (select d from prev_day)) and not g.second_class and not g.short_dated
+        where g.day in (${day}::date, (select d from prev_day)) and not g.second_class and not g.short_dated and not g.reduced
           and not exists (
             select 1 from unconfirmed_prices up
             where up.day = g.day and up.chain_id = g.chain_id and up.gold_product_id = g.gold_product_id
@@ -312,7 +312,7 @@ export class PushSenderService {
       offers as (
         select f.user_id,f.gold_product_id,g.day,g.chain_id,g.price
         from rules f join gold_chain_prices g on g.gold_product_id=f.gold_product_id
-          and g.day in (f.today,f.baseline) and not g.second_class and not g.short_dated
+          and g.day in (f.today,f.baseline) and not g.second_class and not g.short_dated and not g.reduced
         where f.alert_store is null and (f.alert_chain is null or g.chain_id=f.alert_chain)
         union all
         select f.user_id,f.gold_product_id,d.day,st.chain_id,p.price::float8
@@ -320,7 +320,7 @@ export class PushSenderService {
         cross join lateral (values (f.today),(f.baseline)) d(day)
         join silver_products_gold_product l on l.gold_product_id=f.gold_product_id
         join silver_products s on s.id=l.silver_product_id and s.check_status in ('legacy','checked')
-        join raw_products r on r.silver_product_id=s.id and not r.second_class and not r.short_dated
+        join raw_products r on r.silver_product_id=s.id and not r.second_class and not r.short_dated and not r.reduced
         join prices p on p.raw_product_id=r.id and p.price>0.2
         join price_stores ps on ps.price_id=p.id and ps.store_no=st.store_no
           and d.day between ps.first_seen and ps.last_seen
@@ -416,7 +416,7 @@ export class PushSenderService {
           where store_no=st.store_no and day<sd.day) prior
         join silver_products_gold_product l on l.gold_product_id=w.gold_product_id
         join silver_products s on s.id=l.silver_product_id and s.check_status in ('legacy','checked')
-        join raw_products r on r.silver_product_id=s.id and not r.second_class and not r.short_dated
+        join raw_products r on r.silver_product_id=s.id and not r.second_class and not r.short_dated and not r.reduced
         join prices p on p.raw_product_id=r.id and p.price>0.2
         join price_stores ps on ps.price_id=p.id and ps.store_no=st.store_no
           and (sd.day between ps.first_seen and ps.last_seen or prior.last_day between ps.first_seen and ps.last_seen)
@@ -431,10 +431,10 @@ export class PushSenderService {
         union all
         select w.user_id,w.gold_product_id,g.price,null
         from watched w join gold_chain_prices g on g.chain_id=w.chain_id and g.gold_product_id=w.gold_product_id
-          and g.day=${day}::date and not g.second_class and not g.short_dated and g.price>0.2
+          and g.day=${day}::date and not g.second_class and not g.short_dated and not g.reduced and g.price>0.2
         where w.branches='[]'::jsonb and not exists (
           select 1 from gold_chain_prices old where old.chain_id=w.chain_id
-            and old.gold_product_id=w.gold_product_id and not old.second_class and not old.short_dated
+            and old.gold_product_id=w.gold_product_id and not old.second_class and not old.short_dated and not old.reduced
             and old.day=(select max(day) from chain_day_stores where chain_id=w.chain_id and day<g.day and stores>0)
         )
       )

@@ -212,6 +212,10 @@ export interface ILandingOffer {
    *  03.2027"), `until` the month ("2027-03") when the listing names one that
    *  isn't over: its own row too, treated like `secondClass` */
   shortDated?: { until?: string };
+  /** stock the chain lists a second time at a cut price (Zito's "-50%",
+   *  Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ"): its own row too, treated like
+   *  `secondClass`. A promotion is not this: that is `regularPrice` */
+  reduced?: boolean;
   /** how many of the chain's stores list it today, of those with a price
    *  list today; absent for a chain with one list for every store (dm,
    *  Eurofarm) */

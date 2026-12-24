@@ -69,11 +69,11 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('productPriceCheck in Postgres
       create table chains(id uuid primary key, enabled boolean);
       create table silver_products(id uuid primary key, check_status text);
       create table silver_products_gold_product(silver_product_id uuid, gold_product_id uuid);
-      create table raw_products(id uuid primary key, chain_id uuid, silver_product_id uuid, second_class boolean default false, short_dated boolean default false);
+      create table raw_products(id uuid primary key, chain_id uuid, silver_product_id uuid, second_class boolean default false, short_dated boolean default false, reduced boolean default false);
       create table prices(id int primary key, raw_product_id uuid, price numeric(10,2));
       create table stores(store_no int primary key, excluded_from_comparison boolean default false);
       create table price_stores(price_id int, store_no int, first_seen date, last_seen date);
-      create table gold_chain_prices(day date, chain_id uuid, gold_product_id uuid, second_class boolean, price float8, short_dated boolean default false);
+      create table gold_chain_prices(day date, chain_id uuid, gold_product_id uuid, second_class boolean, price float8, short_dated boolean default false, reduced boolean default false);
       create table unconfirmed_prices(day date, chain_id uuid, gold_product_id uuid);
       insert into gold_products values ('${MILK}','released',null);
       insert into chains values ('${KAM}',true),('${VERO}',true);

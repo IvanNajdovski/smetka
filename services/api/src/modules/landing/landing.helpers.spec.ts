@@ -314,6 +314,21 @@ describe('compareProduct', () => {
     expect(p).toMatchObject({ price: 120, chain: { id: 'kam' } });
     expect(p.offers.map((o) => o.shortDated)).toEqual([undefined, { until: '2027-03' }, {}]);
   });
+
+  it("labels a chain's reduced row and keeps the chain's own price", () => {
+    const p = compareProduct(
+      {
+        ...row,
+        offers: [
+          { chain_id: 'kam', price: 120, regular: null, reduced: false },
+          { chain_id: 'kam', price: 60, regular: null, reduced: true },
+        ],
+      },
+      chains,
+    );
+    expect(p).toMatchObject({ price: 120, chain: { id: 'kam' } });
+    expect(p.offers.map((o) => o.reduced)).toEqual([undefined, true]);
+  });
 });
 
 describe('toOffer', () => {

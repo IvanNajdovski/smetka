@@ -577,7 +577,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (neutral), 2./3. класа (amber; those rows sort last, never cheapest).
   `indicators/short-dated-chip` is the amber "Краток рок" chip of a
   `shortDated` offer, with its month ("Краток рок 03.2027") on the product
-  page only.
+  page only; `indicators/reduced-chip` is the same for a `reduced` one ("Намалено").
 - **Brand and product pages**: `/brands/[id]` (`layouts/brand-page`: a
   header with logo, description, website and `cards/manufacturer-card`, the
   brand's categories as `filter-chip`s that filter the compare list below
@@ -618,9 +618,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   falling back to its own brand when no part is linked); an `unconfirmed`
   offer comes last, greyed, with its store counts, and never gets
   "Cheapest" or into the JSON-LD; cards show it as "4/10 stores"; a
-  `secondClass` or `shortDated` offer is treated the same way with its own
+  `secondClass`, `shortDated` or `reduced` offer is treated the same way with its own
   chip, and a chain can then have several rows, so offer rows key on `offerKey()`;
-  `isAsideOffer()` in `utils/helpers/offer.helpers.ts` covers all three). A card's photos and
+  `isAsideOffer()` in `utils/helpers/offer.helpers.ts` covers them all). A card's photos and
   name open the product page and its brand line the brand page; the
   ribbons' logos link to brand pages. Diet badges show only known facts: an
   unknown flag shows nothing, never "no".

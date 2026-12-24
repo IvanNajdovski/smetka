@@ -1202,6 +1202,9 @@ export const rawProducts = pgTable(
     // (its first day). Same trigger (migration 0117)
     shortDated: boolean('short_dated').notNull().default(false),
     bestBefore: date('best_before', { mode: 'string' }),
+    // listed a second time at a cut price, by the text (Zito's trailing
+    // "-50%", Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ"). Same trigger (migration 0118)
+    reduced: boolean('reduced').notNull().default(false),
     ...createdAt,
     // the ingest run that first saw the listing (migration 0051, set by
     // price_store.py's insert from the session)
@@ -2167,7 +2170,7 @@ export const unconfirmedPrices = pgTable(
  * services/ingest's chain_stats.py with that day's chainDepartmentStats. The
  * landing pages read it instead of recomputing medians over price_stores. The
  * median price over the chain's stores, and the median regular price of its live
- * promotions; split by `secondClass` (produce flagged second class, Fruit & Vegetables only) and `shortDated`. Only listings the
+ * promotions; split by `secondClass` (produce flagged second class, Fruit & Vegetables only) `shortDated` and `reduced`. Only listings the
  * app prices at compared stores; gold status/image and chain enabled are checked
  * when read. A week is kept.
  */
@@ -2186,6 +2189,8 @@ export const goldChainPrices = pgTable(
     shortDated: boolean('short_dated').notNull().default(false),
     /** its month (first day), when the listings agree and it isn't over */
     bestBefore: date('best_before', { mode: 'string' }),
+    /** stock listed again at a cut price, any department (migration 0118) */
+    reduced: boolean('reduced').notNull().default(false),
     price: doublePrecision('price').notNull(),
     regular: doublePrecision('regular'),
     /** the chain's compared stores listing it that day (null on rows filled before 0081) */
@@ -2198,7 +2203,7 @@ export const goldChainPrices = pgTable(
     ...createdAt,
   },
   (table) => [
-    primaryKey({ columns: [table.day, table.chainId, table.goldProductId, table.secondClass, table.shortDated] }),
+    primaryKey({ columns: [table.day, table.chainId, table.goldProductId, table.secondClass, table.shortDated, table.reduced] }),
     index('gold_chain_prices_day_gold_product_id_idx').on(table.day, table.goldProductId),
     index('gold_chain_prices_gold_product_id_idx').on(table.goldProductId),
   ],

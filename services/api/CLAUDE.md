@@ -1116,6 +1116,13 @@ comparison (shop plan, alerts, stores, price check, receipts' other chains)
 needs `not r.short_dated`. Matching a receipt line to a listing by price
 still sees them: people buy them.
 
+**Reduced stock** (`raw_products.reduced`, same trigger, migration 0118:
+Zito's trailing "-50%", Spar's "-30%", Tinex's "50% НАМАЛУВАЊЕ"; a trailing
+percentage on a drink is its strength, not this) is one more such split:
+`gold_chain_prices.reduced`, `reduced: true` on the offer, and `not
+x.reduced` wherever a query says `not x.short_dated`. A promotion with a
+regular price is a normal offer, not this.
+
 Every landing product carries `imageUrls` (`gold_product_images` by
 position, `attachImages()`) and its `brand` (name, English name, logo;
 `attachBrands()`), or, only without a brand, its subcategory with its

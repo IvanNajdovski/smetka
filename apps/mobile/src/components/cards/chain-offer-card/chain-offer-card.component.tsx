@@ -72,6 +72,14 @@ export const ChainOfferCard = ({
               <Text className="text-xs text-slate">{t('ProductPage.neverCheapest')}</Text>
             </View>
           ) : null}
+          {offer.reduced ? (
+            <View className="flex-row flex-wrap items-center gap-x-1.5">
+              <View className="rounded-chip border border-amber px-1">
+                <Text className="text-xs font-medium text-amber">{t('ProductPage.reduced')}</Text>
+              </View>
+              {offer.shortDated ? null : <Text className="text-xs text-slate">{t('ProductPage.neverCheapest')}</Text>}
+            </View>
+          ) : null}
         </View>
         <View className="items-end gap-0.5">
           <Text className={`text-base font-semibold ${isPromo ? 'text-teal' : 'text-foreground'}`}>

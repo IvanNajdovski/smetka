@@ -466,7 +466,7 @@ def load(conn, day: dt.date, ids: list[str] | None = None):
     for gid, d, chain, p in conn.execute(
             """select p.gold_product_id::text, p.day::text, ch.slug, coalesce(p.regular, p.price)
                from gold_chain_prices p join chains ch on ch.id = p.chain_id
-               where p.day between %s::date - %s and %s and not p.second_class and not p.short_dated""", (day, PRICE_WINDOW_DAYS - 1, day)):
+               where p.day between %s::date - %s and %s and not p.second_class and not p.short_dated and not p.reduced""", (day, PRICE_WINDOW_DAYS - 1, day)):
         prices[gid][d][chain] = float(p)
     users = dict(conn.execute("select gold_product_id::text, count(distinct user_id) from user_product_stats group by 1").fetchall())
     receipts = dict(conn.execute(

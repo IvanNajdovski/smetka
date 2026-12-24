@@ -195,7 +195,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   no answer or doesn't know the route yet); a merged product (404) opens the one
   it went to (`useProductRedirectQuery`), a gone one says so, any other
   failure offers "Try again" (`ErrorHelpers.isMissing`). Unconfirmed,
-  second-class and short-dated offers (`isAsideOffer`) don't open stores: the API lists the regular price's.
+  second-class, short-dated and reduced offers (`isAsideOffer`) don't open stores: the API lists the regular price's.
   Diet facts, ingredients and allergens are hidden while
   `PRODUCT_LABEL_ENABLED` is false, as on the site; the brand opens its page.
 - **Brand page** (`brands/[id]`): a search only when the brand has more

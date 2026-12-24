@@ -102,7 +102,7 @@ export class CollectionsService {
       join chains ch on ch.id = gcp.chain_id and ch.enabled
       join gold_products g on g.id = gcp.gold_product_id and g.status = 'released' and g.image_url is not null
       left join unconfirmed_prices u on u.day = gcp.day and u.chain_id = gcp.chain_id and u.gold_product_id = gcp.gold_product_id
-      where gcp.day = (select max(day) from gold_chain_prices) and not gcp.second_class and not gcp.short_dated and u.gold_product_id is null
+      where gcp.day = (select max(day) from gold_chain_prices) and not gcp.second_class and not gcp.short_dated and not gcp.reduced and u.gold_product_id is null
         and g.id in ${collectionGoldIds(definition, withOverrides)}`);
     return row?.p ? Number(row.p) : undefined;
   }

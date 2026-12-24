@@ -451,7 +451,7 @@ export class ReceiptsService {
                percentile_cont(0.5) within group (order by pp.price::float8) as price
         from (select distinct g from basket) bg
         join silver_products_gold_product sg on sg.gold_product_id = bg.g
-        join raw_products rp on rp.silver_product_id = sg.silver_product_id and not rp.short_dated
+        join raw_products rp on rp.silver_product_id = sg.silver_product_id and not rp.short_dated and not rp.reduced
         join prices pp on pp.raw_product_id = rp.id
         join price_stores ps on ps.price_id = pp.id
         join weeks wk on ps.first_seen <= wk.w + 6 and ps.last_seen >= wk.w
@@ -978,7 +978,7 @@ export class ReceiptsService {
       today as (
         select g.gold_product_id, g.chain_id, min(g.price) as price
         from gold_chain_prices g, latest
-        where g.day = latest.day and not g.second_class and not g.short_dated
+        where g.day = latest.day and not g.second_class and not g.short_dated and not g.reduced
         group by 1, 2
       ),
       cheapest as (select gold_product_id, min(price) as price from today group by 1),
@@ -1027,7 +1027,7 @@ export class ReceiptsService {
         today as (
           select g.gold_product_id, g.chain_id, min(g.price) as price
           from gold_chain_prices g, latest
-          where g.day = latest.day and not g.second_class and not g.short_dated
+          where g.day = latest.day and not g.second_class and not g.short_dated and not g.reduced
           group by 1, 2
         )
         select r.id, ch.id as chain_id, ch.name, ch.slug, ch.logo_url, ch.logo_on_dark,
