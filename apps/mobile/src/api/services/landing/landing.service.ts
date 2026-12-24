@@ -49,7 +49,7 @@ export const getCollections = () => apiClient.getCollections();
 export const getCollectionPage = (slug: string) => apiClient.getCollectionPage(slug);
 
 export const getCheaper = (id: string) => apiClient.getLandingSimilarProducts(id, { by: 'cheaper', pageSize: 6 });
-/** the first of the other products in its subcategory */
+/** the same product's other sizes and packs, then others in its subcategory */
 export const getSimilar = (id: string) => apiClient.getLandingSimilarProducts(id, { pageSize: 12 });
 export const getHighlights = () => apiClient.getLandingHero();
 

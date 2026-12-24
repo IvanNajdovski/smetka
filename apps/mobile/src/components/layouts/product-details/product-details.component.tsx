@@ -41,10 +41,8 @@ export const ProductDetails = ({ goldProductId: id, listed, onMerged, photoHeigh
   const { locale } = useLocale();
   const t = useTranslations();
   const cheaperItems = useCheaperQuery(id).data?.items ?? [];
-  // each product once: the cheaper ones have their own row
-  const similarItems = (useSimilarQuery(id).data?.items ?? []).filter(
-    (item) => !cheaperItems.some((other) => other.goldProductId === item.goldProductId),
-  );
+  // the same product's other sizes first, then others of its kind
+  const similarItems = useSimilarQuery(id).data?.items ?? [];
   const priceCheck = useProductPriceCheckQuery(id).data?.check;
   const productQuery = useProductPageQuery(id);
 

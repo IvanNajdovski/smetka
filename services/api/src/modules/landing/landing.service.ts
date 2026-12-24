@@ -112,6 +112,7 @@ import {
   dealsOfBrands,
   companyBrandGroups,
 } from './landing.helpers.js';
+import { SAME_PRODUCT_MIN, similarName } from './similar-name.helpers.js';
 
 import type { ICompareOfferRow, IDepartmentProducts, IDepartmentStatRow, TStoreRow, INewProducts } from './landing.helpers.js';
 import { COLLECTION_BY_SLUG } from './collections.constants.js';
@@ -290,6 +291,12 @@ const SIMILAR_SIZED = sql`g.size_value > 0 and g.size_unit is not null`;
 const SIMILAR_UNIT_KEY = sql`case when ${SIMILAR_SIZED} then g.size_unit else '' end`;
 /** the brand family (a line brand counts as its maker's) */
 const SIMILAR_FAMILY = sql`(select coalesce(br.manufacturer_id, br.id) from brands br where br.id = g.brand_id)`;
+/** the product's name without its brand, size and pack */
+const SIMILAR_NAME = similarName(sql`g.canonical_name`, sql`(select br.canonical_name from brands br where br.id = g.brand_id)`);
+/** how alike the names are when it is the same product (another size, pack or
+ *  near variant of one brand), else 0 */
+const SIMILAR_SAME = sql`case when ranked.brand_id is not distinct from tgt.t_brand_id
+    and similarity(ranked.kin, tgt.t_kin) >= ${SAME_PRODUCT_MIN} then similarity(ranked.kin, tgt.t_kin) else 0 end`;
 /** Open Food Facts data through the product's barcodes: best Nutri-Score
  *  grade, lowest NOVA group, least sugar per 100 g/ml (no product has
  *  barcodes that disagree on the first two, 2026-12-04) */
@@ -320,7 +327,8 @@ const similarBy = (by: TSimilarBy, baseOrder: SQL): { where: SQL; order: SQL } =
     case 'less_sugar':
       return { where: sql`ranked.sugars < tgt.t_sugars * 0.9`, order: sql`ranked.sugars, ${baseOrder}` };
     default:
-      return { where: sql`true`, order: baseOrder };
+      // the same product first, the closest name leading, then the rest of its subcategory
+      return { where: sql`true`, order: sql`${SIMILAR_SAME} desc, ${baseOrder}` };
   }
 };
 
@@ -642,7 +650,7 @@ export class LandingService implements OnApplicationBootstrap {
                  similar
                    ? sql`${SIMILAR_UNIT_KEY} as unit_key,
                          case when ${SIMILAR_SIZED} then lo_price / (g.size_value * greatest(g.package_size, 1)) else lo_price end as unit_price,
-                         ${SIMILAR_FAMILY} as fam, nd.ns, nd.nova, nd.sugars,`
+                         ${SIMILAR_FAMILY} as fam, g.brand_id, ${SIMILAR_NAME} as kin, nd.ns, nd.nova, nd.sugars,`
                    : sql``
                }
                ${
@@ -668,7 +676,7 @@ export class LandingService implements OnApplicationBootstrap {
           ? sql`, tgt as (
               select ${SIMILAR_UNIT_KEY} as t_unit_key,
                      (select r.unit_price from ranked r where r.gid = g.id) as t_unit_price,
-                     ${SIMILAR_FAMILY} as t_fam, nd.ns as t_ns, nd.nova as t_nova, nd.sugars as t_sugars
+                     ${SIMILAR_FAMILY} as t_fam, g.brand_id as t_brand_id, ${SIMILAR_NAME} as t_kin, nd.ns as t_ns, nd.nova as t_nova, nd.sugars as t_sugars
               from gold_products g left join lateral ${SIMILAR_NUTRITION} nd on true
               where g.id = ${similar.id}::uuid)`
           : sql``
