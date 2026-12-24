@@ -364,6 +364,10 @@ narrower row (Search's subcategories); `buttons/browse-link-button` a
 row that opens a browse screen; `indicators/brand-logo` the square brand
 logo on its plate.
 `indicators/chain-logo` puts a chain's logo on its `logo-plate`.
+`indicators/product-image` is a product's photo inside its plate, and the
+gray plate with a photo icon when there is none or it fails to load: use it
+for every product photo.
+`buttons/account-button` is the header's account circle.
 `carousels/season-carousel` is Home's and Search's "In season" row of
 `cards/collection-tile-card`s, hidden when nothing is in season; a tile
 whose photos fail shows `icons/collection-icon`, the site's drawing.

@@ -220,7 +220,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`/deals`), Brands, Chains.
 - **Home** (`(tabs)/index`) is kept short: town, search and
   the way to Shopping (`buttons/shop-button`, the site header's cart with
-  its count), the trip under way (`continue-shopping`), the lists (`lists/home-lists`), one row
+  its count) and to the account (`buttons/account-button`, also on Search and
+  List: Sign in, or More once signed in), the trip under way (`continue-shopping`), the lists (`lists/home-lists`), one row
   of promotions, the collections in season (nothing out of season) and the
   markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
   Deals, Map, Favourites and Chains are on More (`layouts/more-links`);

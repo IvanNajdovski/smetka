@@ -1,11 +1,11 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { PriceVerdict } from '@/components/indicators/price-verdict/price-verdict.component';
+import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
@@ -31,13 +31,7 @@ export const DealTileCard = ({ deal }: IDealTileCardProps) => {
             className="active:opacity-70"
           >
             <View style={{ height: DEAL_TILE_WIDTH - 22 }} className="bg-photo p-3">
-              {deal.imageUrl ? (
-                <Image source={{ uri: deal.imageUrl }} style={{ flex: 1 }} contentFit="contain" />
-              ) : (
-                <View className="flex-1 items-center justify-center">
-                  <ChainLogo chain={deal.chain} size={42} />
-                </View>
-              )}
+              <ProductImage imageUrl={deal.imageUrl} iconSize={44} />
               {deal.discountPct ? (
                 <View className="absolute left-2 top-2 rounded-chip bg-amber px-1.5 py-0.5">
                   <Text className="text-xs font-semibold text-ink">{t('off', { pct: deal.discountPct })}</Text>

@@ -3,7 +3,6 @@ import { ProductActions } from '@/components/buttons/product-actions/product-act
 import type { ITopProductSpending } from '@smetka/shared-types';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { restockInterval } from '@/utils/helpers/shopping.helpers';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -14,6 +13,7 @@ import {
   useHighlightsQuery,
 } from '@/api/queries/landing/landing.queries';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
+import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { SectionHeader } from '@/components/layouts/section-header/section-header.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
@@ -110,12 +110,10 @@ export const DealSpotlight = () => {
           <Text className="text-3xl font-semibold text-paper">{formatDenars(deal.price, locale)}</Text>
           <Text className="text-base text-paper line-through">{formatDenars(deal.regularPrice!, locale)}</Text>
         </View>
-        <View className="h-36 w-32 items-center justify-center rounded-2xl bg-photo p-3">
-          {deal.imageUrl ? (
-            <Image source={{ uri: deal.imageUrl }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
-          ) : (
-            <ChainLogo chain={deal.chain} size={42} />
-          )}
+        <View className="h-36 w-32">
+          <View className="flex-1 overflow-hidden rounded-2xl bg-photo p-3">
+            <ProductImage imageUrl={deal.imageUrl} iconSize={44} />
+          </View>
           <View className="absolute -right-2 -top-2 rounded-chip bg-amber px-3 py-2">
             <Text className="text-lg font-bold text-ink">−{deal.discountPct}%</Text>
           </View>

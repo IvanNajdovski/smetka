@@ -1,11 +1,14 @@
-import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { ImagePreviewModal } from '@/components/modals/image-preview-modal/image-preview-modal.component';
 
 import type { IProductPhotoButtonProps } from './product-photo-button.types';
+
+/** the placeholder icon's share of the plate */
+const PLACEHOLDER_ICON = 0.45;
 
 // A product row's photo (ui-components.md, "Product rows"): a tap opens it
 // full size; without a photo it is a plain placeholder, not a button
@@ -16,11 +19,9 @@ export const ProductPhotoButton = ({ imageUrl, name, productId, size = 64 }: IPr
 
   if (!imageUrl) {
     return (
-      <View
-        accessibilityLabel={t('placeholder')}
-        style={{ width: size, height: size }}
-        className="rounded-card border border-line bg-surface"
-      />
+      <View style={{ width: size, height: size }} className="overflow-hidden rounded-card">
+        <ProductImage iconSize={size * PLACEHOLDER_ICON} />
+      </View>
     );
   }
 
@@ -33,7 +34,7 @@ export const ProductPhotoButton = ({ imageUrl, name, productId, size = 64 }: IPr
         style={{ width: size, height: size }}
         className="overflow-hidden rounded-card bg-photo p-1 active:opacity-70"
       >
-        <Image source={{ uri: imageUrl }} style={{ flex: 1 }} contentFit="contain" />
+        <ProductImage imageUrl={imageUrl} iconSize={size * PLACEHOLDER_ICON} />
       </Pressable>
       <ImagePreviewModal
         isOpen={isOpen}

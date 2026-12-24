@@ -262,6 +262,7 @@
     "adminDelete": "Admin accounts can only be removed by another admin."
   },
   "Me": {
+    "accountLink": "Your account and settings",
     "deleteAccount": "Delete account",
     "notificationsNotSaved": "This choice couldn't be saved on the phone and may change back when the app restarts. Tap to try again.",
     "accountError": "Couldn't load your account. You're still signed in.",
