@@ -11,12 +11,13 @@ import type {
   IAdminGoldRow,
   IAdminLinkCheck,
   IAdminPage,
+  IGoldWarning,
   SaleTypeEnum,
   SetKindEnum,
   SilverCheckStatusEnum,
 } from '@smetka/shared-types';
 import type {
-  TAdminListQuery,
+  TAdminGoldListQuery,
   TCreateGoldPackItemInput,
   TUpdateAdminGoldInput,
   TUpdateGoldPackItemInput,
@@ -25,7 +26,7 @@ import type {
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { filterCountColumns, nameSearch, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
 import { linkListing, splitListing, splitListings } from '../../common/gold-links/gold-links.helpers.js';
-import { GOLD_FILTERS, GOLD_FILTER_SQL, GOLD_IMAGE_FLAGS_JOIN } from './gold-admin.constants.js';
+import { GOLD_FILTERS, GOLD_FILTER_SQL, GOLD_IMAGE_FLAGS_JOIN, GOLD_WARNINGS_JOIN, OPEN_WARNING_SQL } from './gold-admin.constants.js';
 
 type TGoldRow = {
   id: string;
@@ -47,6 +48,7 @@ type TGoldRow = {
   listings: number;
   /** the list query's images, in order (absent on the detail query) */
   gallery?: { id: string; url: string }[];
+  warnings?: IGoldWarning[];
 };
 
 const num = (v: string | number | null | undefined) => (v == null ? undefined : Number(v));
@@ -76,13 +78,14 @@ const toGoldRow = (r: TGoldRow): IAdminGoldRow => ({
   chainCount: r.chains,
   listingCount: r.listings,
   gallery: r.gallery,
+  warnings: r.warnings,
 });
 
 const SELECT = sql.raw(`
   g.id, g.canonical_name, g.canonical_name_en, g.brand_id, b.canonical_name brand_name, g.category_id, c.name category_name,
   coalesce(d.name, case when c.parent_id is null then c.name end) department_name,
   g.size_value::text size_value, g.size_unit, g.unit_type::text unit_type, g.package_size, g.image_url, g.status::text status,
-  g.release_blockers, m.chains, m.listings`);
+  g.release_blockers, m.chains, m.listings, w.newest warned_at`);
 const FROM = sql.raw(`
   from gold_products g
   left join brands b on b.id = g.brand_id
@@ -97,7 +100,8 @@ const FROM = sql.raw(`
     group by 1) mc on mc.gold_product_id = g.id
   cross join lateral (
     select coalesce(mc.chains, 0) chains, coalesce(mc.listings, 0) listings, coalesce(mc.flagged, 0) flagged) m
-  ${GOLD_IMAGE_FLAGS_JOIN}`);
+  ${GOLD_IMAGE_FLAGS_JOIN}
+  ${GOLD_WARNINGS_JOIN}`);
 
 /** the search: the product's names, its listings' raw strings and names,
  *  the brand's names; a typed code matches its barcodes */
@@ -122,24 +126,31 @@ export const goldSearch = (term?: string): SQL | undefined =>
 export class GoldAdminService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
-  async list(q: TAdminListQuery): Promise<IAdminPage<IAdminGoldRow, GoldAdminFilterEnum>> {
+  async list(q: TAdminGoldListQuery): Promise<IAdminPage<IAdminGoldRow, GoldAdminFilterEnum>> {
     const filters = parseFilterKeys(q.filter, GOLD_FILTERS);
     const conditions: SQL[] = [];
     const search = goldSearch(q.search);
     if (search) conditions.push(search);
     for (const f of filters) conditions.push(sql.raw(GOLD_FILTER_SQL[f]));
     const where = whereAll(conditions);
+    const newest = q.sort === 'warning';
     const [rows, [countRow]] = await Promise.all([
-      // every image of the page's rows, aggregated after the page is cut
+      // every image and warning of the page's rows, aggregated after the page is cut
       this.db.execute<TGoldRow>(sql`
         select p.*, coalesce((
           select json_agg(json_build_object('id', i.id, 'url', i.url) order by i.position, i.created_at)
-          from gold_product_images i where i.gold_product_id = p.id), '[]'::json) gallery
+          from gold_product_images i where i.gold_product_id = p.id), '[]'::json) gallery,
+          coalesce((
+          select json_agg(json_build_object('kind', k.kind, 'score', k.score, 'since', k.since, 'evidence', k.evidence) order by k.newest desc, k.score desc)
+          from (select f.kind, max(f.score)::float8 score, max(f.first_seen_day)::text since, max(f.created_at) newest,
+              (array_agg(f.evidence order by f.score desc))[1] evidence from gold_audit_findings f
+            where (f.gold_product_id = p.id or f.other_gold_product_id = p.id) and ${sql.raw(OPEN_WARNING_SQL)}
+            group by f.kind) k), '[]'::json) warnings
         from (
           select ${SELECT} ${FROM} ${where}
-          order by m.chains desc, m.listings desc, g.canonical_name, g.id
+          order by ${newest ? sql`w.newest desc nulls last,` : sql``} m.chains desc, m.listings desc, g.canonical_name, g.id
           limit ${q.limit} offset ${q.offset}) p
-        order by p.chains desc, p.listings desc, p.canonical_name, p.id`),
+        order by ${newest ? sql`p.warned_at desc nulls last,` : sql``} p.chains desc, p.listings desc, p.canonical_name, p.id`),
       this.db.execute<Record<string, number>>(sql`select ${filterCountColumns(GOLD_FILTER_SQL)} ${FROM} ${where}`),
     ]);
     return { items: [...rows].map(toGoldRow), ...splitCounts<GoldAdminFilterEnum>(countRow) };

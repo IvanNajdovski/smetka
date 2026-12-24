@@ -17,6 +17,7 @@ import { GoldLinkSearch } from '@/components/lists/gold-link-search/gold-link-se
 import { GoldMemberList } from '@/components/lists/gold-member-list/gold-member-list.component';
 import { GoldMergeSearch } from '@/components/lists/gold-merge-search/gold-merge-search.component';
 import { GoldPackItemList } from '@/components/lists/gold-pack-item-list/gold-pack-item-list.component';
+import { GoldWarningList } from '@/components/lists/gold-warning-list/gold-warning-list.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
 const GoldDetailPage = () => {
@@ -62,6 +63,8 @@ const GoldDetailPage = () => {
               {gold.setKind ? ` · ${gold.setKind}` : ''}
             </p>
           </header>
+
+          <GoldWarningList goldId={gold.id} />
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
             <section>

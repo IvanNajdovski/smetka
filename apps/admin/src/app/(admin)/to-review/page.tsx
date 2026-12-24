@@ -64,6 +64,7 @@ import { usePageClamp } from '@/hooks/use-page-clamp/use-page-clamp.hook';
 import {
   ALL_TABS,
   AUDIT_SCORE_OPTIONS,
+  AUDIT_SORT_OPTIONS,
   BLOCKER_CHIPS,
   FILTERABLE_TABS,
   MISSING_IMAGE_DEPARTMENT_PILLS,
@@ -92,6 +93,7 @@ const ToReviewContent = () => {
   const chain = list.get('chain');
   const blocker = list.get('blocker');
   const auditScore = list.get('score') ?? '';
+  const auditSort = list.get('sort') === 'newest' ? 'newest' : undefined;
   const filters = useMemo<IQueueFilters>(() => ({ search: list.query, chain, blocker }), [list.query, chain, blocker]);
   const page = list.page;
   // only the open tab pages; the others ask for their first page
@@ -106,7 +108,7 @@ const ToReviewContent = () => {
   const auditQuery = useAuditFindingsQuery(
     pageOf('audit'),
     QUEUE_PAGE_SIZE,
-    { ...filtersOf('audit'), minScore: auditScore ? Number(auditScore) : undefined },
+    { ...filtersOf('audit'), minScore: auditScore ? Number(auditScore) : undefined, sort: auditSort },
     tab === 'audit',
   );
   const heldGoldQuery = useHeldGoldQuery(pageOf('heldGold'), QUEUE_PAGE_SIZE, filtersOf('heldGold'), tab === 'heldGold');
@@ -333,14 +335,24 @@ const ToReviewContent = () => {
               />
             </div>
             {queueTab === 'audit' ? (
-              <div className="w-full sm:w-56">
-                <BaseSelect
-                  aria-label="Lowest score"
-                  value={auditScore}
-                  onChange={(e) => list.set('score', e.target.value || undefined)}
-                  options={AUDIT_SCORE_OPTIONS}
-                />
-              </div>
+              <>
+                <div className="w-full sm:w-56">
+                  <BaseSelect
+                    aria-label="Lowest score"
+                    value={auditScore}
+                    onChange={(e) => list.set('score', e.target.value || undefined)}
+                    options={AUDIT_SCORE_OPTIONS}
+                  />
+                </div>
+                <div className="w-full sm:w-56">
+                  <BaseSelect
+                    aria-label="Order"
+                    value={auditSort ?? ''}
+                    onChange={(e) => list.set('sort', e.target.value || undefined)}
+                    options={AUDIT_SORT_OPTIONS}
+                  />
+                </div>
+              </>
             ) : null}
           </div>
         ) : null}

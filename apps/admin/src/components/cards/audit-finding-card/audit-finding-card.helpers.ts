@@ -1,4 +1,4 @@
-import type { IGoldAuditFinding } from '@smetka/shared-types';
+import type { IGoldAuditFinding, IGoldProductWithMembers } from '@smetka/shared-types';
 
 import { AUDIT_KIND_LABELS } from './audit-finding-card.constants';
 
@@ -58,7 +58,7 @@ const conflictLine = (c: IConflict): string => {
 };
 
 /** what the audit saw, one line each, in words */
-export const evidenceLines = (f: IGoldAuditFinding): string[] => {
+export const evidenceLines = (f: Pick<IGoldAuditFinding, 'kind' | 'evidence'>): string[] => {
   const e: TEvidence = f.evidence ?? {};
   switch (f.kind) {
     case 'price_outlier':
@@ -77,8 +77,13 @@ export const evidenceLines = (f: IGoldAuditFinding): string[] => {
       return Object.entries((e.groups as Record<string, string[]>) ?? {}).map(([cat, raws]) => `${cat}: ${raws.join(' | ')}`);
     case 'same_name':
       return [`both named “${String(e.name ?? '')}” (${list(e.sizes).join(' / ')})`, `shared chains: ${list(e.shared_chains).join(', ') || 'none'}`];
-    case 'near_duplicate':
-      return [`names ${Math.round(Number(e.token_set ?? 0))}% alike (word order ${Math.round(Number(e.token_sort ?? 0))}%)`];
+    case 'near_duplicate': {
+      const prices = list(e.prices).map(Number).filter((n) => n > 0);
+      return [
+        `${list(e.names).map((n) => `“${n}”`).join(' and ')}: names ${Math.round(Number(e.token_set ?? 0))}% alike (word order ${Math.round(Number(e.token_sort ?? 0))}%)`,
+        ...(prices.length === 2 ? [`prices ${prices.map((n) => `${n} ден`).join(' and ')}`] : []),
+      ];
+    }
     case 'line_split':
       return lineSplitLines(e);
     default:
@@ -96,4 +101,19 @@ export const flaggedChains = (f: IGoldAuditFinding): Set<string> => {
     if (c.a && c.b) chains.push(c.a.chain, c.b.chain);
   }
   return new Set(chains);
+};
+
+/** a price's distance from the median of the product's other listings, as
+ *  "+130%"; nothing under 5% or with no other price */
+export const priceGap = (members: IGoldProductWithMembers['members'], id: string): string | undefined => {
+  const own = Number(members.find((m) => m.id === id)?.price);
+  const others = members
+    .filter((m) => m.id !== id && Number(m.price) > 0)
+    .map((m) => Number(m.price))
+    .sort((a, b) => a - b);
+  if (!(own > 0) || !others.length) return undefined;
+  const mid = others.length / 2;
+  const median = others.length % 2 ? others[Math.floor(mid)] : (others[mid - 1] + others[mid]) / 2;
+  const gap = Math.round((own / median - 1) * 100);
+  return Math.abs(gap) < 5 ? undefined : `${gap > 0 ? '+' : '−'}${Math.abs(gap)}%`;
 };

@@ -7,6 +7,7 @@ import type {
 } from '@smetka/shared-types';
 import type {
   TAddGoldImageInput,
+  TAuditFindingsQueryInput,
   TResolveAuditFindingInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
@@ -391,6 +392,10 @@ export interface IQueueFilters {
   minScore?: number;
 }
 
+export interface IAuditFilters extends IQueueFilters {
+  sort?: TAuditFindingsQueryInput['sort'];
+}
+
 const queueQuery = (filters: IQueueFilters, page: number, pageSize: number): TReviewQueueQueryInput => ({
   ...filters,
   limit: pageSize,
@@ -530,7 +535,7 @@ export const useRejectDuplicateMutation = () => {
   });
 };
 
-export const useAuditFindingsQuery = (page: number, pageSize: number, filters: IQueueFilters = {}, enabled = true) =>
+export const useAuditFindingsQuery = (page: number, pageSize: number, filters: IAuditFilters = {}, enabled = true) =>
   useQuery({
     queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'audit', filters, page],
     queryFn: () => adminService.listAuditFindings(queueQuery(filters, page, pageSize)),
@@ -540,11 +545,23 @@ export const useAuditFindingsQuery = (page: number, pageSize: number, filters: I
     refetchOnWindowFocus: false,
   });
 
+/** a gold product's open warnings, newest first; under the admin data key,
+ *  so splitting, merging or settling one reloads them */
+export const useGoldWarningsQuery = (product: string) =>
+  useQuery({
+    queryKey: [...ADMIN_DATA_QUERY_KEY, 'gold', product, 'warnings'],
+    queryFn: () => adminService.listAuditFindings({ product, minScore: 0, sort: 'newest', limit: 50 }),
+  });
+
 export const useResolveAuditFindingMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: TResolveAuditFindingInput }) => adminService.resolveAuditFinding(id, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] });
+      // the gold list's tags and the product's own warnings
+      queryClient.invalidateQueries({ queryKey: [...ADMIN_DATA_QUERY_KEY, 'gold'] });
+    },
   });
 };
 

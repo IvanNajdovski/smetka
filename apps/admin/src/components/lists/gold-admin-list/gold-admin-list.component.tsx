@@ -7,6 +7,9 @@ import { GoldAdminFilterEnum, GoldStatusEnum } from '@smetka/shared-types';
 
 import { useMergeProductsMutation, useReviewQueueCountsQuery } from '@/api/queries/admin/admin.queries';
 import { useGoldPageQuery } from '@/api/queries/admin/admin-data.queries';
+import { evidenceLines } from '@/components/cards/audit-finding-card/audit-finding-card.helpers';
+import { WarningTag } from '@/components/indicators/warning-tag/warning-tag.component';
+import { BaseSelect } from '@/components/inputs/base-select/base-select.component';
 import { GoldRowImages } from '@/components/lists/gold-row-images/gold-row-images.component';
 import { MergeBar } from '@/components/layouts/merge-bar/merge-bar.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
@@ -16,7 +19,12 @@ import type { IAdminListViewProps } from '@/components/layouts/admin-data-list/a
 import { sizeText, withFixedFilter } from '@/utils/helpers/admin-data.helpers';
 
 const PAGE_SIZE = 50;
+const SORTS = [
+  { value: 'chains', label: 'Most widely sold first' },
+  { value: 'warning', label: 'Newest warning first' },
+];
 const FILTERS = [
+  { key: GoldAdminFilterEnum.HasWarning, label: 'Has a warning' },
   { key: GoldAdminFilterEnum.NoImage, label: 'No image' },
   { key: GoldAdminFilterEnum.CopyrightConflict, label: 'Copyright conflict' },
   { key: GoldAdminFilterEnum.UnknownSource, label: 'Image source unknown' },
@@ -33,7 +41,8 @@ const FILTERS = [
 
 export const GoldAdminList = ({ fixedFilter, title, description }: IAdminListViewProps) => {
   const params = useAdminListParams();
-  const goldQuery = useGoldPageQuery({ search: params.query, filter: withFixedFilter(params.filter, fixedFilter), limit: PAGE_SIZE, offset: params.page * PAGE_SIZE });
+  const sort = params.get('sort') === 'warning' ? 'warning' : 'chains';
+  const goldQuery = useGoldPageQuery({ sort, search: params.query, filter: withFixedFilter(params.filter, fixedFilter), limit: PAGE_SIZE, offset: params.page * PAGE_SIZE });
   const mergeMutation = useMergeProductsMutation();
   // the selection keeps names so it can span pages and searches
   const [selected, setSelected] = useState<Map<string, string>>(new Map());
@@ -70,18 +79,23 @@ export const GoldAdminList = ({ fixedFilter, title, description }: IAdminListVie
       title={title ?? 'Gold'}
       description={
         description ??
-        "The products shoppers see, each made of chain listings. The most widely sold come first. Search finds any name (Macedonian, English, the listings' own text, the brand) or a barcode. Every image shows on its row: click one to see it full size or remove it, and use + (click or drop files) to add more. Open a product to order or credit its images, edit it, link, unlink or split listings. Tick two or more to merge duplicates: listings, images and barcodes all move to the one you keep."
+        "The products shoppers see, each made of chain listings. The most widely sold come first. Search finds any name (Macedonian, English, the listings' own text, the brand) or a barcode. Every image shows on its row: click one to see it full size or remove it, and use + (click or drop files) to add more. Open a product to order or credit its images, edit it, link, unlink or split listings. A tag under the name is a warning from the nightly audit, with what it saw and since when (hover for what to do): red is likely wrong, amber worth a look; open the product to settle it. Tick two or more to merge duplicates: listings, images and barcodes all move to the one you keep."
       }
       searchPlaceholder="Search by any name or barcode…"
       toolbar={
-        fixedFilter ? undefined : (
-          <Link
-            href="/to-review?tab=duplicates"
-            className="rounded-chip border border-line px-3 py-1 text-sm text-foreground hover:border-ink-2/40"
-          >
-            Possible duplicates{counts ? ` · ${counts.duplicates.toLocaleString()}` : ''}
-          </Link>
-        )
+        <>
+          <div className="w-56">
+            <BaseSelect aria-label="Order" options={SORTS} value={sort} onChange={(e) => params.set('sort', e.target.value === 'chains' ? undefined : e.target.value)} />
+          </div>
+          {fixedFilter ? null : (
+            <Link
+              href="/to-review?tab=duplicates"
+              className="rounded-chip border border-line px-3 py-1 text-sm text-foreground hover:border-ink-2/40"
+            >
+              Possible duplicates{counts ? ` · ${counts.duplicates.toLocaleString()}` : ''}
+            </Link>
+          )}
+        </>
       }
       filters={FILTERS.filter((f) => f.key !== fixedFilter)}
       filterCounts={data?.filterCounts}
@@ -132,6 +146,17 @@ export const GoldAdminList = ({ fixedFilter, title, description }: IAdminListVie
                   <div className={row.canonicalNameEn ? 'text-xs text-ink-2' : 'text-xs italic text-amber'}>
                     {row.canonicalNameEn ?? 'no English name'}
                   </div>
+                  {row.warnings?.length ? (
+                    <ul className="mt-1 flex flex-col gap-1">
+                      {row.warnings.map((w) => (
+                        <li key={w.kind} className="flex items-baseline gap-2 text-xs text-ink-2">
+                          <WarningTag kind={w.kind} score={w.score} since={w.since} />
+                          <span className="line-clamp-2 max-w-md">{evidenceLines(w)[0]}</span>
+                          <span className="whitespace-nowrap text-slate">{w.since}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </td>
                 <td className="px-3 py-2">{row.brandName ?? <span className="italic text-slate">—</span>}</td>
                 <td className="px-3 py-2 text-xs">

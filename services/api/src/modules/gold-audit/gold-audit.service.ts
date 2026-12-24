@@ -3,16 +3,18 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
+import { AUDIT_LIKELY_SCORE } from '@smetka/shared-types';
 import type { GoldAuditKindEnum, IAdminPage, IGoldAuditFinding } from '@smetka/shared-types';
-import type { TResolveAuditFindingInput, TReviewQueueQuery } from '@smetka/validation';
+import type { TAuditFindingsQuery, TResolveAuditFindingInput } from '@smetka/validation';
 import { pageTotal } from '../../common/utils/page.utils.js';
 import { CatalogAdminService } from '../catalog-admin/catalog-admin.service.js';
+import { OPEN_WARNING_SQL } from '../gold-admin/gold-admin.constants.js';
 import { goldSearch } from '../gold-admin/gold-admin.service.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 
 /** the queue's default floor and its count's: below it, findings are mostly noise
  *  (a small price gap, generic products); the tab's score select goes lower */
-export const AUDIT_MIN_SCORE = 4;
+export const AUDIT_MIN_SCORE = AUDIT_LIKELY_SCORE;
 
 /** a finding still about something: a product left, or a line_split (two brands) */
 export const LIVE_FINDING = sql`(coalesce(f.gold_product_id, f.other_gold_product_id) is not null or f.kind = 'line_split')`;
@@ -37,11 +39,12 @@ export class GoldAuditService {
   ) {}
 
   /** To review -> Audit: open findings from services/ingest/audit_gold_findings.py,
-   *  highest score first, paged in SQL. `search` matches either product's
+   *  highest score or newest first, paged in SQL. `product` keeps one gold
+   *  product's, as its row's tags count them. `search` matches either product's
    *  names, brand, listings or barcode; `chain` keeps findings with a listing
    *  at that chain; `blocker` is the finding kind. filterCounts counts each
    *  kind under the same search and chain. */
-  async list(q: TReviewQueueQuery): Promise<IAdminPage<IGoldAuditFinding, string>> {
+  async list(q: TAuditFindingsQuery): Promise<IAdminPage<IGoldAuditFinding, string>> {
     const where = this.where(q);
     const rows = [
       ...(await this.db.execute<TFindingRow>(sql`
@@ -49,7 +52,7 @@ export class GoldAuditService {
           f.gold_product_id, f.other_gold_product_id, count(*) over () as total_count
         from gold_audit_findings f
         where ${where} ${q.blocker ? sql`and f.kind = ${q.blocker}` : sql``}
-        order by f.score desc, f.id
+        order by ${q.sort === 'newest' ? sql`f.created_at desc, f.score desc` : sql`f.score desc`}, f.id
         limit ${q.limit} offset ${q.offset}
       `)),
     ];
@@ -88,11 +91,12 @@ export class GoldAuditService {
   /** open, scored at least minScore, with a product left (a line_split is
    *  about two brands and may have none); search and chain look at both
    *  products, and search at a line_split's two brand names too */
-  private where(q: TReviewQueueQuery): SQL {
+  private where(q: TAuditFindingsQuery): SQL {
     const search = goldSearch(q.search);
     const like = `%${q.search ?? ''}%`;
     return sql`f.status = 'open' and f.score >= ${q.minScore ?? AUDIT_MIN_SCORE}
       and ${LIVE_FINDING}
+      ${q.product ? sql`and ${q.product}::uuid in (f.gold_product_id, f.other_gold_product_id) and ${sql.raw(OPEN_WARNING_SQL)}` : sql``}
       ${search ? sql`and (exists (select 1 from gold_products g left join brands b on b.id = g.brand_id
           where g.id in (f.gold_product_id, f.other_gold_product_id) and ${search})
         or (f.kind = 'line_split' and (f.evidence->'a'->>'name' ilike ${like} or f.evidence->'b'->>'name' ilike ${like})))` : sql``}

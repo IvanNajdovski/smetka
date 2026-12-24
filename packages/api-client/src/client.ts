@@ -130,6 +130,8 @@ import type {
   TTrafficVisitorsQuery,
   TAdminCollectionProductsQuery,
   TRegisterInput,
+  TAdminGoldListQuery,
+  TAuditFindingsQueryInput,
   TResolveAuditFindingInput,
   TResolveBrandInput,
   TResolveCategoryConflictInput,
@@ -929,22 +931,9 @@ export class ApiClient {
     return this.post(`/admin/merge-candidates/${id}/reject`);
   }
 
-  /** To review -> Audit, highest score first; `kind` keeps one finding kind */
-  listAuditFindings(
-    limit?: number,
-    offset?: number,
-    search?: string,
-    chain?: string,
-    kind?: string,
-    minScore?: number,
-  ): Promise<IAdminPage<IGoldAuditFinding>> {
-    const extra = new URLSearchParams();
-    if (minScore !== undefined) extra.set('minScore', String(minScore));
-    if (search) extra.set('search', search);
-    if (chain) extra.set('chain', chain);
-    if (kind) extra.set('blocker', kind);
-    const rest = extra.toString();
-    return this.get(`/admin/audit-findings?${this.page(limit, offset)}${rest ? `&${rest}` : ''}`);
+  /** To review -> Audit, and a gold product's own warnings (`product`) */
+  listAuditFindings(query: TAuditFindingsQueryInput): Promise<IAdminPage<IGoldAuditFinding>> {
+    return this.get(`/admin/audit-findings${toQuery(query)}`);
   }
 
   resolveAuditFinding(id: string, body: TResolveAuditFindingInput): Promise<{ id: string; status: string }> {
@@ -1556,7 +1545,7 @@ export class ApiClient {
     return this.patch(`/admin/silver/${id}`, body);
   }
 
-  pageGold(query: Partial<TAdminListQuery>): Promise<IAdminPage<IAdminGoldRow>> {
+  pageGold(query: Partial<TAdminGoldListQuery>): Promise<IAdminPage<IAdminGoldRow>> {
     return this.get(`/admin/gold${toQuery(query)}`);
   }
 

@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 
 import type {
   TAdminCollectionProductsQuery,
+  TAdminGoldListQuery,
   TAdminListQuery,
   TAdminSilverListQuery,
   TUpdateAdminGoldInput,
@@ -85,7 +86,7 @@ export const useUpdateSilverMutation = () => {
   });
 };
 
-export const useGoldPageQuery = (query: Partial<TAdminListQuery>, enabled = true) =>
+export const useGoldPageQuery = (query: Partial<TAdminGoldListQuery>, enabled = true) =>
   useQuery({
     queryKey: [...GOLD_KEY, 'page', query],
     queryFn: () => adminDataService.pageGold(query),

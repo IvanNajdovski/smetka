@@ -721,7 +721,9 @@ filter keys, comma list), `limit` (default 50, max 200), `offset`; the reply
 is `{ items, total, filterCounts }` (`IAdminPage`), where `filterCounts` is
 how many rows each quick filter would leave under the same search and filters.
 Routes: `GET /admin/catalog/manufacturers/page`, `/admin/chains/page`,
-`/admin/catalog/brands/page`, `/admin/silver` (+ `chainId`), `/admin/gold`.
+`/admin/catalog/brands/page`, `/admin/silver` (+ `chainId`), `/admin/gold`
+(+ `sort=warning`: newest open audit finding first; each row carries its
+`warnings`, one per kind, `OPEN_WARNING_SQL`).
 The older array endpoints stay for the pickers.
 - **Search** goes through `common/search/admin-search.helpers.ts`
   `nameSearch()`. Every typed word must appear in one of the row's names,
@@ -1010,7 +1012,8 @@ Postgres: don't use it as a column alias.
 `gold-audit` (`/admin/audit-findings`): To review > Audit. Lists open
 `gold_audit_findings` with `score >= minScore` (the query's, else
 `AUDIT_MIN_SCORE`, 4, which the review-queue `audit` count also uses), both products hydrated with
-`hydrateGoldProducts`; `blocker` filters the kind. `POST :id/resolve` sets
+`hydrateGoldProducts`; `blocker` filters the kind, `product` keeps one gold
+product's and `sort=newest` orders by when each was found. `POST :id/resolve` sets
 `correct` or `fixed` with `resolved_by`. The nightly run never reopens a
 `correct` finding; a `fixed` one found again with the same listings
 reopens, so "Fixed" without a real split comes back.

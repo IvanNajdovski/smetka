@@ -15,6 +15,12 @@ export const adminSilverListQuerySchema = adminListQuerySchema.extend({
 });
 export type TAdminSilverListQuery = z.infer<typeof adminSilverListQuerySchema>;
 
+/** GET /admin/gold: most widely sold first, or the newest warning first */
+export const adminGoldListQuerySchema = adminListQuerySchema.extend({
+  sort: z.enum(['chains', 'warning']).default('chains'),
+});
+export type TAdminGoldListQuery = z.infer<typeof adminGoldListQuerySchema>;
+
 const name = z.string().trim().min(1).max(300);
 const optionalText = (max: number) => z.string().trim().max(max).nullable().optional();
 const sizeFields = {
