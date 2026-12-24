@@ -64,8 +64,9 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('traffic in Postgres', () => {
     pg = postgres({ host: process.env.SAVINGS_TEST_SOCKET, database: 'postgres', max: 1, onnotice: () => undefined });
     await pg.unsafe('create schema traffic_spec; set search_path to traffic_spec, public');
     await pg.unsafe(`create table app_users (id uuid primary key); insert into app_users values ('${ADMIN}')`);
-    // the real migration, twice: it promises to be safe to run again
-    const migration = readFileSync(join(import.meta.dirname, '../../../drizzle/0123_traffic.sql'), 'utf8');
+    // the real migrations, twice: they promise to be safe to run again
+    const drizzleDir = join(import.meta.dirname, '../../../drizzle');
+    const migration = ['0123_traffic.sql', '0124_traffic_network.sql'].map((f) => readFileSync(join(drizzleDir, f), 'utf8')).join('\n');
     await pg.unsafe(migration);
     await pg.unsafe(migration);
     db = drizzle(pg) as unknown as TDrizzleDB;
@@ -81,22 +82,23 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('traffic in Postgres', () => {
 
   it('adds up saves, shows the heaviest first and survives a restart', async () => {
     const store = new TrafficStore(db, (m) => expect.unreachable(m));
-    for (let i = 0; i < 100; i++) store.record(hit());
+    for (let i = 0; i < 100; i++) store.record(hit({ asn: 24940 }));
     await store.sync();
     for (let i = 0; i < 70; i++) store.record(hit({ userAgent: 'curl/9' }));
-    for (let i = 0; i < 6; i++) store.record(hit({ ip: '198.51.100.9', userAgent: `Phone ${i}`, usage: { group: 'product', units: 1 }, route: 'GET /landing/products/:id' }));
+    for (let i = 0; i < 6; i++) store.record(hit({ ip: '198.51.100.9', asn: 6821, userAgent: `Phone ${i}`, usage: { group: 'product', units: 1 }, route: 'GET /landing/products/:id' }));
     await store.sync();
 
     const page = await admin.visitors(range);
     expect(page.total).toBe(2);
     expect(page.items[0]).toMatchObject({
       visitor: '203.0.113.7', requests: 170, listing: 10_200, days: 1, daysOverLimit: 1, isBlocked: false,
-      browsers: [{ userAgent: 'curl/8', requests: 100 }, { userAgent: 'curl/9', requests: 70 }],
+      network: { asn: 24940, name: 'Hetzner Online GmbH', kind: 'hosting' }, // the later requests came without a number
+      browsers: [{ userAgent: 'curl/8', client: 'script', requests: 100 }, { userAgent: 'curl/9', client: 'script', requests: 70 }],
     });
-    expect(page.filterCounts).toEqual({ overLimit: 1, blocked: 0, shared: 1 });
+    expect(page.filterCounts).toEqual({ overLimit: 1, blocked: 0, shared: 1, hosting: 1 });
     // a browser search keeps the visitor's whole total
     expect((await admin.visitors({ ...range, search: 'curl/9' })).items).toMatchObject([{ requests: 170 }]);
-    expect((await admin.visitors({ ...range, filter: TrafficFilterEnum.Shared })).items).toMatchObject([{ visitor: '198.51.100.9' }]);
+    expect((await admin.visitors({ ...range, filter: TrafficFilterEnum.Shared })).items).toMatchObject([{ visitor: '198.51.100.9', network: { name: 'Makedonski Telekom' } }]);
     expect(await admin.routes(1)).toEqual([
       { route: 'GET /landing/products', requests: 170, refused: 0 },
       { route: 'GET /landing/products/:id', requests: 6, refused: 0 },

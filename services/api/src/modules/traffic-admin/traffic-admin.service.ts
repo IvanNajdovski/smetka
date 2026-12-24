@@ -7,6 +7,8 @@ import { TRAFFIC_SHARED_BROWSERS, TrafficFilterEnum } from '@smetka/shared-types
 import type { IAdminPage, ITrafficBlock, ITrafficRoute, ITrafficVisitor } from '@smetka/shared-types';
 import type { TCreateTrafficBlockInput, TTrafficVisitorsQuery } from '@smetka/validation';
 import { escapeLike, filterCountColumns, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
+import { clientOf } from '../../common/traffic/client-kind.helpers.js';
+import { HOSTING_ASNS, networkOf } from '../../common/traffic/network.helpers.js';
 import { DAILY_LIMITS, visitorOf } from '../../common/traffic/daily-usage.helpers.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 
@@ -16,10 +18,12 @@ const FILTER_SQL: Record<TrafficFilterEnum, string> = {
   [TrafficFilterEnum.OverLimit]: 'v.days_over > 0',
   [TrafficFilterEnum.Blocked]: 'v.is_blocked',
   [TrafficFilterEnum.Shared]: `v.browser_count >= ${TRAFFIC_SHARED_BROWSERS}`,
+  [TrafficFilterEnum.Hosting]: `v.asn in (${HOSTING_ASNS.join(',')})`,
 };
 
 type TVisitorRow = {
   visitor: string;
+  asn: number | null;
   requests: number;
   refused: number;
   listing: number;
@@ -73,7 +77,7 @@ export class TrafficAdminService {
     const like = `%${escapeLike(term)}%`;
     const v = sql`
       with v as (
-        select t.visitor, sum(t.requests)::int as requests, sum(t.refused)::int as refused, sum(t.listing)::int as listing,
+        select t.visitor, (array_agg(t.asn order by t.day desc) filter (where t.asn is not null))[1] as asn, sum(t.requests)::int as requests, sum(t.refused)::int as refused, sum(t.listing)::int as listing,
           sum(t.product)::int as product, sum(t.price_check)::int as price_check, sum(t.barcode)::int as barcode,
           count(*)::int as days, max(t.last_seen) as last_seen,
           (count(*) filter (where t.listing > ${DAILY_LIMITS.listing} or t.product > ${DAILY_LIMITS.product}
@@ -103,6 +107,7 @@ export class TrafficAdminService {
     return {
       items: [...rows].map((r) => ({
         visitor: r.visitor,
+        network: r.asn ? networkOf(r.asn) : undefined,
         requests: r.requests,
         refused: r.refused,
         listing: r.listing,
@@ -110,7 +115,7 @@ export class TrafficAdminService {
         priceCheck: r.price_check,
         barcode: r.barcode,
         browsers: Object.entries(r.browsers ?? {})
-          .map(([userAgent, requests]) => ({ userAgent, requests }))
+          .map(([userAgent, requests]) => ({ userAgent, client: clientOf(userAgent), requests }))
           .sort((a, b) => b.requests - a.requests),
         days: r.days,
         daysOverLimit: r.days_over,

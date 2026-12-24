@@ -41,7 +41,9 @@ same as `apps/web`.
 `lists/traffic-route-list`. Range (`days`) and order (`sort`) are in the URL.
 An address with 5+ browsers (`TRAFFIC_SHARED_BROWSERS`) is marked "many
 browsers": its block starts on the busiest browser, and blocking everyone
-asks twice. Needs an API whose `DATABASE_URL` is the NAS's, like the rest.
+asks twice. A hosting company's address starts on everyone instead; a
+privacy relay (iCloud) counts as shared. Needs an API whose `DATABASE_URL`
+is the NAS's, like the rest.
 
 ## Collections
 

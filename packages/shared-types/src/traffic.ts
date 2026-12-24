@@ -5,6 +5,36 @@ export enum TrafficFilterEnum {
   Blocked = 'blocked',
   /** TRAFFIC_SHARED_BROWSERS or more browsers: probably many people on one IP */
   Shared = 'shared',
+  /** from a hosting company's network, where real shoppers rarely come from */
+  Hosting = 'hosting',
+}
+
+/** what a user agent says it is; easy to make up */
+export enum TrafficClientEnum {
+  App = 'app',
+  Android = 'android',
+  Iphone = 'iphone',
+  Computer = 'computer',
+  Crawler = 'crawler',
+  Script = 'script',
+  Unknown = 'unknown',
+}
+
+export enum TrafficNetworkKindEnum {
+  /** an internet provider, mobile or home: one address can be many customers */
+  Provider = 'provider',
+  Hosting = 'hosting',
+  /** iCloud Private Relay and similar: real people behind a shared address */
+  Relay = 'relay',
+  Other = 'other',
+}
+
+export interface ITrafficNetwork {
+  /** AS number */
+  asn: number;
+  /** left out when the network isn't in our list */
+  name?: string;
+  kind: TrafficNetworkKindEnum;
 }
 
 /** this many different browsers on one address in the range suggests a
@@ -13,6 +43,7 @@ export const TRAFFIC_SHARED_BROWSERS = 5;
 
 export interface ITrafficBrowser {
   userAgent: string;
+  client: TrafficClientEnum;
   requests: number;
 }
 
@@ -28,6 +59,8 @@ export interface ITrafficVisitor {
   product: number;
   priceCheck: number;
   barcode: number;
+  /** left out until Cloudflare sends it (deploy/README.md) */
+  network?: ITrafficNetwork;
   /** busiest first */
   browsers: ITrafficBrowser[];
   /** days in the range with any request, and those over a daily limit */
