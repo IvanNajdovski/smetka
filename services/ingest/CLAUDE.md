@@ -174,6 +174,15 @@ build_gold_products.py   -> gold_products   one row per real product across chai
 `ARCHIVE_ROOT/blobs/<sha256>`, and `manifests/{date}.json` lists what was
 fetched that day.
 
+- **Days older than a week are packed** (`pack_archive.py`, last step of
+  `run_gold_daily.sh`, at most 45 minutes a night) into
+  `packs/<day>/<chain>.tar.zst`, 3-8% of the raw size (dm images and Zegin/KAM PDFs barely shrink); a pack never changes
+  once written and `packs/index.sqlite` says where each file is (`--reindex`
+  rebuilds it). Read an archived file only with
+  `pack_archive.read_blob(sha)` / `parse.load_blob`, never by its `blobs/`
+  path: the raw file may be gone. Packing deletes nothing; `--remove-raw`
+  does, after reading each pack again, and runs only when the user asks.
+
 - **Adapters only discover.** `adapters/base.py` is the contract:
   `discover(client) -> list[Target]`, where a target is `(label, url)` for a
   GET or `(label, url, post_data)` for a POST (Kipper and the `ceni.zur.mk`

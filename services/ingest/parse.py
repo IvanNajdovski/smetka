@@ -30,13 +30,13 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import db
+import pack_archive
 import run_log
 from price_store import write_chain_day
 from parsers import UnreadableStoreFile
 from parsers import amaro, atanasovski, coslovemetics, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
 
 ROOT = Path("../../data/archive")
-BLOBS = ROOT / "blobs"
 MANIFESTS = ROOT / "manifests"
 
 PARSERS = {
@@ -70,7 +70,7 @@ PARSERS = {
 _STORE_LABEL_RE = re.compile(r"store=([^\s&]+)")
 
 def load_blob(sha256: str) -> bytes:
-    return (BLOBS / sha256[:2] / sha256[2:4] / sha256).read_bytes()
+    return pack_archive.read_blob(sha256, ROOT)  # raw, or from its day's pack
 
 
 def store_lookup(conn, chain_slug: str) -> tuple[str | None, dict[str, str]]:

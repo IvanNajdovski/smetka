@@ -22,6 +22,7 @@
 #      (audit_gold_findings.py -> gold_audit_findings) and the read-only
 #      quality report (quality_checks.py -> data/logs/quality_<date>.md).
 #   5. Snapshot and keep the last 3.
+#   6. Pack archive days older than a week (pack_archive.py), after the lock is released.
 # Everything is logged to data/logs/gold_daily_<date>.log. Under the
 # scheduler (SMETKA_RUN_ID set) run_log.py also records each step and the
 # run's counts in gold_runs, for the admin Runs page.
@@ -128,5 +129,9 @@ flock 9
   echo "=== off-site backup $(date -Is)"
   cd "$ROOT/services/ingest" && { uv run python offsite_backup.py || echo "off-site backup FAILED (non-fatal)"; }
   cd "$ROOT/services/ingest" && uv run python run_log.py gold-finish $SYNC_ABORTED
+  # archive days older than a week into small packs (raw files are kept: --remove-raw is by hand)
+  flock -u 9  # gold is done, a per-chain sync may write again
+  echo "=== pack archive $(date -Is)"
+  nice -n 19 uv run python pack_archive.py --minutes 45 || echo "pack archive failed (non-fatal)"
   echo "=== done $(date -Is)"
 } >>"$LOG" 2>&1

@@ -10,6 +10,7 @@ the blob -> price_observation step.
 Layout:
     archive/blobs/ab/cd/abcdef...          the file, stored once ever
     archive/manifests/2026-08-28.json      what was fetched today, and which blob it is
+    archive/packs/2026-08-28/<chain>.tar.zst   older days' blobs (pack_archive.py)
 
 Identical files across days cost nothing: only the manifest entry is new.
 
@@ -39,6 +40,7 @@ from pathlib import Path
 import httpx
 
 from adapters import amaro, atanasovski, coslovemetics, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
+import pack_archive
 import run_log
 
 ROOT = Path(os.environ.get("ARCHIVE_ROOT", "../../data/archive"))
@@ -326,7 +328,7 @@ def archive_chain(name: str, discover) -> tuple[str, dict]:
                 entry["errors"].append({"url": url, "error": str(error)})
                 continue
             digest = hashlib.sha256(content).hexdigest()
-            existed = (BLOBS / digest[:2] / digest[2:4] / digest).exists()
+            existed = pack_archive.has_blob(digest, ROOT)
             store_blob(content)
             entry["files"].append({"label": label, "url": url, "sha256": digest, "bytes": len(content)})
             if not existed:
