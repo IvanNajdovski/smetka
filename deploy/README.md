@@ -79,7 +79,7 @@ Repo → Settings → Environments → `nas` (created by the first run, or add i
 3. Variable `BACKUP_R2_BUCKET` = the bucket's name; secret `BACKUP_PASSPHRASE` = a long random passphrase. Save the passphrase in a password manager as well: GitHub never shows a secret again, and without it the copies can't be decrypted.
 4. Redeploy. Each night's log (`data/logs/gold_daily_*.log`) shows `=== off-site backup` and `uploaded … -> …`. To try it at once: `docker exec smetka-worker sh -c 'cd /app/services/ingest && uv run python offsite_backup.py'`.
 
-It keeps the newest 7, one per week for 4 weeks and one per month for 6 months (about 17 copies of ~200 MB, inside R2's free 10 GB). Restore: `uv run python offsite_backup.py --list`, then `--fetch <key> --out restore.dump` (decrypts and checks the sha256), then `pg_restore` as in step 4 above. Without the settings the step logs a warning and the run goes on.
+It keeps at most 7 copies: the newest 4 and the last one of each of the 3 weeks before, so it reaches back about 3 weeks (about 1.5 GB at 216 MB each; R2's free 10 GB also holds the images bucket). Restore: `uv run python offsite_backup.py --list`, then `--fetch <key> --out restore.dump` (decrypts and checks the sha256), then `pg_restore` as in step 4 above. Without the settings the step logs a warning and the run goes on.
 
 ### 6. Cloudflare Tunnel (DNS, HTTPS, no open ports)
 The home IP changes, so the site is served through a Cloudflare Tunnel: `cloudflared` on the NAS (`synology/tunnel/`) connects out to Cloudflare, and Cloudflare sends `smetka.mk` down it. No router forward, no reverse proxy, no certificate on the NAS, and an IP change doesn't matter.

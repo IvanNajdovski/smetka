@@ -46,12 +46,15 @@ def _key(d: datetime) -> str:
     return f"db/{d:%Y/%m}/smetka-{d:%Y%m%dT%H%M%SZ}.dump.enc"
 
 
-def test_retention_daily_weekly_monthly():
-    start = datetime(2026, 12, 15, 23, 5, tzinfo=timezone.utc)
-    keys = [_key(start - timedelta(days=i)) for i in range(400)]
-    keep = ob.to_keep(keys)
-    assert set(keys[:7]) <= keep
-    assert len(keep) <= ob.KEEP_DAILY + ob.KEEP_WEEKLY + ob.KEEP_MONTHLY
-    assert min(ob.stamp(k) for k in keep) >= start - timedelta(days=31 * 6)
-    assert ob.to_keep(keys[:3]) == set(keys[:3])
-    assert "db/notes.txt" in ob.to_keep(keys + ["db/notes.txt"])
+def test_never_more_than_seven_copies_reaching_back_about_three_weeks():
+    held, start = [], datetime(2026, 12, 25, 1, 30, tzinfo=timezone.utc)
+    for n in range(400):  # a copy a night, pruned after each, over two new years
+        day = start + timedelta(days=n)
+        held.append(f"db/{day:%Y/%m}/smetka-{day:%Y%m%dT%H%M%SZ}.dump.enc")
+        keep = ob.to_keep(held)
+        held = [k for k in held if k in keep]
+        assert len(held) <= 7 and held[-1] in keep
+        if n >= 28:
+            assert len(held) == 7 and timedelta(days=18) <= day - ob.stamp(held[0]) <= timedelta(days=24)
+    assert ob.to_keep(held[:3]) == set(held[:3])
+    assert "db/notes.txt" in ob.to_keep(held + ["db/notes.txt"])

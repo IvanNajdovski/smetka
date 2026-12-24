@@ -3,8 +3,9 @@
 The nightly gold run (run_gold_daily.sh) dumps the NAS database to
 data/db-snapshots/ on the NAS itself, so a NAS failure would take the dumps
 with it. This uploads the newest dump, encrypted with BACKUP_PASSPHRASE, to
-BACKUP_R2_BUCKET and prunes old copies (newest 7, one per week for 4 weeks,
-one per month for 6 months: ~17 copies).
+BACKUP_R2_BUCKET and prunes old copies: the newest 4 stay, plus the last one of
+each of the 3 weeks before them, so never more than 7 (the owner's limit),
+reaching back about 3 weeks.
 
 The dumps hold account data (emails, password hashes, shopping lists), so:
 the bucket must be private (never the images bucket, which img.smetka.mk
@@ -47,7 +48,7 @@ CHUNK = 4 * 1024 * 1024
 SCRYPT_N, SCRYPT_R, SCRYPT_P = 2**15, 8, 1
 PREFIX = "db/"
 KEY_RE = re.compile(r"(\d{8})T(\d{6})Z")
-KEEP_DAILY, KEEP_WEEKLY, KEEP_MONTHLY = 7, 4, 6
+KEEP_DAILY, KEEP_WEEKLY = 4, 3  # 7 copies at most
 
 
 def _key(passphrase: str, salt: bytes) -> bytes:
@@ -111,21 +112,15 @@ def stamp(key: str) -> datetime | None:
 
 
 def to_keep(keys: list[str]) -> set[str]:
-    """Newest KEEP_DAILY, then the newest of each of the last KEEP_WEEKLY ISO
-    weeks and KEEP_MONTHLY months that hold a copy. Unnamed keys are kept."""
+    """Newest KEEP_DAILY, plus the last copy of each of the KEEP_WEEKLY ISO
+    weeks before (a week whose last copy is among the newest doesn't count
+    again). Unnamed keys are kept."""
     dated = sorted(((stamp(k), k) for k in keys if stamp(k)), reverse=True)
-    keep = {k for k in keys if not stamp(k)}
-    keep |= {k for _, k in dated[:KEEP_DAILY]}
-    for period, count in ((lambda d: d.isocalendar()[:2], KEEP_WEEKLY), (lambda d: (d.year, d.month), KEEP_MONTHLY)):
-        seen: list = []
-        for d, k in dated:
-            p = period(d)
-            if p not in seen:
-                if len(seen) == count:
-                    break
-                seen.append(p)
-                keep.add(k)
-    return keep
+    newest, weekly = [k for _, k in dated[:KEEP_DAILY]], {}
+    for d, k in dated:
+        weekly.setdefault(d.isocalendar()[:2], k)
+    older = [k for k in weekly.values() if k not in newest]
+    return {k for k in keys if not stamp(k)} | set(newest) | set(older[:KEEP_WEEKLY])
 
 
 def _client():
