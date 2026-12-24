@@ -16,6 +16,12 @@ const MONTH_NAMES: Record<string, string[]> = {
   sq: ['Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor'],
 };
 
+const MONTH_SHORT: Record<string, string[]> = {
+  mk: ['јан', 'фев', 'мар', 'апр', 'мај', 'јун', 'јул', 'авг', 'сеп', 'окт', 'ное', 'дек'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  sq: ['jan', 'shk', 'mar', 'pri', 'maj', 'qer', 'korr', 'gush', 'sht', 'tet', 'nën', 'dhj'],
+};
+
 const denarFormat = (locale: string) => DENAR_FORMAT[locale] ?? DENAR_FORMAT.mk;
 
 /** 1299 -> "1.299 ден", 65.5 -> "65,5 ден" (mk); whole denars print without decimals, others keep up to two. */
@@ -75,6 +81,14 @@ export const formatLongDay = (iso: string, locale = 'mk'): string => {
   const isDay = Number.isInteger(day) && day >= 1 && day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
   return name && isDay ? `${day} ${locale === 'en' ? name : name.toLowerCase()}` : iso;
 };
+
+/** "2026-12-02" -> "дек" / "Dec" / "dhj" (a chart's axis) */
+export const formatShortMonth = (iso: string, locale = 'mk'): string =>
+  (MONTH_SHORT[locale] ?? MONTH_SHORT.mk)[Number(iso.slice(5, 7)) - 1] ?? iso;
+
+/** 3.2 -> "+3,2%" (mk/sq), "+3.2%" (en); a drop keeps its minus, no change has no sign */
+export const formatPercent = (value: number, locale = 'mk'): string =>
+  `${value > 0 ? '+' : ''}${String(Math.round(value * 10) / 10).replace('.', denarFormat(locale).decimal)}%`;
 
 /** 1 -> "1", 0.75 -> "0,75" (weighed items, mk/sq), "0.75" (en). */
 export const formatQty = (qty: number, locale = 'mk'): string =>

@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { IReceiptWithLines } from '@smetka/shared-types';
 
 import * as receiptsService from '@/api/services/receipts/receipts.service';
@@ -25,11 +25,18 @@ export const useSpendingQuery = (enabled: boolean) =>
     enabled,
   });
 
-// the user's receipts, newest first; "Load more" asks for the next page
-export const useReceiptsQuery = (enabled: boolean) =>
+export interface IReceiptFilters {
+  q?: string;
+  chainId?: string;
+}
+
+// the user's receipts, newest first; "Load more" asks for the next page. A
+// search or store keeps the last answer until its own comes
+export const useReceiptsQuery = (enabled: boolean, { q, chainId }: IReceiptFilters = {}) =>
   useInfiniteQuery({
-    queryKey: [...RECEIPTS_KEY, 'list'],
-    queryFn: ({ pageParam }) => receiptsService.listReceipts(pageParam, RECEIPTS_PAGE_SIZE),
+    queryKey: [...RECEIPTS_KEY, 'list', q ?? '', chainId ?? ''],
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) => receiptsService.listReceipts({ offset: pageParam, limit: RECEIPTS_PAGE_SIZE, q, chainId }),
     initialPageParam: 0,
     getNextPageParam: (last) => (last.hasMore ? last.offset + last.items.length : undefined),
     enabled,
@@ -89,7 +96,9 @@ export const useSaveReceiptMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: receiptsService.saveReceipt,
-    onSuccess: (_receipt, receiptId) => {
+    onSuccess: (_receipt, { receiptId }) => {
+      // Save follows the ticked products too
+      queryClient.invalidateQueries({ queryKey: ['watchlist'] });
       queryClient.invalidateQueries({ queryKey: receiptKey(receiptId) });
       queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'list'] });
       queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'spending'] });

@@ -8,12 +8,11 @@ import {
   useSaveReceiptMutation,
   useUploadReceiptMutation,
 } from '@/api/queries/receipts/receipts.queries';
-import { useFollowManyMutation } from '@/api/queries/watchlist/watchlist.queries';
 import * as receiptsService from '@/api/services/receipts/receipts.service';
 import { qrPayloadToBase64 } from '@/utils/helpers/qr-payload.helpers';
 import { OcrServices } from '@/utils/services/ocr.services';
 
-import { captureReducer, INITIAL_CAPTURE_STATE } from './use-capture-flow.helpers';
+import { captureReducer, DRAFT_LOAD_WAITS_MS, INITIAL_CAPTURE_STATE, retry } from './use-capture-flow.helpers';
 import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
 
 // apps/web's receipt scan: the receipt goes up as a draft, its lines are
@@ -24,7 +23,6 @@ export const useCaptureFlow = () => {
   const queryClient = useQueryClient();
   const uploadMutation = useUploadReceiptMutation();
   const saveMutation = useSaveReceiptMutation();
-  const followManyMutation = useFollowManyMutation();
 
   // the unsaved draft's id, deleted if the user leaves without Save
   const draftIdRef = useRef<string>(undefined);
@@ -39,22 +37,12 @@ export const useCaptureFlow = () => {
     runRef.current += 1;
     const draftId = draftIdRef.current;
     draftIdRef.current = undefined;
-    if (draftId) void receiptsService.deleteReceipt(draftId).catch(() => undefined);
+    if (draftId) void receiptsService.discardDraft(draftId).catch(() => undefined);
   }, []);
 
   /** `data` is expo-camera's decoded QR string — see qr-payload.helpers.ts for why it can't be raw bytes. */
   const onQrScanned = useCallback((data: string) => {
     dispatch({ type: 'qr-scanned', qrPayloadBase64: qrPayloadToBase64(data) });
-  }, []);
-
-  const onPhotoTaken = useCallback(async (photoUri: string) => {
-    dispatch({ type: 'photo-taken' });
-    try {
-      const lines = await OcrServices.recognizeReceiptRows(photoUri);
-      dispatch({ type: 'ocr-succeeded', lines });
-    } catch {
-      dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.OcrFailed });
-    }
   }, []);
 
   // a line that fails stays unmatched, for the suggestions
@@ -64,10 +52,14 @@ export const useCaptureFlow = () => {
       draftIdRef.current = uploaded.id;
       let draft: IReceiptWithLines;
       try {
-        draft = await receiptsService.getReceipt(uploaded.id);
+        draft = await retry(() => receiptsService.getReceipt(uploaded.id), DRAFT_LOAD_WAITS_MS);
       } catch {
-        return dispatch({ type: 'upload-succeeded', receipt: uploaded });
+        // without its lines nothing could be matched: Try again sends
+        // it once more, replacing this draft
+        if (runRef.current === run) dispatch({ type: 'upload-failed', error: CaptureErrorEnum.UploadFailed });
+        return;
       }
+      if (runRef.current !== run) return;
       const pending = draft.lines.filter((line) => !line.goldProductId);
       const lines = [...draft.lines];
       for (const [index, line] of pending.entries()) {
@@ -91,48 +83,82 @@ export const useCaptureFlow = () => {
     [queryClient],
   );
 
-  const onUpload = useCallback(async () => {
-    if (state.step !== CaptureStepEnum.Review) return;
-    dispatch({ type: 'upload-started' });
-    const run = runRef.current;
-    let uploaded: IReceipt;
-    try {
-      uploaded = await uploadMutation.mutateAsync({
-        qrPayloadBase64: state.qrPayloadBase64,
-        ocrLines: state.lines,
-        draft: true,
-      });
-    } catch (error) {
-      // 422: the server couldn't parse the QR payload at all
-      if (error instanceof ApiError && error.status === 422) {
-        dispatch({ type: 'qr-rejected', error: CaptureErrorEnum.QrRejected });
-      } else {
-        dispatch({ type: 'upload-failed', error: CaptureErrorEnum.UploadFailed });
-      }
-      return;
-    }
-    // left while it uploaded: throw the draft away
-    if (runRef.current !== run) {
-      if (!uploaded.saved) void receiptsService.deleteReceipt(uploaded.id).catch(() => undefined);
-      return;
-    }
-    await matchLines(uploaded, run);
-  }, [state, uploadMutation, matchLines]);
-
-  /** Save: the receipt is kept, then the ticked products are followed. True when both went through. */
-  const onSave = useCallback(
-    async (followIds: string[]) => {
-      if (state.step !== CaptureStepEnum.Result) return false;
+  const send = useCallback(
+    async (qrPayloadBase64: string, ocrLines: string[], run: number) => {
+      let uploaded: IReceipt;
       try {
-        await saveMutation.mutateAsync(state.receipt.id);
-        draftIdRef.current = undefined;
-        await followManyMutation.mutateAsync(followIds);
-      } catch {
-        return false; // shown under the lines; Save can be pressed again
+        uploaded = await uploadMutation.mutateAsync({ qrPayloadBase64, ocrLines, draft: true });
+      } catch (error) {
+        if (runRef.current !== run) return;
+        const status = error instanceof ApiError ? error.status : undefined;
+        // 422: the server couldn't parse the QR payload at all
+        if (status === 422) dispatch({ type: 'qr-rejected', error: CaptureErrorEnum.QrRejected });
+        else {
+          dispatch({
+            type: 'upload-failed',
+            error: status === 409 ? CaptureErrorEnum.OtherAccount : CaptureErrorEnum.UploadFailed,
+          });
+        }
+        return;
       }
-      return true;
+      // left while it uploaded: throw the draft away
+      if (runRef.current !== run) {
+        if (!uploaded.saved) void receiptsService.discardDraft(uploaded.id).catch(() => undefined);
+        return;
+      }
+      await matchLines(uploaded, run);
     },
-    [state, saveMutation, followManyMutation],
+    [uploadMutation, matchLines],
+  );
+
+  /** the photo is read on the phone, and its text sent straight away */
+  const onPhotoTaken = useCallback(
+    async (photoUri: string) => {
+      if (state.step !== CaptureStepEnum.Photo) return;
+      dispatch({ type: 'photo-taken' });
+      const run = runRef.current;
+      let lines: string[];
+      try {
+        lines = await OcrServices.recognizeReceiptRows(photoUri);
+      } catch {
+        if (runRef.current === run) dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.OcrFailed });
+        return;
+      }
+      if (runRef.current !== run) return;
+      dispatch({ type: 'ocr-succeeded', lines });
+      if (lines.length > 0) await send(state.qrPayloadBase64, lines, run);
+    },
+    [state, send],
+  );
+
+  const onSendAgain = useCallback(async () => {
+    if (state.step !== CaptureStepEnum.SendFailed) return;
+    dispatch({ type: 'upload-retried' });
+    await send(state.qrPayloadBase64, state.lines, runRef.current);
+  }, [state, send]);
+
+  /**
+   * Save: the server keeps the receipt and follows its products but for the
+   * unticked ones, both or neither.
+   */
+  const onSave = useCallback(
+    async (notFollowed: string[]) => {
+      if (state.step !== CaptureStepEnum.Result) return;
+      const run = runRef.current;
+      // from here on it's no longer a draft to throw away
+      const draftId = draftIdRef.current;
+      draftIdRef.current = undefined;
+      try {
+        const { id, addedCount } = await saveMutation.mutateAsync({ receiptId: state.receipt.id, notFollowed });
+        if (runRef.current === run) dispatch({ type: 'saved', receiptId: id, addedCount });
+      } catch {
+        if (runRef.current === run) draftIdRef.current = draftId;
+        // left meanwhile: throw it away now (a Save that did land stays saved)
+        else if (draftId) void receiptsService.discardDraft(draftId).catch(() => undefined);
+        // the error is shown under the lines; Save can be pressed again
+      }
+    },
+    [state, saveMutation],
   );
 
   const onRetakePhoto = useCallback(() => {
@@ -150,11 +176,11 @@ export const useCaptureFlow = () => {
 
   return {
     state,
-    isSaving: saveMutation.isPending || followManyMutation.isPending,
-    saveError: saveMutation.error ?? followManyMutation.error,
+    isSaving: saveMutation.isPending,
+    saveError: saveMutation.error,
     onQrScanned,
     onPhotoTaken,
-    onUpload,
+    onSendAgain,
     onSave,
     onRetakePhoto,
     onRestart,

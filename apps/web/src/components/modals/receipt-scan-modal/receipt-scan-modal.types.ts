@@ -19,6 +19,7 @@ export enum ReceiptScanStepEnum {
   // the draft's lines matched one by one: "3 / 10" and the line's text
   Matching = 'matching',
   Result = 'result',
+  Saved = 'saved',
 }
 
 export type TReceiptScanState =
@@ -28,7 +29,8 @@ export type TReceiptScanState =
   | { step: ReceiptScanStepEnum.Uploading; viaPhoto?: boolean }
   | { step: ReceiptScanStepEnum.Matching; receipt: IReceipt; done: number; total: number; current?: string }
   // isLoadFailed: the draft is stored but its lines didn't load (Try again)
-  | { step: ReceiptScanStepEnum.Result; receipt: IReceipt; isLoadFailed?: boolean };
+  | { step: ReceiptScanStepEnum.Result; receipt: IReceipt; isLoadFailed?: boolean }
+  | { step: ReceiptScanStepEnum.Saved; receiptId: string; addedCount: number };
 
 export type TReceiptScanAction =
   | { type: 'start' }
@@ -38,5 +40,6 @@ export type TReceiptScanAction =
   | { type: 'matching'; receipt: IReceipt; done: number; total: number; current?: string }
   | { type: 'uploaded'; receipt: IReceipt }
   | { type: 'loadFailed'; receipt: IReceipt }
+  | { type: 'saved'; receiptId: string; addedCount: number }
   | { type: 'failed'; error: string }
   | { type: 'reset' };

@@ -2,10 +2,8 @@ import type { IReceiptWithLines } from '@smetka/shared-types';
 
 export interface IReceiptLineListProps {
   receipt: IReceiptWithLines;
-  /** open every unmatched line's suggestions at once (the scan result) */
-  openUnmatched?: boolean;
-  /** the scan result: a heart checkbox per matched product (what Save follows)
-   *  instead of the follow button */
+  /** the scan's Review: a checkbox per matched product (what Save puts on My
+   *  products) instead of the product's own actions and link */
   selection?: IReceiptLineSelection;
 }
 

@@ -12,12 +12,13 @@ import {
 } from '@nestjs/common';
 
 import { lineSuggestionsQuerySchema, listReceiptsQuerySchema,
-  costOverTimeQuerySchema, matchReceiptLineSchema, uploadReceiptSchema } from '@smetka/validation';
+  costOverTimeQuerySchema, matchReceiptLineSchema, saveReceiptSchema, uploadReceiptSchema } from '@smetka/validation';
 import type {
   TLineSuggestionsQuery,
   TListReceiptsQuery,
   TCostOverTimeQuery,
   TMatchReceiptLineInput,
+  TSaveReceipt,
   TUploadReceipt,
 } from '@smetka/validation';
 
@@ -77,6 +78,13 @@ export class ReceiptsController {
     await this.receiptsService.remove(user.sub, id);
   }
 
+  /** leaving a scan without Save; never deletes a saved receipt */
+  @Delete(':id/draft')
+  @HttpCode(204)
+  async discardDraft(@CurrentUser() user: IAuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    await this.receiptsService.discardDraft(user.sub, id);
+  }
+
   @Get(':id/lines/:lineId/suggestions')
   async lineSuggestions(
     @CurrentUser() user: IAuthenticatedUser,
@@ -88,8 +96,12 @@ export class ReceiptsController {
   }
 
   @Post(':id/save')
-  async save(@CurrentUser() user: IAuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
-    return this.receiptsService.save(user.sub, id);
+  async save(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(saveReceiptSchema)) body: TSaveReceipt,
+  ) {
+    return this.receiptsService.save(user.sub, id, body.notFollowed);
   }
 
   @Post(':id/lines/:lineId/resolve')

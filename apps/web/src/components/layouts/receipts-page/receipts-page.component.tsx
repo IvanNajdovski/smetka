@@ -1,6 +1,7 @@
 'use client';
 
 import { Skeleton } from '@smetka/ui';
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
@@ -14,24 +15,32 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 import { purchaseMonth } from '@/utils/helpers/receipt.helpers';
 
 import { ReceiptSummaryCard } from '@/components/cards/receipt-summary-card/receipt-summary-card.component';
+import { MonthSpendingChart } from '@/components/charts/month-spending-chart/month-spending-chart.component';
+import { DebouncedSearchInput } from '@/components/inputs/debounced-search-input/debounced-search-input.component';
+import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
 import { CostOverTimeChart } from '@/components/charts/cost-over-time-chart/cost-over-time-chart.component';
 import { ReceiptWorthToday } from '@/components/cards/receipt-worth-today/receipt-worth-today.component';
 import { ScanReceiptButton } from '@/components/buttons/scan-receipt-button/scan-receipt-button.component';
 import { AccountShell } from '@/components/layouts/account-shell/account-shell.component';
 
-// /receipts: what all the receipts would cost today (the chart over time
-// opens on demand), then everything the user scanned, newest first under its
+// /receipts: this month's spending and month by month, what all the receipts
+// would cost today (the chart over time
+// opens on demand), then (with a search and a store filter) everything the user scanned, newest first under its
 // month with that month's checked spending, 20 at a time; Scan receipt stays on top
 export const ReceiptsPage = () => {
   const locale = useLocale();
   const t = useTranslations('Account');
   const tr = useTranslations('Receipts');
   const { isAuthenticated } = useAuth();
+  const [q, setQ] = useState('');
+  const [chainId, setChainId] = useState<string>();
+  const isFiltered = Boolean(q || chainId);
   const spending = useSpendingQuery(isAuthenticated);
   const cost = useCostOverTimeQuery(isAuthenticated);
-  const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useReceiptsQuery(isAuthenticated);
+  const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useReceiptsQuery(isAuthenticated, { q: q || undefined, chainId });
 
   const receipts = data?.pages.flatMap((p) => p.items) ?? [];
+  const chains = data?.pages[0]?.chains ?? [];
   const months = groupReceiptsByMonth(receipts, (r) => purchaseMonth(r.purchasedAt));
   const spentIn = new Map((spending.data?.months ?? []).map((m) => [m.month, m]));
 
@@ -39,7 +48,7 @@ export const ReceiptsPage = () => {
     <AccountShell
       title={t('receipts')}
       actions={
-        isError || receipts.length > 0 ? (
+        isError || receipts.length > 0 || isFiltered ? (
           <div className="ml-auto">
             <ScanReceiptButton />
           </div>
@@ -54,7 +63,7 @@ export const ReceiptsPage = () => {
         </div>
       ) : isError ? (
         <p className="text-sm text-danger">{tr('loadFailed')}</p>
-      ) : receipts.length === 0 ? (
+      ) : receipts.length === 0 && !isFiltered ? (
         <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-line px-4 py-12 text-center">
           <DocumentTextIcon aria-hidden className="size-10 text-slate" />
           <p className="max-w-sm text-sm text-ink-2">
@@ -64,6 +73,7 @@ export const ReceiptsPage = () => {
         </div>
       ) : (
         <div className="flex flex-col gap-3">
+          {spending.data?.months.length ? <MonthSpendingChart months={spending.data.months} /> : null}
           {spending.data?.worthToday ? (
             <section aria-labelledby="worth-today" className="rounded-card border border-line bg-background p-4">
               <h2 id="worth-today" className="mb-3 text-sm font-semibold text-foreground">
@@ -83,8 +93,22 @@ export const ReceiptsPage = () => {
               ) : null}
             </section>
           ) : null}
+          <div className="mt-3 flex flex-col gap-3">
+            <DebouncedSearchInput onSearch={setQ} delayMs={300} label={tr('search')} placeholder={tr('search')} />
+            {chains.length > 1 ? (
+              <FilterChipRow
+                label={tr('storeFilter')}
+                allLabel={tr('allStores')}
+                options={chains.map((c) => ({ id: c.id, label: c.name }))}
+                value={chainId}
+                onChange={setChainId}
+              />
+            ) : null}
+          </div>
+          {months.length === 0 ? <p className="py-6 text-center text-sm text-slate">{tr('noResults')}</p> : null}
           {months.map(({ month, data: inMonth }) => {
-            const spent = spentIn.get(month);
+            // a month's whole spending, so not over a filtered list
+            const spent = isFiltered ? undefined : spentIn.get(month);
             return (
               <section key={month} aria-labelledby={`month-${month}`} className="mt-2">
                 <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">

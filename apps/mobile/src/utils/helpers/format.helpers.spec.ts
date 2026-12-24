@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatDenars, formatLongDay, formatMonth, formatMonthNumber, formatQty, formatSize, monthOf, receiptPlace } from './format.helpers';
+import { formatDate, formatDenars, formatLongDay, formatMonth, formatMonthNumber, formatPercent, formatQty, formatShortMonth, formatSize, monthOf, receiptPlace } from './format.helpers';
 
 describe('formatDenars', () => {
   it('matches apps/web: whole denars without decimals, mk/sq decimal comma, en decimal point', () => {
@@ -50,6 +50,16 @@ describe('formatMonth', () => {
     expect(formatMonth('2026-09', 'en')).toBe('September 2026');
     expect(formatMonth('2026-11', 'sq')).toBe('Nëntor 2026');
     expect(formatMonth('garbage')).toBe('garbage');
+  });
+});
+
+describe('formatShortMonth and formatPercent', () => {
+  it('label the cost chart in the language', () => {
+    expect(formatShortMonth('2026-12-21')).toBe('дек');
+    expect(formatShortMonth('2026-02-02', 'sq')).toBe('shk');
+    expect(formatPercent(3.24)).toBe('+3,2%');
+    expect(formatPercent(-1.5, 'en')).toBe('-1.5%');
+    expect(formatPercent(0)).toBe('0%');
   });
 });
 

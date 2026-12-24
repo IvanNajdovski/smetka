@@ -133,7 +133,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `expo-router` itself is deprecated in 57.
 - **Receipts are hidden for now** (`utils/constants/features.constants.ts`
   `RECEIPTS_ENABLED`, on only with `EXPO_PUBLIC_RECEIPTS_ENABLED=true` at
-  build time). While off: the scanner (`/scan`) has no receipt option, the
+  build time; `eas.json` sets it for `preview` only). While off: the scanner (`/scan`) has no receipt option, the
   receipts / spending / capture routes don't exist (their `Stack.Protected` guard includes the flag), Me
   has no Receipts or Spending, and Home shows none of their cards. The
   account is pitched on lists: login and register show
@@ -172,8 +172,14 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`components/lists/receipt-line-suggestions`): suggestions load on open,
   a pick invalidates that receipt and spending. It needs only the chain, so
   it shows with the branch unknown too; on a matched line it reads "Change
-  product". The list groups receipts by month; totals are labelled by
-  `receiptTotalKind()`. Public data:
+  product". The list groups receipts by month and has a search and, with
+  two chains or more, a store filter (`q`, `chainId`); totals are labelled by
+  `receiptTotalKind()`. A receipt (under its lines) and Spending show
+  `charts/cost-over-time-chart`, apps/web's chart drawn with
+  react-native-svg over the same `buildCostChart()`; the touched week reads
+  above the plot. Spending starts with `charts/month-spending-chart` (this
+  month against the last, a column per month, `spendingColumns()`), kept
+  neutral in colour: spending more isn't a price rise. Not yet seen on a device. Public data:
   `['products', 'search', q]` (infinite, 24 a page), `['products', id]`,
   `['products', id, 'stores']` (loaded when a chain's Stores opens),
   `['products', 'list', ids]` (the list's prices, one request),
@@ -259,7 +265,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     (`compareMonths`), kept neutral in colour.
   - `cards/personal-inflation-card`: once receipts span 3 calendar months
     (`monthsOfReceipts`). It compares the latest week of
-    `/receipts/cost-over-time?weeks=53` with 13, 26 and 52 weeks before,
+    `/receipts/cost-over-time` (53 weeks) with 13, 26 and 52 weeks before,
     showing only the periods the series reaches; nothing shows while no
     line matched.
   With saved receipts the restock card, the month and inflation come last;
@@ -500,24 +506,35 @@ receive notifications. What the server sends is in
 
 ## Receipt capture
 
+**Three steps for the user (2026-12-24): Scan, Review, Saved**
+(`indicators/step-progress`), same as apps/web's scan modal. Keep it so:
+no step to confirm the read text or to send it.
+
 `hooks/use-capture-flow`: a pure reducer (`use-capture-flow.helpers.ts`,
-unit-tested) drives code scan → photo → OCR → review → upload → matching →
-result, apps/web's scan modal step for step. The app does no receipt
-parsing: it sends the QR bytes (base64) and the OCR lines to `POST
-/receipts` with `draft: true`, and the server parses, checks the total and
-sets `parseStatus` (see `services/api/CLAUDE.md`, Receipts). The hook then
-resolves the draft's lines one at a time (`indicators/matching-progress`:
-"3 / 10" and the printed line) and puts the result in the receipt's query
-cache. The result step shows the lines (an unmatched one can be matched
-by hand), matched products ticked with a heart; Save keeps the receipt and
-follows the ticked ones, then opens My products (or the receipt when none
-was ticked). A `total_mismatch` receipt can still be saved (it stays out of
-spending) or retaken: the retake keeps the scanned QR, and the server
-replaces the earlier upload. **Leaving without Save deletes the draft**
+unit-tested) drives code → photo → OCR → upload → matching → result →
+saved. The app does no receipt parsing: it sends the QR bytes (base64) and
+the OCR lines to `POST /receipts` with `draft: true` as soon as they are
+read, and the server parses, checks the total and sets `parseStatus` (see
+`services/api/CLAUDE.md`, Receipts). A failed upload keeps the lines
+(`steps/send-failed-step`, Try again). The hook then resolves the draft's
+lines one at a time (`indicators/matching-progress`: "3 / 10" and the
+printed line) and puts the result in the receipt's query cache.
+
+Review (`steps/result-step`): under the total one switch for My products (in
+view whenever Save is), then the lines without a product, one open at a time
+and the next opening after a pick (`openReviewLine()`), then the matched ones,
+folded past `MATCHED_OPEN_MAX`, a checkbox per product (`scanReview()` / `IFollowPick` in `@smetka/api-client`, shared with
+the site), and the read text folded at the bottom (`lists/scanned-text`). A
+line there has no product actions (`ReceiptLineCard`'s `selection`), only on
+the saved receipt; the suggestions have none anywhere. When the total doesn't check out the banner says by how
+much (`receiptGap()`), and Retake is the main button. The retake keeps the
+scanned QR. Save opens `steps/saved-step`: matched, new on My products
+(`addedCount` from the API) and, only when `bestReceiptSaving()` finds one,
+the saving at a named chain. **Leaving without Save deletes the draft**
 (close, start over, retake, or the screen going away); a receipt saved
 before comes back `saved` and is never deleted. `runRef` stops a late
-upload or matching loop of a scan the user already left. The photo itself
-never leaves the phone. The receipt page has Remove (two taps).
+reading, upload or matching loop of a scan the user already left. The photo
+itself never leaves the phone. The receipt page has Remove (two taps).
 
 While the receipt is read, `indicators/receipt-reading-loader` shows the
 brand mark with a scan band sweeping down it (Reanimated + `react-native-svg`,
@@ -527,7 +544,8 @@ the theme tokens with NativeWind's `useUnstableNativeVariable` instead of
 build.
 
 The fiscal code is a **Data Matrix** on most receipts and a QR on some, so
-`steps/qr-scan-step` scans both (`barcodeTypes: ['datamatrix', 'qr']`).
+`steps/scan-step` scans both (`barcodeTypes: ['datamatrix', 'qr']`); the same
+`CameraView` then takes the photo.
 
 ### QR: no raw bytes available (known limitation)
 

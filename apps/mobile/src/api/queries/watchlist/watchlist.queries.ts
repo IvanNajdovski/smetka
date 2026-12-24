@@ -95,21 +95,3 @@ export const useWatchlistPromotionsQuery = (enabled: boolean) =>
     enabled,
     staleTime: FIVE_MINUTES_MS,
   });
-
-/** a saved receipt's ticked products, followed in one go (apps/web's followMany): skips those already followed */
-export const useFollowManyMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (goldProductIds: string[]) => {
-      const followed = new Set(queryClient.getQueryData<string[]>(WATCHLIST_IDS_QUERY_KEY) ?? []);
-      await Promise.all(
-        goldProductIds.filter((id) => !followed.has(id)).map((id) => watchlistService.followProduct(id)),
-      );
-    },
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: WATCHLIST_QUIET_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: WATCHLIST_IDS_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: WATCHLIST_PRODUCTS_QUERY_KEY });
-    },
-  });
-};

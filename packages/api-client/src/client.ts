@@ -44,6 +44,7 @@ import type {
   IShopTown,
   IUserSettings,
   IReceiptPage,
+  ISavedReceipt,
   IReceiptLineSuggestion,
   IReceiptLineWithProduct,
   IReceiptWithLines,
@@ -821,6 +822,8 @@ export class ApiClient {
     const query = new URLSearchParams();
     if (params.limit != null) query.set('limit', String(params.limit));
     if (params.offset != null) query.set('offset', String(params.offset));
+    if (params.q) query.set('q', params.q);
+    if (params.chainId) query.set('chainId', params.chainId);
     const qs = query.toString();
     return this.get(`/receipts${qs ? `?${qs}` : ''}`);
   }
@@ -842,6 +845,11 @@ export class ApiClient {
     return this.delete(`/receipts/${encodeURIComponent(receiptId)}`);
   }
 
+  /** Throws away a scan left without Save. Never deletes a saved receipt, even while its Save is on the way. */
+  discardReceiptDraft(receiptId: string): Promise<void> {
+    return this.delete(`/receipts/${encodeURIComponent(receiptId)}/draft`);
+  }
+
   /** A draft's line matched automatically (the upload's matching, one line at a time, so a client can show progress). */
   resolveReceiptLine(receiptId: string, lineId: string): Promise<IReceiptLineWithProduct> {
     return this.post(
@@ -851,8 +859,8 @@ export class ApiClient {
   }
 
   /** Stores a draft: listed, and counted in spending and stats when its lines add up. */
-  saveReceipt(receiptId: string): Promise<IReceipt> {
-    return this.post(`/receipts/${encodeURIComponent(receiptId)}/save`, {});
+  saveReceipt(receiptId: string, notFollowed: string[] = []): Promise<ISavedReceipt> {
+    return this.post(`/receipts/${encodeURIComponent(receiptId)}/save`, { notFollowed });
   }
 
   /** The user's pick from the suggestions: the line gets that product, and the chain's code on the receipt is learned. */

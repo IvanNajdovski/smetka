@@ -38,9 +38,17 @@ export const ReceiptSummaryCard = ({ receipt, href }: IReceiptSummaryCardProps) 
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-base font-semibold text-foreground">{chain}</p>
-            <p className="mt-0.5 truncate text-xs text-slate">
-              {receipt.storeName ? `${receipt.storeName} · ` : ''}
-              {formatPurchaseDay(receipt.purchasedAt, locale)}, {formatPurchaseTime(receipt.purchasedAt)}
+            {/* on a phone the date has its own line, so a long store name doesn't cut it */}
+            <p className="mt-0.5 text-xs text-slate sm:truncate">
+              {receipt.storeName ? (
+                <>
+                  <span className="block truncate sm:inline">{receipt.storeName}</span>
+                  <span className="hidden sm:inline"> · </span>
+                </>
+              ) : null}
+              <span className="block sm:inline">
+                {formatPurchaseDay(receipt.purchasedAt, locale)}, {formatPurchaseTime(receipt.purchasedAt)}
+              </span>
             </p>
           </div>
           <div className="shrink-0 text-right">

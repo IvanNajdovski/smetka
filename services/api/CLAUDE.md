@@ -262,7 +262,7 @@ Tesseract also returns Cyrillic capitals as Latin look-alikes ("CANYH" =
 `cleanOcrLine` strips edge junk and reads digit VAT letters (Б as 6/5/8/b,
 А as 4). Each rule names the real receipt it came from in the code.
 
-`POST /receipts` (`{ qrPayloadBase64, ocrLines }`), `GET /receipts?limit=&offset=`,
+`POST /receipts` (`{ qrPayloadBase64, ocrLines }`), `GET /receipts?limit=&offset=&q=&chainId=`,
 `GET /receipts/spending`, `GET /receipts/:id`, `DELETE /receipts/:id` — all
 scoped to the caller. Summaries carry `matchedCount`; lines and suggestions
 carry the gold product's `productNameEn` and `productImageUrl`.
@@ -290,7 +290,7 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   from its first real receipt.
 - Upload: dedup on `(deviceSerial, receiptNumber)`. An existing `ok`
   receipt is returned; the same user's non-`ok` receipt is replaced (a
-  retake); another user's is a 409. `RECEIPTS_ALLOW_RESCAN=true` (local
+  retake), by a draft only once it's saved; another user's is a 409. `RECEIPTS_ALLOW_RESCAN=true` (local
   testing only, never deployed) replaces any existing receipt with the new
   parse, without counting an already-`ok` one in the stats again. `parseStatus` is `ok` only when line
   totals add up to the total within 0.5 ден (KAM rounds the total to the
@@ -303,8 +303,12 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   `POST /receipts/:id/save`, which settles `parseStatus` from the
   database-priced lines and counts an `ok` receipt's stats. Drafts are left
   out of the list, spending and stats, and `matchLine` doesn't count them;
-  a re-upload replaces a draft. Leaving the scan without saving deletes
-  the draft; one left behind by a closed tab or a killed app stays
+  a re-upload replaces a draft. Scanning a saved non-`ok` receipt again
+  puts the draft **beside** it (unique on serial, number and `saved`,
+  migration 0121): only `save` replaces the saved one. Leaving the scan
+  without saving calls `DELETE /receipts/:id/draft`, which never deletes a
+  saved receipt and waits (row lock) for a `save` in progress; use it, not
+  `DELETE /receipts/:id`, for every cleanup; one left behind by a closed tab or a killed app stays
   (nothing cleans them up yet).
 - Lines resolve through `silverProducts` by `(chainId, chainSku)`, then by
   exact `(chainId, rawString)` (learning the SKU back onto the row), then by
@@ -392,6 +396,12 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   writes the receipt's code onto the listing when it has none, and counts an
   `ok` receipt's line in `userProductStats` if it was unmatched. Same-price
   flavours (Stobi Antigona, Nimm2) can only be told apart this way.
+- `POST /receipts/:id/save {notFollowed?}` does everything in one
+  transaction: store, replace the earlier scan, stats, follow the matched
+  products (the answer's `addedCount`: how many weren't there yet). `notFollowed` are those unticked in the scan. A
+  new one is counted but gets a muted row; one the user already had is left as
+  is. **Scanned products are followed with the bell off** (`notify` false,
+  user 2026-12-24: regular scans mustn't flood people), a heart with it on.
 - `DELETE /receipts/:id` removes the receipt and its lines. If it counted
   (saved and `ok`), `rebuildStats()` starts its products' `userProductStats`
   over and replays the user's other `ok` receipts, in the same transaction.
@@ -406,6 +416,11 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   `receipts-stats.spec.ts` runs both against Postgres (`SAVINGS_TEST_SOCKET`).
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,
   ISO timestamps). `spending` is declared before `:id`.
+- **Match recording** (migration 0122): `receipt_lines.matched_by` is the
+  automatic step that found the product (`ReceiptMatchStepEnum`; `none` = no
+  listing, null = not tried or older), `hand_picked` that the user chose or
+  changed it. `scripts/receipt-matching-report.sql` turns them into figures
+  per chain. A new matching step in `resolveLines` needs its own enum value.
 - `receipt_lines` has no position column, so `GET /receipts/:id` doesn't
   guarantee the printed line order; add one if the UI needs it.
 - Tests: `receipts.service.spec.ts` uses a fake Drizzle builder, no DB.

@@ -20,10 +20,14 @@ export const matchReceiptLine = (receiptId: string, lineId: string, input: TMatc
 export const resolveReceiptLine = (receiptId: string, lineId: string) => apiClient.resolveReceiptLine(receiptId, lineId);
 
 /** keeps a draft: it counts in spending from now on */
-export const saveReceipt = (receiptId: string) => apiClient.saveReceipt(receiptId);
+export const saveReceipt = ({ receiptId, notFollowed }: { receiptId: string; notFollowed: string[] }) =>
+  apiClient.saveReceipt(receiptId, notFollowed);
 
-/** a wrong scan, or a draft the user left without saving */
+/** a wrong scan */
 export const deleteReceipt = (receiptId: string) => apiClient.deleteReceipt(receiptId);
 
-/** every saved receipt's basket priced week by week (personal inflation) */
-export const getCostOverTime = (weeks: number) => apiClient.getCostOverTime({ weeks });
+/** a scan left without Save; never touches a saved receipt */
+export const discardDraft = (receiptId: string) => apiClient.discardReceiptDraft(receiptId);
+
+/** one receipt's basket, or every saved receipt's, priced week by week */
+export const getCostOverTime = (receiptId?: string) => apiClient.getCostOverTime({ receiptId });

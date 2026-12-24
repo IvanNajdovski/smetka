@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/20/solid';
 import { CameraIcon, PhotoIcon, QrCodeIcon } from '@heroicons/react/24/outline';
 import { FormBanner, Skeleton } from '@smetka/ui';
-import { ReceiptTotalKindEnum, receiptTotalKind } from '@smetka/api-client';
+import { FOLLOW_ALL, isPicked, receiptGap, scanReview, togglePicked } from '@smetka/api-client';
+import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import type { IReceipt } from '@smetka/shared-types';
 import type { TUploadReceiptInput } from '@smetka/validation';
 
@@ -19,13 +20,16 @@ import {
   useUploadReceiptMutation,
 } from '@/api/queries/receipts/receipts.queries';
 import * as receiptsService from '@/api/services/receipts/receipts.service';
-import { useFollowManyMutation } from '@/api/queries/watchlist/watchlist.queries';
 import { RECEIPT_PHOTO_READ_ENABLED } from '@/utils/constants/features.constants';
+import { formatDenars } from '@/utils/helpers/price.helpers';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { LocalStorageService } from '@/utils/services/local-storage.services';
 import { ReceiptOcrServices, type ReceiptOcrStageEnum } from '@/utils/services/receipt-ocr.services';
 
-import { ReceiptSummaryCard } from '@/components/cards/receipt-summary-card/receipt-summary-card.component';
+import { ScanSavedCard } from '@/components/cards/scan-saved-card/scan-saved-card.component';
+import { ScanSummaryCard } from '@/components/cards/scan-summary-card/scan-summary-card.component';
+import { MyProductsSwitch } from '@/components/inputs/my-products-switch/my-products-switch.component';
+import { StepProgress } from '@/components/indicators/step-progress/step-progress.component';
 import { ReceiptLineList } from '@/components/lists/receipt-line-list/receipt-line-list.component';
 
 import {
@@ -53,6 +57,7 @@ const SECONDARY_BUTTON =
 // Rendered by ModalRenderer only while open (openModal(ModalTypeEnum.ReceiptScan, {})).
 export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const t = useTranslations('Receipts');
+  const locale = useLocale();
   const upload = useUploadReceiptMutation();
   const cameraInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -66,62 +71,68 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   // of an older one then stops instead of acting on this one
   const runRef = useRef(0);
   const isStale = (run: number) => runRef.current !== run;
-  // "Let Gemini read the photo": the photo goes to the server (and Google)
+  // "Always let Gemini read my photos": the photo goes to the server (and Google)
   // instead of being read in the browser; remembered between scans
   const [photoConsent, setPhotoConsent] = useState(
     () => RECEIPT_PHOTO_READ_ENABLED && LocalStorageService.get(PHOTO_READ_CONSENT_STORAGE_KEY) === 'true',
   );
   // the last scan's photo and code, for "Read the photo with Gemini instead"
-  const [lastScan, setLastScan] = useState<{ receiptPhoto: File; qrPayloadBase64: string; viaPhoto: boolean } | null>(null);
+  const [lastScan, setLastScan] = useState<{ receiptPhoto: File; qrPayloadBase64: string; viaPhoto: boolean; lines?: string[] } | null>(null);
   const changePhotoConsent = (value: boolean) => {
     setPhotoConsent(value);
     LocalStorageService.set(PHOTO_READ_CONSENT_STORAGE_KEY, String(value));
   };
-  // matched products start ticked; Save follows the ticked ones
-  const [unticked, setUnticked] = useState<string[]>([]);
-  const followMany = useFollowManyMutation();
+  // matched products start picked; Save puts the picked ones on My products
+  const [pick, setPick] = useState(FOLLOW_ALL);
   const saveReceipt = useSaveReceiptMutation();
   const queryClient = useQueryClient();
   const router = useRouter();
 
   const uploadedReceipt = state.step === ReceiptScanStepEnum.Result ? state.receipt : undefined;
-  const receiptId = uploadedReceipt?.id;
+  const receiptId = state.step === ReceiptScanStepEnum.Saved ? state.receiptId : uploadedReceipt?.id;
   const isLoadFailed = state.step === ReceiptScanStepEnum.Result && Boolean(state.isLoadFailed);
   const { data: receipt, isError: isReceiptError, refetch: refetchReceipt } = useReceiptQuery(receiptId, !isLoadFailed);
-  // the total the lines add up to, within the server's 0.50 tolerance
-  // (with no printed total read, `total` is their own sum: nothing to check)
-  const totalKind = receipt && receiptTotalKind(receipt);
-  const isTotalUnread = totalKind === ReceiptTotalKindEnum.Estimated || totalKind === ReceiptTotalKindEnum.Unknown;
-  const addsUp =
-    !receipt || Math.abs(receipt.lines.reduce((acc, l) => acc + l.lineTotal, 0) - receipt.total) <= 0.5;
-  const tickedIds = [
-    ...new Set((receipt?.lines ?? []).map((l) => l.goldProductId).filter((id): id is string => Boolean(id))),
-  ].filter((id) => !unticked.includes(id));
-  const selection = {
-    isSelected: (id: string) => !unticked.includes(id),
-    onToggle: (id: string) => setUnticked((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])),
+  const { notFollowed, pickedCount, productCount } = scanReview(receipt, pick);
+  // a total that wasn't read, or that the lines don't come to: a new photo
+  // is then the main button
+  const problemOf = () => {
+    if (!receipt || receipt.saved || receipt.parseStatus === ReceiptParseStatusEnum.Ok) return undefined;
+    if (receipt.parseStatus === ReceiptParseStatusEnum.Manual) return t('scanNoTotal');
+    const { linesTotal, gap } = receiptGap(receipt);
+    return t(gap > 0 ? 'gapMissing' : 'gapExtra', {
+      gap: formatDenars(Math.abs(gap), locale),
+      lines: formatDenars(linesTotal, locale),
+      total: formatDenars(receipt.total, locale),
+    });
   };
-  const isSaving = saveReceipt.isPending || followMany.isPending;
-  const saveError = saveReceipt.error ?? followMany.error;
-  // Save: the receipt is stored, then the ticked products are followed
+  const problem = problemOf();
+  const currentStep = state.step === ReceiptScanStepEnum.Saved ? 2 : state.step === ReceiptScanStepEnum.Result ? 1 : 0;
+  const selection = {
+    isSelected: (id: string) => isPicked(pick, id),
+    onToggle: (id: string) => setPick((p) => togglePicked(p, id)),
+  };
+  const isSaving = saveReceipt.isPending;
+  const saveError = saveReceipt.error;
+  // Save: the server stores the receipt and follows the ticked products, both or neither
   const save = async () => {
     if (!receiptId) return;
+    const run = runRef.current;
     // from here on it's no longer a draft to throw away
     const draftId = draftIdRef.current;
     draftIdRef.current = undefined;
+    let saved;
     try {
-      await saveReceipt.mutateAsync(receiptId);
+      saved = await saveReceipt.mutateAsync({ receiptId, notFollowed });
     } catch {
-      draftIdRef.current = draftId;
+      // closed meanwhile: throw it away now (a Save that did land stays saved)
+      if (isStale(run)) {
+        if (draftId) void receiptsService.discardDraft(draftId).catch(() => undefined);
+      } else {
+        draftIdRef.current = draftId;
+      }
       return; // shown under the lines; Save can be pressed again
     }
-    try {
-      await followMany.mutateAsync(tickedIds);
-    } catch {
-      return; // shown under the lines; Save can be pressed again
-    }
-    onClose();
-    router.push(tickedIds.length > 0 ? '/my-products' : `/receipts/${receiptId}`);
+    if (!isStale(run)) dispatch({ type: 'saved', receiptId, addedCount: saved.addedCount });
   };
 
   // leaving without Save (cancel, close, another page) stops the scan and
@@ -130,7 +141,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     runRef.current += 1;
     const draftId = draftIdRef.current;
     draftIdRef.current = undefined;
-    if (draftId) void receiptsService.deleteReceipt(draftId).catch(() => undefined);
+    if (draftId) void receiptsService.discardDraft(draftId).catch(() => undefined);
   }, []);
   useEffect(() => discard, [discard]);
 
@@ -193,7 +204,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     }
     // cancelled while it uploaded: the draft goes too
     if (isStale(run)) {
-      if (!uploaded.saved) void receiptsService.deleteReceipt(uploaded.id).catch(() => undefined);
+      if (!uploaded.saved) void receiptsService.discardDraft(uploaded.id).catch(() => undefined);
       return;
     }
     await matchLines(uploaded, run);
@@ -209,6 +220,8 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
 
   const startRun = () => {
     dispatch({ type: 'start' });
+    setPick(FOLLOW_ALL);
+    saveReceipt.reset();
     runRef.current += 1;
     return runRef.current;
   };
@@ -242,6 +255,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
       return;
     }
     if (isStale(run)) return;
+    setLastScan({ receiptPhoto, qrPayloadBase64, viaPhoto: false, lines });
     if (lines.length === 0) return dispatch({ type: 'failed', error: t(NO_TEXT_KEY) });
     dispatch({ type: 'read' });
     await uploadDraft({ qrPayloadBase64, ocrLines: lines, draft: true }, run);
@@ -298,7 +312,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
       <div className="fixed inset-0 flex items-end justify-center p-0 sm:items-center sm:p-4">
         <DialogPanel
           transition
-          className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-card border border-line bg-surface p-5 shadow-xl transition duration-200 data-closed:translate-y-4 data-closed:opacity-0 sm:rounded-card sm:p-6"
+          className="relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-card border border-line bg-surface shadow-xl transition duration-200 data-closed:translate-y-4 data-closed:opacity-0 sm:rounded-card"
         >
           <button
             type="button"
@@ -309,7 +323,11 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
           >
             <XMarkIcon aria-hidden className="size-5" />
           </button>
-          <DialogTitle className="pr-8 text-lg font-semibold tracking-tight">{t('scanTitle')}</DialogTitle>
+          <div className="flex shrink-0 flex-col gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
+            <DialogTitle className="pr-8 text-lg font-semibold tracking-tight">{t('scanTitle')}</DialogTitle>
+            <StepProgress steps={[t('stepScan'), t('stepReview'), t('stepSaved')]} current={currentStep} />
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 sm:px-6 sm:pb-6">
 
           {state.step === ReceiptScanStepEnum.Pick ? (
             <div className="mt-4 flex flex-col gap-4">
@@ -454,24 +472,29 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                 <Skeleton className="h-48 rounded-card" />
               ) : (
                 <>
-                  <ReceiptSummaryCard receipt={receipt} />
+                  <ScanSummaryCard receipt={receipt} />
+                  {productCount > 0 ? (
+                    <MyProductsSwitch
+                      pickedCount={pickedCount}
+                      productCount={productCount}
+                      onToggleAll={(isAll) => setPick({ isAll, except: [] })}
+                    />
+                  ) : null}
                   {receipt.saved ? (
                     <FormBanner tone="success">{t('savedBefore')}</FormBanner>
-                  ) : isTotalUnread ? (
-                    <FormBanner tone="error">{t('scanNoTotal')}</FormBanner>
-                  ) : !addsUp ? (
+                  ) : problem ? (
                     <FormBanner tone="error">
-                      {t('scanMismatch')}
+                      {problem} {t('notCounted')}
                     </FormBanner>
                   ) : null}
-                  {!receipt.saved && (isTotalUnread || !addsUp) && RECEIPT_PHOTO_READ_ENABLED && lastScan && !lastScan.viaPhoto ? (
+                  {problem && RECEIPT_PHOTO_READ_ENABLED && lastScan && !lastScan.viaPhoto ? (
                     <div className="flex flex-col items-start gap-1.5">
                       <button
                         type="button"
                         onClick={() => {
                           const scanned = lastScan;
                           if (!scanned) return;
-                          changePhotoConsent(true);
+                          // this photo only: the "always" tick stays as it is
                           void uploadPhoto(scanned.receiptPhoto, scanned.qrPayloadBase64, startRun());
                         }}
                         className={SECONDARY_BUTTON}
@@ -481,26 +504,66 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                       <p className="text-xs text-slate">{t('readWithGeminiHint')}</p>
                     </div>
                   ) : null}
-                  <ReceiptLineList receipt={receipt} openUnmatched selection={selection} />
+                  <ReceiptLineList receipt={receipt} selection={selection} />
+                  {lastScan?.lines?.length && !lastScan.viaPhoto ? (
+                    <details className="text-sm">
+                      <summary className="cursor-pointer rounded-control py-1 text-slate hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal">
+                        {t('scannedText', { count: lastScan.lines.length })}
+                      </summary>
+                      <p className="mt-2 rounded-card border border-line p-3 font-mono text-xs break-words whitespace-pre-line text-foreground">
+                        {lastScan.lines.join('\n')}
+                      </p>
+                    </details>
+                  ) : null}
                 </>
               )}
+            </div>
+          ) : null}
+
+          {state.step === ReceiptScanStepEnum.Saved ? (
+            <ScanSavedCard receipt={receipt} addedCount={state.addedCount} onOpenMine={onClose} />
+          ) : null}
+          </div>
+
+          {/* under the scrolling part, so Save is always in reach */}
+          {state.step === ReceiptScanStepEnum.Result && receipt ? (
+            <div className="flex shrink-0 flex-col gap-3 border-t border-line px-5 py-4 sm:px-6">
               {saveError ? (
                 <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(saveError, t(SAVE_FAILED_KEY))}</FormBanner>
               ) : null}
-              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
+              <div className="flex flex-col gap-2 sm:flex-row-reverse">
+                {problem ? (
+                  <button type="button" onClick={cancel} disabled={isSaving} className={`${PRIMARY_BUTTON} disabled:opacity-60`}>
+                    <CameraIcon aria-hidden className="size-5" />
+                    {t('retake')}
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => void save()}
-                  disabled={!receipt || isSaving}
-                  className={`${PRIMARY_BUTTON} disabled:opacity-60`}
+                  disabled={isSaving}
+                  className={`${problem ? SECONDARY_BUTTON : PRIMARY_BUTTON} disabled:opacity-60`}
                 >
-                  {isSaving
-                    ? t('saving')
-                    : tickedIds.length > 0
-                      ? t('saveFollow', { count: tickedIds.length })
-                      : t('save')}
+                  {isSaving ? t('saving') : problem ? t('saveAnyway') : t('save')}
                 </button>
               </div>
+            </div>
+          ) : null}
+          {state.step === ReceiptScanStepEnum.Saved ? (
+            <div className="flex shrink-0 flex-col gap-2 border-t border-line px-5 py-4 sm:flex-row-reverse sm:px-6">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  router.push(`/receipts/${state.receiptId}`);
+                }}
+                className={PRIMARY_BUTTON}
+              >
+                {t('viewReceipt')}
+              </button>
+              <button type="button" onClick={cancel} className={SECONDARY_BUTTON}>
+                {t('scanAnother')}
+              </button>
             </div>
           ) : null}
         </DialogPanel>

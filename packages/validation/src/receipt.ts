@@ -34,6 +34,9 @@ export type TUploadReceipt = z.infer<typeof uploadReceiptSchema>;
 export const listReceiptsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
+  // a product, store or chain name; empty: no search
+  q: z.string().trim().max(100).optional(),
+  chainId: z.string().uuid().optional(),
 });
 export type TListReceiptsQueryInput = z.input<typeof listReceiptsQuerySchema>;
 export type TListReceiptsQuery = z.infer<typeof listReceiptsQuerySchema>;
@@ -45,6 +48,13 @@ export const matchReceiptLineSchema = z.object({
 });
 export type TMatchReceiptLineInput = z.infer<typeof matchReceiptLineSchema>;
 
+// POST /receipts/:id/save follows the matched products, bell off, but for
+// `notFollowed`: the ones the user unticked, which are only counted
+export const saveReceiptSchema = z.object({
+  notFollowed: z.array(z.string().uuid()).max(500).default([]),
+});
+export type TSaveReceipt = z.infer<typeof saveReceiptSchema>;
+
 // GET /receipts/:id/lines/:lineId/suggestions: `q` searches the store's
 // catalogued products by name instead of suggesting from the printed text
 export const lineSuggestionsQuerySchema = z.object({
@@ -52,9 +62,10 @@ export const lineSuggestionsQuerySchema = z.object({
 });
 export type TLineSuggestionsQuery = z.infer<typeof lineSuggestionsQuerySchema>;
 
-// GET /receipts/cost-over-time: all saved receipts, or one, weekly over the last `weeks`
+// GET /receipts/cost-over-time: all saved receipts, or one, weekly over the last
+// `weeks` (53 by default: this week and the 52 before, so a full year's change)
 export const costOverTimeQuerySchema = z.object({
   receiptId: z.string().uuid().optional(),
-  weeks: z.coerce.number().int().min(4).max(104).default(52),
+  weeks: z.coerce.number().int().min(4).max(104).default(53),
 });
 export type TCostOverTimeQuery = z.infer<typeof costOverTimeQuerySchema>;

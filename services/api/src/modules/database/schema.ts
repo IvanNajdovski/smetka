@@ -1780,9 +1780,12 @@ export const receipts = pgTable(
     ...createdAt,
   },
   (table) => [
-    uniqueIndex('receipts_device_serial_receipt_number_idx').on(
+    // one saved row per paper receipt, and one draft beside it while it's
+    // scanned again (migration 0121)
+    uniqueIndex('receipts_device_serial_receipt_number_saved_idx').on(
       table.deviceSerial,
       table.receiptNumber,
+      table.saved,
     ),
     // a user's receipt list/history — the main query the receipts screen runs
     index('receipts_user_id_idx').on(table.userId),
@@ -1814,6 +1817,11 @@ export const receiptLines = pgTable(
     // Gold, not silver: the same real product bought at two different
     // chains must count as the same product for a user's own stats.
     goldProductId: uuid('gold_product_id').references(() => goldProducts.id),
+    // which automatic step found the product (ReceiptMatchStepEnum; null: not
+    // tried, or scanned before migration 0122), and whether the user chose or
+    // changed it: what scripts/receipt-matching-report.sql measures
+    matchedBy: varchar('matched_by', { length: 20 }),
+    handPicked: boolean('hand_picked').notNull().default(false),
   },
   (table) => [
     // fetching a receipt's line items — every receipt-detail view

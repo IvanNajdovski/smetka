@@ -4,38 +4,49 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { MatchingProgress } from '@/components/indicators/matching-progress/matching-progress.component';
+import { StepProgress } from '@/components/indicators/step-progress/step-progress.component';
 import { ReceiptReadingLoader } from '@/components/indicators/receipt-reading-loader/receipt-reading-loader.component';
-import { PhotoStep } from '@/components/steps/photo-step/photo-step.component';
-import { QrScanStep } from '@/components/steps/qr-scan-step/qr-scan-step.component';
 import { ResultStep } from '@/components/steps/result-step/result-step.component';
-import { ReviewStep } from '@/components/steps/review-step/review-step.component';
+import { SavedStep } from '@/components/steps/saved-step/saved-step.component';
+import { ScanStep } from '@/components/steps/scan-step/scan-step.component';
+import { SendFailedStep } from '@/components/steps/send-failed-step/send-failed-step.component';
 import { useCaptureFlow } from '@/hooks/use-capture-flow/use-capture-flow.hook';
 import { CaptureStepEnum } from '@/hooks/use-capture-flow/use-capture-flow.types';
 
 const CaptureScreen = () => {
   const t = useTranslations('Capture');
   const tCommon = useTranslations('Common');
-  const { state, isSaving, saveError, onQrScanned, onPhotoTaken, onUpload, onSave, onRetakePhoto, onRestart } =
+  const { state, isSaving, saveError, onQrScanned, onPhotoTaken, onSendAgain, onSave, onRetakePhoto, onRestart } =
     useCaptureFlow();
 
   const handleClose = () => router.back();
 
+  // the three steps people see; reading and matching belong to Scan
+  const currentStep =
+    state.step === CaptureStepEnum.Saved ? 2 : state.step === CaptureStepEnum.Result ? 1 : 0;
+
   const renderStep = () => {
     switch (state.step) {
+      // one element for both, so the camera stays open between them
       case CaptureStepEnum.ScanQr:
-        return <QrScanStep error={state.error} onScanned={onQrScanned} />;
       case CaptureStepEnum.Photo:
-        return <PhotoStep error={state.error} onPhotoTaken={(uri) => void onPhotoTaken(uri)} />;
-      case CaptureStepEnum.Recognizing:
-        return <ReceiptReadingLoader label={t('reading')} />;
-      case CaptureStepEnum.Review:
-      case CaptureStepEnum.Uploading:
         return (
-          <ReviewStep
+          <ScanStep
+            hasCode={state.step === CaptureStepEnum.Photo}
+            error={state.error}
+            onCodeScanned={onQrScanned}
+            onPhotoTaken={(uri) => void onPhotoTaken(uri)}
+          />
+        );
+      case CaptureStepEnum.Recognizing:
+      case CaptureStepEnum.Uploading:
+        return <ReceiptReadingLoader label={t('reading')} />;
+      case CaptureStepEnum.SendFailed:
+        return (
+          <SendFailedStep
+            error={state.error}
             lines={state.lines}
-            error={state.step === CaptureStepEnum.Review ? state.error : undefined}
-            isUploading={state.step === CaptureStepEnum.Uploading}
-            onUpload={() => void onUpload()}
+            onRetry={() => void onSendAgain()}
             onRetake={onRetakePhoto}
           />
         );
@@ -47,32 +58,54 @@ const CaptureScreen = () => {
         return (
           <ResultStep
             receipt={state.receipt}
+            scannedLines={state.lines}
             isSaving={isSaving}
             hasSaveError={Boolean(saveError)}
-            onSave={onSave}
-            onSaved={(hasFollowed) =>
-              hasFollowed
-                ? router.replace('/followed')
-                : router.replace({ pathname: '/receipts/[id]', params: { id: state.receipt.id } })
-            }
+            onSave={(notFollowed) => void onSave(notFollowed)}
             onRetake={onRetakePhoto}
           />
         );
+      case CaptureStepEnum.Saved: {
+        const id = state.receiptId;
+        return (
+          <SavedStep
+            receiptId={id}
+            addedCount={state.addedCount}
+            onView={() => router.replace({ pathname: '/receipts/[id]', params: { id } })}
+            onOpenMine={() => router.replace('/followed')}
+            onScanAnother={onRestart}
+          />
+        );
+      }
     }
   };
 
   return (
     <SafeAreaView className="flex-1 bg-background">
       <View className="flex-row items-center justify-between px-5 py-3">
-        <Pressable accessibilityRole="button" onPress={handleClose}>
+        {/* not while it saves: leaving then would only hide whether it did */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: isSaving }}
+          disabled={isSaving}
+          onPress={handleClose}
+          className={isSaving ? 'opacity-40' : ''}
+        >
           <Text className="text-base text-teal">{tCommon('close')}</Text>
         </Pressable>
-        {state.step !== CaptureStepEnum.ScanQr ? (
-          <Pressable accessibilityRole="button" onPress={onRestart}>
+        {state.step !== CaptureStepEnum.ScanQr && state.step !== CaptureStepEnum.Saved ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: isSaving }}
+            disabled={isSaving}
+            onPress={onRestart}
+            className={isSaving ? 'opacity-40' : ''}
+          >
             <Text className="text-base text-slate">{t('startOver')}</Text>
           </Pressable>
         ) : null}
       </View>
+      <StepProgress steps={[t('stepScan'), t('stepReview'), t('stepSaved')]} current={currentStep} />
       {renderStep()}
     </SafeAreaView>
   );

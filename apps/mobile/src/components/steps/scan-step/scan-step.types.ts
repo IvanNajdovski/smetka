@@ -1,7 +1,9 @@
 import type { CaptureErrorEnum } from '@/hooks/use-capture-flow/use-capture-flow.types';
 
-export interface IPhotoStepProps {
+export interface IScanStepProps {
+  /** the receipt's code is read: the camera now takes the photo */
+  hasCode: boolean;
   error?: CaptureErrorEnum;
-  /** `file://` URI of the captured photo */
+  onCodeScanned: (data: string) => void;
   onPhotoTaken: (photoUri: string) => void;
 }

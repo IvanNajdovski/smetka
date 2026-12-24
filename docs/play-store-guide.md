@@ -13,8 +13,11 @@ first bundle is uploaded). Android first; iOS is separate.
   variable `GOOGLE_SERVICES_JSON`.
 - `apps/mobile/store/`: the 512 px icon, the 1024×500 feature graphic and
   the listing texts (`listing.md`).
-- Receipts stay hidden (`EXPO_PUBLIC_RECEIPTS_ENABLED` isn't set). Turning
-  them on changes the Data safety answers and the privacy policy.
+- Receipts are on in the `preview` build and hidden in `production`
+  (`EXPO_PUBLIC_RECEIPTS_ENABLED` in `eas.json`). Before setting it in
+  `production`: scan real receipts with the preview APK, have
+  `NEXT_PUBLIC_RECEIPTS_ENABLED=true` on the NAS (the API answers 404
+  without it), and add the purchase history row to Data safety (below).
 
 ## First release
 
@@ -108,10 +111,11 @@ with third parties (Cloudflare, Expo and Firebase only process it for us).
 | Email address | yes, with an account | optional | App functionality, Account management |
 | User IDs | yes, with an account | optional | App functionality, Account management |
 | Other user-generated content (lists, followed products) | yes, with an account | optional | App functionality |
+| Purchase history (receipts; only once they're on in `production`) | yes, with an account: lines, store, time and total | optional | App functionality |
 | In-app search history | yes: the searched words are in request addresses, which server logs may keep up to 30 days | required | App functionality |
 | Device or other IDs (push token) | yes, with notifications on | optional | App functionality |
 
-Not collected: photos (barcodes are read on the phone), contacts, payment
+Not collected: photos (barcodes and receipts are read on the phone), contacts, payment
 data, advertising ID, analytics, crash logs.
 
 ## An update
