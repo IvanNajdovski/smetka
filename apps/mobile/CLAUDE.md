@@ -522,8 +522,8 @@ receive notifications. What the server sends is in
 
 ## Receipt capture
 
-**Three steps for the user (2026-12-24): Scan, Review, Saved**
-(`indicators/step-progress`), same as apps/web's scan modal. Keep it so:
+**Three steps for the user (2026-12-25): Photos, QR code, Review**
+(`indicators/step-progress`; the saved screen has none), same as apps/web's scan modal. Keep it so:
 no step to confirm the read text or to send it.
 
 `hooks/use-capture-flow`: a pure reducer (`use-capture-flow.helpers.ts`,
@@ -532,10 +532,17 @@ saved. **Photo first, code second (user, 2026-12-25)**; Take photo is always on
 screen in the photo step, and the code is scanned live, never photographed.
 Nothing is sent before both are there. ML Kit reads every photo on the phone
 first, and one without at least three prices (`looksLikeReceipt()`) is refused
-there, so Gemini only ever gets receipts. **A long receipt takes up to
-`MAX_RECEIPT_PHOTOS` photos** ("Add a photo" on the code step), top to bottom;
-the server joins them and drops the repeated rows. The code comes last because
-only it says no more photos follow. **The Gemini switch on the scan step (`Capture.allowGemini`)
+there, so Gemini only ever gets receipts. **One photo or Long receipt
+(user, 2026-12-25)**, a switch shown until the first photo: one photo goes
+straight on to the code; a long receipt keeps the camera on photos, up to
+`MAX_RECEIPT_PHOTOS` top to bottom, until "Done, scan the QR code" (after the
+fifth by itself). The server joins them and drops the repeated rows. The
+photos stay on screen through Review (`lists/receipt-photo-strip`: one row of
+three, arrows past three); a tap opens one (`modals/receipt-photo-modal`), to
+take again in its place or delete until it's sent. The code step stands out: a
+teal banner and a square over the camera (`indicators/code-frame`), a short
+vibration when it's found; scanning pauses while a photo is open. `ScanStep`
+stays mounted from photo to code, so the camera doesn't restart. **The Gemini switch on the scan step (`Capture.allowGemini`)
 decides who reads** (`hooks/use-gemini-consent`: off until the user turns it
 on, remembered on the phone): on, the photo goes to `POST /receipts` as
 base64 and the server has Gemini copy the printed lines; off, only ML Kit's
@@ -635,8 +642,7 @@ Vision on iOS supports Russian/Ukrainian; there's no Cyrillic ML Kit model
 on Android — Tesseract with `mkd` data, as `services/ingest` uses for dm.mk,
 is the on-device fallback).
 
-Row grouping assumes a roughly upright, flat photo. A long receipt that
-needs two photos isn't supported yet (one photo per receipt).
+Row grouping assumes a roughly upright, flat photo.
 
 ## Conventions specific to this app
 

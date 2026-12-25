@@ -7,5 +7,5 @@ export interface IReceiptPhotoItem {
 
 export interface IReceiptPhotoListProps {
   photos: IReceiptPhotoItem[];
-  onRemove: (id: string) => void;
+  onOpen: (index: number) => void;
 }

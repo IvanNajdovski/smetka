@@ -10,6 +10,11 @@ export interface IReceiptScanModalProps {
   onClose: () => void;
 }
 
+export enum ReceiptScanModeEnum {
+  One = 'one',
+  Long = 'long',
+}
+
 export enum ReceiptScanStepEnum {
   Pick = 'pick',
   Reading = 'reading',

@@ -1,6 +1,6 @@
 import type { IReceipt, IReceiptWithLines } from '@smetka/shared-types';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import {
   RECEIPTS_QUERY_KEY,
@@ -42,6 +42,8 @@ export const useCaptureFlow = () => {
   const sentStateRef = useRef<TCaptureState>(undefined);
 
   const [state, dispatch] = useReducer(captureReducer, INITIAL_CAPTURE_STATE);
+  // a long receipt: the camera stays on photos until the user says that was the last
+  const [isLong, setIsLong] = useState(false);
 
   const discardDraft = useCallback(() => {
     runRef.current += 1;
@@ -127,10 +129,10 @@ export const useCaptureFlow = () => {
       }
       if (runRef.current !== run) return;
       if (ocrLines.length === 0) return dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.NoText });
-      if (!looksLikeReceipt(ocrLines, state.pages.length > 0)) return dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.NotAReceipt });
-      dispatch({ type: 'read', page: { ocrLines, photoJpegBase64: base64 } });
+      if (!looksLikeReceipt(ocrLines, (state.retakeIndex ?? state.pages.length) > 0)) return dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.NotAReceipt });
+      dispatch({ type: 'read', page: { uri, ocrLines, photoJpegBase64: base64 }, isLong });
     },
-    [state],
+    [state, isLong],
   );
 
   /** `data` is expo-camera's decoded QR string — see qr-payload.helpers.ts for why it can't be raw bytes. */
@@ -176,12 +178,23 @@ export const useCaptureFlow = () => {
     [state, saveMutation],
   );
 
-  const onAddPhoto = useCallback(() => dispatch({ type: 'add-photo' }), []);
+  // one photo wasn't enough: it's a long receipt after all
+  const onAddPhoto = useCallback(() => {
+    setIsLong(true);
+    dispatch({ type: 'add-photo' });
+  }, []);
 
-  const onRetakeLast = useCallback(() => dispatch({ type: 'retake-last' }), []);
+  const onPhotosDone = useCallback(() => dispatch({ type: 'photos-done' }), []);
+
+  const onRetake = useCallback((index: number) => dispatch({ type: 'retake', index }), []);
+
+  const onKeepPhoto = useCallback(() => dispatch({ type: 'keep-photo', isLong }), [isLong]);
+
+  const onRemovePhoto = useCallback((index: number) => dispatch({ type: 'remove', index }), []);
 
   const onRestart = useCallback(() => {
     discardDraft();
+    setIsLong(false);
     dispatch({ type: 'restart' });
   }, [discardDraft]);
 
@@ -190,14 +203,19 @@ export const useCaptureFlow = () => {
 
   return {
     state,
+    isLong,
     isSaving: saveMutation.isPending,
     saveError: saveMutation.error,
     onQrScanned,
     onPhotoTaken,
     onSendAgain,
     onSave,
+    onLongChange: setIsLong,
     onAddPhoto,
-    onRetakeLast,
+    onPhotosDone,
+    onRetake,
+    onKeepPhoto,
+    onRemovePhoto,
     onRestart,
   };
 };
