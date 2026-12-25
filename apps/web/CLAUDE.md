@@ -143,7 +143,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   receipt routes anyway). Log in / Sign up's side panel pitches the account
   on shopping lists first (several lists, shared), then saved products and
   promotions. `NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED=true` adds
-  Scan receipt's "Always let Google's Gemini read my photos" checkbox ("Always", remembered
+  Scan receipt's Gemini checkbox (`photoReadConsent`, the app's text; remembered
   in local storage) and, on a receipt that doesn't add up, "Read just this
   photo with Gemini" (one photo, never sets the checkbox): the photo (JPEG, 2000 px) goes to `POST /receipts`
   instead of Tesseract's lines. Before turning it on in production the

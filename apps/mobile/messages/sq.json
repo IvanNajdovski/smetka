@@ -468,9 +468,7 @@
     "viewReceipt": "Shiko faturën",
     "scanAnother": "Skano një faturë tjetër",
     "readingGemini": "Gemini po e lexon faturën…",
-    "allowGemini": "Lejo Gemini AI për lexim të saktë",
-    "allowGeminiOn": "Fotografia dërgohet te Google për lexim. Сметка nuk e ruan.",
-    "allowGeminiOff": "Fotografia mbetet në telefon, por më shumë rreshta lexohen gabim.",
+    "allowGemini": "Për përputhje më të mirë të produkteve, lejoni Gemini AI ta lexojë faturën. Ne nuk e ruajmë foton.",
     "tryGemini": "Për lexim më të saktë, bëni foton sërish dhe lejoni Gemini AI."
   },
   "Diet": {

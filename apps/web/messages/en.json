@@ -1556,7 +1556,7 @@
     "scanTitle": "Scan a receipt",
     "scanHint": "Photograph the whole receipt, flat and in good light, with the square code at the bottom in view. The photo stays on your device: only the text is sent.",
     "scanHintPhoto": "Photograph the whole receipt, flat and in good light, with the square code at the bottom in view.",
-    "photoReadConsent": "Always let Google’s Gemini read my photos. Much more accurate; every photo you scan is sent to Google for reading and Сметка doesn’t keep it. Untick to stop.",
+    "photoReadConsent": "For better product matching, allow Gemini AI to read the receipt. We don’t save the photo.",
     "readingPhoto": "Reading the receipt with Gemini…",
     "readWithGemini": "Read just this photo with Gemini",
     "readWithGeminiHint": "Only this photo is sent to Google for reading; Сметка doesn’t keep it. Your next scans stay on your device.",

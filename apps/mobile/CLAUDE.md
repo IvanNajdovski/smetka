@@ -528,7 +528,7 @@ no step to confirm the read text or to send it.
 
 `hooks/use-capture-flow`: a pure reducer (`use-capture-flow.helpers.ts`,
 unit-tested) drives code → photo → reading → upload → matching → result →
-saved. **The switch "Allow Gemini AI for precise reading" on the scan step
+saved. **The Gemini switch on the scan step (`Capture.allowGemini`)
 decides who reads** (`hooks/use-gemini-consent`: off until the user turns it
 on, remembered on the phone): on, the photo goes to `POST /receipts` as
 base64 and the server has Gemini copy the printed lines; off, ML Kit reads it
