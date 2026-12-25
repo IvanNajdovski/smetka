@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import type { IReceiptChainToday, IReceiptLineWithProduct, IReceiptWorthToday } from '@smetka/shared-types';
 
-import { bestReceiptSaving, groupReceiptsByMonth, hasWeighedLines, receiptChainsToday, ReceiptTotalKindEnum, receiptTotalKind } from './receipts';
+import { bestReceiptSaving, groupLinesByCategory, groupReceiptsByMonth, hasWeighedLines, receiptChainsToday, ReceiptTotalKindEnum, receiptTotalKind } from './receipts';
 
 describe('receiptTotalKind', () => {
   it('never calls a sum of the lines "paid"', () => {
@@ -57,5 +57,26 @@ describe('groupReceiptsByMonth', () => {
   it('keeps the order and starts a group per month', () => {
     const rows = [{ m: '2026-12', n: 1 }, { m: '2026-12', n: 2 }, { m: '2026-11', n: 3 }];
     expect(groupReceiptsByMonth(rows, (r) => r.m).map((g) => [g.month, g.data.length])).toEqual([['2026-12', 2], ['2026-11', 1]]);
+  });
+});
+
+describe('groupLinesByCategory', () => {
+  const line = (id: string, lineTotal: number, category?: string) => ({
+    id,
+    lineTotal,
+    ...(category ? { category: { id: category, name: category } } : {}),
+  });
+
+  it('puts the department most was spent on first and lines without one last', () => {
+    const groups = groupLinesByCategory([line('a', 900), line('b', 10.1, 'dairy'), line('c', 60, 'meat'), line('d', 20.2, 'dairy')]);
+    expect(groups.map((g) => [g.key, g.total, g.lines.map((l) => l.id)])).toEqual([
+      ['meat', 60, ['c']],
+      ['dairy', 30.3, ['b', 'd']],
+      ['other', 900, ['a']],
+    ]);
+  });
+
+  it('has no groups without lines', () => {
+    expect(groupLinesByCategory([])).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import type {
   IReceiptChainToday,
+  IReceiptLineCategory,
   IReceiptLineWithProduct,
   IReceiptSummary,
   IReceiptWorthToday,
@@ -104,4 +105,30 @@ export const receiptAdditions = (lines: IReceiptLineWithProduct[], items: { id: 
     });
   }
   return [...additions.values()].slice(0, Math.max(0, LIST_MAX_ITEMS - items.length));
+};
+
+export interface IReceiptLineGroup<TLine> {
+  /** the category's id, `other` for lines without one */
+  key: string;
+  category?: IReceiptLineCategory;
+  lines: TLine[];
+  /** what these lines cost together */
+  total: number;
+}
+
+/** A receipt's lines by department, the one most was spent on first; lines without one last. */
+export const groupLinesByCategory = <TLine extends Pick<IReceiptLineWithProduct, 'category' | 'lineTotal'>>(
+  lines: TLine[],
+): IReceiptLineGroup<TLine>[] => {
+  const groups = new Map<string, IReceiptLineGroup<TLine>>();
+  for (const line of lines) {
+    const key = line.category?.id ?? 'other';
+    const group = groups.get(key) ?? { key, category: line.category, lines: [], total: 0 };
+    group.lines.push(line);
+    group.total = Math.round((group.total + line.lineTotal) * 100) / 100;
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort(
+    (a, b) => Number(!a.category) - Number(!b.category) || b.total - a.total,
+  );
 };

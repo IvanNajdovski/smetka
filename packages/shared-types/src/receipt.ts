@@ -134,7 +134,17 @@ export interface ISavedReceipt extends IReceipt {
 }
 
 /** A receipt line plus the gold product's canonical name, when the line resolved to one. */
+export interface IReceiptLineCategory {
+  id: string;
+  /** Macedonian */
+  name: string;
+  nameEn?: string;
+  nameSq?: string;
+}
+
 export interface IReceiptLineWithProduct extends IReceiptLine {
+  /** the product's department (main category); only `GET /receipts/:id` sends it */
+  category?: IReceiptLineCategory;
   productName?: string;
   productNameEn?: string;
   /** the gold product's main photo */

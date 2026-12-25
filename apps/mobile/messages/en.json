@@ -377,7 +377,10 @@
     "allStores": "All",
     "noResults": "No receipts found.",
     "signedOutTitle": "Keep your receipts here",
-    "signedOutText": "Sign in to scan receipts and see what you spend each month."
+    "signedOutText": "Sign in to scan receipts and see what you spend each month.",
+    "productsCount": "Products ({count})",
+    "otherCategory": "Other",
+    "notMatched": "Not matched ({count})"
   },
   "CostChart": {
     "titleAll": "Price changes in what you buy",
@@ -948,5 +951,10 @@
   "ScrollRow": {
     "scrollLeft": "Scroll left",
     "scrollRight": "Scroll right"
+  },
+  "ViewModeToggle": {
+    "label": "Show products",
+    "byCategory": "By category",
+    "all": "All"
   }
 }
