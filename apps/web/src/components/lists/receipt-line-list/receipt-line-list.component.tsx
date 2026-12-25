@@ -131,6 +131,7 @@ export const ReceiptLineList = ({ receipt, selection }: IReceiptLineListProps) =
                   {changing === line.goldProductId ? tr('hide') : tr('changeProduct')}
                 </button>
               </p>
+              {line.packUnits ? <p className="text-xs text-slate">{tr('soldLoose', { count: line.packUnits })}</p> : null}
               {line.cheaperAt?.length ? (
                 <div className="mt-1 flex flex-wrap items-center gap-1">
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-teal">

@@ -379,6 +379,7 @@
     "signedOutTitle": "Ruani faturat këtu",
     "signedOutText": "Hyni për të skanuar fatura dhe për të parë sa shpenzoni çdo muaj.",
     "productsCount": "Produktet ({count})",
+    "soldLoose": "Me copë, nga një paketë me {count}",
     "otherCategory": "Të tjera",
     "notMatched": "Të panjohura ({count})"
   },

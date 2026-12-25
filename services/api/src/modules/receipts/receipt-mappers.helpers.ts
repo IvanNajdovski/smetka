@@ -44,6 +44,7 @@ export interface IReceiptLineRow {
   unitPrice: string;
   lineTotal: string;
   listedPrice?: string | null;
+  packUnits?: number | null;
   vatClass: VatClassEnum;
   goldProductId: string | null;
   productName: string | null;
@@ -92,6 +93,7 @@ export function toReceiptLine(row: IReceiptLineRow): IReceiptLineWithProduct {
     unitPrice: Number(row.unitPrice),
     lineTotal: Number(row.lineTotal),
     ...(row.listedPrice != null ? { listedPrice: Number(row.listedPrice) } : {}),
+    ...(row.packUnits ? { packUnits: row.packUnits } : {}),
     vatClass: row.vatClass,
     goldProductId: row.goldProductId ?? undefined,
     productName: row.productName ?? undefined,

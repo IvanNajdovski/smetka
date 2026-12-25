@@ -46,6 +46,8 @@ export interface IReceiptLine {
   lineTotal: number;
   /** the chain's own price for this product around the purchase (matched lines); the printed unitPrice is kept as is, and a difference is shown as a mismatch */
   listedPrice?: number;
+  /** sold loose: qty and the prices are single units (sachets) of the product's pack, which has this many */
+  packUnits?: number;
   vatClass: VatClassEnum;
   /** resolved via chainSku/rawString against silver_products, then silver_products_gold_product — gold, not silver, so the same product bought at two chains counts once in a user's own stats. Personal history/inflation need no string matching at all once this is set. */
   goldProductId?: string;

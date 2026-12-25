@@ -1658,6 +1658,7 @@
     "changePhotos": "Назад кон фотографиите",
     "photosDone": "Готово, скенирај го QR-кодот",
     "productsCount": "Производи ({count})",
+    "soldLoose": "Поединечно, од пакување од {count}",
     "otherCategory": "Друго"
   },
   "ImagePreview": {

@@ -1,3 +1,4 @@
+import { editDistance } from './receipt-edit-distance.helpers.js';
 import { KEY_FROM, KEY_TO } from './receipt-match-key.helpers.js';
 
 /**
@@ -46,6 +47,32 @@ export function abbrevShortlistWord(tokens: IAbbrevTokens): string | undefined {
   return tokens.words.find((w) => w.length >= 4);
 }
 
+const BRAND_MIN_LETTERS = 7;
+const BRAND_MAX_EDITS = 2;
+
+/**
+ * The name with its first word, usually the brand, corrected to the one the
+ * chain's listings start with: the receipt font's Ф is read as almost
+ * anything ("ПРОИСИМО", "ПРООКСИМО" for ПРОФИСИМО), and the abbreviation step
+ * needs that word right. Only a long word with a single closest brand;
+ * undefined when it is already right or nothing is close.
+ */
+export function withKnownBrand(text: string, brands: string[]): string | undefined {
+  const [first = '', ...rest] = text.trim().split(/\s+/);
+  const word = first.toUpperCase();
+  if (word.length < BRAND_MIN_LETTERS || brands.includes(word)) return undefined;
+  const near = brands
+    .filter((b) => b.length >= BRAND_MIN_LETTERS && Math.abs(b.length - word.length) <= BRAND_MAX_EDITS)
+    .map((brand) => ({ brand, edits: editDistance(brand, word) }))
+    .filter((b) => b.edits <= BRAND_MAX_EDITS)
+    .sort((a, b) => a.edits - b.edits);
+  if (near.length === 0 || near[1]?.edits === near[0].edits) return undefined;
+  return [near[0].brand, ...rest].join(' ');
+}
+
+const isJoined = (word: string, first: string, second = ''): boolean =>
+  first.length >= 3 && second.length >= 3 && word.length === first.length + second.length + 1 && word.startsWith(first) && word.endsWith(second);
+
 /** leftover words when the listing passes, undefined when it doesn't */
 export function abbrevLeftover(receipt: IAbbrevTokens, listing: IAbbrevTokens): number | undefined {
   if (receipt.numbers.size !== listing.numbers.size || [...receipt.numbers].some((n) => !listing.numbers.has(n))) {
@@ -63,7 +90,13 @@ export function abbrevLeftover(receipt: IAbbrevTokens, listing: IAbbrevTokens): 
         break;
       }
     }
-    if (hit === -1) {
+    // "БХА & АХА" is printed "БХАЗАХА": two listing words, one letter for the &
+    const joined = hit === -1 ? listing.words.findIndex((w, i) => i >= next && isJoined(word, w, listing.words[i + 1])) : -1;
+    if (joined !== -1) {
+      used.add(joined).add(joined + 1);
+      next = joined + 2;
+      matched++;
+    } else if (hit === -1) {
       receiptLeft++;
     } else {
       used.add(hit);

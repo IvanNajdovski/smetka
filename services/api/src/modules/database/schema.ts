@@ -1810,6 +1810,9 @@ export const receiptLines = pgTable(
     // the chain's price around the purchase for a matched line (0088); the
     // printed unit_price/line_total are never changed
     listedPrice: numeric('listed_price', { precision: 10, scale: 2 }),
+    // sold loose (0126): qty and the prices are single units (sachets) of the
+    // product's pack, which has this many; null: whole packs
+    packUnits: integer('pack_units'),
     vatClass: vatClassEnum('vat_class').notNull(),
     // resolved via chainSku/rawString against silverProducts, then
     // silverProductsGoldProduct to the cross-chain identity — personal

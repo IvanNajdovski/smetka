@@ -1658,6 +1658,7 @@
     "changePhotos": "Kthehu te fotot",
     "photosDone": "Gati, skano kodin QR",
     "productsCount": "Produktet ({count})",
+    "soldLoose": "Me copë, nga një paketë me {count}",
     "otherCategory": "Të tjera"
   },
   "ImagePreview": {

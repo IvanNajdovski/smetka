@@ -1,6 +1,7 @@
 import { VatClassEnum } from '@smetka/shared-types';
 
 import { closestTaxNumber, plausibleReceiptDate, repairZeroMisreads } from './receipt-ocr-repair.helpers.js';
+import { rejoinShiftedNames } from './receipt-shifted-names.helpers.js';
 
 /**
  * Parses the two inputs the mobile app sends after on-device QR-scan + OCR
@@ -29,6 +30,8 @@ export interface IParsedQrPayload {
 }
 
 export interface IParsedReceiptLine {
+  /** qty and unitPrice are single units of a pack with this many (set by the matching) */
+  packUnits?: number;
   chainSku?: string;
   rawString: string;
   qty: number;
@@ -406,6 +409,8 @@ export function parseReceiptBody(ocrLinesIn: string[], now: Date = new Date()): 
   let done = false;
   let pending: { chainSku?: string; qty: number; unitPrice: number; rawQty?: string; rawUnit?: string } | undefined;
   let names: string[] = [];
+  // the name lines of each item, for a photo read with its prices a line too high
+  const nameGroups: string[][] = [];
   let totalOnNextLine = false;
 
   for (const [index, rawLine] of ocrLines.entries()) {
@@ -488,6 +493,7 @@ export function parseReceiptBody(ocrLinesIn: string[], now: Date = new Date()): 
         const nameParts = isTotalOnly ? names : [...names, itemMatch[1].trim()];
         const rawString = nameParts.join(' ').replace(/\s+/g, ' ').trim();
         if (rawString) {
+          nameGroups.push(nameParts);
           lines.push({
             ...(pending?.chainSku ? { chainSku: pending.chainSku } : {}),
             rawString,
@@ -520,6 +526,10 @@ export function parseReceiptBody(ocrLinesIn: string[], now: Date = new Date()): 
       names = names.slice(-3);
     }
   }
+
+  rejoinShiftedNames(nameGroups, pending ? [] : names).forEach((parts, i) => {
+    lines[i].rawString = parts.join(' ').replace(/\s+/g, ' ').trim();
+  });
 
   // slashed zeros read as 8/6: let the receipt's own arithmetic decide
   const repaired = repairZeroMisreads(lines, rawTotal);

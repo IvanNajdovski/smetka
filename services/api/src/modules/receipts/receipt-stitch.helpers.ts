@@ -1,3 +1,4 @@
+import { editDistance } from './receipt-edit-distance.helpers.js';
 import { normalizeMarkerText, parseReceiptBody } from './receipt-parser.helpers.js';
 
 /**
@@ -26,18 +27,6 @@ const MAX_CROPPED_ROWS = 2;
 const JOINS_PER_SEAM = 5;
 const MAX_JOINS = 40;
 const MIN_LETTER_SIMILARITY = 0.7;
-
-const editDistance = (a: string, b: string): number => {
-  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i += 1) {
-    const current = [i];
-    for (let j = 1; j <= b.length; j += 1) {
-      current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    }
-    previous = current;
-  }
-  return previous[b.length];
-};
 
 interface IRowKey {
   letters: string;
