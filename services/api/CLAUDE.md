@@ -455,6 +455,26 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   `receipts-stats.spec.ts` runs both against Postgres (`SAVINGS_TEST_SOCKET`).
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,
   ISO timestamps). `spending` is declared before `:id`.
+- **Shifted names** (`receipt-shifted-names.helpers.ts`): the fallback
+  Gemini model can put every price of a wrapped name one line too high, so
+  each item starts with the end of the one above; a clearer prompt didn't
+  help. A name line left over after the last price gives it away and the
+  parser moves the lines back. Prices and the total are right either way,
+  so `parse_status` stays ok.
+- **Misread photos**: a brand off by a letter or two (`withKnownBrand`; the
+  font's Ф: "ПРООКСИМО") is corrected to one the chain lists before the
+  abbreviation step, and a date whose next anniversary was in the last 31
+  days is read as that year (2026 printed, 2025 read: no archived prices).
+- **Latin names and loose units** (`receipt-latin-match.helpers.ts`): Zegin
+  prints its Latin listings in Cyrillic, letter by letter, with the unit in
+  front ("ПАК-СЛЕЕПИ АЦУА ЦАРЕ БАБИ" = SLEEPY AQUA CARE BABY); the step
+  `latin` folds both to one spelling. A pharmacy also sells single sachets:
+  30,37 of a 911 den box of 30. When a pack's price over a whole count of 5
+  to 100 gives the printed price to the cent, `receipt_lines.pack_units`
+  (0126) holds that count and qty and prices stay per unit. Anything that
+  sets a line against a pack's price must use `PACKS_BOUGHT` (qty /
+  pack_units) or unitPrice x packUnits. A blister of 2 to 4 isn't guessed:
+  it looks like a discount.
 - **Match recording** (migration 0122): `receipt_lines.matched_by` is the
   automatic step that found the product (`ReceiptMatchStepEnum`; `none` = no
   listing, null = not tried or older), `hand_picked` that the user chose or

@@ -88,7 +88,8 @@ export const receiptAdditions = (lines: IReceiptLineWithProduct[], items: { id: 
   for (const line of lines) {
     const id = line.goldProductId;
     if (!id || existing.has(id) || !Number.isInteger(line.qty) || line.qty <= 0) continue;
-    const qty = (additions.get(id)?.qty ?? 0) + line.qty;
+    // single sachets go on the list as the pack they came from
+    const qty = (additions.get(id)?.qty ?? 0) + Math.ceil(line.qty / (line.packUnits ?? 1));
     if (qty > LIST_MAX_QTY) {
       existing.add(id);
       additions.delete(id);

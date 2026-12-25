@@ -379,6 +379,7 @@
     "signedOutTitle": "Чувајте ги сметките тука",
     "signedOutText": "Најавете се за да скенирате сметки и да видите колку трошите секој месец.",
     "productsCount": "Производи ({count})",
+    "soldLoose": "Поединечно, од пакување од {count}",
     "otherCategory": "Друго",
     "notMatched": "Непрепознаени ({count})"
   },

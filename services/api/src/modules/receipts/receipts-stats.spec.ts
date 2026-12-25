@@ -31,7 +31,7 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
         total numeric(10,2), vat_total numeric(10,2), parse_status text, saved boolean, created_at timestamptz,
         unique (device_serial, receipt_number, saved));
       create table receipt_lines(id uuid primary key default gen_random_uuid(), receipt_id uuid, chain_sku text, raw_string text,
-        qty numeric(10,3), unit_price numeric(10,2), line_total numeric(10,2), listed_price numeric(10,2),
+        qty numeric(10,3), unit_price numeric(10,2), line_total numeric(10,2), listed_price numeric(10,2), pack_units int,
         vat_class text default 'A', gold_product_id uuid, matched_by text, hand_picked boolean not null default false);
       create table silver_products(id uuid primary key, chain_id uuid, chain_sku text);
       create table silver_products_gold_product(silver_product_id uuid, gold_product_id uuid);
@@ -90,6 +90,21 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
     expect(await saveDraft([MILK])).toMatchObject({ purchase_count: 2, muted: false, notify: true });
     await pg.unsafe('update user_product_stats set muted = true');
     expect(await saveDraft([])).toMatchObject({ muted: false, notify: false });
+  });
+
+  it('counts two sachets of a box of 30 at the price of the box, today and in the stats', async () => {
+    await pg.unsafe(`update receipts set saved = false, total = 60.74;
+      update receipt_lines set qty = 2, unit_price = 30.37, line_total = 60.74, pack_units = 30;
+      insert into gold_chain_prices(day,gold_product_id,chain_id,price) values (current_date,'${MILK}','${KAM}',911)`);
+    await service.save(USER, RECEIPT);
+    expect((await stats())[MILK]).toMatchObject({ purchase_count: 1, avg_price_paid: '911.10' });
+    const { worthToday } = service as unknown as {
+      worthToday: (userId: string, ids: string[]) => Promise<{ byReceipt: Map<string, { atChain?: number }> }>;
+    };
+    const worth = (await worthToday.call(service, USER, [RECEIPT])).byReceipt.get(RECEIPT);
+    // 2/30 of 911 den, not 2 x 911
+    expect(JSON.stringify(worth)).toContain('60.7');
+    expect(JSON.stringify(worth)).not.toContain('1822');
   });
 
   it('says how many products a Save put on My products', async () => {

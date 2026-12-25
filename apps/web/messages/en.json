@@ -1658,6 +1658,7 @@
     "changePhotos": "Back to the photos",
     "photosDone": "Done, scan the QR code",
     "productsCount": "Products ({count})",
+    "soldLoose": "Sold loose, from a pack of {count}",
     "otherCategory": "Other"
   },
   "ImagePreview": {

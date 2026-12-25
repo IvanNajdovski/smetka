@@ -379,6 +379,7 @@
     "signedOutTitle": "Keep your receipts here",
     "signedOutText": "Sign in to scan receipts and see what you spend each month.",
     "productsCount": "Products ({count})",
+    "soldLoose": "Sold loose, from a pack of {count}",
     "otherCategory": "Other",
     "notMatched": "Not matched ({count})"
   },
