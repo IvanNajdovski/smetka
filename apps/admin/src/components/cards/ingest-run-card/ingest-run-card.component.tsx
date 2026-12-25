@@ -1,8 +1,10 @@
+import { PipelineRunStatusEnum } from '@smetka/shared-types';
+
 import { RunStatusBadge } from '@/components/indicators/run-status-badge/run-status-badge.component';
 import { formatRunDuration, formatRunTime } from '@/utils/helpers/run-time.helpers';
 
 import { INGEST_JOB_LABELS, PROBE_LABELS, STAGE_STYLES } from './ingest-run-card.constants';
-import { isWorkedChain } from './ingest-run-card.helpers';
+import { isFailedChain, isWorkedChain } from './ingest-run-card.helpers';
 import type { IIngestRunCardProps } from './ingest-run-card.types';
 
 // one ingest run: start, progress, and per chain the archive and parse
@@ -19,10 +21,13 @@ export const IngestRunCard = ({ run }: IIngestRunCardProps) => {
           {run.requestedChains?.length ? <span className="font-normal text-ink-2"> · {run.requestedChains.join(', ')}</span> : null}
         </span>
         <RunStatusBadge status={run.status} />
+        {run.status === PipelineRunStatusEnum.Partial ? (
+          <span className="text-sm text-amber">not in: {run.chains.filter(isFailedChain).map((c) => c.chain).join(', ')}</span>
+        ) : null}
         <span className="text-sm text-slate">
           started {formatRunTime(run.startedAt)} · {formatRunDuration(run.startedAt, run.finishedAt)}
         </span>
-        {run.exitCode !== null && run.exitCode !== 0 && <span className="text-sm text-danger">exit {run.exitCode}</span>}
+        {run.exitCode !== null && run.exitCode !== 0 && run.status !== PipelineRunStatusEnum.Partial && <span className="text-sm text-danger">exit {run.exitCode}</span>}
         <span className="ml-auto text-sm text-slate">
           {run.ingestedCount} chain{run.ingestedCount === 1 ? '' : 's'} ingested
         </span>

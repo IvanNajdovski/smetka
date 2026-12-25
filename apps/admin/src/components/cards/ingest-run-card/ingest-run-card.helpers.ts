@@ -5,3 +5,6 @@ import type { IIngestRunChain } from '@smetka/shared-types';
 // but its probe verdict; those are folded into one line under the table
 export const isWorkedChain = (c: IIngestRunChain): boolean =>
   c.archiveStatus !== IngestStageStatusEnum.Skipped || c.parseStatus === IngestStageStatusEnum.Failed;
+
+export const isFailedChain = (c: IIngestRunChain): boolean =>
+  c.archiveStatus === IngestStageStatusEnum.Failed || c.parseStatus === IngestStageStatusEnum.Failed;

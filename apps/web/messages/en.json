@@ -657,6 +657,8 @@
     "shortDated": "short-dated; never counted as the cheapest",
     "reduced": "reduced; never counted as the cheapest",
     "neverCheapest": "never counted as the cheapest",
+    "oldList": "price from {day}",
+    "oldListHint": "{chain} hasn't published a newer price list, so the price in the store may be different.",
     "cheapest": "Cheapest",
     "spottedProblem": "Spotted something wrong?",
     "similarTitle": "Similar products",
@@ -1157,6 +1159,7 @@
     "descriptionNoTowns": "{name} in North Macedonia: {stores, plural, one {# store} other {# stores}}, today's promotions and where its prices are below the market."
   },
   "ShopPlan": {
+    "oldList": "prices from {day}",
     "noLocation": "We couldn't get your location. Allow it in the browser, or drop a pin.",
     "useLocation": "My location",
     "storesToVisit": "Stores to visit",
@@ -1718,6 +1721,7 @@
     "offSeason": "This collection is out of season. It comes back on {day}; the products and prices are today’s."
   },
   "Shop": {
+    "oldList": "prices from {day}",
     "title": "Shopping",
     "metaTitle": "Shopping",
     "guestHint": "<login>Log in</login> to shop from your saved lists.",

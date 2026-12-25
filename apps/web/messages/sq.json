@@ -657,6 +657,8 @@
     "shortDated": "afat i shkurtër; nuk llogaritet si më i liri",
     "reduced": "me zbritje; nuk llogaritet si më i liri",
     "neverCheapest": "nuk llogaritet si më i liri",
+    "oldList": "çmim i datës {day}",
+    "oldListHint": "{chain} nuk ka publikuar listë më të re çmimesh, ndaj çmimi në dyqan mund të jetë ndryshe.",
     "cheapest": "Më i liri",
     "spottedProblem": "Vutë re diçka të gabuar?",
     "similarTitle": "Produkte të ngjashme",
@@ -1157,6 +1159,7 @@
     "descriptionNoTowns": "{name} në Maqedoninë e Veriut: {stores, plural, one {# dyqan} other {# dyqane}}, aksionet e sotme dhe ku çmimet janë nën tregun."
   },
   "ShopPlan": {
+    "oldList": "çmime të datës {day}",
     "noLocation": "Nuk e morëm dot vendndodhjen tuaj. Lejojeni në shfletues, ose vendosni një pin.",
     "useLocation": "Vendndodhja ime",
     "storesToVisit": "Dyqanet për t'u vizituar",
@@ -1718,6 +1721,7 @@
     "offSeason": "Ky koleksion është jashtë sezonit. Rikthehet më {day}; produktet dhe çmimet janë të sotme."
   },
   "Shop": {
+    "oldList": "çmime të datës {day}",
     "title": "Blerja",
     "metaTitle": "Blerja",
     "guestHint": "<login>Hyni</login> për të blerë nga listat e ruajtura.",

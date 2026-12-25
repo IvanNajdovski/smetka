@@ -11,6 +11,7 @@ import { ArrowTopRightOnSquareIcon, ChevronDownIcon, MapPinIcon } from '@heroico
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { formatLongDay } from '@/utils/helpers/date.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
@@ -76,6 +77,9 @@ export const ShopPlanStoreCard = ({
             <span className="block truncate text-sm font-semibold text-foreground">{store.name}</span>
           ) : null}
           <span className="block truncate text-xs text-slate">{address}</span>
+          {store.listDate ? (
+            <span className="block text-xs text-slate">{t('oldList', { day: formatLongDay(store.listDate, locale) })}</span>
+          ) : null}
         </span>
         <span className="shrink-0 text-right">
           <span className="block text-sm font-semibold tabular-nums text-foreground">

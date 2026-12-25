@@ -7,6 +7,7 @@ import { Skeleton } from '@smetka/ui';
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { FlipLogos } from '@/components/indicators/flip-logos/flip-logos.component';
 import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
+import { formatLongDay } from '@/utils/helpers/date.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { BudgetNote, ReasonNote } from './shop-recommendation-card.helpers';
@@ -47,6 +48,14 @@ export const ShopRecommendationCard = ({ shop, budget, onOptions }: IShopRecomme
             <p className="truncate text-sm font-semibold text-foreground">{trip.chains.map((c) => c.name).join(' + ')}</p>
             {trip.chains.length === 1 ? <p className="truncate text-xs text-slate">{trip.chains[0].storeName}</p> : null}
             <p className="text-xs text-slate">{t('foundOf', { found: shop.covered, total: shop.productCount })}</p>
+            {trip.chains.map((c) =>
+              c.listDate ? (
+                <p key={c.storeId} className="text-xs text-slate">
+                  {trip.chains.length > 1 ? `${c.name}: ` : ''}
+                  {t('oldList', { day: formatLongDay(c.listDate, locale) })}
+                </p>
+              ) : null,
+            )}
             <ReasonNote reason={shop.reason} />
           </div>
           <div className="max-w-[45%] shrink-0 text-right">

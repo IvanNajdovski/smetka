@@ -22,6 +22,8 @@ export interface IShopTripSummary {
     name: string;
     /** the store's own name ("Веро 9"), for the section header */
     storeName: string;
+    /** the day its prices are from, when the chain's list is old */
+    listDate?: string;
     logoUrl?: string;
     logoOnDark?: boolean;
     productIds: string[];

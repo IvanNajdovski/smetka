@@ -225,6 +225,9 @@ export interface ILandingOffer {
   priceRange?: { low: number; high: number; level: 1 | 2 | 3 };
   /** produce only: the grade the chain's listings name (екстра, 1st, 2nd, 3rd class) */
   grade?: ProduceGradeEnum;
+  /** the day the price is really from (YYYY-MM-DD), when the chain's list is
+   *  more than 3 days old; product page only */
+  listDate?: string;
 }
 
 /** a product priced at every chain that sells it that day: `chain` and the

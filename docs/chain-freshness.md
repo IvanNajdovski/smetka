@@ -52,3 +52,7 @@ goes through `run_daily.py` at 11:00 until it has a price-change probe.
 KAM's printed date shows lists stored under a later date: 2026-09-03 and
 09-04 (lists of 09-02), 09-28 (09-25), 10-01 (09-30), 10-11 (10-07), and
 11-03's 00:30 fetch (11-02, re-parsed the same day from a later fetch).
+From 2026-12-10 it saved the 9 December list under every new date (files
+byte-identical on 12-17 and 12-25). The site prints such a list's own date
+beside the price and the admin warns (`services/api/CLAUDE.md`, "How old a
+chain's list is").

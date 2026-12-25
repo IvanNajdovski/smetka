@@ -61,6 +61,7 @@ import { isBarcode } from '../../common/search/barcode.helpers.js';
 import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import { escapeLike } from '../../common/search/admin-search.helpers.js';
 import { FUZZY_MIN_WORD_LENGTH, searchWords } from '../../common/search/search-skeleton.helpers.js';
+import { loadOldListDates } from '../../common/chain-lists/chain-list-dates.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import {
   MIN_DEALS_FOR_FILTER,
@@ -361,6 +362,7 @@ const toPackRef = (r: TPackRow): IProductPackRef | undefined =>
 export class LandingService implements OnApplicationBootstrap {
   private readonly logger = new Logger(LandingService.name);
   private heroSlot: ICacheSlot<ILandingHero> = {};
+  private readonly listDatesSlot: ICacheSlot<Map<string, string>> = {};
   private heroChainsSlot: ICacheSlot<ILandingHeroChains> = {};
   private heroBaseSlot: ICacheSlot<IHeroBase> = {};
   private dealsCache?: { at: number; value: IDealLists };
@@ -2389,10 +2391,11 @@ export class LandingService implements OnApplicationBootstrap {
       where g.id = ${id}::uuid and g.status = 'released' and g.image_url is not null`);
     if (!g) throw new NotFoundException('Product not found');
 
-    const [images, brand, priced, dietRows, labelRows, packRows, inPackRows] = await Promise.all([
+    const [images, brand, priced, listDates, dietRows, labelRows, packRows, inPackRows] = await Promise.all([
       this.loadImageRows([id]),
       g.brand_id ? this.loadCatalogBrand(g.brand_id) : Promise.resolve(undefined),
       this.products({ page: 0, pageSize: 1 }, undefined, id),
+      this.cached(this.listDatesSlot, () => loadOldListDates(this.db)),
       PRODUCT_LABEL_ENABLED
         ? this.db.execute<Record<string, unknown>>(sql`select * from gold_product_dietary where gold_product_id = ${id}::uuid`)
         : [],
@@ -2477,7 +2480,7 @@ export class LandingService implements OnApplicationBootstrap {
       department: g.dep_id ? { id: g.dep_id, name: g.dep_name!, nameEn: g.dep_name_en ?? undefined, nameSq: g.dep_name_sq ?? undefined } : undefined,
       brand,
       day: priced.day,
-      offers: item?.offers ?? [],
+      offers: (item?.offers ?? []).map((o) => ({ ...o, listDate: listDates.get(o.chain.slug) })),
       marketPrice: item?.marketPrice,
       dietary: d
         ? {
