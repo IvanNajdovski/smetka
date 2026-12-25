@@ -172,7 +172,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   Share / Rename / Delete icons, `ListRail`, today's lowest estimate with
   "Shop now" (`/shop?list=<id>`), `cards/weekly-savings-card`, "Add products"
   (`lists/shop-product-search`), and the lines by department in `Disclosure`
-  accordions (department from `GET /landing/products?ids=`, kept on the line;
+  accordions, or as one list with `view-mode-toggle` (department from `GET /landing/products?ids=`, kept on the line;
   none known → "Other", last), each `cards/shopping-list-line` (photo, name
   link, today's lowest, − qty +, tick; ticked lines sink). A product sold by
   weight (`byWeight`, `qty` in kg) shows its price per kg, "about" what the
@@ -241,7 +241,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   settings, which has no town) are preferred in the suggestion. **1 Products****1 Products**
   (`steps/shop-products-step`): signed in, list chips (several; a product on
   two lists once, quantities added up); add by search (`ShopProductSearch`
-  with `has`/`onToggle`: a +/✓ button); a line taken off goes to "Left out"
+  with `has`/`onToggle`: a +/✓ button); the lines in a fold per department
+  (`groupByDepartment`, By category / All with `view-mode-toggle`), and Clear
+  (`session.clear`: every list unpicked, every product off, a trip deleted,
+  the lists unchanged); a line taken off goes to "Left out"
   to put back (its list keeps it); "Save as list" (signed in, named in the
   rename modal) and Cancel are in the title row's ⋯ (`buttons/shop-menu`),
   on every step; then `cards/shop-recommendation-card`: the trip we'd

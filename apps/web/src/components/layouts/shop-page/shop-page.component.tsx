@@ -321,6 +321,7 @@ export const ShopPage = () => {
           shop={shop}
           priceOf={priceOf}
           isPriceLoading={prices.isLoading}
+          products={prices.data?.items}
           favourites={session.mode === 'guest' ? favourites : []}
           onStart={() => void startShopping()}
           onOptions={() => go(ShopStepEnum.Where)}

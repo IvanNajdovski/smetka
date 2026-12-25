@@ -338,6 +338,7 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
             shop={shop}
             priceOf={priceOf}
             isPriced={isPriced}
+            products={prices.data?.items}
             favourites={session.mode === 'guest' ? favourites : []}
             onOptions={() => go(ShopStepEnum.Where)}
             onPick={pick}

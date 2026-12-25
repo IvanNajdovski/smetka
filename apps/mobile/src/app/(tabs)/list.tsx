@@ -9,7 +9,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Share, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
-import { formatWeight, isWeighed, withByWeight } from '@smetka/api-client';
+import { groupByDepartment, formatWeight, isWeighed, withByWeight } from '@smetka/api-client';
 
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
 import { AccountButton } from '@/components/buttons/account-button/account-button.component';
@@ -22,14 +22,24 @@ import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.comp
 import { ShoppingListsModal } from '@/components/modals/shopping-lists-modal/shopping-lists-modal.component';
 import { ContinueShopping } from '@/components/lists/continue-shopping/continue-shopping.component';
 import { ShopScreen } from '@/components/layouts/shop-screen/shop-screen.component';
+import { AccordionButton } from '@/components/buttons/accordion-button/accordion-button.component';
+import { ViewModeToggle } from '@/components/navigation/view-mode-toggle/view-mode-toggle.component';
+import { ProductViewModeEnum } from '@/components/navigation/view-mode-toggle/view-mode-toggle.constants';
+import type { IShoppingListItem } from '@/context/shopping-list/ShoppingList.context.types';
+import type { ILandingDepartmentRef } from '@smetka/shared-types';
 import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
 /** a failed save has its own notice above the list */
 const SAVE_STATE_TEXT = { saved: 'savedToAccount', saving: 'saving', failed: undefined } as const;
 
+type TRow =
+  | { key: string; item: IShoppingListItem }
+  | { key: string; heading: string; total?: number; isOpen: boolean };
+
 // The List tab. Signed in: the account's lists (switch, rename, new, delete
-// in the Lists sheet), "Add products" by search, today's lowest price per line and "Shop now", which
+// in the Lists sheet), "Add products" by search, the lines in
+// a fold per department or as one list, today's lowest price per line and "Shop now", which
 // opens Shopping with this list. Signed out there are no lists: the tab is
 // Shopping itself (the phone's one session).
 const ListScreen = () => {
@@ -55,6 +65,9 @@ const ListScreen = () => {
   const { locale } = useLocale();
   const [isListsOpen, setIsListsOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const [view, setView] = useState(ProductViewModeEnum.Categories);
+  // every fold is open at first
+  const [closedGroups, setClosedGroups] = useState<string[]>([]);
 
   const ids = useMemo(() => lines.map((item) => item.id), [lines]);
   const pricesQuery = useListProductsQuery(ids);
@@ -76,6 +89,27 @@ const ListScreen = () => {
   const { done, total, basket, missing } = listEstimate(items, priceById);
   const currentList = isSaved ? lists.find((list) => list.id === currentListId) : undefined;
   const title = currentList?.name || t('title');
+
+  const departmentName = (d: ILandingDepartmentRef) => localName(locale, { mk: d.name, en: d.nameEn, sq: d.nameSq });
+  // ticked lines sink, in their fold or in the one list
+  const sorted = [...items].sort((a, b) => Number(a.checked) - Number(b.checked));
+  const groups = groupByDepartment(sorted, pricesQuery.data?.items, (id) => priceById.get(id), departmentName);
+  const toRow = (item: IShoppingListItem): TRow => ({ key: item.id, item });
+  const rows: TRow[] =
+    view === ProductViewModeEnum.Categories && groups.length > 1
+      ? groups.flatMap((group) => {
+          const isOpen = !closedGroups.includes(group.key);
+          const name = group.department ? departmentName(group.department) : shopT('otherCategory');
+          return [
+            { key: `group-${group.key}`, heading: `${name} (${group.items.length})`, total: group.total, isOpen },
+            ...(isOpen ? group.items.map(toRow) : []),
+          ];
+        })
+      : sorted.map(toRow);
+  const toggleGroup = (rowKey: string) => {
+    const key = rowKey.slice('group-'.length);
+    setClosedGroups((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]));
+  };
 
   return (
     <ScreenShell
@@ -126,11 +160,26 @@ const ListScreen = () => {
       <FlatList
         className="flex-1"
         keyboardShouldPersistTaps="handled"
-        data={[...items].sort((a, b) => Number(a.checked) - Number(b.checked))}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <ListLineCard item={item} price={priceById.get(item.id)} isUnpriced={isPriced && !priceById.has(item.id)} />
-        )}
+        data={rows}
+        keyExtractor={(row) => row.key}
+        renderItem={({ item: row }) =>
+          'item' in row ? (
+            <ListLineCard
+              item={row.item}
+              price={priceById.get(row.item.id)}
+              isUnpriced={isPriced && !priceById.has(row.item.id)}
+            />
+          ) : (
+            <View className="flex-row border-b border-line">
+              <AccordionButton
+                label={row.heading}
+                detail={row.total === undefined ? undefined : formatDenars(row.total, locale)}
+                isOpen={row.isOpen}
+                onToggle={() => toggleGroup(row.key)}
+              />
+            </View>
+          )
+        }
         contentContainerClassName="flex-grow px-5 pb-6"
         ListHeaderComponent={
           <View className="gap-3 pb-2">
@@ -211,6 +260,7 @@ const ListScreen = () => {
                         .join(' · ')}
                     </Text>
                     <ConfirmButton label={t('clear')} confirmLabel={t('clearConfirm')} onConfirm={clear} />
+                    {groups.length > 1 ? <ViewModeToggle value={view} onChange={setView} /> : null}
                   </View>
               </>
             ) : null}

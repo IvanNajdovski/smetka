@@ -385,4 +385,4 @@ Home's personal pieces: `carousels/my-deals-carousel`,
 `cards/personal-inflation-card`; `indicators/matching-progress` is a
 scanned receipt's "3 / 10", `indicators/code-frame` the square over the
 camera while it looks for the code. `navigation/view-mode-toggle` is the
-site's By category / All switch, on a receipt's products.
+site's By category / All switch, on a receipt's products, Shopping's and a list's.
