@@ -3,7 +3,7 @@ the alias text is a descriptor there: the row gets no brand."""
 
 import pytest
 
-from brand_rules import _COMPILED, rule_drops_brand
+from brand_rules import _COMPILED, is_blocked_brand_name, rule_drops_brand
 
 
 def rule_target(brand_en: str, raw: str) -> str | None:
@@ -154,5 +154,6 @@ def test_oli(raw, brand):
     assert rule_target("Oli", raw) == brand
 
 
-def test_grower_is_no_brand():
-    assert rule_target("Karapetkovski", "СВЕЖИ КРАСТАВИЦИ К.ПЕТКОВСКИ") is None
+@pytest.mark.parametrize("name", ["Карапетковски", "К.ПЕТКОВСКИ", "Karapetkovski"])
+def test_grower_is_never_a_new_brand(name):
+    assert is_blocked_brand_name(name)

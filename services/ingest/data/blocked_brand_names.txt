@@ -1402,3 +1402,7 @@ Pure Life
 P. Life
 Мап
 Map
+# a grower's name on loose produce (grower_names.py)
+КАРАПЕТКОВСКИ
+К.ПЕТКОВСКИ
+К. ПЕТКОВСКИ
