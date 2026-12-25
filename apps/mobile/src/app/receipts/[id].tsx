@@ -46,8 +46,9 @@ const ReceiptDetailScreen = () => {
 
   // unset: a longer receipt starts folded, so what it costs elsewhere is in reach
   const [isOpenChosen, setIsOpenChosen] = useState<boolean>();
-  const [view, setView] = useState(ProductViewModeEnum.All);
-  const [openGroups, setOpenGroups] = useState<string[]>([UNMATCHED_KEY]);
+  const [view, setView] = useState(ProductViewModeEnum.Categories);
+  // departments start open on a short receipt, closed on a longer one
+  const [toggledGroups, setToggledGroups] = useState<string[]>([]);
 
   if (receiptQuery.isLoading) {
     return <ScreenLoader />;
@@ -65,7 +66,8 @@ const ReceiptDetailScreen = () => {
   const totalKind = receiptTotalKind(receipt);
   const isOk = receipt.parseStatus === ReceiptParseStatusEnum.Ok;
 
-  const isLinesOpen = isOpenChosen ?? receipt.lines.length <= MATCHED_OPEN_MAX;
+  const isShort = receipt.lines.length <= MATCHED_OPEN_MAX;
+  const isLinesOpen = isOpenChosen ?? isShort;
   const unmatched = receipt.lines.filter((line) => !line.goldProductId);
   const departments = groupLinesByCategory(receipt.lines.filter((line) => line.goldProductId));
   const isGrouped = view === ProductViewModeEnum.Categories && departments.length > 1;
@@ -89,12 +91,12 @@ const ReceiptDetailScreen = () => {
     ? []
     : isGrouped
       ? groups.flatMap(({ key, heading, total, lines }) => {
-          const isOpen = openGroups.includes(key);
+          const isOpen = (isShort || key === UNMATCHED_KEY) !== toggledGroups.includes(key);
           return [{ key, heading, total, isOpen }, ...(isOpen ? lines.map(toRow) : [])];
         })
       : receipt.lines.map(toRow);
   const toggleGroup = (key: string) =>
-    setOpenGroups((open) => (open.includes(key) ? open.filter((k) => k !== key) : [...open, key]));
+    setToggledGroups((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]));
 
   // a wrong scan: the receipt and its lines go, and spending is rebuilt
   const handleRemove = () => deleteMutation.mutate(receipt.id, { onSuccess: () => router.back() });

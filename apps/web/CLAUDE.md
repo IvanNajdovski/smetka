@@ -299,8 +299,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   header has the total, "Add to list" (`buttons/receipt-list-button`: any of
   the lists or a new one, weighed goods left out) and `buttons/receipt-menu`
   (Remove), then the best saving today, the products (one fold, closed on a
-  receipt of more than `MATCHED_OPEN_MAX` lines; `view-mode-toggle` splits
-  them into a fold per department, `groupLinesByCategory()`), and last
+  receipt of more than `MATCHED_OPEN_MAX` lines; a fold per department by
+  default, `groupLinesByCategory()`, or one list with `view-mode-toggle`), and last
   `receipt-worth-today` with `isDetail` and the chart. The total is labelled
   by `receiptTotalKind()` (`@smetka/api-client`): with no printed total read
   the API stores the lines' sum, which must never read "You paid". Other
