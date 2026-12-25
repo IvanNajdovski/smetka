@@ -293,6 +293,30 @@ export const useShopSession = (): IShopSession => {
     }
   };
 
+  // an empty start: no list picked, no product, nothing left out; the budget stays
+  const clear = async () => {
+    if (isBusy) return true;
+    if (mode === 'guest') {
+      list.clear();
+      setGuestRemoved([]);
+      return true;
+    }
+    if (mode === 'draft') {
+      setDraft((d) => ({ ...EMPTY_SHOP_DRAFT, budget: d.budget }));
+      return true;
+    }
+    setIsBusy(true);
+    try {
+      await deleteList(trip!.id);
+      setDraft({ ...EMPTY_SHOP_DRAFT, budget: trip!.budget ?? null });
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
   // ends a trip whose lists changed since it started (Finish refuses then):
   // nothing is ticked on them
   const discard = async () => {
@@ -377,6 +401,7 @@ export const useShopSession = (): IShopSession => {
     canUndoFinish: Boolean(finished),
     forgetFinish: () => setFinished(undefined),
     startOver,
+    clear,
     canCancel,
     cancel,
     saveAsList,

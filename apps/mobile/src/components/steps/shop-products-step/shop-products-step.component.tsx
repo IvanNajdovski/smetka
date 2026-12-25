@@ -1,14 +1,21 @@
+import { groupByDepartment, MATCHED_OPEN_MAX } from '@smetka/api-client';
+import type { ILandingDepartmentRef } from '@smetka/shared-types';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { AccordionButton } from '@/components/buttons/accordion-button/accordion-button.component';
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ListLineCard } from '@/components/cards/list-line-card/list-line-card.component';
 import { ScrollRow } from '@/components/carousels/scroll-row/scroll-row.component';
 import { ShopRecommendationCard } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.component';
 import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
+import { ViewModeToggle } from '@/components/navigation/view-mode-toggle/view-mode-toggle.component';
+import { ProductViewModeEnum } from '@/components/navigation/view-mode-toggle/view-mode-toggle.constants';
 import { useLocale } from '@/context/locale/useLocale.hook';
+import type { IShoppingListItem } from '@/context/shopping-list/ShoppingList.context.types';
+import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
 
 import type { IShopProductsStepProps } from './shop-products-step.types';
@@ -16,12 +23,14 @@ import type { IShopProductsStepProps } from './shop-products-step.types';
 // Shopping's first step (apps/web's shop-products-step): what to buy. Signed
 // in, the lists to shop from (any number; a product on two of them once,
 // quantities added up); signed out, the phone's favourites. Products can be
-// added by search, and one taken off goes to "Left out" (its list keeps it)
+// added by search, show by department in folds or as one list, and all go
+// with Clear (the picked lists too, unpicked but unchanged); one taken off goes to "Left out" (its list keeps it)
 // to put back. At the end, the trip we'd suggest.
 export const ShopProductsStep = ({
   session,
   shop,
   priceOf,
+  products,
   isPriced,
   favourites,
   onOptions,
@@ -32,6 +41,11 @@ export const ShopProductsStep = ({
   const [isAdding, setIsAdding] = useState(false);
   const [isLeftOutOpen, setIsLeftOutOpen] = useState(false);
   const [isListsFailed, setIsListsFailed] = useState(false);
+  // by department or as one list; the folds start open when there are few
+  // products, and adding more later doesn't close them
+  const [view, setView] = useState(ProductViewModeEnum.Categories);
+  const [isShort] = useState(session.items.length <= MATCHED_OPEN_MAX);
+  const [toggledGroups, setToggledGroups] = useState<string[]>([]);
 
   const isTrip = session.mode === 'trip';
   const newFavourites = favourites.filter((f) => !session.has(f.id));
@@ -41,6 +55,28 @@ export const ShopProductsStep = ({
     setIsListsFailed(false);
     setIsListsFailed(!(await session.toggleSource(id)));
   };
+
+  const clear = async () => {
+    setIsListsFailed(false);
+    setIsListsFailed(!(await session.clear()));
+  };
+
+  const departmentName = (d: ILandingDepartmentRef) => localName(locale, { mk: d.name, en: d.nameEn, sq: d.nameSq });
+  const groups = groupByDepartment(session.items, products, priceOf, departmentName);
+  const isGrouped = view === ProductViewModeEnum.Categories && groups.length > 1;
+  const toggleGroup = (key: string) =>
+    setToggledGroups((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]));
+
+  const renderItem = (item: IShoppingListItem) => (
+    <ListLineCard
+      key={item.id}
+      item={item}
+      price={priceOf(item.id)}
+      isUnpriced={isPriced && priceOf(item.id) === undefined}
+      actions={actions}
+      isTickHidden
+    />
+  );
 
   return (
     <View className="gap-4">
@@ -128,19 +164,35 @@ export const ShopProductsStep = ({
         </View>
       ) : (
         <View className="rounded-card border border-line bg-surface px-3">
-          <View className="flex-row items-center justify-between border-b border-line py-2.5">
-            <Text className="font-semibold text-foreground">{t('itemsTitle', { count: session.items.length })}</Text>
-          </View>
-          {session.items.map((item) => (
-            <ListLineCard
-              key={item.id}
-              item={item}
-              price={priceOf(item.id)}
-              isUnpriced={isPriced && priceOf(item.id) === undefined}
-              actions={actions}
-              isTickHidden
+          <View className="min-h-14 flex-row items-center gap-3 border-b border-line py-2">
+            <Text numberOfLines={1} className="flex-1 font-semibold text-foreground">
+              {t('itemsTitle', { count: session.items.length })}
+            </Text>
+            <ConfirmButton
+              label={t('clear')}
+              confirmLabel={t('clearConfirm', { count: session.items.length })}
+              onConfirm={() => void clear()}
             />
-          ))}
+            {groups.length > 1 ? <ViewModeToggle value={view} onChange={setView} /> : null}
+          </View>
+          {isGrouped
+            ? groups.map((group) => {
+                const isOpen = isShort !== toggledGroups.includes(group.key);
+                return (
+                  <View key={group.key}>
+                    <View className="flex-row border-b border-line">
+                      <AccordionButton
+                        label={`${group.department ? departmentName(group.department) : t('otherCategory')} (${group.items.length})`}
+                        detail={group.total === undefined ? undefined : formatDenars(group.total, locale)}
+                        isOpen={isOpen}
+                        onToggle={() => toggleGroup(group.key)}
+                      />
+                    </View>
+                    {isOpen ? group.items.map(renderItem) : null}
+                  </View>
+                );
+              })
+            : session.items.map(renderItem)}
         </View>
       )}
 

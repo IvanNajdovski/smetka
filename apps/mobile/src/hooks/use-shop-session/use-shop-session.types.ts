@@ -56,6 +56,9 @@ export interface IShopSession {
   /** Undo's time is up */
   forgetFinish: () => void;
   startOver: () => Promise<void>;
+  /** unpicks every list and takes every product off (a trip ends); the lists
+   *  themselves stay as they are. False when the trip couldn't be deleted */
+  clear: () => Promise<boolean>;
   /** there is something to cancel */
   canCancel: boolean;
   /** ends this shopping on any step, with nothing ticked on the lists; rejects when the trip couldn't be deleted */

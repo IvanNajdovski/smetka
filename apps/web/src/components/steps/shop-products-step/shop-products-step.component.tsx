@@ -5,7 +5,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { ArrowRightIcon, ArrowUturnLeftIcon, CheckIcon, ChevronDownIcon, HeartIcon, PlusIcon } from '@heroicons/react/20/solid';
 import { ShoppingCartIcon } from '@heroicons/react/24/outline';
+import { groupByDepartment, MATCHED_OPEN_MAX } from '@smetka/api-client';
+import type { ILandingDepartmentRef } from '@smetka/shared-types';
 
+import { AccordionButton } from '@/components/buttons/accordion-button/accordion-button.component';
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
 import { ShopRecommendationCard } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.component';
@@ -13,9 +16,13 @@ import { ScrollRow } from '@/components/carousels/scroll-row/scroll-row.componen
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
 import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
 import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
+import { ViewModeToggle } from '@/components/navigation/view-mode-toggle/view-mode-toggle.component';
+import { ProductViewModeEnum } from '@/components/navigation/view-mode-toggle/view-mode-toggle.constants';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { Link } from '@/i18n/navigation';
 import { formatDenars } from '@/utils/helpers/price.helpers';
+
+import type { IShoppingListItem } from '@/context/shopping-list/ShoppingList.context.types';
 
 import type { IShopProductsStepProps } from './shop-products-step.types';
 
@@ -24,13 +31,15 @@ const CHIP =
 
 // /shop's first step: what to buy. Signed in, the lists to shop from (any
 // number; a product on two of them once, quantities added up); logged out,
-// the favourites kept in this browser. Products can be added by search, and
-// one left out goes to "Left out" (its list keeps it) to put back. At the
+// the favourites kept in this browser. Products can be added by search, show
+// by department in folds or as one list, and all go with Clear (the picked
+// lists too, unpicked but unchanged); one left out goes to "Left out" (its list keeps it) to put back. At the
 // end, the trip we'd suggest, with Start shopping and Other options.
 export const ShopProductsStep = ({
   session,
   shop,
   priceOf,
+  products,
   isPriceLoading,
   favourites,
   onStart,
@@ -43,6 +52,11 @@ export const ShopProductsStep = ({
   const localName = useLocalName();
   const [isAdding, setIsAdding] = useState(false);
   const [isListsFailed, setIsListsFailed] = useState(false);
+  // by department or as one list; the folds start open when there are few
+  // products, and adding more later doesn't close them
+  const [view, setView] = useState(ProductViewModeEnum.Categories);
+  const [isShort] = useState(session.items.length <= MATCHED_OPEN_MAX);
+  const [toggledGroups, setToggledGroups] = useState<string[]>([]);
 
   const isTrip = session.mode === 'trip';
   const newFavourites = favourites.filter((f) => !session.has(f.id));
@@ -52,6 +66,30 @@ export const ShopProductsStep = ({
     setIsListsFailed(false);
     setIsListsFailed(!(await session.toggleSource(id)));
   };
+
+  const clear = async () => {
+    setIsListsFailed(false);
+    setIsListsFailed(!(await session.clear()));
+  };
+
+  const departmentName = (d: ILandingDepartmentRef) => localName({ mk: d.name, en: d.nameEn, sq: d.nameSq });
+  const groups = groupByDepartment(session.items, products, priceOf, departmentName);
+  const isGrouped = view === ProductViewModeEnum.Categories && groups.length > 1;
+  const toggleGroup = (key: string) =>
+    setToggledGroups((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]));
+
+  const renderItem = (item: IShoppingListItem) => (
+    <li key={item.id}>
+      <ShoppingListLine
+        item={item}
+        price={priceOf(item.id)}
+        isPriceLoading={isPriceLoading}
+        showUnavailable
+        actions={actions}
+        isTickHidden
+      />
+    </li>
+  );
 
   const total = shop.tripSummary?.total;
   return (
@@ -152,21 +190,38 @@ export const ShopProductsStep = ({
             <h2 id="shop-items" className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
               {t('itemsTitle', { count: session.items.length })}
             </h2>
+            <ConfirmButton
+              className="shrink-0"
+              disabled={session.isBusy}
+              onConfirm={() => void clear()}
+              confirmLabel={t('clearConfirm', { count: session.items.length })}
+            >
+              {t('clear')}
+            </ConfirmButton>
+            {groups.length > 1 ? <ViewModeToggle value={view} onChange={setView} className="ml-0" /> : null}
           </div>
-          <ul className="divide-y divide-line">
-            {session.items.map((item) => (
-              <li key={item.id}>
-                <ShoppingListLine
-                  item={item}
-                  price={priceOf(item.id)}
-                  isPriceLoading={isPriceLoading}
-                  showUnavailable
-                  actions={actions}
-                  isTickHidden
-                />
-              </li>
-            ))}
-          </ul>
+          {isGrouped ? (
+            <ul className="divide-y divide-line">
+              {groups.map((group) => {
+                const isOpen = isShort !== toggledGroups.includes(group.key);
+                return (
+                  <li key={group.key}>
+                    <h3 className="flex px-3 py-1 sm:px-4">
+                      <AccordionButton
+                        label={`${group.department ? departmentName(group.department) : t('otherCategory')} (${group.items.length})`}
+                        detail={group.total === undefined ? undefined : formatDenars(group.total, locale)}
+                        isOpen={isOpen}
+                        onToggle={() => toggleGroup(group.key)}
+                      />
+                    </h3>
+                    {isOpen ? <ul className="divide-y divide-line border-t border-line">{group.items.map(renderItem)}</ul> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <ul className="divide-y divide-line">{session.items.map(renderItem)}</ul>
+          )}
         </section>
       )}
 

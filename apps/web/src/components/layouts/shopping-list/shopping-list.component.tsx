@@ -20,6 +20,8 @@ import { estimatePrices } from '@/api/services/shop/list-prices';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
+import { ViewModeToggle } from '@/components/navigation/view-mode-toggle/view-mode-toggle.component';
+import { ProductViewModeEnum } from '@/components/navigation/view-mode-toggle/view-mode-toggle.constants';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
 import { ListStatus } from '@/components/indicators/list-status/list-status.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
@@ -30,7 +32,7 @@ import { WeeklySavingsCard } from '@/components/cards/weekly-savings-card/weekly
 // A signed-in user's saved list (/list/<id>; /list opens the current one):
 // its name as the title with Share, Rename and Delete, "Shop now" (/shop with
 // this list on its first step: where to buy and shopping live there), then
-// the lines by department in accordions, each with today's lowest price and
+// the lines by department in accordions (or as one list), each with today's lowest price and
 // − qty +, ticked lines sinking in their group, and "Add products". A section
 // or the whole list clears in two taps. Logged out there are no lists: /list
 // goes to /shop, and a trip's own id (it isn't a list) to /shop too.
@@ -49,6 +51,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const items = useMemo(() => withByWeight(lines, prices.data?.items), [lines, prices.data]);
 
   const [isAdding, setIsAdding] = useState(false);
+  const [view, setView] = useState(ProductViewModeEnum.Categories);
 
   const listExists = !listId || lists.some((l) => l.id === listId);
   const current = lists.find((l) => l.id === currentListId);
@@ -271,8 +274,27 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
             </button>
           )}
 
-          {/* by department, each an accordion (open at first) */}
-          {groups.map((group) => {
+          {groups.length > 1 ? (
+            <div className="flex items-center gap-2">
+              <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+                {tshop('itemsTitle', { count: items.length })}
+              </h2>
+              <ViewModeToggle value={view} onChange={setView} />
+            </div>
+          ) : null}
+          {view === ProductViewModeEnum.All && groups.length > 1 ? (
+            <ul className="divide-y divide-line rounded-card border border-line bg-surface">
+              {[...items]
+                .sort((a, b) => Number(a.checked) - Number(b.checked) || a.addedAt - b.addedAt)
+                .map((item) => (
+                  <li key={item.id}>
+                    <ShoppingListLine item={item} price={lowestOf.get(item.id)} isPriceLoading={prices.isLoading} showUnavailable />
+                  </li>
+                ))}
+            </ul>
+          ) : (
+          /* by department, each an accordion (open at first) */
+          groups.map((group) => {
             const groupLeft = group.items.filter((i) => !i.checked).length;
             return (
               <Disclosure key={group.key} as="section" defaultOpen className="rounded-card border border-line bg-surface">
@@ -307,7 +329,8 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                 </DisclosurePanel>
               </Disclosure>
             );
-          })}
+          })
+          )}
 
           {items.length > 0 ? (
             <div className="flex flex-wrap items-center justify-end gap-1 text-sm">

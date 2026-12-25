@@ -352,7 +352,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   server (late and lost answers, sign-outs); add a case when fixing one. The
   List tab (signed in) shows Continue shopping, the lists (`ListBook`, "Shop
   several lists" opens Shopping, Combine, on its left, merges, copies or moves; no trip
-  mode), the open list's lines and "Shop now" (`/shop?list=<id>`); lists have
+  mode), the open list's lines (a fold per department, or one list with
+  `view-mode-toggle`) and "Shop now" (`/shop?list=<id>`); lists have
   no budget (budgets are per trip). Signed out the List tab *is* Shopping:
   guests have no lists. The List
   tab's Lists button opens `modals/shopping-lists-modal` (open, rename,
@@ -421,7 +422,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`buttons/shop-menu`), on every step. **1 Products**
   (`steps/shop-products-step`): list chips (signed in), "Add products"
   (`lists/shop-product-search`, + / ✓), the lines (`cards/list-line-card`
-  with the session's `actions`, no tick), "Left out" to put back, then `cards/shop-recommendation-card`
+  with the session's `actions`, no tick) in a fold per department
+  (`groupByDepartment`) or as one list (`view-mode-toggle`), Clear
+  (`session.clear`: every list unpicked, every product off, a trip deleted,
+  the lists unchanged), "Left out" to put back, then `cards/shop-recommendation-card`
   (asks for the location first when none is saved; says why with
   `ReasonNote` from `shopReason`, and the other way to shop in one line,
   `alternativeText`/`alternativeChoice` from `lists/shop-plan-result`'s

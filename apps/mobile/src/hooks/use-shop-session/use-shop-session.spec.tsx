@@ -9,6 +9,7 @@ import { useShopSession } from './use-shop-session.hook';
 const account = vi.hoisted(() => ({
   trip: undefined as unknown,
   organize: undefined as unknown as (input: unknown) => Promise<string>,
+  deleteList: undefined as unknown as (id: string) => Promise<void>,
 }));
 
 const line = (id: string) => ({ id, name: id, qty: 1, checked: false, addedAt: 1 });
@@ -26,6 +27,7 @@ vi.mock('@/context/shopping-list/useShoppingList.hook', () => ({
     lists,
     trip: account.trip,
     organize: account.organize,
+    deleteList: account.deleteList,
     isHydrated: true,
     isSaved: true,
     saveState: 'saved',
@@ -51,6 +53,7 @@ beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   account.trip = undefined;
   account.organize = vi.fn(async () => 'trip');
+  account.deleteList = vi.fn(async () => undefined);
 });
 afterEach(() => act(async () => app.unmount()));
 
@@ -92,5 +95,33 @@ it('during a trip every list shows, and one can be dropped or picked', async () 
   account.organize = vi.fn(async () => Promise.reject(new Error('offline')));
   await act(async () => app.update(<Probe />));
   await act(async () => expect(await session.toggleSource('week')).toBe(false));
+  expect(session.isBusy).toBe(false);
+});
+
+it('Clear unpicks every list and takes every product off, with nothing left out', async () => {
+  await open();
+  await act(async () => void (await session.toggleSource('party')));
+  await act(async () => session.remove('eggs'));
+  await act(async () => session.setBudget(500));
+  await act(async () => expect(await session.clear()).toBe(true));
+  expect([picked(), session.items, session.removed, session.budget]).toEqual([[], [], [], 500]);
+  // the lists themselves are untouched
+  expect(account.organize).not.toHaveBeenCalled();
+  expect(account.deleteList).not.toHaveBeenCalled();
+});
+
+it('Clear ends a trip, and says when it could not', async () => {
+  account.trip = { id: 'trip', items: [line('milk')], tripSources: [{ id: 'week', name: 'Week', lines: [] }] };
+  await open();
+  await act(async () => expect(await session.clear()).toBe(true));
+  expect(account.deleteList).toHaveBeenCalledExactlyOnceWith('trip');
+  account.trip = undefined;
+  await act(async () => app.update(<Probe />));
+  expect([picked(), session.items]).toEqual([[], []]);
+
+  account.trip = { id: 'trip', items: [line('milk')], tripSources: [] };
+  account.deleteList = vi.fn(async () => Promise.reject(new Error('offline')));
+  await act(async () => app.update(<Probe />));
+  await act(async () => expect(await session.clear()).toBe(false));
   expect(session.isBusy).toBe(false);
 });
