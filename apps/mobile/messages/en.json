@@ -287,6 +287,7 @@
     "settingsError": "Could not sync settings. Please try again.",
     "townHint": "\"Where to buy\" looks for stores in this town.",
     "notifications": "Notifications",
+    "notificationsDevice": "Notifications on this device",
     "notificationsOn": "On",
     "notificationsOff": "Off",
     "notificationsHint": "At most one a day: your products that got cheaper or went on promotion, and list products on promotion where you shop.",
@@ -960,5 +961,19 @@
     "label": "Show products",
     "byCategory": "By category",
     "all": "All"
+  },
+  "Notifications": {
+    "title": "Notifications",
+    "count": "Unread: {n}",
+    "unread": "Unread",
+    "markAll": "Mark all as read",
+    "empty": "No notifications yet",
+    "error": "Couldn’t update notifications. Try again.",
+    "retry": "Retry",
+    "available": "Availability",
+    "cheaper": "Price drops",
+    "promotion": "Promotions",
+    "weekly": "Weekly savings",
+    "emptyHint": "Price drops and promotions on the products you follow will show up here."
   }
 }

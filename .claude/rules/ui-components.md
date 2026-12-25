@@ -70,7 +70,8 @@ kind-by-kind to what each app actually ends up needing):
   `lazy-section`: draws its children only near the screen or on its
   `#hash`, the home page's lower sections (`home-lazy-sections`);
   `notification-inbox`, `notification-preferences`, `notifications-page`:
-  the notification inbox, its settings and `/notifications`;
+  the notification inbox, its settings and `/notifications` (mobile:
+  `lists/notification-list` with `cards/notification-row-card`);
   `flyer-viewer`: a chain flyer's PDF in pdf.js, one
   `flyer-pdf-page` per page;
   `site-footer`: every page's footer, rendered after `<main>` like the
