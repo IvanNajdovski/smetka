@@ -1149,7 +1149,7 @@ second-class trigger (`produce_grade()`); `second_class` is grade 2 or worse.
 
 **Second-class produce** (`raw_products.second_class`, set by a trigger from
 the chain's text, migration 0072: "2 КЛАСА", "НАМАЛЕН…", Zito's trailing
-"Б") sits in the regular gold product. It counts only on Fruit & Vegetables
+"Б", "Б КЛАСА" or "Б" before a grower's name (0125)) sits in the regular gold product. It counts only on Fruit & Vegetables
 products (`gold_chain_prices.second_class`, set by `chain_stats.py`:
 elsewhere "2 КЛАСА" and "Б" are part of names). Treated like an unconfirmed price: left out of the deals, their
 offers and the hero; in `products()` a chain gets a separate offer row with

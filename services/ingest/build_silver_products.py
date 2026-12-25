@@ -49,6 +49,7 @@ from categorize import (
     out_of_scope_main_ids,
     trim_existing,
 )
+from grower_names import strip_grower
 from llm_match import _PROVIDERS, DailyQuotaExhausted, _chunks
 import normalize
 
@@ -143,13 +144,14 @@ def product_text(slug: str, raw: str, description: str | None) -> str:
     """The text the models and parsers read for a listing; raw_string stays
     the key. Zegin's name column is cut at ~18 characters with no size
     ("WELEDA skin food"); its description column holds the full name
-    ("WELEDA skin food krem LIGHT 75ml"), so silver reads that."""
+    ("WELEDA skin food krem LIGHT 75ml"), so silver reads that. A grower's
+    name on fresh produce is left out (grower_names.py)."""
     if slug == "zegin":
         # since 2026-10-28 the parser keys Zegin on the description itself,
         # so raw is usually that text already; decode it either way
         text = description if description and len(description) > len(raw) else raw
         return text.translate(_YUSCII_LATIN)
-    return raw
+    return strip_grower(raw)
 
 
 def target_rows(

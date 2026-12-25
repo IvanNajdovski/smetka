@@ -641,6 +641,11 @@ keys live in `.env` (ask before adding one).
   "пита" doesn't fire inside "КАПИТАЛ". A None target means the alias text
   is a descriptor on those products (КРАНЧИ is a muesli line, "crunchy" on
   baklava): the row is stored `unbranded`, so the backfill doesn't retry it.
+- `grower_names.py`: a grower's name on loose produce (Zito's "СВЕЖИ КРАСТАВИЦИ
+  К.ПЕТКОВСКИ", "БАНАНА Б КАРАПЕТКОВСКИ") is no brand: `strip_grower()` takes it,
+  the grade beside it and "СВЕЖ-" off the text silver and the gold guards read, so
+  the listing joins the ordinary product. A new grower goes in `_GROWER`, in
+  `produce_grade()` (0125) and in a `BRAND_RULES` None rule.
 - `data/blocked_brand_names.txt`: a model-proposed **new** brand on this list
   (or 1 character long) is treated as not a brand. Append whenever a review
   removes a junk brand. About half the new brands from any run are junk
