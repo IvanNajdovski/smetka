@@ -13,7 +13,7 @@ export interface IReceiptScanModalProps {
 export enum ReceiptScanStepEnum {
   Pick = 'pick',
   Reading = 'reading',
-  // the whole-receipt photo's code didn't read: ask for a close-up of it
+  // the code didn't read on any photo: ask for a close-up of it, last
   CloseUp = 'close-up',
   Uploading = 'uploading',
   // the draft's lines matched one by one: "3 / 10" and the line's text
@@ -25,7 +25,7 @@ export enum ReceiptScanStepEnum {
 export type TReceiptScanState =
   | { step: ReceiptScanStepEnum.Pick; error?: string }
   | { step: ReceiptScanStepEnum.Reading; stage: ReceiptOcrStageEnum; share: number }
-  | { step: ReceiptScanStepEnum.CloseUp; receiptPhoto: File; error?: string }
+  | { step: ReceiptScanStepEnum.CloseUp; error?: string }
   | { step: ReceiptScanStepEnum.Uploading; viaPhoto?: boolean }
   | { step: ReceiptScanStepEnum.Matching; receipt: IReceipt; done: number; total: number; current?: string }
   // isLoadFailed: the draft is stored but its lines didn't load (Try again)
@@ -35,7 +35,7 @@ export type TReceiptScanState =
 export type TReceiptScanAction =
   | { type: 'start' }
   | { type: 'progress'; stage: ReceiptOcrStageEnum; share: number }
-  | { type: 'needCloseUp'; receiptPhoto: File; error?: string }
+  | { type: 'needCloseUp'; error?: string }
   | { type: 'read'; viaPhoto?: boolean }
   | { type: 'matching'; receipt: IReceipt; done: number; total: number; current?: string }
   | { type: 'uploaded'; receipt: IReceipt }

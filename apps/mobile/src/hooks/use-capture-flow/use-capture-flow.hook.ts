@@ -8,6 +8,7 @@ import {
   useUploadReceiptMutation,
 } from '@/api/queries/receipts/receipts.queries';
 import * as receiptsService from '@/api/services/receipts/receipts.service';
+import { looksLikeReceipt } from '@/utils/helpers/ocr-lines.helpers';
 import { qrPayloadToBase64 } from '@/utils/helpers/qr-payload.helpers';
 import { OcrServices } from '@/utils/services/ocr.services';
 
@@ -16,10 +17,11 @@ import {
   DRAFT_LOAD_WAITS_MS,
   INITIAL_CAPTURE_STATE,
   retry,
+  toScanInput,
   uploadErrorToAction,
 } from './use-capture-flow.helpers';
 import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
-import type { IReceiptPhoto, TScanInput } from './use-capture-flow.types';
+import type { IReceiptPage, IReceiptPhoto, TCaptureState } from './use-capture-flow.types';
 
 // apps/web's receipt scan: the receipt goes up as a draft, its lines are
 // matched one at a time (so the screen can say which), and only Save keeps
@@ -36,6 +38,8 @@ export const useCaptureFlow = () => {
   // late upload or matching loop of the old one stops instead of acting on
   // the new one
   const runRef = useRef(0);
+  // the code step already being sent, so one scan is one upload
+  const sentStateRef = useRef<TCaptureState>(undefined);
 
   const [state, dispatch] = useReducer(captureReducer, INITIAL_CAPTURE_STATE);
 
@@ -44,11 +48,6 @@ export const useCaptureFlow = () => {
     const draftId = draftIdRef.current;
     draftIdRef.current = undefined;
     if (draftId) void receiptsService.discardDraft(draftId).catch(() => undefined);
-  }, []);
-
-  /** `data` is expo-camera's decoded QR string — see qr-payload.helpers.ts for why it can't be raw bytes. */
-  const onQrScanned = useCallback((data: string) => {
-    dispatch({ type: 'qr-scanned', qrPayloadBase64: qrPayloadToBase64(data) });
   }, []);
 
   // a line that fails stays unmatched, for the suggestions
@@ -91,10 +90,10 @@ export const useCaptureFlow = () => {
 
   // with a photo the server has Gemini read it first, which takes several seconds
   const send = useCallback(
-    async (qrPayloadBase64: string, input: TScanInput, run: number) => {
+    async (qrPayloadBase64: string, pages: IReceiptPage[], run: number) => {
       let uploaded: IReceipt;
       try {
-        uploaded = await uploadMutation.mutateAsync({ qrPayloadBase64, ...input, draft: true });
+        uploaded = await uploadMutation.mutateAsync({ qrPayloadBase64, ...toScanInput(pages), draft: true });
       } catch (error) {
         if (runRef.current === run) dispatch(uploadErrorToAction(error));
         return;
@@ -109,26 +108,40 @@ export const useCaptureFlow = () => {
     [uploadMutation, matchLines],
   );
 
-  /** `base64` only comes when the user allows Gemini; without it the phone reads the photo */
+  /**
+   * The phone reads every photo first: one that isn't a receipt is never sent,
+   * not even to Gemini. `base64` only comes when the user allows Gemini;
+   * without it that text is what goes up.
+   */
   const onPhotoTaken = useCallback(
     async ({ uri, base64 }: IReceiptPhoto) => {
       if (state.step !== CaptureStepEnum.Photo) return;
       const run = runRef.current;
-      let input: TScanInput;
-      if (base64) input = { photoJpegBase64: base64 };
-      else {
-        dispatch({ type: 'recognizing' });
-        try {
-          input = { ocrLines: await OcrServices.recognizeReceiptRows(uri) };
-        } catch {
-          if (runRef.current === run) dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.OcrFailed });
-          return;
-        }
-        if (runRef.current !== run) return;
-        if (input.ocrLines.length === 0) return dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.NoText });
+      dispatch({ type: 'recognizing' });
+      let ocrLines: string[];
+      try {
+        ocrLines = await OcrServices.recognizeReceiptRows(uri);
+      } catch {
+        if (runRef.current === run) dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.OcrFailed });
+        return;
       }
-      dispatch({ type: 'read', input });
-      await send(state.qrPayloadBase64, input, run);
+      if (runRef.current !== run) return;
+      if (ocrLines.length === 0) return dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.NoText });
+      if (!looksLikeReceipt(ocrLines, state.pages.length > 0)) return dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.NotAReceipt });
+      dispatch({ type: 'read', page: { ocrLines, photoJpegBase64: base64 } });
+    },
+    [state],
+  );
+
+  /** `data` is expo-camera's decoded QR string — see qr-payload.helpers.ts for why it can't be raw bytes. */
+  const onQrScanned = useCallback(
+    async (data: string) => {
+      // the camera reports the code many times a second, also before the next render
+      if (state.step !== CaptureStepEnum.ScanQr || sentStateRef.current === state) return;
+      sentStateRef.current = state;
+      const qrPayloadBase64 = qrPayloadToBase64(data);
+      dispatch({ type: 'qr-scanned', qrPayloadBase64 });
+      await send(qrPayloadBase64, state.pages, runRef.current);
     },
     [state, send],
   );
@@ -136,7 +149,7 @@ export const useCaptureFlow = () => {
   const onSendAgain = useCallback(async () => {
     if (state.step !== CaptureStepEnum.SendFailed) return;
     dispatch({ type: 'upload-retried' });
-    await send(state.qrPayloadBase64, state.input, runRef.current);
+    await send(state.qrPayloadBase64, state.pages, runRef.current);
   }, [state, send]);
 
   /**
@@ -163,10 +176,9 @@ export const useCaptureFlow = () => {
     [state, saveMutation],
   );
 
-  const onRetakePhoto = useCallback(() => {
-    discardDraft();
-    dispatch({ type: 'retake-photo' });
-  }, [discardDraft]);
+  const onAddPhoto = useCallback(() => dispatch({ type: 'add-photo' }), []);
+
+  const onRetakeLast = useCallback(() => dispatch({ type: 'retake-last' }), []);
 
   const onRestart = useCallback(() => {
     discardDraft();
@@ -184,7 +196,8 @@ export const useCaptureFlow = () => {
     onPhotoTaken,
     onSendAgain,
     onSave,
-    onRetakePhoto,
+    onAddPhoto,
+    onRetakeLast,
     onRestart,
   };
 };

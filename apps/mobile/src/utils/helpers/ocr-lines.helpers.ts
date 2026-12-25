@@ -74,3 +74,20 @@ export const groupOcrLinesIntoRows = (lines: IOcrLine[]): string[] => {
 
 export const ocrResultToRows = (result: IOcrResult): string[] =>
   groupOcrLinesIntoRows(flattenOcrLines(result));
+
+// "79,00", also with the gap or the dot ML Kit can read for the comma; not a date's or a phone's digits
+const PRICE_RE = /(?<![\d.,-])\d{1,3}(?:[.\s]?\d{3})*\s?[.,]\s?\d{2}(?![\d.,-])/g;
+
+// one item alone prints three: its unit price, its line total and the receipt's total
+const MIN_RECEIPT_PRICES = 3;
+// a further photo of a long receipt can hold only its last lines
+const MIN_NEXT_PHOTO_PRICES = 1;
+
+/**
+ * Whether the photo's text can be a receipt: enough prices in it. Lenient on
+ * purpose (no word is required: ML Kit garbles Cyrillic), so it stops a photo
+ * of a shelf or a table, not every other printed page.
+ */
+export const looksLikeReceipt = (rows: string[], isNextPhoto = false): boolean =>
+  rows.reduce((count, row) => count + (row.match(PRICE_RE)?.length ?? 0), 0) >=
+  (isNextPhoto ? MIN_NEXT_PHOTO_PRICES : MIN_RECEIPT_PRICES);

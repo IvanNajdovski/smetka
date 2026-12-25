@@ -279,8 +279,15 @@ the model build the items itself was half as accurate (20-photo test,
 the code's receipt number (`parseQrPayload` leaves `receiptNumber` out): it
 is then read in print, beside ДАТУМ (`printedReceiptNumber`, which also
 undoes a slashed zero read as 8/6 where the code's surviving bytes show it);
-not readable is a 422 with `code: receipt_number_unreadable`. The photo is never stored or logged. Fastify's body limit is 6 MB for it (`main.ts`,
-`public.ts`). `receipt-photo-transcripts.spec.ts` holds real Gemini output.
+not readable is a 422 with `code: receipt_number_unreadable`. The photo is never stored or logged. Fastify's body limit is 12 MB for them (`main.ts`,
+`public.ts`). **Several photos of one long receipt** come as `photosJpegBase64`
+(or `ocrPages`, text read on the device), top to bottom, at most 5; each is
+read on its own and `receipt-stitch.helpers.ts` joins them: neighbours are
+aligned on the rows they share, and between several ways to join, the one whose
+items add up to the printed total wins (a product really bought twice stays
+twice). It needs about two whole products repeated; photos sharing only half-cut
+rows usually end as `total_mismatch`. The single `photoJpegBase64` / `ocrLines` stay for
+installed apps. `receipt-photo-transcripts.spec.ts` holds real Gemini output.
 
 Website scans come from Tesseract, which misreads more than the phone's ML
 Kit: `receipt-ocr-repair.helpers.ts` turns 8/6 back into the receipt font's

@@ -117,7 +117,8 @@ kind-by-kind to what each app actually ends up needing):
 
 - `components/lists/` — a list that loads and acts on its own data inside
   another component (mobile and web `receipt-line-suggestions`, web
-  `receipt-line-list` (a receipt's Not matched and Matched lines), `gold-image-list`,
+  `receipt-line-list` (a receipt's Not matched and Matched lines),
+  `receipt-photo-list` (a scan's photos, numbered, with remove), `gold-image-list`,
   `gold-row-images` (a gold list row's thumbnails plus the upload "+");
   the admin data sections' `<x>-admin-list`s, shown on their pages and,
   with a fixed filter, on To review; admin `runs-day-board`: the Runs

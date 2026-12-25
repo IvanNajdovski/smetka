@@ -7,6 +7,11 @@ import { z } from 'zod';
 // structured parsing/validation lives server-side instead: one tested,
 // authoritative parser rather than duplicating docs/receipt-format.md's
 // regex logic in both Expo and NestJS.
+/** a long receipt is photographed in parts, top to bottom */
+export const MAX_RECEIPT_PHOTOS = 5;
+/** all photos together, in base64 characters: under the API's 12 MB body limit */
+export const MAX_RECEIPT_PHOTOS_LENGTH = 11_000_000;
+
 export const uploadReceiptSchema = z.object({
   // raw QR payload bytes, base64-encoded — docs/receipt-format.md: "read as
   // bytes, not a decoded string" (trailing non-UTF8 bytes), so this can't
@@ -20,10 +25,24 @@ export const uploadReceiptSchema = z.object({
   // stored. ~4.5 MB of base64 is a ~3.3 MB JPEG, far above the ~1 MB the
   // web sends (2000 px long side).
   photoJpegBase64: z.string().min(1).max(4_500_000).optional(),
+  // the same two for a receipt in several photos (one works too), top to
+  // bottom and overlapping: the server joins them and drops the repeated
+  // lines (receipt-stitch.helpers.ts). `ocrLines` and `photoJpegBase64` stay
+  // for apps installed before 2026-12-25
+  ocrPages: z.array(z.array(z.string())).min(1).max(MAX_RECEIPT_PHOTOS).optional(),
+  photosJpegBase64: z
+    .array(z.string().min(1).max(4_500_000))
+    .min(1)
+    .max(MAX_RECEIPT_PHOTOS)
+    .refine((photos) => photos.reduce((sum, photo) => sum + photo.length, 0) <= MAX_RECEIPT_PHOTOS_LENGTH, {
+      message: 'The photos are too large together',
+    })
+    .optional(),
   // website scans: store the lines unmatched and unsaved; the client then
   // resolves them one by one (POST …/lines/:lineId/resolve) and saves
   draft: z.boolean().optional(),
-}).refine((input) => input.ocrLines.length > 0 || input.photoJpegBase64 !== undefined, {
+}).refine((input) => input.ocrLines.length > 0 || input.photoJpegBase64 !== undefined
+  || input.photosJpegBase64 !== undefined || input.ocrPages?.some((page) => page.length > 0), {
   message: 'Send the recognized lines or the photo',
   path: ['ocrLines'],
 });
