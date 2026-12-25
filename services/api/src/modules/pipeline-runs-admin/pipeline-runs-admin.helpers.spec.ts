@@ -1,7 +1,7 @@
-import { IngestProbeEnum, IngestStageStatusEnum, IngestStoreStateEnum, RunsDayStateEnum } from '@smetka/shared-types';
+import { IngestProbeEnum, IngestStageStatusEnum, IngestStoreStateEnum, PipelineRunStatusEnum, RunsDayStateEnum } from '@smetka/shared-types';
 import { describe, expect, it } from 'vitest';
 
-import { dayState, storeState, summarizeProgress } from './pipeline-runs-admin.helpers.js';
+import { dayState, ingestRunStatus, storeState, summarizeProgress } from './pipeline-runs-admin.helpers.js';
 import type { IDayStateInput } from './pipeline-runs-admin.helpers.js';
 
 const S = IngestStageStatusEnum;
@@ -48,5 +48,22 @@ describe('store progress', () => {
     expect(summarizeProgress({ '1': [2, 2, 0], '2': [1, 4, 0], '3': [0, 1, 0], '4': [0, 1, 1] })).toEqual({
       total: 4, done: 1, downloading: 1, pending: 1, failed: 1, pagesDone: 3, pagesTotal: 8,
     });
+  });
+});
+
+describe('ingestRunStatus', () => {
+  const R = PipelineRunStatusEnum;
+  const ok = { archiveStatus: S.Ok, parseStatus: S.Ok };
+  // Amaro on 2026-12-25: the download failed, the parse of nothing was "ok"
+  const failed = { archiveStatus: S.Failed, parseStatus: S.Ok };
+  it.each([
+    ['one chain failed, the rest came in', R.Failed, [ok, ok, failed], R.Partial],
+    ['every chain failed', R.Failed, [failed, failed], R.Failed],
+    ['no chain failed: something after them did', R.Failed, [ok, ok], R.Failed],
+    ['the script broke with a chain unfinished', R.Failed, [ok, failed, { archiveStatus: S.Pending, parseStatus: S.Pending }], R.Failed],
+    ['a run that is still going', R.Running, [ok, failed], R.Running],
+    ['skipped chains do not count as in', R.Failed, [failed, { archiveStatus: S.Skipped, parseStatus: S.Skipped }], R.Failed],
+  ])('%s', (_label, status, chains, expected) => {
+    expect(ingestRunStatus(status, chains)).toBe(expected);
   });
 });

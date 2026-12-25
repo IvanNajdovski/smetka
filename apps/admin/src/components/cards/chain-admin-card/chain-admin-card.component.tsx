@@ -12,6 +12,7 @@ import {
 } from '@/api/queries/admin/admin.queries';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { ListAgeWarning } from '@/components/indicators/list-age-warning/list-age-warning.component';
 import { FilterChip, FormBanner } from '@smetka/ui';
 import { IngestJobEnum, PipelineRunStatusEnum } from '@smetka/shared-types';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
@@ -127,6 +128,7 @@ export const ChainAdminCard = ({ chain, today }: IChainAdminCardProps) => {
             ) : null}
           </div>
           <div className="text-xs text-slate">{chain.slug}</div>
+          {today?.listWarning ? <div className="mt-1"><ListAgeWarning warning={today.listWarning} /></div> : null}
         </div>
         <Link
           href={`/chains/${chain.slug}`}

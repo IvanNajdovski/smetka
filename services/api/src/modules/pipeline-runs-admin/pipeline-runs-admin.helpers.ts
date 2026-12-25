@@ -1,4 +1,4 @@
-import { IngestProbeEnum, IngestStageStatusEnum, IngestStoreStateEnum, RunsDayStateEnum } from '@smetka/shared-types';
+import { IngestProbeEnum, IngestStageStatusEnum, IngestStoreStateEnum, PipelineRunStatusEnum, RunsDayStateEnum } from '@smetka/shared-types';
 import type { IIngestStoreProgress } from '@smetka/shared-types';
 
 export interface IDayStateInput {
@@ -35,6 +35,25 @@ export const dayState = (c: IDayStateInput): RunsDayStateEnum => {
     return c.runRunning ? RunsDayStateEnum.Running : RunsDayStateEnum.Failed;
   }
   return c.waitingForSilver > 0 || c.waitingForGold > 0 ? RunsDayStateEnum.RowsWaiting : RunsDayStateEnum.Done;
+};
+
+/** an ingest run's status as shown: a 'failed' one whose chains all finished,
+ *  some in and some failed, came in partly. A chain left pending, running or
+ *  interrupted means the script itself broke: still failed. */
+export const ingestRunStatus = (
+  status: PipelineRunStatusEnum,
+  chains: { archiveStatus: string; parseStatus: string }[],
+): PipelineRunStatusEnum => {
+  if (status !== PipelineRunStatusEnum.Failed) return status;
+  const { Ok, Failed, Skipped } = IngestStageStatusEnum;
+  let good = 0;
+  let failed = 0;
+  for (const c of chains) {
+    if (c.archiveStatus === Failed || c.parseStatus === Failed) failed += 1;
+    else if (c.archiveStatus === Ok && (c.parseStatus === Ok || c.parseStatus === Skipped)) good += 1;
+    else if (c.archiveStatus !== Skipped) return status;
+  }
+  return good && failed ? PipelineRunStatusEnum.Partial : status;
 };
 
 /** archiver.py's [done, total, failed] pages of one store -> its state */

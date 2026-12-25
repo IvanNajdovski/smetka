@@ -591,6 +591,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `indicators/short-dated-chip` is the amber "Краток рок" chip of a
   `shortDated` offer, with its month ("Краток рок 03.2027") on the product
   page only; `indicators/reduced-chip` is the same for a `reduced` one ("Намалено").
+- An offer's or plan store's `listDate` (the chain's list is more than 3
+  days old) prints "price from 9 December" under the chain's name on the
+  product page, the shop plan card and `/shop`'s suggestion; the price still counts as usual.
 - **Brand and product pages**: `/brands/[id]` (`layouts/brand-page`: a
   header with logo, description, website and `cards/manufacturer-card`, the
   brand's categories as `filter-chip`s that filter the compare list below

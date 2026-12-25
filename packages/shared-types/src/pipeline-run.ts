@@ -7,6 +7,9 @@ export enum PipelineRunStatusEnum {
   Running = 'running',
   Ok = 'ok',
   Failed = 'failed',
+  /** ingest only, worked out when read (the row says 'failed'): some chains
+   *  came in, the others failed */
+  Partial = 'partial',
   /** silver only: a daily LLM quota 429 stopped it, the rest waits */
   Quota = 'quota',
   /** the API restarted while the script ran (it was its child process) */
@@ -242,6 +245,22 @@ export interface IIngestChainStore {
 
 /** One chain's day: its ingest (the run that did the work, else the latest
  *  poll), then what silver and gold made of its listings that day. */
+/** why a chain's prices are old */
+export enum ChainListIssueEnum {
+  /** it keeps publishing a list with an old date printed on it (KAM) */
+  SameList = 'same_list',
+  /** no import read a list since (Amaro) */
+  NoList = 'no_list',
+}
+
+/** a chain with no new price list for 3 days or more */
+export interface IChainListWarning {
+  issue: ChainListIssueEnum;
+  /** the day its prices are really from, YYYY-MM-DD */
+  listDate: string;
+  days: number;
+}
+
 export interface IRunsDayChain {
   chain: string;
   chainName: string;
@@ -269,6 +288,8 @@ export interface IRunsDayChain {
   runId: string | null;
   /** its stores by download state; null before discovery or for runs from before migration 0085 */
   storeProgress: IIngestStoreProgress | null;
+  /** set when it had no new price list for 3 days or more, as of that day */
+  listWarning: IChainListWarning | null;
 }
 
 export interface IRunsDayActiveRun {

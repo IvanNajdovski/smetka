@@ -6,6 +6,7 @@ import { useRunsDayQuery } from '@/api/queries/admin/admin.queries';
 
 import { IngestStageStatusEnum, PipelineRunStatusEnum, RunsDayStateEnum } from '@smetka/shared-types';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { ListAgeWarning } from '@/components/indicators/list-age-warning/list-age-warning.component';
 import { RunStatusBadge } from '@/components/indicators/run-status-badge/run-status-badge.component';
 import { Skeleton } from '@smetka/ui';
 import { IngestStatusLegend } from '@/components/indicators/ingest-status-legend/ingest-status-legend.component';
@@ -142,6 +143,7 @@ export const RunsDayBoard = ({ day, onDayChange, chain, onPickChain }: IRunsDayB
                     </td>
                     <td className="px-2 py-1.5 text-slate">
                       {ingestSummary(c)}
+                      {c.listWarning ? <div className="mt-0.5"><ListAgeWarning warning={c.listWarning} /></div> : null}
                       {c.error ? <div className="mt-0.5 break-words text-xs text-danger">{c.error}</div> : null}
                       {c.runId && c.storeProgress ? (
                         <button

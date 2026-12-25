@@ -48,6 +48,8 @@ export interface IShopPlanStore {
   /** the trip from the user's location to this store alone (a one-store
    *  answer), measured the same way as every plan's `trip` */
   trip?: IShopPlanTrip;
+  /** the day its prices are really from (YYYY-MM-DD), when the chain's list is more than 3 days old */
+  listDate?: string;
 }
 
 export interface IShopPlanOffer {

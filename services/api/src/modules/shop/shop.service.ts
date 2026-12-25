@@ -6,6 +6,7 @@ import { ShopPlanAreaEnum } from '@smetka/shared-types';
 import type { IShopPlan, IShopPlanItem, IShopPlanResult, IShopPlanStore, IShopTown } from '@smetka/shared-types';
 import type { TShopPlanInput } from '@smetka/validation';
 
+import { loadOldListDates } from '../../common/chain-lists/chain-list-dates.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldProducts } from '../database/schema.js';
 import { EXACT_GEOCODE_CONFIDENCE } from '../landing/landing.helpers.js';
@@ -176,6 +177,7 @@ export class ShopService {
     for (const c of candidates) {
       priceStoreIds.add(oneListChains.has(c.chainId) ? (listStoreOf.get(c.chainId) ?? c.id) : c.id);
     }
+    const listDatesPending = loadOldListDates(this.db);
     const priceRows = await this.db.execute<{ store_id: string; gold_id: string; price: number; regular: number | null; day: string }>(sql`
       with last_day as (
         select st.chain_id, max(sd.day) as day
@@ -196,6 +198,7 @@ export class ShopService {
       where l.gold_product_id in (${sql.join(goldIds.map((g) => sql`${g}::uuid`), sql`, `)})
         and st.id in (${sql.join([...priceStoreIds].map((id) => sql`${id}::uuid`), sql`, `)})
       group by st.id, l.gold_product_id, ld.day`);
+    const listDates = await listDatesPending;
     const listPrices: TStorePrices = new Map();
     const regulars = new Map<string, number>(); // "store|gold" -> regular price
     let day: string | undefined;
@@ -256,6 +259,7 @@ export class ShopService {
         chain: { id: s.chain_id, slug: s.slug, name: s.chain_name, logoUrl: s.logo_url ?? undefined },
         subtotal: Math.round(items.reduce((t, i) => t + (i.price ?? 0) * (i.quantity ?? 1), 0) * 100) / 100,
         foundCount: prices.get(id)?.size ?? 0,
+        listDate: listDates.get(s.slug),
         items,
         offers: [...(prices.get(id) ?? [])].map(([g, price]) => ({
           goldProductId: g,

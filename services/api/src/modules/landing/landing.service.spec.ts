@@ -179,6 +179,7 @@ describe('LandingService.productPage pack prices', () => {
       [{ id: 'pack', name: 'Pack', image_url: 'pack.webp', size_value: null }],
       [], // images
       [], // pricing day
+      [], // chains' list dates
       [
         { label: 'Milk', quantity: 3, id: 'milk', name: 'Milk', unit_price: 52.5 },
         { label: 'Cocoa', quantity: 1, id: 'cocoa', name: 'Cocoa', unit_price: null },
@@ -191,6 +192,27 @@ describe('LandingService.productPage pack prices', () => {
       { quantity: 3, product: { id: 'milk' }, unitPrice: 52.5 },
       { quantity: 1, product: { id: 'cocoa' }, unitPrice: undefined },
       { label: 'Toy', product: undefined, unitPrice: undefined },
+    ]);
+  });
+});
+
+describe('LandingService.productPage list dates', () => {
+  it("dates an old list's offer and leaves a recent one alone, price and order unchanged", async () => {
+    const { db } = createFakeDb([
+      [{ id: 'p', name: 'P', image_url: 'p.webp', size_value: null }],
+      [], // images
+      [
+        { slug: 'kam', read_day: '2026-12-24', stamp: '2026-12-09', stamp_seen: '2026-12-25', today: '2026-12-25' },
+        { slug: 'vero', read_day: '2026-12-25', stamp: '2026-12-25', stamp_seen: '2026-12-25', today: '2026-12-25' },
+      ],
+    ]);
+    const service = new LandingService(db);
+    const offers = ['kam', 'vero'].map((slug, i) => ({ chain: { id: slug, slug, name: slug }, price: 50 + i }));
+    vi.spyOn(service, 'products').mockResolvedValue({ day: '2026-12-24', items: [{ offers }] } as never);
+    const page = await service.productPage('p');
+    expect(page.offers.map((o) => [o.chain.slug, o.price, o.listDate])).toEqual([
+      ['kam', 50, '2026-12-09'],
+      ['vero', 51, undefined],
     ]);
   });
 });

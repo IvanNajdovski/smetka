@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
-import { formatDay } from '@/utils/helpers/date.helpers';
+import { formatDay, formatLongDay } from '@/utils/helpers/date.helpers';
 import { ArrowLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 
 import { useProductPageQuery } from '@/api/queries/landing/landing.queries';
@@ -261,6 +261,11 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                           <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-slate">
                             <ReducedChip />
                             {o.shortDated ? null : t('neverCheapest')}
+                          </span>
+                        ) : null}
+                        {o.listDate ? (
+                          <span className="text-xs text-slate" title={t('oldListHint', { chain: o.chain.name })}>
+                            {t('oldList', { day: formatLongDay(o.listDate, locale) })}
                           </span>
                         ) : null}
                         {o.availability && !o.unconfirmed ? (

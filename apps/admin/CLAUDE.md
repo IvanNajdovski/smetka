@@ -153,7 +153,8 @@ chain edits) invalidate it too.
   chain, Earlier / Later / Today, the evening gold run; a chain's name sets
   the chain filter; "Stores 23 / 81" under a chain's ingest opens
   `lists/ingest-chain-stores`, its stores by download state, refreshed every
-  15 s while the run works on it), then one list of every matching run, newest first
+  15 s while the run works on it; `indicators/list-age-warning` when the chain
+  had no new price list for 3 days or more, on the Chains cards too), then one list of every matching run, newest first
   (`GET /admin/runs`). `kinds`, day, chain, `failed`, `job`, `polls` and
   page are in the URL.
 

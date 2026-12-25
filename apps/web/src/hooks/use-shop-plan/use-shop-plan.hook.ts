@@ -159,6 +159,7 @@ export const useShopPlan = (
           logoOnDark: st.chain.logoOnDark,
           productIds: st.items.map((i) => i.goldProductId),
           subtotal: st.subtotal,
+          listDate: st.listDate,
         })),
       }
     : undefined;

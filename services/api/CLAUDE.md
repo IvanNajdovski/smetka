@@ -1462,6 +1462,17 @@ Serbia's run has a row but no per-chain stages.
 started, and `stopping`/`stopped` for Stop ingest (no migration: the column
 is free text).
 
+### How old a chain's list is (`common/chain-lists`)
+
+A successful ingest isn't proof of new prices: KAM saves the same list under
+a new date every day. `chainListDate()` takes the last day an import read
+rows, or the date printed on the list (`ingest_run_chains.as_of`) when that
+is older. More than 3 days old: the product page's offers and the shop
+plan's stores carry `listDate` ("price from 9 December"). From 3 days on the
+admin gets `listWarning` (`same_list` or `no_list`). Prices, "cheapest" and
+plans are not affected. Chains that print no date (dm among them) can only be caught when
+the import itself fails.
+
 ### Pipeline runs (`pipeline-runs-admin`, `/admin/runs`)
 
 Read-only, newest first, `limit`/`offset` paged; the web page polls every
@@ -1483,6 +1494,10 @@ ingest also when a chain stage failed).
   scheduled gold run (`evening`) and whether run_daily finished. Silver
   and gold runs aren't per chain: this counts the rows carrying their ids.
   `day`, `at` are keywords-ish in Postgres: alias them with `as`.
+  `listWarning`: no new price list for 3 days or more (below).
+- An ingest run stored as `failed` whose chains all finished, some in and
+  some failed, is sent as `partial` (`ingestRunStatus()`); the row keeps
+  `failed`, so SQL filters on status don't know `partial`.
 - `GET ingest?job=&activeOnly=true`: runs with their chains' probe, archive
   and parse stages (`activeOnly` hides polls where nothing was due).
 - `GET silver`, `GET silver/:id/items`: the silver rows created between the

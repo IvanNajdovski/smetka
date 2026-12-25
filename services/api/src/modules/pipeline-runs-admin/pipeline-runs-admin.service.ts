@@ -31,7 +31,8 @@ import type { TAllRunsQuery, TPipelineRunsQuery } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldRuns, ingestRunChains, ingestRuns, silverRuns } from '../database/schema.js';
 import { pageTotal } from '../../common/utils/page.utils.js';
-import { dayState, storeState, summarizeProgress } from './pipeline-runs-admin.helpers.js';
+import { listWarning, loadChainLists } from '../../common/chain-lists/chain-list-dates.js';
+import { dayState, ingestRunStatus, storeState, summarizeProgress } from './pipeline-runs-admin.helpers.js';
 
 const iso = (d: Date | null): string | null => d?.toISOString() ?? null;
 
@@ -108,7 +109,7 @@ export class PipelineRunsAdminService {
       job: r.job as IngestJobEnum,
       startedAt: r.startedAt.toISOString(),
       finishedAt: iso(r.finishedAt),
-      status: r.status as PipelineRunStatusEnum,
+      status: ingestRunStatus(r.status as PipelineRunStatusEnum, chains.filter((c) => c.ingestRunId === r.id)),
       exitCode: r.exitCode,
       ingestedCount: r.ingestedCount,
       logFile: r.logFile,
@@ -428,7 +429,7 @@ export class PipelineRunsAdminService {
       where ch.enabled
       order by ch.name`);
     const theDayText = rows[0]?.day ?? day ?? '';
-    const [[evening], [finished]] = await Promise.all([
+    const [[evening], [finished], lists] = await Promise.all([
       this.db
         .select()
         .from(goldRuns)
@@ -438,7 +439,9 @@ export class PipelineRunsAdminService {
       this.db.execute<{ n: boolean }>(sql`
         select exists (select 1 from ingest_runs where job = 'run_daily' and status <> 'running' and finished_at is not null
                          and (started_at at time zone 'Europe/Skopje')::date = ${theDayText}::date) n`),
+      loadChainLists(this.db, theDay),
     ]);
+    const warnings = new Map(lists.rows.map((l) => [l.slug, listWarning(l, lists.today)]));
     const chains = rows.map((r): IRunsDayChain => {
       const base = {
         probe: r.probe as IngestProbeEnum | null,
@@ -451,6 +454,7 @@ export class PipelineRunsAdminService {
       return {
         chain: r.slug,
         chainName: r.name,
+        listWarning: warnings.get(r.slug) ?? null,
         state: r.active_status === 'queued' ? RunsDayStateEnum.Queued : r.active_id ? RunsDayStateEnum.Running : dayState(base),
         probe: base.probe,
         archiveStatus: base.archiveStatus,
