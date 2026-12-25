@@ -18,6 +18,7 @@ export enum AppIconEnum {
   List = 'list',
   User = 'user',
   Photo = 'photo',
+  QrCode = 'qrCode',
   Heart = 'heart',
   /** Heroicons 24/solid: drawn filled */
   HeartSolid = 'heartSolid',

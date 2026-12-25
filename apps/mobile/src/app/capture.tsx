@@ -17,35 +17,61 @@ import { CaptureStepEnum } from '@/hooks/use-capture-flow/use-capture-flow.types
 const CaptureScreen = () => {
   const t = useTranslations('Capture');
   const tCommon = useTranslations('Common');
-  const { state, isSaving, saveError, onQrScanned, onPhotoTaken, onSendAgain, onSave, onAddPhoto, onRetakeLast, onRestart } =
-    useCaptureFlow();
+  const {
+    state,
+    isLong,
+    isSaving,
+    saveError,
+    onQrScanned,
+    onPhotoTaken,
+    onSendAgain,
+    onSave,
+    onLongChange,
+    onAddPhoto,
+    onPhotosDone,
+    onRetake,
+    onKeepPhoto,
+    onRemovePhoto,
+    onRestart,
+  } = useCaptureFlow();
 
   const handleClose = () => router.back();
 
   const isAtStart = state.step === CaptureStepEnum.Photo && state.pages.length === 0;
 
-  // the three steps people see; reading and matching belong to Scan
+  // the three steps people see; reading and matching belong to Review, and
+  // the saved screen is past them all
   const currentStep =
-    state.step === CaptureStepEnum.Saved ? 2 : state.step === CaptureStepEnum.Result ? 1 : 0;
+    state.step === CaptureStepEnum.Photo || state.step === CaptureStepEnum.Recognizing
+      ? 0
+      : state.step === CaptureStepEnum.ScanQr
+        ? 1
+        : 2;
 
   const renderStep = () => {
     switch (state.step) {
-      // one element for both, so the camera stays open between them
+      // one element for all three, so the camera stays open between them
       case CaptureStepEnum.Photo:
+      case CaptureStepEnum.Recognizing:
       case CaptureStepEnum.ScanQr:
         return (
           <ScanStep
             isCodeNext={state.step === CaptureStepEnum.ScanQr}
-            photoCount={state.pages.length}
-            error={state.error}
+            isChecking={state.step === CaptureStepEnum.Recognizing}
+            isLong={isLong}
+            photoUris={state.pages.map((page) => page.uri)}
+            retakeIndex={state.step === CaptureStepEnum.ScanQr ? undefined : state.retakeIndex}
+            error={state.step === CaptureStepEnum.Recognizing ? undefined : state.error}
             onCodeScanned={(data) => void onQrScanned(data)}
             onPhotoTaken={(photo) => void onPhotoTaken(photo)}
             onAddPhoto={onAddPhoto}
-            onRetake={onRetakeLast}
+            onLongChange={onLongChange}
+            onPhotosDone={onPhotosDone}
+            onRetake={onRetake}
+            onKeepPhoto={onKeepPhoto}
+            onRemovePhoto={onRemovePhoto}
           />
         );
-      case CaptureStepEnum.Recognizing:
-        return <ReceiptReadingLoader label={t('checkingPhoto')} />;
       case CaptureStepEnum.Uploading:
         return (
           <ReceiptReadingLoader label={isReadByGemini(state.pages) ? t('readingGemini') : t('reading')} />
@@ -67,6 +93,7 @@ const CaptureScreen = () => {
         return (
           <ResultStep
             receipt={state.receipt}
+            photoUris={state.pages.map((page) => page.uri)}
             scannedLines={readOnPhone(state.pages)}
             isSaving={isSaving}
             hasSaveError={Boolean(saveError)}
@@ -114,7 +141,9 @@ const CaptureScreen = () => {
           </Pressable>
         ) : null}
       </View>
-      <StepProgress steps={[t('stepScan'), t('stepReview'), t('stepSaved')]} current={currentStep} />
+      {state.step === CaptureStepEnum.Saved ? null : (
+        <StepProgress steps={[t('stepPhotos'), t('stepCode'), t('stepReview')]} current={currentStep} />
+      )}
       {renderStep()}
     </SafeAreaView>
   );

@@ -351,9 +351,14 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `ZXING_WASM_URL`. A small code photographed from afar (~6 px per module)
   won't read, the modal keeps the photos and asks for a close-up of the
   code (`ReceiptScanStepEnum.CloseUp`); the text still comes from the receipt's
-  photos. **A long receipt takes up to `MAX_RECEIPT_PHOTOS` photos**
-  (`lists/receipt-photo-list`), top to bottom, the code looked for last photo
-  first; the server joins them and drops the repeated rows. Some printers' codes (Spar, Tinex) don't read in zxing even sharp
+  photos. **One photo or Long receipt (user, 2026-12-25)**, a switch
+  over the picker: one photo is read as soon as it's picked, a long receipt
+  takes up to `MAX_RECEIPT_PHOTOS`, top to bottom, until "Done, scan the QR
+  code". Several files picked at once are a long receipt. The photos stay on
+  screen through Review (`lists/receipt-photo-list`: one row of three, arrows
+  past three); a click opens one (`modals/receipt-photo-modal`), to replace or
+  delete until it's read. The code is looked for in the photos, last one
+  first, so the QR step only asks when none has it readable; the server joins the photos and drops the repeated rows. Some printers' codes (Spar, Tinex) don't read in zxing even sharp
   and close: thermal dots bleed into each other. Before the text is read,
   `prepareForOcr` keeps only the paper (largest bright, colourless patch;
   the table or rug around it is painted white, else Tesseract reads it as
@@ -366,8 +371,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   agree, sent as a last "ДАТУМ ..." line (the page read took 27 for 77 and
   08 for 09; the server keeps the last plausible date). Only
   `{ qrPayloadBase64, ocrPages }` (one list per photo) goes to `POST /receipts`; the photo never
-  leaves the device. Three visible steps, as on mobile: Scan, Review,
-  Saved. Review (`cards/scan-summary-card`) has one switch for My products right
+  leaves the device. Three visible steps, as on mobile: Photos, QR code,
+  Review (`progressStep()`); the saved screen has none. Review (`cards/scan-summary-card`) has one switch for My products right
   under the total (`inputs/my-products-switch`, in view whenever Save is),
   then the lines without a product (one open at a time, the next opening
   after a pick: `openReviewLine()`), then the matched ones (folded past

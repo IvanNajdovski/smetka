@@ -24,8 +24,9 @@ export const retry = async <T>(load: () => Promise<T>, waitsMs: number[]): Promi
 
 /**
  * photo -> read on the phone (a photo that isn't a receipt stops here) ->
- * more photos of a long receipt, or the code -> upload (a draft) -> matching
- * -> result -> saved.
+ * the code, or for a long receipt more photos until the user says that was
+ * the last -> upload (a draft) -> matching -> result -> saved.
+ * A photo taken again replaces the old one only once it's read.
  * Actions that don't fit the current step are ignored (e.g. a late barcode callback after the QR
  * step is done), which is why every case checks `state.step` first.
  *
@@ -36,16 +37,30 @@ export const retry = async <T>(load: () => Promise<T>, waitsMs: number[]): Promi
 export const captureReducer = (state: TCaptureState, action: TCaptureAction): TCaptureState => {
   switch (action.type) {
     case 'recognizing':
-      return state.step === CaptureStepEnum.Photo ? { step: CaptureStepEnum.Recognizing, pages: state.pages } : state;
+      return state.step === CaptureStepEnum.Photo
+        ? { step: CaptureStepEnum.Recognizing, pages: state.pages, retakeIndex: state.retakeIndex }
+        : state;
 
     case 'ocr-failed':
       return state.step === CaptureStepEnum.Recognizing
-        ? { step: CaptureStepEnum.Photo, pages: state.pages, error: action.error }
+        ? { step: CaptureStepEnum.Photo, pages: state.pages, retakeIndex: state.retakeIndex, error: action.error }
         : state;
 
-    case 'read':
-      return state.step === CaptureStepEnum.Recognizing
-        ? { step: CaptureStepEnum.ScanQr, pages: [...state.pages, action.page] }
+    case 'read': {
+      if (state.step !== CaptureStepEnum.Recognizing) return state;
+      const { retakeIndex } = state;
+      const pages =
+        retakeIndex === undefined
+          ? [...state.pages, action.page]
+          : state.pages.map((page, index) => (index === retakeIndex ? action.page : page));
+      // no room for another: only the code is left
+      const isMoreExpected = action.isLong && pages.length < MAX_RECEIPT_PHOTOS;
+      return { step: isMoreExpected ? CaptureStepEnum.Photo : CaptureStepEnum.ScanQr, pages };
+    }
+
+    case 'photos-done':
+      return state.step === CaptureStepEnum.Photo && state.pages.length > 0
+        ? { step: CaptureStepEnum.ScanQr, pages: state.pages }
         : state;
 
     case 'add-photo':
@@ -53,10 +68,22 @@ export const captureReducer = (state: TCaptureState, action: TCaptureAction): TC
         ? { step: CaptureStepEnum.Photo, pages: state.pages }
         : state;
 
-    case 'retake-last':
-      return state.step === CaptureStepEnum.ScanQr
-        ? { step: CaptureStepEnum.Photo, pages: state.pages.slice(0, -1) }
+    case 'retake':
+      return (state.step === CaptureStepEnum.Photo || state.step === CaptureStepEnum.ScanQr) && state.pages[action.index]
+        ? { step: CaptureStepEnum.Photo, pages: state.pages, retakeIndex: action.index }
         : state;
+
+    case 'keep-photo': {
+      if (state.step !== CaptureStepEnum.Photo || state.retakeIndex === undefined) return state;
+      const isMoreExpected = action.isLong && state.pages.length < MAX_RECEIPT_PHOTOS;
+      return { step: isMoreExpected ? CaptureStepEnum.Photo : CaptureStepEnum.ScanQr, pages: state.pages };
+    }
+
+    case 'remove': {
+      if (state.step !== CaptureStepEnum.Photo && state.step !== CaptureStepEnum.ScanQr) return state;
+      const pages = state.pages.filter((_, index) => index !== action.index);
+      return { step: pages.length > 0 ? state.step : CaptureStepEnum.Photo, pages };
+    }
 
     case 'qr-scanned':
       return state.step === CaptureStepEnum.ScanQr

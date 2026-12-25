@@ -8,7 +8,7 @@ import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
 import type { TCaptureAction, TCaptureState } from './use-capture-flow.types';
 
 const QR = 'QUMxMjM=';
-const PAGE = { ocrLines: ['a'], photoJpegBase64: '/9j/4AAQ' };
+const PAGE = { uri: 'file:///1.jpg', ocrLines: ['a'], photoJpegBase64: '/9j/4AAQ' };
 const PAGES = [PAGE];
 const receipt = (parseStatus: ReceiptParseStatusEnum): IReceipt => ({
   id: 'r1',
@@ -24,7 +24,7 @@ const receipt = (parseStatus: ReceiptParseStatusEnum): IReceipt => ({
 
 const SCANNED: TCaptureAction[] = [
   { type: 'recognizing' },
-  { type: 'read', page: PAGE },
+  { type: 'read', page: PAGE, isLong: false },
   { type: 'qr-scanned', qrPayloadBase64: QR },
 ];
 
@@ -70,7 +70,7 @@ describe('captureReducer', () => {
   });
 
   it('sends nothing until both the photo and the code are there', () => {
-    const photo = run([{ type: 'recognizing' }, { type: 'read', page: PAGE }]);
+    const photo = run([{ type: 'recognizing' }, { type: 'read', page: PAGE, isLong: false }]);
     expect(photo).toEqual({ step: CaptureStepEnum.ScanQr, pages: PAGES });
     expect(captureReducer(photo, { type: 'qr-scanned', qrPayloadBase64: QR })).toEqual({
       step: CaptureStepEnum.Uploading,
@@ -85,31 +85,62 @@ describe('captureReducer', () => {
     expect(captureReducer(sent, { type: 'qr-scanned', qrPayloadBase64: 'other' })).toBe(sent);
   });
 
+  const page = (n: number) => ({ uri: `file:///${n}.jpg`, ocrLines: [`${n}`] });
+  const photo = (n: number, isLong = true): TCaptureAction[] => [{ type: 'recognizing' }, { type: 'read', page: page(n), isLong }];
+
   it('goes back to the photo when it is not a receipt, keeping the earlier ones', () => {
-    const second = run([{ type: 'recognizing' }, { type: 'read', page: PAGE }, { type: 'add-photo' }, { type: 'recognizing' }]);
-    expect(captureReducer(second, { type: 'ocr-failed', error: CaptureErrorEnum.NotAReceipt })).toEqual({
+    expect(run([...photo(1), { type: 'recognizing' }, { type: 'ocr-failed', error: CaptureErrorEnum.NotAReceipt }])).toEqual({
       step: CaptureStepEnum.Photo,
-      pages: PAGES,
+      pages: [page(1)],
       error: CaptureErrorEnum.NotAReceipt,
     });
   });
 
-  it('collects the photos of a long receipt, up to five, then the code', () => {
-    const add: TCaptureAction[] = [{ type: 'recognizing' }, { type: 'read', page: PAGE }, { type: 'add-photo' }];
-    const four = run([...add, ...add, ...add, ...add]);
-    expect(four).toEqual({ step: CaptureStepEnum.Photo, pages: [PAGE, PAGE, PAGE, PAGE] });
-    const five = run([{ type: 'recognizing' }, { type: 'read', page: PAGE }], four);
+  it('stays on photos of a long receipt until the user is done', () => {
+    const two = run([...photo(1), ...photo(2)]);
+    expect(two).toEqual({ step: CaptureStepEnum.Photo, pages: [page(1), page(2)] });
+    expect(captureReducer(two, { type: 'photos-done' })).toEqual({ step: CaptureStepEnum.ScanQr, pages: [page(1), page(2)] });
+    expect(run([{ type: 'photos-done' }])).toBe(INITIAL_CAPTURE_STATE);
+  });
+
+  it('goes to the code by itself after the fifth photo, and takes no sixth', () => {
+    const five = run([1, 2, 3, 4, 5].flatMap((n) => photo(n)));
+    expect(five).toMatchObject({ step: CaptureStepEnum.ScanQr, pages: [page(1), page(2), page(3), page(4), page(5)] });
     expect(captureReducer(five, { type: 'add-photo' })).toBe(five);
-    expect(captureReducer(five, { type: 'qr-scanned', qrPayloadBase64: QR })).toMatchObject({
-      step: CaptureStepEnum.Uploading,
-      pages: [PAGE, PAGE, PAGE, PAGE, PAGE],
+  });
+
+  it('adds photos to a receipt that turned out longer than one', () => {
+    expect(run([...photo(1, false), { type: 'add-photo' }, ...photo(2)])).toEqual({
+      step: CaptureStepEnum.Photo,
+      pages: [page(1), page(2)],
     });
   });
 
-  it('retakes only the last photo', () => {
-    const other = { ocrLines: ['b'] };
-    const two = run([{ type: 'recognizing' }, { type: 'read', page: PAGE }, { type: 'add-photo' }, { type: 'recognizing' }, { type: 'read', page: other }]);
-    expect(captureReducer(two, { type: 'retake-last' })).toEqual({ step: CaptureStepEnum.Photo, pages: PAGES });
+  it('replaces a photo taken again in its place, and only once it is read', () => {
+    const again = run([...photo(1), ...photo(2), ...photo(3), { type: 'retake', index: 1 }]);
+    expect(again).toEqual({ step: CaptureStepEnum.Photo, pages: [page(1), page(2), page(3)], retakeIndex: 1 });
+    expect(run(photo(9), again)).toEqual({ step: CaptureStepEnum.Photo, pages: [page(1), page(9), page(3)] });
+    const failed = run([{ type: 'recognizing' }, { type: 'ocr-failed', error: CaptureErrorEnum.NoText }], again);
+    expect(failed).toEqual({ ...again, error: CaptureErrorEnum.NoText });
+    expect(captureReducer(failed, { type: 'keep-photo', isLong: true })).toEqual({
+      step: CaptureStepEnum.Photo,
+      pages: [page(1), page(2), page(3)],
+    });
+  });
+
+  it('takes the only photo of a short receipt again, then the code', () => {
+    const again = run([...photo(1, false), { type: 'retake', index: 0 }]);
+    expect(run(photo(2, false), again)).toEqual({ step: CaptureStepEnum.ScanQr, pages: [page(2)] });
+    expect(captureReducer(again, { type: 'keep-photo', isLong: false })).toEqual({ step: CaptureStepEnum.ScanQr, pages: [page(1)] });
+  });
+
+  it('deletes any photo; without one left it starts with the photo again', () => {
+    const two = run([...photo(1), ...photo(2), { type: 'photos-done' }]);
+    const one = captureReducer(two, { type: 'remove', index: 0 });
+    expect(one).toEqual({ step: CaptureStepEnum.ScanQr, pages: [page(2)] });
+    expect(captureReducer(one, { type: 'remove', index: 0 })).toEqual({ step: CaptureStepEnum.Photo, pages: [] });
+    const reading = run([...photo(1), { type: 'recognizing' }]);
+    expect(captureReducer(reading, { type: 'remove', index: 0 })).toBe(reading);
   });
 
   it('keeps the photo when an upload fails, so it can be sent again', () => {
@@ -153,7 +184,7 @@ describe('captureReducer', () => {
 });
 
 describe('toScanInput', () => {
-  const text = { ocrLines: ['b'] };
+  const text = { uri: 'file:///2.jpg', ocrLines: ['b'] };
   it('sends the photos only when Gemini was allowed for every one', () => {
     expect(toScanInput([PAGE, PAGE])).toEqual({ photosJpegBase64: ['/9j/4AAQ', '/9j/4AAQ'] });
     expect(toScanInput([PAGE, text])).toEqual({ ocrPages: [['a'], ['b']] });

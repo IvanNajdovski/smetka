@@ -25,7 +25,9 @@ import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.compone
 import { ParseStatusBadge } from '@/components/indicators/parse-status-badge/parse-status-badge.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { ReceiptPhotoStrip } from '@/components/lists/receipt-photo-strip/receipt-photo-strip.component';
 import { ScannedText } from '@/components/lists/scanned-text/scanned-text.component';
+import { ReceiptPhotoModal } from '@/components/modals/receipt-photo-modal/receipt-photo-modal.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDate, formatDenars, TOTAL_LABEL_KEYS } from '@/utils/helpers/format.helpers';
 
@@ -36,7 +38,7 @@ import type { IResultStepProps } from './result-step.types';
 // product (one open at a time), then the matched ones (folded on a longer
 // receipt). When the
 // total doesn't check out, a new photo is the main button and Save the second.
-export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSave, onRetake }: IResultStepProps) => {
+export const ResultStep = ({ receipt, photoUris, scannedLines, isSaving, hasSaveError, onSave, onRetake }: IResultStepProps) => {
   const { locale } = useLocale();
   const t = useTranslations('Capture');
   const tReceipts = useTranslations('Receipts');
@@ -45,6 +47,7 @@ export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSa
   const [pick, setPick] = useState(FOLLOW_ALL);
   const [review, setReview] = useState(REVIEW_START);
   const [isMatchedToggled, setIsMatchedToggled] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState<number>();
 
   if (isLoading) return <ScreenLoader />;
 
@@ -158,6 +161,7 @@ export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSa
                   />
                 </View>
               ) : null}
+              <ReceiptPhotoStrip uris={photoUris} onOpen={setPreviewIndex} />
               {receipt.saved ? <FormBanner tone="success">{t('savedBefore')}</FormBanner> : null}
               {problem ? (
                 <FormBanner tone="warning">
@@ -224,6 +228,7 @@ export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSa
           save(t('save'), 'primary')
         )}
       </View>
+      <ReceiptPhotoModal uris={photoUris} index={previewIndex} onClose={() => setPreviewIndex(undefined)} />
     </View>
   );
 };

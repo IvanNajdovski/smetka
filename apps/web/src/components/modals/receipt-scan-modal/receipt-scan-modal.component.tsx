@@ -29,11 +29,13 @@ import { ReceiptOcrServices, type ReceiptOcrStageEnum } from '@/utils/services/r
 
 import { ScanSavedCard } from '@/components/cards/scan-saved-card/scan-saved-card.component';
 import { ScanSummaryCard } from '@/components/cards/scan-summary-card/scan-summary-card.component';
+import { SegmentedControl } from '@/components/inputs/segmented-control/segmented-control.component';
 import { MyProductsSwitch } from '@/components/inputs/my-products-switch/my-products-switch.component';
 import { StepProgress } from '@/components/indicators/step-progress/step-progress.component';
 import { ReceiptLineList } from '@/components/lists/receipt-line-list/receipt-line-list.component';
 import { ReceiptPhotoList } from '@/components/lists/receipt-photo-list/receipt-photo-list.component';
 import type { IReceiptPhotoItem } from '@/components/lists/receipt-photo-list/receipt-photo-list.types';
+import { ReceiptPhotoModal } from '@/components/modals/receipt-photo-modal/receipt-photo-modal.component';
 
 import {
   CLOSE_UP_FAILED_KEY,
@@ -44,8 +46,8 @@ import {
   STAGE_LABEL_KEYS,
   UPLOAD_FAILED_KEY,
 } from './receipt-scan-modal.constants';
-import { receiptScanReducer } from './receipt-scan-modal.helpers';
-import { ReceiptScanStepEnum } from './receipt-scan-modal.types';
+import { progressStep, receiptScanReducer } from './receipt-scan-modal.helpers';
+import { ReceiptScanModeEnum, ReceiptScanStepEnum } from './receipt-scan-modal.types';
 import type { IReceiptScanModalProps } from './receipt-scan-modal.types';
 
 const PRIMARY_BUTTON =
@@ -64,11 +66,17 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const upload = useUploadReceiptMutation();
   const cameraInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const replaceInput = useRef<HTMLInputElement>(null);
   const closeUpCameraInput = useRef<HTMLInputElement>(null);
   const closeUpFileInput = useRef<HTMLInputElement>(null);
   const [state, dispatch] = useReducer(receiptScanReducer, { step: ReceiptScanStepEnum.Pick });
   const [isDragging, setIsDragging] = useState(false);
   const [photos, setPhotos] = useState<IReceiptPhotoItem[]>([]);
+  // a long receipt: photos are added until the user says that was the last
+  const [isLong, setIsLong] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState<number>();
+  // the photo the next picked file replaces
+  const replaceIndexRef = useRef<number>(undefined);
   // the thumbnails' object URLs, freed when the modal closes
   const photoUrlsRef = useRef<string[]>([]);
   // the unsaved draft's id, deleted when the user leaves without Save
@@ -112,7 +120,6 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     });
   };
   const problem = problemOf();
-  const currentStep = state.step === ReceiptScanStepEnum.Saved ? 2 : state.step === ReceiptScanStepEnum.Result ? 1 : 0;
   const selection = {
     isSelected: (id: string) => isPicked(pick, id),
     onToggle: (id: string) => setPick((p) => togglePicked(p, id)),
@@ -170,19 +177,37 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const startOver = () => {
     cancel();
     setPhotos([]);
+    setIsLong(false);
+  };
+
+  const toPhotoItem = (file: File): IReceiptPhotoItem => {
+    const url = URL.createObjectURL(file);
+    photoUrlsRef.current.push(url);
+    return { id: crypto.randomUUID(), file, url };
   };
 
   const addPhotos = (files: FileList | null) => {
     const images = [...(files ?? [])].filter((file) => file.type.startsWith('image/'));
     // several picked at once come in the picker's order: use the one they were taken in
     if (images.length > 1) images.sort((a, b) => a.lastModified - b.lastModified);
-    const added = images
-      .slice(0, MAX_RECEIPT_PHOTOS - photos.length)
-      .map((file) => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }));
+    const added = images.slice(0, MAX_RECEIPT_PHOTOS - photos.length).map(toPhotoItem);
     if (added.length === 0) return;
-    photoUrlsRef.current.push(...added.map((photo) => photo.url));
-    setPhotos([...photos, ...added]);
-    dispatch({ type: 'reset' });
+    const all = [...photos, ...added];
+    setPhotos(all);
+    // several photos are a long receipt, whatever was chosen
+    if (isLong || all.length > 1) {
+      setIsLong(true);
+      dispatch({ type: 'reset' });
+    } else {
+      void scan(all);
+    }
+  };
+  const replacePhoto = (file: File | undefined) => {
+    const index = replaceIndexRef.current;
+    if (!file?.type.startsWith('image/') || index === undefined) return;
+    const item = toPhotoItem(file);
+    setPhotos(photos.map((photo, i) => (i === index ? item : photo)));
+    setPreviewIndex(undefined);
   };
 
   const isBusy =
@@ -296,8 +321,8 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   };
 
   // the receipt's code, then its text
-  const scan = async () => {
-    const files = photos.map((photo) => photo.file);
+  const scan = async (scanned: IReceiptPhotoItem[]) => {
+    const files = scanned.map((photo) => photo.file);
     if (files.length === 0) return;
     const run = startRun();
     let code: string | null = null;
@@ -339,6 +364,23 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     event.target.value = '';
   };
 
+  const canChangePhotos = state.step === ReceiptScanStepEnum.Pick || state.step === ReceiptScanStepEnum.CloseUp;
+  const openReplace = (index: number) => {
+    replaceIndexRef.current = index;
+    replaceInput.current?.click();
+  };
+  const removePhoto = (index: number) => {
+    const left = photos.filter((_, i) => i !== index);
+    setPhotos(left);
+    setPreviewIndex(undefined);
+    // no photos left to add the code to
+    if (left.length === 0) dispatch({ type: 'reset' });
+  };
+  const onReplacePicked = (event: React.ChangeEvent<HTMLInputElement>) => {
+    replacePhoto(event.target.files?.[0]);
+    event.target.value = '';
+  };
+
   const onCloseUpPicked = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (state.step === ReceiptScanStepEnum.CloseUp) void scanCloseUp(event.target.files?.[0]);
     event.target.value = '';
@@ -364,13 +406,32 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
           </button>
           <div className="flex shrink-0 flex-col gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
             <DialogTitle className="pr-8 text-lg font-semibold tracking-tight">{t('scanTitle')}</DialogTitle>
-            <StepProgress steps={[t('stepScan'), t('stepReview'), t('stepSaved')]} current={currentStep} />
+            {state.step === ReceiptScanStepEnum.Saved ? null : (
+              <StepProgress steps={[t('stepPhotos'), t('stepCode'), t('stepReview')]} current={progressStep(state)} />
+            )}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 sm:px-6 sm:pb-6">
+
+          {photos.length > 0 && !isBusy && state.step !== ReceiptScanStepEnum.Saved ? (
+            <div className="mt-4">
+              <ReceiptPhotoList photos={photos} onOpen={setPreviewIndex} />
+            </div>
+          ) : null}
 
           {state.step === ReceiptScanStepEnum.Pick ? (
             <div className="mt-4 flex flex-col gap-4">
               {state.error ? <FormBanner tone="error">{state.error}</FormBanner> : null}
+              {photos.length < 2 ? (
+                <SegmentedControl
+                  label={t('modeLabel')}
+                  options={[
+                    { value: ReceiptScanModeEnum.One, label: t('modeOne') },
+                    { value: ReceiptScanModeEnum.Long, label: t('modeLong') },
+                  ]}
+                  value={isLong ? ReceiptScanModeEnum.Long : ReceiptScanModeEnum.One}
+                  onChange={(mode) => setIsLong(mode === ReceiptScanModeEnum.Long)}
+                />
+              ) : null}
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -386,15 +447,21 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                   isDragging ? 'border-teal bg-teal-soft' : 'border-line'
                 }`}
               >
-                {photos.length > 0 ? (
-                  <ReceiptPhotoList photos={photos} onRemove={(id) => setPhotos(photos.filter((photo) => photo.id !== id))} />
-                ) : (
-                  <PhotoIcon aria-hidden className="size-10 text-slate" />
-                )}
+                {photos.length > 0 ? null : <PhotoIcon aria-hidden className="size-10 text-slate" />}
                 <p className="max-w-sm text-sm text-ink-2">
-                  {photos.length > 0 ? t('longReceiptHint') : photoConsent ? t('scanHintPhoto') : t('scanHint')}
+                  {isLong
+                    ? photoConsent
+                      ? t('longReceiptHint')
+                      : `${t('longReceiptHint')} ${t('photoStaysHint')}`
+                    : photoConsent
+                      ? t('scanHintPhoto')
+                      : t('scanHint')}
                 </p>
-                {photos.length < MAX_RECEIPT_PHOTOS ? (
+                {!isLong && photos.length > 0 ? (
+                  <button type="button" onClick={() => setIsLong(true)} className={SECONDARY_BUTTON}>
+                    {t('addPhotoLong')}
+                  </button>
+                ) : photos.length < MAX_RECEIPT_PHOTOS ? (
                   <>
                     <div className="flex flex-wrap justify-center gap-2">
                       <button
@@ -426,8 +493,9 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                 </label>
               ) : null}
               {photos.length > 0 ? (
-                <button type="button" onClick={() => void scan()} className={PRIMARY_BUTTON}>
-                  {t('readReceipt')}
+                <button type="button" onClick={() => void scan(photos)} className={PRIMARY_BUTTON}>
+                  {isLong ? <QrCodeIcon aria-hidden className="size-5" /> : null}
+                  {isLong ? t('photosDone') : t('readReceipt')}
                 </button>
               ) : null}
               <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={onPicked} />
@@ -438,9 +506,11 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
           {state.step === ReceiptScanStepEnum.CloseUp ? (
             <div className="mt-4 flex flex-col gap-4">
               {state.error ? <FormBanner tone="error">{state.error}</FormBanner> : null}
-              <div className="flex flex-col items-center gap-3 rounded-card border-2 border-dashed border-line px-4 py-8 text-center">
-                <QrCodeIcon aria-hidden className="size-10 text-slate" />
-                <p className="font-medium">{t('closeUpTitle')}</p>
+              <div className="flex flex-col items-center gap-3 rounded-card border-2 border-teal bg-teal-soft px-4 py-8 text-center">
+                <span className="rounded-card bg-teal p-3 text-paper">
+                  <QrCodeIcon aria-hidden className="size-12" />
+                </span>
+                <p className="text-xl font-semibold tracking-tight">{t('closeUpTitle')}</p>
                 <p className="max-w-sm text-sm text-ink-2">
                   {t('closeUpHint')}
                 </p>
@@ -455,9 +525,12 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                   </button>
                 </div>
               </div>
-              <div className="flex justify-end">
+              <div className="flex flex-wrap justify-end gap-2">
                 <button type="button" onClick={startOver} className={SECONDARY_BUTTON}>
                   {t('startOver')}
+                </button>
+                <button type="button" onClick={cancel} className={SECONDARY_BUTTON}>
+                  {t('changePhotos')}
                 </button>
               </div>
               <input ref={closeUpCameraInput} type="file" accept="image/*" capture="environment" hidden onChange={onCloseUpPicked} />
@@ -622,6 +695,16 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
               </button>
             </div>
           ) : null}
+          {previewIndex !== undefined && photos[previewIndex] ? (
+            <ReceiptPhotoModal
+              photos={photos}
+              index={previewIndex}
+              onClose={() => setPreviewIndex(undefined)}
+              onReplace={canChangePhotos ? openReplace : undefined}
+              onRemove={canChangePhotos ? removePhoto : undefined}
+            />
+          ) : null}
+          <input ref={replaceInput} type="file" accept="image/*" hidden onChange={onReplacePicked} />
         </DialogPanel>
       </div>
     </Dialog>

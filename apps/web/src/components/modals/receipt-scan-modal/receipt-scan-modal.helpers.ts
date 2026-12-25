@@ -37,3 +37,11 @@ export const receiptScanReducer = (state: TReceiptScanState, action: TReceiptSca
       return { step: ReceiptScanStepEnum.Pick };
   }
 };
+
+/** Photos, QR code, Review: which of the three the scan is at. The code is looked for in the photos first. */
+export const progressStep = (state: TReceiptScanState): number => {
+  if (state.step === ReceiptScanStepEnum.Pick) return 0;
+  if (state.step === ReceiptScanStepEnum.CloseUp) return 1;
+  if (state.step === ReceiptScanStepEnum.Reading && state.stage === ReceiptOcrStageEnum.Qr) return 1;
+  return 2;
+};

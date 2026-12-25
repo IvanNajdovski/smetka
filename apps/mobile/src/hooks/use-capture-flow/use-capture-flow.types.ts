@@ -43,6 +43,8 @@ export interface IReceiptPhoto {
 
 /** one photo of the receipt, read; a long receipt has several, top to bottom */
 export interface IReceiptPage {
+  /** the picture's file on the phone, shown back to the user */
+  uri: string;
   ocrLines: string[];
   /** only when the user allows Gemini to read it */
   photoJpegBase64?: string;
@@ -52,9 +54,9 @@ export interface IReceiptPage {
 export type TScanInput = { photosJpegBase64: string[] } | { ocrPages: string[][] };
 
 export type TCaptureState =
-  // `pages`: the photos taken before this one
-  | { step: CaptureStepEnum.Photo; pages: IReceiptPage[]; error?: CaptureErrorEnum }
-  | { step: CaptureStepEnum.Recognizing; pages: IReceiptPage[] }
+  // `pages`: the photos kept so far; `retakeIndex`: the one the next photo replaces
+  | { step: CaptureStepEnum.Photo; pages: IReceiptPage[]; retakeIndex?: number; error?: CaptureErrorEnum }
+  | { step: CaptureStepEnum.Recognizing; pages: IReceiptPage[]; retakeIndex?: number }
   | { step: CaptureStepEnum.ScanQr; pages: IReceiptPage[]; error?: CaptureErrorEnum }
   | { step: CaptureStepEnum.Uploading; qrPayloadBase64: string; pages: IReceiptPage[] }
   | { step: CaptureStepEnum.SendFailed; qrPayloadBase64: string; pages: IReceiptPage[]; error: CaptureErrorEnum }
@@ -74,9 +76,13 @@ export type TCaptureAction =
   | { type: 'qr-scanned'; qrPayloadBase64: string }
   | { type: 'recognizing' }
   | { type: 'ocr-failed'; error: CaptureErrorEnum }
-  | { type: 'read'; page: IReceiptPage }
+  /** `isLong`: more photos may follow, so the camera stays on them */
+  | { type: 'read'; page: IReceiptPage; isLong: boolean }
+  | { type: 'photos-done' }
   | { type: 'add-photo' }
-  | { type: 'retake-last' }
+  | { type: 'retake'; index: number }
+  | { type: 'keep-photo'; isLong: boolean }
+  | { type: 'remove'; index: number }
   | { type: 'upload-retried' }
   | { type: 'matching'; receipt: IReceipt; done: number; total: number; current?: string }
   | { type: 'upload-succeeded'; receipt: IReceipt }

@@ -118,7 +118,8 @@ kind-by-kind to what each app actually ends up needing):
 - `components/lists/` — a list that loads and acts on its own data inside
   another component (mobile and web `receipt-line-suggestions`, web
   `receipt-line-list` (a receipt's Not matched and Matched lines),
-  `receipt-photo-list` (a scan's photos, numbered, with remove), `gold-image-list`,
+  `receipt-photo-list` (a scan's photos in one row of three with arrows;
+  mobile `receipt-photo-strip`), `gold-image-list`,
   `gold-row-images` (a gold list row's thumbnails plus the upload "+");
   the admin data sections' `<x>-admin-list`s, shown on their pages and,
   with a fixed filter, on To review; admin `runs-day-board`: the Runs
@@ -178,6 +179,7 @@ kind-by-kind to what each app actually ends up needing):
   `request-chain-modal`: a shopper's or owner's chain request;
   `receipt-scan-modal`: pick a photo, read it in the browser, upload, then
   matched / not matched lines (steps from a reducer in its `.helpers.ts`);
+  `receipt-photo-modal`: one of its photos at full size, opened inside its dialog;
   `modal-renderer`;
   admin `image-preview-modal`:
   a 600x600 full-size image, opened by clicking a `gold-image-list` or
@@ -325,7 +327,7 @@ Same kinds as `apps/web` (`buttons`, `inputs`, `layouts`, `forms`,
 
 - `components/steps/` — one full-screen step of a multi-step flow, driven
   by a parent screen's state machine (added 2026-10-01 for the receipt
-  capture flow: `scan-step` (code, then photo, one camera),
+  capture flow: `scan-step` (photos, then the code, one camera),
   `send-failed-step`, `result-step` (Review: the draft's lines and Save) and `saved-step`, switched on by `app/capture.tsx` from
   `hooks/use-capture-flow`). Not a form (no schema submit) and not a
   layout (it doesn't wrap other screens).
@@ -352,10 +354,10 @@ and `notification-settings` (the notifications switch, signed in);
 colored by a theme token read with `useUnstableNativeVariable`), and
 `icons/app-logo` the receipt mark beside "Сметка";
 `layouts/section-header` is a section's title with its "View all →";
-`components/inputs/segmented-control` is one choice out of a few. Imports
+`components/inputs/segmented-control` (web too) is one choice out of a few. Imports
 use the `@/` alias, same as `apps/web`.
 `components/modals/` holds full-screen React Native `Modal`s
-(`image-preview-modal`, `shopping-lists-modal`, a page sheet);
+(`image-preview-modal`, `receipt-photo-modal`, `shopping-lists-modal`, a page sheet);
 `buttons/confirm-button` is the two-tap text button for what can't be
 undone (no system dialogs); `components/carousels/image-gallery` is the
 product page's swipeable photos; `components/lists/` holds a screen's
@@ -379,4 +381,5 @@ search is refined.
 Home's personal pieces: `carousels/my-deals-carousel`,
 `cards/month-compare-card`,
 `cards/personal-inflation-card`; `indicators/matching-progress` is a
-scanned receipt's "3 / 10".
+scanned receipt's "3 / 10", `indicators/code-frame` the square over the
+camera while it looks for the code.
