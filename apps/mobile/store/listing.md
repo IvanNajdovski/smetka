@@ -18,8 +18,9 @@ The Albanian was written by Claude: have a native speaker read it first.
 • Направете листа и дознајте каде излегува најевтино, во една или повеќе продавници близу вас
 • Прегледајте ги денешните промоции
 • Следете ги производите што ги купувате
+• Скенирајте ги фискалните сметки и видете колку трошите и што е поевтино на друго место
 
-Без сметка: пребарување, споредба и една листа на телефонот. Со бесплатна сметка: повеќе листи, истите листи и на smetka.mk, и следени производи.
+Без сметка: пребарување, споредба и една листа на телефонот. Со бесплатна сметка: повеќе листи, истите листи и на smetka.mk, следени производи и вашите фискални сметки.
 
 Без реклами. Локацијата е по желба и служи само за да ги најдеме продавниците близу вас.
 
@@ -40,8 +41,9 @@ Where do the things you buy cost less today? Smetka compares prices from the pri
 • Make a list and see where it costs least, at one store or several near you
 • Browse today's promotions
 • Follow the products you buy
+• Scan your receipts to see what you spend and what costs less elsewhere
 
-Without an account: search, compare and keep one list on your phone. With a free account: several lists, the same lists on smetka.mk, and followed products.
+Without an account: search, compare and keep one list on your phone. With a free account: several lists, the same lists on smetka.mk, followed products and your receipts.
 
 No ads. Location is optional and only used to find the stores near you.
 
@@ -62,8 +64,9 @@ Ku kushtojnë më pak sot gjërat që blini? Smetka krahason çmimet nga listat 
 • Bëni një listë dhe shihni ku kushton më pak, në një ose disa dyqane pranë jush
 • Shikoni promocionet e sotme
 • Ndiqni produktet që blini
+• Skanoni faturat dhe shihni sa shpenzoni dhe çfarë kushton më pak diku tjetër
 
-Pa llogari: kërkim, krahasim dhe një listë në telefon. Me llogari falas: disa lista, të njëjtat lista në smetka.mk dhe produkte të ndjekura.
+Pa llogari: kërkim, krahasim dhe një listë në telefon. Me llogari falas: disa lista, të njëjtat lista në smetka.mk, produkte të ndjekura dhe faturat tuaja.
 
 Pa reklama. Vendndodhja është opsionale dhe përdoret vetëm për të gjetur dyqanet pranë jush.
 

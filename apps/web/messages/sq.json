@@ -861,7 +861,7 @@
         "h": "Nëse krijoni llogari",
         "p": [
           "- Çfarë ruajmë: adresën tuaj të emailit, fjalëkalimin si hash njëdrejtimësh (kurrë vetë fjalëkalimin), kur u krijua llogaria dhe kur hytë së fundi, dhe atë që ruani: listat e blerjeve, produktet e ndjekura dhe, nëse i skanoni, faturat me rreshtat, dyqanin dhe kohën.",
-          "- Fotot e faturave: kur Gemini ju lexon një faturë (vetëm nëse e lejoni), fotografia dërgohet te Google për lexim. Ne nuk e ruajmë.",
+          "- Fotot e faturave: kur Gemini ju lexon një faturë (vetëm nëse e lejoni), fotografia dërgohet përmes serverit tonë te Google për lexim. Ne nuk e ruajmë. Google mund ta ruajë për një kohë dhe ta përdorë për të përmirësuar produktet e veta, dhe mund ta shohin edhe rishikuesit e tij. Nëse nuk e lejoni, fotografia mbetet në pajisjen tuaj.",
           "- Pse: për t'ju dhënë mundësitë e llogarisë që kërkuat (kontratë). Emailet e llogarisë (konfirmimi i adresës, fjalëkalimi i ri) dërgohen përmes një shërbimi dërgimi emailesh, i cili merr adresën tuaj dhe mesazhin.",
           "- Sa gjatë: derisa ta fshini llogarinë. Mund ta fshini kurdo te Cilësimet e llogarisë, gjë që e heq llogarinë dhe gjithçka në të menjëherë; një llogari e fshirë nuk mund të kthehet.",
           "- Në pajisjen tuaj: hyrja ruan një kod hyrjeje në memorien lokale të shfletuesit (jo cookie) që të mbeteni të kyçur; dalja e fshin.",
@@ -877,7 +877,7 @@
           "Aplikacioni Сметка për telefon tregon të njëjtat çmime si faqja, dhe gjithçka në këtë faqe vlen edhe për të. Kjo është ndryshe:",
           "Në Google Play aplikacionin e publikon KODEON D.O.O. (emri i zhvilluesit: CodeOn Apps). Kontrollues i të dhënave tuaja mbetet {operator}.",
           "- Vendndodhja: vetëm nëse e lejoni. Aplikacioni e lexon pozicionin tuaj ndërsa e përdorni, për të treguar dyqanet pranë jush, largësinë dhe rrugën. Para se të dalë nga telefoni, pozicioni rrumbullakoset në rreth 100 metra dhe serveri ynë e përdor për t'u përgjigjur. Vendi nga i cili bëni blerje ruhet në telefon dhe, nëse keni hyrë, në llogarinë tuaj. Mund ta refuzoni dhe të zgjidhni një qytet.",
-          "- Kamera: vetëm për skanim. Fotografia lexohet në telefonin tuaj dhe nuk na dërgohet kurrë; marrim vetëm numrin e barkodit, për të gjetur produktin.",
+          "- Kamera: vetëm për skanim. Barkodet lexohen në telefonin tuaj dhe ne marrim vetëm numrin, për të gjetur produktin. Edhe faturat lexohen në telefon, dhe ne marrim tekstin e shtypur dhe kodin fiskal; fotografia del nga telefoni vetëm nëse e lejoni Gemini ta lexojë (shihni “Nëse krijoni llogari”).",
           "- Njoftimet: vetëm nëse keni hyrë dhe i aktivizoni. Ruajmë adresën e njoftimeve të telefonit tuaj dhe gjuhën e aplikacionit; mesazhet dërgohen përmes Expo dhe Google (Android) ose Apple (iPhone). Kur i çaktivizoni ose dilni nga llogaria, adresa fshihet.",
           "- Hartat: imazhet e hartës ngarkohen nga OpenStreetMap, i cili merr adresën tuaj IP për t'i dërguar. Nëse hapni udhëzimet, hapet Google Maps me vendndodhjet e dyqaneve.",
           "- Në telefonin tuaj: kodi i hyrjes ruhet në memorien e sigurt të telefonit; lista, të preferuarat dhe cilësimet në memorien e aplikacionit. Heqja e aplikacionit i heq edhe ato. Aplikacioni nuk ka reklama dhe nuk e ndjek përdorimin."
@@ -913,6 +913,7 @@
         "p": [
           "- Cloudflare, Inc.: e shpërndan faqen, e mbron nga sulmet dhe ruan imazhet e produkteve. Cloudflare mund të përpunojë të dhëna jashtë Maqedonisë së Veriut, me masat mbrojtëse që kërkon ligji.",
           "- OpenFreeMap: imazhet në hartat e dyqaneve.",
+          "- Google (Gemini): fotot e faturave, vetëm nëse e lejoni Gemini t'i lexojë.",
           "- Shërbimi i njoftimeve i prodhuesit të shfletuesit tuaj (Google, Mozilla, Apple ose Microsoft): vetëm nëse keni llogari dhe aktivizoni njoftimet në shfletues.",
           "Nuk u japim të dhëna rrjeteve, markave apo kujtdo tjetër, përveç kur e kërkon ligji."
         ]

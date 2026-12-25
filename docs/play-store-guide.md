@@ -13,11 +13,11 @@ first bundle is uploaded). Android first; iOS is separate.
   variable `GOOGLE_SERVICES_JSON`.
 - `apps/mobile/store/`: the 512 px icon, the 1024×500 feature graphic and
   the listing texts (`listing.md`).
-- Receipts are on in the `preview` build and hidden in `production`
-  (`EXPO_PUBLIC_RECEIPTS_ENABLED` in `eas.json`). Before setting it in
-  `production`: scan real receipts with the preview APK, have
-  `NEXT_PUBLIC_RECEIPTS_ENABLED=true` on the NAS (the API answers 404
-  without it), and add the purchase history row to Data safety (below).
+- Receipts are on in `preview` and `production`
+  (`EXPO_PUBLIC_RECEIPTS_ENABLED` in `eas.json`; the API answers 404 without
+  `NEXT_PUBLIC_RECEIPTS_ENABLED=true` on the NAS). To ship without them,
+  drop it from `production`, the receipt lines from the listing and the
+  Purchase history and Photos rows from Data safety.
 
 ## First release
 
@@ -37,6 +37,16 @@ first bundle is uploaded). Android first; iOS is separate.
    challenge the app's requests, and the free plan can't exempt a path.
 4. **Sign-up must be open** (`AUTH_SIGNUP_ENABLED=true` on the NAS), or the
    app's "Create an account" is refused.
+5. **Gemini on a billed project.** On the unpaid quota Google may use the
+   photos to improve its products and reviewers may see them, and it asks
+   not to be sent personal data; on a project with an active billing account
+   it does neither and is a processor
+   ([terms](https://ai.google.dev/gemini-api/terms)). Turn billing on for
+   the project behind the NAS's `GEMINI_API_KEY`, with a budget alert, then
+   drop the "Google may keep it…" sentences from the privacy policy
+   (`Privacy`, the receipt photos line, three languages).
+6. **Scan real receipts** with the preview APK, from several chains, with
+   the Gemini switch on and off.
 
 ### 2. Expo and Firebase
 
@@ -91,7 +101,8 @@ account, all three languages, dark theme, no connection.
    contact@smetka.mk, site https://smetka.mk.
 3. **Privacy policy**: `https://smetka.mk/privacy`.
 4. **App access**: most works without an account; give the reviewer a test
-   account for lists and followed products.
+   account for lists, followed products and receipts, with a receipt saved in
+   it (they won't have a Macedonian one to scan).
 5. **Ads**: none. **Target audience**: 18 and over (alcohol and tobacco
    prices are shown). **Content rating**: answer that alcohol and tobacco
    appear, as products with prices, never sold in the app.
@@ -110,7 +121,8 @@ publish by law.
 
 Data is encrypted in transit: yes. Users can ask for deletion: yes, in the
 app and at `https://smetka.mk/en/privacy#delete-account`. Nothing is shared
-with third parties (Cloudflare, Expo and Firebase only process it for us).
+with third parties (Cloudflare, Expo, Firebase and, on a billed project,
+Gemini only process it for us).
 
 | Type | Collected | Required? | Purpose |
 |---|---|---|---|
@@ -118,12 +130,18 @@ with third parties (Cloudflare, Expo and Firebase only process it for us).
 | Email address | yes, with an account | optional | App functionality, Account management |
 | User IDs | yes, with an account | optional | App functionality, Account management |
 | Other user-generated content (lists, followed products) | yes, with an account | optional | App functionality |
-| Purchase history (receipts; only once they're on in `production`) | yes, with an account: lines, store, time and total | optional | App functionality |
+| Purchase history (receipts) | yes, with an account: lines, store, time and total | optional | App functionality |
+| Photos | yes, only receipts and only with the Gemini switch on (off at first); never stored by us | optional | App functionality |
 | In-app search history | yes: the searched words are in request addresses, which server logs may keep up to 30 days | required | App functionality |
 | Device or other IDs (push token) | yes, with notifications on | optional | App functionality |
 
-Not collected: photos (barcodes and receipts are read on the phone), contacts, payment
-data, advertising ID, analytics, crash logs.
+Photos: Google counts data as collected once it leaves the phone, and the
+photo passes through our server's memory to Gemini. Without the Gemini
+switch, barcodes and receipts are read on the phone. "Not shared" is right
+only while Gemini runs on a billed project (step 1.5).
+
+Not collected: contacts, payment data, advertising ID, analytics, crash
+logs.
 
 ## An update
 

@@ -28,6 +28,7 @@
     "production": {
       "extends": "base",
       "environment": "production",
+      "env": { "EXPO_PUBLIC_RECEIPTS_ENABLED": "true" },
       "autoIncrement": true,
       "android": { "buildType": "app-bundle" }
     }
