@@ -109,6 +109,13 @@ def test_air_wick_stays(raw):
     ("Kim", "КИМ 10 ГР.МАКС", "Max (food)"),
     ("Kim", "КИМ РАЈСКА ГРАДИНА 20Г", "Rajska Gradina"),
     ("Kim", "КИМ КОТАНИ 28 ГР", "Kotányi"),
+    # "МБЈУТИ" is MBeauty's masks, and Zurmarket's spelling of MM Beauty's hair dye
+    ("MBeauty", "МБЈУТИ ФАРБА 05", "MM Beauty"),
+    ("MBeauty", "МБЈУТИ ФАРБА БР 21", "MM Beauty"),
+    ("MBeauty", "МБЈУТИ БР00", "MM Beauty"),
+    ("MBeauty", "МБЈУТИ МАСКА ПИЛ ОФ ЦРНА ДЕТОКС 3/1", "MBeauty"),
+    ("MBeauty", "МБЈУТИ ТРАКИ ЗА НОС ЦРНИ ДЕТОКС 5/1", "MBeauty"),
+    ("MBeauty", "МБЈУТИ МАСКА - ФОЛИЈА ЗА ЛИЦЕ СИЛВЕР 25МЛ", "MBeauty"),
 ])
 def test_brand_review_rules(brand, raw, target):
     assert rule_target(brand, raw) == target

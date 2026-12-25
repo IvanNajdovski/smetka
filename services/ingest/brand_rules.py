@@ -87,6 +87,9 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     ("Gold", r"пилеш|pileш|pileš|копан|kopan|крилца|krilca|медаљон|medaqon|medaljon|стек|stek|бургер|ослиќ|oslik|oslić", "Gold (poultry & fish)"),
     ("Gold", r"туна|tuna|сардин|sardin|пченка|pчenka|pčenka", "Gold (canned)"),
     # "Жито" is Zito Market's store brand; the bakeries and millers are their own
+    # Zurmarket spells MM Beauty's hair dye "МБЈУТИ", which is also how Tinex
+    # writes MBeauty, the face masks (dm: "МБ"). Dye rows name it or a shade.
+    ("MBeauty", r"фарба|farba|боја|boja|(?<!\w)(бр|br)\s*\.?\s*\d", "MM Beauty"),
     ("Žito", r"жито\s*леб|жito\s*leb|žito\s*leb", "Žito Leb"),
     ("Žito", r"жито\s*ориз|жito\s*oriz|žito\s*oriz", "Žito Oriz"),
     ("Žito", r"жито\s*полог|жito\s*polog|žito\s*polog", "Zito Polog"),
