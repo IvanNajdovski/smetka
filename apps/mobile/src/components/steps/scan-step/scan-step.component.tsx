@@ -102,10 +102,7 @@ export const ScanStep = ({ hasCode, error, onCodeScanned, onPhotoTaken }: IScanS
         </CameraPermissionGate>
       </View>
       <View className="flex-row items-center gap-3">
-        <View className="flex-1 gap-0.5">
-          <Text className="text-base font-medium text-foreground">{t('allowGemini')}</Text>
-          <Text className="text-sm text-slate">{isAllowed ? t('allowGeminiOn') : t('allowGeminiOff')}</Text>
-        </View>
+        <Text className="flex-1 text-sm text-foreground">{t('allowGemini')}</Text>
         <Switch
           accessibilityLabel={t('allowGemini')}
           disabled={isCapturing}

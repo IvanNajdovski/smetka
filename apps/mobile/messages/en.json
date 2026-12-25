@@ -468,9 +468,7 @@
     "viewReceipt": "View receipt",
     "scanAnother": "Scan another receipt",
     "readingGemini": "Reading the receipt with Gemini…",
-    "allowGemini": "Allow Gemini AI for precise reading",
-    "allowGeminiOn": "Your photo is sent to Google for reading. Сметка doesn’t keep it.",
-    "allowGeminiOff": "Your photo stays on the phone, but more lines are misread.",
+    "allowGemini": "For better product matching, allow Gemini AI to read the receipt. We don’t save the photo.",
     "tryGemini": "For a more precise reading, retake the photo and allow Gemini AI."
   },
   "Diet": {
