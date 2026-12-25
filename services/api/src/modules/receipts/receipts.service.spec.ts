@@ -2,9 +2,9 @@ import type { ConfigService } from '@nestjs/config';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { SQL } from 'drizzle-orm';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ReceiptParseStatusEnum, VatClassEnum } from '@smetka/shared-types';
+import { ReceiptParseStatusEnum, ReceiptUploadErrorCodeEnum, VatClassEnum } from '@smetka/shared-types';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { ReceiptsService } from './receipts.service.js';
@@ -229,6 +229,63 @@ describe('ReceiptsService.spending month buckets', () => {
     );
     // a bound $n here would differ between SELECT and GROUP BY and break the query
     expect(rendered.params).toEqual([]);
+  });
+});
+
+describe('ReceiptsService.upload with a code whose receipt number was lost', () => {
+  // the phone's camera: every byte over 0x7f is U+FFFD
+  const lossyQr = Buffer.concat([
+    Buffer.from('AC123456789AC123456789AC00266360', 'latin1'),
+    Buffer.from([0x53, 0xef, 0xbf, 0xbd, 0x02, 0x00, 0x00]),
+  ]).toString('base64');
+  const answer = (lines: string[]) =>
+    vi.fn(async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ lines }) }] } }] })));
+  const photo = { qrPayloadBase64: lossyQr, ocrLines: [], photoJpegBase64: 'AAAA', draft: true };
+
+  beforeEach(() => {
+    vi.stubEnv('RECEIPT_PHOTO_READ_ENABLED', 'true');
+    vi.stubEnv('GEMINI_API_KEY', 'test');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('keys the receipt on the number printed in the photo, reading it once', async () => {
+    const fetchMock = answer([...OK_LINES.slice(0, 3), '0172115   ДАТУМ 30-09-2026 12:00:00']);
+    vi.stubGlobal('fetch', fetchMock);
+    const { db, calls } = createFakeDb([[], [], [receiptRow({ receiptNumber: '0172115' })]]);
+
+    await new ReceiptsService(db).upload(USER_ID, photo);
+
+    const inserted = calls.find((c) => c.method === 'values')?.args[0];
+    expect(inserted).toMatchObject({ receiptNumber: '0172115', parseStatus: ReceiptParseStatusEnum.Ok, saved: false });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for another photo when the number is not on it', async () => {
+    vi.stubGlobal('fetch', answer(OK_LINES));
+    const { db } = createFakeDb([]);
+    await expect(new ReceiptsService(db).upload(USER_ID, photo)).rejects.toMatchObject({
+      status: 422,
+      response: { code: ReceiptUploadErrorCodeEnum.NumberUnreadable },
+    });
+  });
+
+  it('is a 503, not a bad code, while photo reading is off', async () => {
+    vi.stubEnv('RECEIPT_PHOTO_READ_ENABLED', 'false');
+    const { db } = createFakeDb([]);
+    await expect(new ReceiptsService(db).upload(USER_ID, photo)).rejects.toMatchObject({ status: 503 });
+  });
+
+  it("takes the number from the phone's own text when no photo is sent", async () => {
+    const { db, calls } = createFakeDb([[], [], [receiptRow({ receiptNumber: '0172115' })]]);
+    await new ReceiptsService(db).upload(USER_ID, {
+      qrPayloadBase64: lossyQr,
+      ocrLines: [...OK_LINES.slice(0, 3), '8172115   DATYM 30-09-2026 12:00:00'],
+      draft: true,
+    });
+    expect(calls.find((c) => c.method === 'values')?.args[0]).toMatchObject({ receiptNumber: '0172115' });
   });
 });
 

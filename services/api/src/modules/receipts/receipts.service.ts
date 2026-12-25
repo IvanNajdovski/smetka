@@ -9,7 +9,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 
-import { ReceiptParseStatusEnum, VatClassEnum } from '@smetka/shared-types';
+import { ReceiptParseStatusEnum, ReceiptUploadErrorCodeEnum, VatClassEnum } from '@smetka/shared-types';
 import type {
   IReceipt,
   IReceiptLineSuggestion,
@@ -56,6 +56,7 @@ import {
   closestTaxNumber,
   parseQrPayload,
   parseReceiptBody,
+  printedReceiptNumber,
 } from './receipt-parser.helpers.js';
 import { ReceiptMatchStepEnum } from './receipt-match-step.types.js';
 import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
@@ -156,24 +157,28 @@ export class ReceiptsService {
    * is on (receipt-photo-reader.helpers.ts), else the device's OCR lines.
    * With both, the photo's parse wins unless only the OCR one adds up.
    */
-  private async parseUpload(input: TUploadReceipt): Promise<ReturnType<typeof parseReceiptBody>> {
+  private async parseUpload(
+    input: TUploadReceipt,
+  ): Promise<{ body: ReturnType<typeof parseReceiptBody>; photoLines?: string[] }> {
     const fromOcr = input.ocrLines.length > 0 ? parseReceiptBody(input.ocrLines) : undefined;
-    if (!input.photoJpegBase64) return parseReceiptBody(input.ocrLines);
+    if (!input.photoJpegBase64) return { body: parseReceiptBody(input.ocrLines) };
     if (!isReceiptPhotoReadEnabled()) {
-      if (fromOcr) return fromOcr;
-      throw new UnprocessableEntityException('Reading receipt photos is turned off');
+      if (fromOcr) return { body: fromOcr };
+      // not a 422: nothing is wrong with the code or the photo
+      throw new ServiceUnavailableException('Reading receipt photos is turned off');
     }
-    let fromPhoto;
+    let photoLines;
     try {
-      fromPhoto = parseReceiptBody(await readReceiptPhoto(input.photoJpegBase64));
+      photoLines = await readReceiptPhoto(input.photoJpegBase64);
     } catch (error) {
       if (!(error instanceof ReceiptPhotoReadError)) throw error;
-      if (fromOcr) return fromOcr;
+      if (fromOcr) return { body: fromOcr };
       throw new ServiceUnavailableException('The photo could not be read right now. Try again in a minute.');
     }
+    const fromPhoto = parseReceiptBody(photoLines);
     const addsUp = (b: ReturnType<typeof parseReceiptBody>) =>
       b.total !== undefined && b.lines.length > 0 && Math.abs(sum(b.lines.map((l) => l.lineTotal)) - b.total) <= TOTAL_TOLERANCE;
-    return fromOcr && !addsUp(fromPhoto) && addsUp(fromOcr) ? fromOcr : fromPhoto;
+    return { body: fromOcr && !addsUp(fromPhoto) && addsUp(fromOcr) ? fromOcr : fromPhoto, photoLines };
   }
 
   async upload(userId: string, input: TUploadReceipt): Promise<IReceipt> {
@@ -187,6 +192,21 @@ export class ReceiptsService {
       throw error;
     }
 
+    // a phone's camera loses the code's receipt number: it is also printed,
+    // so the receipt is read before the dedup check
+    let parsed;
+    let receiptNumber = qr.receiptNumber;
+    if (receiptNumber === undefined) {
+      parsed = await this.parseUpload(input);
+      receiptNumber = printedReceiptNumber(parsed.photoLines ?? input.ocrLines, qr.counterTail);
+      if (receiptNumber === undefined) {
+        throw new UnprocessableEntityException({
+          message: 'The receipt number beside the date could not be read from the photo',
+          code: ReceiptUploadErrorCodeEnum.NumberUnreadable,
+        });
+      }
+    }
+
     // idempotent re-upload: same physical receipt scanned twice just
     // returns what's already stored, rather than erroring or duplicating —
     // (deviceSerial, receiptNumber) is the schema's own dedup key
@@ -197,7 +217,7 @@ export class ReceiptsService {
       .where(
         and(
           eq(receipts.deviceSerial, qr.deviceSerial),
-          eq(receipts.receiptNumber, qr.receiptNumber),
+          eq(receipts.receiptNumber, receiptNumber),
         ),
       );
     // a receipt is one physical piece of paper — if another account already
@@ -217,7 +237,7 @@ export class ReceiptsService {
     // the app asks for. A draft replaces only an earlier draft; the saved
     // receipt stays until save() swaps them, so leaving the scan loses nothing
 
-    const body = await this.parseUpload(input);
+    const { body } = parsed ?? (await this.parseUpload(input));
 
     // the store and chain: from the fiscal device in the QR when we know it,
     // else the chain from the printed tax number and the store from the
@@ -262,7 +282,7 @@ export class ReceiptsService {
           storeId: device?.storeId,
           chainId: device?.chainId,
           deviceSerial: qr.deviceSerial,
-          receiptNumber: qr.receiptNumber,
+          receiptNumber,
           purchasedAt: body.purchasedAt ?? new Date(),
           total: total.toFixed(2),
           vatTotal: vatTotal.toFixed(2),

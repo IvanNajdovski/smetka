@@ -3,7 +3,7 @@ import type { IReceipt } from '@smetka/shared-types';
 export interface IResultStepProps {
   /** the draft (or a receipt saved before); its lines are fetched here */
   receipt: IReceipt;
-  /** what was read off the photo */
+  /** what the phone read off the photo; empty when Gemini read it */
   scannedLines: string[];
   isSaving: boolean;
   hasSaveError: boolean;

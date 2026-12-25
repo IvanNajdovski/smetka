@@ -417,7 +417,7 @@
     "startOver": "Fillo nga e para",
     "reading": "Po lexohet fatura…",
     "cameraTitle": "Nevojitet qasja te kamera",
-    "cameraText": "Сметка lexon kodin dhe artikujt e shtypur nga fatura juaj. Fotot mbeten në telefon: dërgohet vetëm teksti i njohur.",
+    "cameraText": "Сметка lexon kodin dhe artikujt e shtypur nga fatura juaj. Fotot mbeten në telefon, përveç nëse lejoni Gemini AI t’i lexojë.",
     "allowCamera": "Lejo kamerën",
     "openSettings": "Hap cilësimet",
     "qrTitle": "Skanoni kodin",
@@ -435,7 +435,9 @@
       "ocrFailed": "Leximi i fotos dështoi. Bëni foto sërish.",
       "uploadFailed": "Fatura nuk u dërgua. Kontrolloni lidhjen dhe provoni sërish.",
       "qrRejected": "Ky kod nuk lexohet si faturë fiskale. Skanojeni sërish, nga afër.",
-      "otherAccount": "Kjo faturë është shtuar tashmë nga një llogari tjetër."
+      "otherAccount": "Kjo faturë është shtuar tashmë nga një llogari tjetër.",
+      "numberUnreadable": "Nuk e lexuam numrin e faturës pranë datës. Bëni foto sërish, me pjesën e poshtme të faturës në foto, rrafsh dhe qartë.",
+      "readingUnavailable": "Fatura nuk mund të lexohet tani. Fotografia juaj është ruajtur: provoni sërish pas një minute."
     },
     "matching": "Po lidhim produktet…",
     "save": "Ruaj faturën",
@@ -464,7 +466,12 @@
     "savedSaving": "<big>{amount}</big> më pak te {store} sot",
     "savedSavingBasis": "Krahasuar çmimet e sotme të {compared} nga {total} produkte",
     "viewReceipt": "Shiko faturën",
-    "scanAnother": "Skano një faturë tjetër"
+    "scanAnother": "Skano një faturë tjetër",
+    "readingGemini": "Gemini po e lexon faturën…",
+    "allowGemini": "Lejo Gemini AI për lexim të saktë",
+    "allowGeminiOn": "Fotografia dërgohet te Google për lexim. Сметка nuk e ruan.",
+    "allowGeminiOff": "Fotografia mbetet në telefon, por më shumë rreshta lexohen gabim.",
+    "tryGemini": "Për lexim më të saktë, bëni foton sërish dhe lejoni Gemini AI."
   },
   "Diet": {
     "label": "Të dhëna dietike",

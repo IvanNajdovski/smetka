@@ -22,7 +22,10 @@ export class ReceiptParseError extends Error {}
 
 export interface IParsedQrPayload {
   deviceSerial: string;
-  receiptNumber: string;
+  /** missing when the scanner lost the counter's bytes */
+  receiptNumber?: string;
+  /** everything after the ASCII prefix, for printedReceiptNumber */
+  counterTail: Buffer;
 }
 
 export interface IParsedReceiptLine {
@@ -277,15 +280,18 @@ export function zonedWallTimeToDate(
  * `1c d3 01` = 119580; all checked against the printed receipt).
  *
  * Read as bytes, not a decoded UTF-8 string (latin1 maps every byte 1:1).
- * A scanner that decoded the code as UTF-8 turns bytes over 0x7f into
- * U+FFFD (EF BF BD once re-encoded): the counter is lost, so that payload is
- * refused rather than keyed wrongly.
+ * A scanner that decoded the code as UTF-8 (the phone's camera) turns bytes
+ * over 0x7f into U+FFFD (EF BF BD once re-encoded): the counter is lost, so
+ * receiptNumber is left out rather than keyed wrongly, and the caller reads
+ * the printed one instead (printedReceiptNumber).
  */
 const QR_PREFIX_RE = /^AC(\d+)AC(\d+)AC(\d{8})/;
 const QR_PREFIX_LOOSE_RE = /^AC(\d+)AC(\d+)AC(\d+)/;
 const COUNTER_BYTES = 4;
 const RECEIPT_NUMBER_DIGITS = 7;
 const LOSSY_DECODE = Buffer.from([0xef, 0xbf, 0xbd]);
+
+const formatReceiptNumber = (counter: number) => String(counter).padStart(RECEIPT_NUMBER_DIGITS, '0');
 
 export function parseQrPayload(bytes: Buffer): IParsedQrPayload {
   const text = bytes.toString('latin1');
@@ -294,15 +300,58 @@ export function parseQrPayload(bytes: Buffer): IParsedQrPayload {
     throw new ReceiptParseError('Unrecognized QR payload');
   }
   const [prefix, serialA] = match;
-  const counterBytes = bytes.subarray(prefix.length, prefix.length + COUNTER_BYTES);
-  if (counterBytes.length < COUNTER_BYTES) {
-    throw new ReceiptParseError('QR payload has no receipt counter');
+  const deviceSerial = `AC${serialA}`;
+  const counterTail = bytes.subarray(prefix.length);
+  const counterBytes = counterTail.subarray(0, COUNTER_BYTES);
+  // decoded as UTF-8 anywhere means everywhere: only plain ASCII bytes are
+  // still the original ones (C3 A9 would have come through as one E9)
+  const isLost =
+    counterBytes.length < COUNTER_BYTES || (counterTail.includes(LOSSY_DECODE) && counterBytes.some((b) => b > 0x7f));
+  if (isLost) return { deviceSerial, counterTail };
+  return { deviceSerial, receiptNumber: formatReceiptNumber(counterBytes.readUInt32LE(0)), counterTail };
+}
+
+/** What a UTF-8 decoding scanner (apps/mobile's qr-payload helper) sends for this counter. */
+const lossyCounter = (counter: number): Buffer => {
+  const raw = Buffer.alloc(COUNTER_BYTES);
+  raw.writeUInt32LE(counter);
+  return Buffer.concat(
+    [...raw.toString('utf8')].map((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      return code <= 0xff ? Buffer.from([code]) : Buffer.from(char, 'utf8');
+    }),
+  );
+};
+
+const PRINTED_NUMBER_RE = /(?<!\d)\d{7}(?!\d)/;
+const ONLY_NUMBER_RE = /^\s*\d{7}\s*$/;
+
+/**
+ * The receipt number printed beside ДАТУМ ("0041528   ДАТУМ 15-11-2026
+ * 19:05:30"), or alone on the line above or below it, for a code whose
+ * counter was lost. The font's slashed zero is sometimes read as 8 or 6,
+ * so the number is held against what is left of the counter: when it
+ * can't have produced those bytes, the reading with the fewest 8/6 turned
+ * back into 0 that can is taken. With nothing fitting, the number as read.
+ */
+export function printedReceiptNumber(lines: string[], counterTail: Buffer): string | undefined {
+  const dateIndex = lines.findLastIndex((line) => DATE_RE.test(line));
+  if (dateIndex < 0) return undefined;
+  const beside = [lines[dateIndex - 1], lines[dateIndex + 1]].find((line) => line !== undefined && ONLY_NUMBER_RE.test(line));
+  const printed = PRINTED_NUMBER_RE.exec(lines[dateIndex])?.[0] ?? beside?.trim();
+  if (!printed) return undefined;
+
+  const fits = (candidate: string) => {
+    const expected = lossyCounter(Number(candidate));
+    return counterTail.subarray(0, expected.length).equals(expected);
+  };
+  let readings = [printed];
+  for (const [index, digit] of [...printed].entries()) {
+    if (digit !== '8' && digit !== '6') continue;
+    readings = readings.flatMap((r) => [r, `${r.slice(0, index)}0${r.slice(index + 1)}`]);
   }
-  if (bytes.subarray(prefix.length, prefix.length + COUNTER_BYTES + 2).includes(LOSSY_DECODE)) {
-    throw new ReceiptParseError("The code's receipt number was lost in decoding");
-  }
-  const receiptNumber = String(counterBytes.readUInt32LE(0)).padStart(RECEIPT_NUMBER_DIGITS, '0');
-  return { deviceSerial: `AC${serialA}`, receiptNumber };
+  const changes = (reading: string) => [...reading].filter((digit, i) => digit !== printed[i]).length;
+  return readings.sort((a, b) => changes(a) - changes(b)).find(fits) ?? printed;
 }
 
 /**

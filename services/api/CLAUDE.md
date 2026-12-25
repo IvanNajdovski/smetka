@@ -275,8 +275,11 @@ the printed lines (models `RECEIPT_PHOTO_MODELS`, default 3.5 then 3.1
 Flash-Lite, two tries each on 429/5xx) and `parseReceiptBody` does the rest;
 with both, the photo's parse wins unless only the OCR one adds up. Letting
 the model build the items itself was half as accurate (20-photo test,
-2026-12-03). Off or failing with no OCR lines: 422 / 503. The photo is
-never stored or logged. Fastify's body limit is 6 MB for it (`main.ts`,
+2026-12-03). Off or failing with no OCR lines: 503. A phone's camera loses
+the code's receipt number (`parseQrPayload` leaves `receiptNumber` out): it
+is then read in print, beside ДАТУМ (`printedReceiptNumber`, which also
+undoes a slashed zero read as 8/6 where the code's surviving bytes show it);
+not readable is a 422 with `code: receipt_number_unreadable`. The photo is never stored or logged. Fastify's body limit is 6 MB for it (`main.ts`,
 `public.ts`). `receipt-photo-transcripts.spec.ts` holds real Gemini output.
 
 Website scans come from Tesseract, which misreads more than the phone's ML

@@ -11,6 +11,7 @@ import { SavedStep } from '@/components/steps/saved-step/saved-step.component';
 import { ScanStep } from '@/components/steps/scan-step/scan-step.component';
 import { SendFailedStep } from '@/components/steps/send-failed-step/send-failed-step.component';
 import { useCaptureFlow } from '@/hooks/use-capture-flow/use-capture-flow.hook';
+import { readOnPhone } from '@/hooks/use-capture-flow/use-capture-flow.helpers';
 import { CaptureStepEnum } from '@/hooks/use-capture-flow/use-capture-flow.types';
 
 const CaptureScreen = () => {
@@ -35,17 +36,20 @@ const CaptureScreen = () => {
             hasCode={state.step === CaptureStepEnum.Photo}
             error={state.error}
             onCodeScanned={onQrScanned}
-            onPhotoTaken={(uri) => void onPhotoTaken(uri)}
+            onPhotoTaken={(photo) => void onPhotoTaken(photo)}
           />
         );
       case CaptureStepEnum.Recognizing:
-      case CaptureStepEnum.Uploading:
         return <ReceiptReadingLoader label={t('reading')} />;
+      case CaptureStepEnum.Uploading:
+        return (
+          <ReceiptReadingLoader label={'photoJpegBase64' in state.input ? t('readingGemini') : t('reading')} />
+        );
       case CaptureStepEnum.SendFailed:
         return (
           <SendFailedStep
             error={state.error}
-            lines={state.lines}
+            lines={readOnPhone(state.input)}
             onRetry={() => void onSendAgain()}
             onRetake={onRetakePhoto}
           />
@@ -58,7 +62,7 @@ const CaptureScreen = () => {
         return (
           <ResultStep
             receipt={state.receipt}
-            scannedLines={state.lines}
+            scannedLines={readOnPhone(state.input)}
             isSaving={isSaving}
             hasSaveError={Boolean(saveError)}
             onSave={(notFollowed) => void onSave(notFollowed)}

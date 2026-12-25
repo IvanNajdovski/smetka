@@ -162,6 +162,7 @@ export const ResultStep = ({ receipt, scannedLines, isSaving, hasSaveError, onSa
               {problem ? (
                 <FormBanner tone="warning">
                   {problem} {t('notCounted')}
+                  {scannedLines.length > 0 ? ` ${t('tryGemini')}` : ''}
                 </FormBanner>
               ) : null}
             </View>

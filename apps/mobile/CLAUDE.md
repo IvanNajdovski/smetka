@@ -527,11 +527,18 @@ receive notifications. What the server sends is in
 no step to confirm the read text or to send it.
 
 `hooks/use-capture-flow`: a pure reducer (`use-capture-flow.helpers.ts`,
-unit-tested) drives code → photo → OCR → upload → matching → result →
-saved. The app does no receipt parsing: it sends the QR bytes (base64) and
-the OCR lines to `POST /receipts` with `draft: true` as soon as they are
-read, and the server parses, checks the total and sets `parseStatus` (see
-`services/api/CLAUDE.md`, Receipts). A failed upload keeps the lines
+unit-tested) drives code → photo → reading → upload → matching → result →
+saved. **The switch "Allow Gemini AI for precise reading" on the scan step
+decides who reads** (`hooks/use-gemini-consent`: off until the user turns it
+on, remembered on the phone): on, the photo goes to `POST /receipts` as
+base64 and the server has Gemini copy the printed lines; off, ML Kit reads it
+on the phone and only the text goes. Both send the QR bytes and `draft:
+true`, and the server parses, checks the total and sets `parseStatus` (see
+`services/api/CLAUDE.md`, Receipts). With the switch on **the API needs
+`RECEIPT_PHOTO_READ_ENABLED=true` and `GEMINI_API_KEY`**, else the scan ends
+on "can't be read right now" (503). `uploadErrorToAction()` decides where a
+failure goes: only a bad code scans the code again, an unreadable receipt
+number retakes the photo, anything else keeps what was read
 (`steps/send-failed-step`, Try again). The hook then resolves the draft's
 lines one at a time (`indicators/matching-progress`: "3 / 10" and the
 printed line) and puts the result in the receipt's query cache.
@@ -540,7 +547,7 @@ Review (`steps/result-step`): under the total one switch for My products (in
 view whenever Save is), then the lines without a product, one open at a time
 and the next opening after a pick (`openReviewLine()`), then the matched ones,
 folded past `MATCHED_OPEN_MAX`, a checkbox per product (`scanReview()` / `IFollowPick` in `@smetka/api-client`, shared with
-the site), and the read text folded at the bottom (`lists/scanned-text`). A
+the site), and the text the phone read folded at the bottom (`lists/scanned-text`). A
 line there has no product actions (`ReceiptLineCard`'s `selection`), only on
 the saved receipt; the suggestions have none anywhere. When the total doesn't check out the banner says by how
 much (`receiptGap()`), and Retake is the main button. The retake keeps the
@@ -550,7 +557,7 @@ the saving at a named chain. **Leaving without Save deletes the draft**
 (close, start over, retake, or the screen going away); a receipt saved
 before comes back `saved` and is never deleted. `runRef` stops a late
 reading, upload or matching loop of a scan the user already left. The photo
-itself never leaves the phone. The receipt page has Remove (two taps).
+leaves the phone only with the Gemini switch on. The receipt page has Remove (two taps).
 
 While the receipt is read, `indicators/receipt-reading-loader` shows the
 brand mark with a scan band sweeping down it (Reanimated + `react-native-svg`,
@@ -570,19 +577,23 @@ Matrix and QR alike). **expo-camera
 can't do that.** Checked in expo-camera 57's source: `BarcodeScanningResult.data`
 is a decoded string on both platforms, and Android's hidden `raw` field is
 ML Kit's `rawValue` or `String(rawBytes)` — also a lossy decode.
-**The server needs those trailing bytes**: the receipt number is the
-little-endian counter right after the prefix (`docs/receipt-format.md`), and a
-payload where it came through as U+FFFD is refused (422) rather than keyed
-wrongly. Check a real receipt on a device before release.
+The receipt number is the little-endian counter right after the prefix
+(`docs/receipt-format.md`), and any byte of it over 0x7f comes through as
+U+FFFD, so for most receipts it is lost. The server then takes the number
+printed beside ДАТУМ from what was read and holds it against the bytes that
+survived (`printedReceiptNumber()` in `services/api`).
 `utils/helpers/qr-payload.helpers.ts` turns the string back into bytes
-(U+0000–U+00FF → one byte each, which is exact if the scanner decoded as
-ISO-8859-1; anything else → UTF-8). The ASCII
-`AC{serial}AC{serial}AC{receiptNo}` prefix, the only part the server reads,
-survives either way; the trailing non-UTF8 bytes may not. If those bytes
-ever matter, it needs a scanner that exposes raw bytes (e.g. a small Expo
-module over ML Kit's `Barcode.getRawBytes()` / iOS
-`AVMetadataMachineReadableCodeObject.descriptor`). Unverified against a real
-receipt QR.
+(U+0000–U+00FF → one byte each, exact if the scanner decoded as ISO-8859-1;
+U+FFFD → UTF-8) and sends the ASCII prefix alone when the decoding is one it
+doesn't know.
+
+### The photo
+
+`steps/scan-step` sets the camera's `pictureSize` to the one nearest 2000 px
+(`pickReceiptPictureSize()`), which is what Gemini was tested with; at the
+camera's full size the JPEG could pass the API's limit (4.5 MB of base64), so
+without a fitting size the quality is lowered instead. One photo per receipt; a long one
+that needs two isn't supported.
 
 ### OCR: ML Kit via `@infinitered/react-native-mlkit-text-recognition`
 
@@ -601,7 +612,6 @@ Chosen over the alternatives (2026-10-01):
 - `@react-native-ml-kit/text-recognition` is an old-architecture native
   module; `react-native-vision-camera-ocr-plus` needs VisionCamera 5 +
   Nitro + worklets for live frames, which this flow doesn't need.
-- No cloud OCR API, by design.
 
 It needs `expo-image` installed (a peer of `@infinitered/react-native-mlkit-core`).
 
