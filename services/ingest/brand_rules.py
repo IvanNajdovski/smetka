@@ -292,8 +292,6 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     ("Kim", r"рајска|rajska", "Rajska Gradina"),
     ("Kim", r"котан|kotan", "Kotányi"),
     ("Kim", r"^\W*(ким|kim)\W*\d+\s*(гр?|gr?)\W*$", None),
-    # a grower's name on loose produce is no brand (user, 2026-12-25; grower_names.py)
-    ("Karapetkovski", r"петковски", None),
     # "ОЛИ" is Vero's, Ramstore's and Spar's short form of Олимпус on dairy and juice
     # (user, 2026-12-25); it is also a children's book
     ("Oli", r"бувот|buvot|(?<!\w)(книг|knig)", None),
