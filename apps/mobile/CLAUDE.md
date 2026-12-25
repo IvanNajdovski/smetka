@@ -105,6 +105,7 @@ src/
     _layout.tsx        Intl polyfills + global.css + Providers + RootNavigator
     (tabs)/            Home (index) · Search · List · Receipts, custom tab bar
     profile.tsx        behind the header's account button: account, shopping preferences, settings; open to all
+    notifications.tsx  the inbox (the site's too), signed in; from Profile, whose header button carries the unread count
     settings/          language, theme, markets (favourites), notifications (signed in)
     products/[id].tsx  the product page, native header, open to all
     shop.tsx           Shopping: one trip in three steps, native header ("Shopping")
@@ -229,10 +230,11 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   both. With nothing typed or picked it shows Browse: Promotions
   (`/deals`), Brands, Chains.
 - **Profile** (`/profile`) holds only the person's things, as rows with
-  their current value (`layouts/settings-group`): My products, favourite
-  markets and town; notifications, language and theme; the site's privacy
+  their current value (`layouts/settings-group`): Notifications (the inbox,
+  signed in, with the unread count), My products, favourite
+  markets and town; notifications on this phone, language and theme; the site's privacy
   policy and terms (`layouts/legal-links`); sign out and delete. A new
-  setting gets a row there and a screen under `settings/`. Notifications is
+  setting gets a row there and a screen under `settings/`. That phone switch is
   listed signed out too, and leads to Sign in; while the account doesn't load
   its row is gray and can't be opened.
 - **Home** (`(tabs)/index`) is kept short: town, search and
@@ -469,7 +471,7 @@ module that needs a new development build).
 
 When the app asks for permission:
 - `ProductActions` calls `askOnce()` after successfully enabling alerts.
-- Profile > Notifications (`layouts/notification-settings`, signed
+- Profile > Notifications on this device (`layouts/notification-settings`, signed
   in): On asks too.
 
 It never asks at launch. While notifications are on and someone is signed
@@ -494,6 +496,18 @@ from before it: the signed-in account goes on it without a token, which is
 looked up when it has to be removed. The phone keeps
 its choice on sign-out. A tap opens the notification's
 `data.url`. Android uses the `default` channel.
+
+The inbox (`/notifications`, `lists/notification-list`) is the site's
+`web_notifications`, one entry per product, where the push is one a day for
+all of them. `useUnreadNotificationsCount` feeds the account button's and
+Profile's count. `hooks/use-notification-sync` (mounted in RootNavigator)
+asks for it again when a push arrives or the app comes back, and marks the
+entry of a tapped push read; one that opens My products or the list for
+several products marks none.
+
+The Android status bar icon is `assets/notification-icon.png` (96 px, white on
+transparent, drawn to the edges). Not the monochrome launcher icon: its
+adaptive-icon margins make it show at half size. A change needs a new build.
 
 **Needs the owner's accounts:** an EAS project id (`expo.extra.eas.projectId`
 in `app.json`, from `eas init`) and Firebase (`google-services.json`, given

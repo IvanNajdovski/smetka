@@ -287,6 +287,7 @@
     "settingsError": "Cilësimet nuk u sinkronizuan. Provoni përsëri.",
     "townHint": "„Ku të blej“ kërkon dyqane në këtë qytet.",
     "notifications": "Njoftimet",
+    "notificationsDevice": "Njoftimet në këtë pajisje",
     "notificationsOn": "Aktive",
     "notificationsOff": "Joaktive",
     "notificationsHint": "Më së shumti një në ditë: produktet tuaja që u lirësuan ose janë në ofertë, dhe produkte nga lista në ofertë aty ku blini.",
@@ -960,5 +961,19 @@
     "label": "Shfaq produktet",
     "byCategory": "Sipas kategorisë",
     "all": "Të gjitha"
+  },
+  "Notifications": {
+    "title": "Njoftimet",
+    "count": "Të palexuara: {n}",
+    "unread": "Të palexuara",
+    "markAll": "Shënoji të gjitha si të lexuara",
+    "empty": "Ende nuk ka njoftime",
+    "error": "Njoftimet nuk u përditësuan. Provo përsëri.",
+    "retry": "Provo përsëri",
+    "available": "Disponueshmëria",
+    "cheaper": "Ulje çmimesh",
+    "promotion": "Oferta",
+    "weekly": "Kursime javore",
+    "emptyHint": "Këtu do të shfaqen uljet dhe ofertat për produktet që ndjek."
   }
 }

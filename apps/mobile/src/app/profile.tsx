@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useUnreadNotificationsCount } from '@/api/queries/notifications/notifications.queries';
 import { usePhoneSettings, useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { AccountAvatar } from '@/components/indicators/account-avatar/account-avatar.component';
@@ -24,6 +25,7 @@ const ProfileScreen = () => {
   const { isAuthenticated, isUserFailed, user, signOut } = useAuth();
   const { locale } = useLocale();
   const { isOn: isPushOn } = usePush();
+  const unread = useUnreadNotificationsCount();
   const { options: themes, choice: theme } = useThemeChoice();
   const t = useTranslations();
 
@@ -77,6 +79,15 @@ const ProfileScreen = () => {
           <SettingsGroup
             title={t('Me.shopping')}
             rows={[
+              ...(isAuthenticated
+                ? [
+                    {
+                      label: t('Notifications.title'),
+                      badge: unread,
+                      onPress: () => router.push('/notifications'),
+                    },
+                  ]
+                : []),
               { label: t('Me.followed'), onPress: () => router.push('/followed') },
               {
                 label: t('Today.favourites'),
@@ -106,7 +117,7 @@ const ProfileScreen = () => {
             // always listed: signed out, it says what it needs; while the
             // account doesn't load it can't be opened (AccountError has "Try again")
             {
-              label: t('Me.notifications'),
+              label: t('Me.notificationsDevice'),
               ...(isAuthenticated
                 ? {
                     value: t(isPushOn ? 'Me.notificationsOn' : 'Me.notificationsOff'),
