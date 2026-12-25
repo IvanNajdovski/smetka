@@ -245,7 +245,8 @@ export const ReceiptLineList = ({ receipt, selection }: IReceiptLineListProps) =
       ) : null}
 
       <section aria-labelledby="matched-heading">
-        <div className="flex items-center gap-3">
+        {/* the switch lies over the heading, left of its arrow, so opening moves neither */}
+        <div className="relative flex min-h-10 items-center">
           <h3 id="matched-heading" className="flex min-w-0 flex-1">
             {matched.length > 0 ? (
               <AccordionButton
@@ -261,7 +262,9 @@ export const ReceiptLineList = ({ receipt, selection }: IReceiptLineListProps) =
               </span>
             )}
           </h3>
-          {isMatchedOpen && groups.length > 1 ? <ViewModeToggle value={view} onChange={setView} /> : null}
+          {isMatchedOpen && groups.length > 1 ? (
+            <ViewModeToggle value={view} onChange={setView} className="absolute right-8" />
+          ) : null}
         </div>
         {matched.length === 0 ? (
           <p className="mt-1 text-sm text-slate">{tr('noneMatched')}</p>

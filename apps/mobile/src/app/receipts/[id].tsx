@@ -159,13 +159,18 @@ const ReceiptDetailScreen = () => {
               </View>
             ) : null}
             {receipt.lines.length > 0 ? (
-              <View className="flex-row items-center gap-3 border-b border-line">
+              <View className="flex-row items-center border-b border-line">
                 <AccordionButton
                   label={t('productsCount', { count: receipt.lines.length })}
                   isOpen={isLinesOpen}
                   onToggle={() => setIsOpenChosen(!isLinesOpen)}
                 />
-                {isLinesOpen && departments.length > 1 ? <ViewModeToggle value={view} onChange={setView} /> : null}
+                {/* over the heading, left of its arrow, so opening moves neither */}
+                {isLinesOpen && departments.length > 1 ? (
+                  <View className="absolute right-8">
+                    <ViewModeToggle value={view} onChange={setView} />
+                  </View>
+                ) : null}
               </View>
             ) : null}
           </View>
