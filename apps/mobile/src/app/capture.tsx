@@ -25,6 +25,7 @@ const CaptureScreen = () => {
     onQrScanned,
     onPhotoTaken,
     onSendAgain,
+    onReadOnPhone,
     onSave,
     onLongChange,
     onAddPhoto,
@@ -82,6 +83,7 @@ const CaptureScreen = () => {
             error={state.error}
             lines={readOnPhone(state.pages)}
             onRetry={() => void onSendAgain()}
+            onReadOnPhone={() => void onReadOnPhone()}
             onRetake={onRestart}
           />
         );

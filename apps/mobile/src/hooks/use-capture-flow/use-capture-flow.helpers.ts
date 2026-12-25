@@ -92,7 +92,11 @@ export const captureReducer = (state: TCaptureState, action: TCaptureAction): TC
 
     case 'upload-retried':
       return state.step === CaptureStepEnum.SendFailed
-        ? { step: CaptureStepEnum.Uploading, qrPayloadBase64: state.qrPayloadBase64, pages: state.pages }
+        ? {
+            step: CaptureStepEnum.Uploading,
+            qrPayloadBase64: state.qrPayloadBase64,
+            pages: action.onPhone ? withoutPhotos(state.pages) : state.pages,
+          }
         : state;
 
     case 'matching':
@@ -154,6 +158,10 @@ export const captureReducer = (state: TCaptureState, action: TCaptureAction): TC
 /** Whether Gemini may read this scan: allowed for every photo, or none is sent. */
 export const isReadByGemini = (pages: IReceiptPage[]): boolean => pages.every((page) => page.photoJpegBase64);
 
+/** the same photos, to be sent as the text the phone read */
+export const withoutPhotos = (pages: IReceiptPage[]): IReceiptPage[] =>
+  pages.map(({ uri, ocrLines }) => ({ uri, ocrLines }));
+
 export const toScanInput = (pages: IReceiptPage[]): TScanInput =>
   isReadByGemini(pages)
     ? { photosJpegBase64: pages.flatMap((page) => page.photoJpegBase64 ?? []) }
@@ -176,6 +184,14 @@ export const uploadErrorToAction = (error: unknown): TCaptureAction => {
         : { type: 'qr-rejected', error: CaptureErrorEnum.QrRejected };
     case 409:
       return { type: 'upload-failed', error: CaptureErrorEnum.OtherAccount };
+    case 429:
+      return {
+        type: 'upload-failed',
+        error:
+          errorCode(error.body) === ReceiptUploadErrorCodeEnum.PhotoReadsSpent
+            ? CaptureErrorEnum.PhotoReadsSpent
+            : CaptureErrorEnum.UploadFailed,
+      };
     case 503:
       return { type: 'upload-failed', error: CaptureErrorEnum.ReadingUnavailable };
     default:

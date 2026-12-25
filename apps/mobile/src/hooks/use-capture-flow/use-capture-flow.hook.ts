@@ -19,6 +19,7 @@ import {
   retry,
   toScanInput,
   uploadErrorToAction,
+  withoutPhotos,
 } from './use-capture-flow.helpers';
 import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
 import type { IReceiptPage, IReceiptPhoto, TCaptureState } from './use-capture-flow.types';
@@ -154,6 +155,13 @@ export const useCaptureFlow = () => {
     await send(state.qrPayloadBase64, state.pages, runRef.current);
   }, [state, send]);
 
+  // the photos can't be read today: the phone read them too, less precisely
+  const onReadOnPhone = useCallback(async () => {
+    if (state.step !== CaptureStepEnum.SendFailed) return;
+    dispatch({ type: 'upload-retried', onPhone: true });
+    await send(state.qrPayloadBase64, withoutPhotos(state.pages), runRef.current);
+  }, [state, send]);
+
   /**
    * Save: the server keeps the receipt and follows its products but for the
    * unticked ones, both or neither.
@@ -209,6 +217,7 @@ export const useCaptureFlow = () => {
     onQrScanned,
     onPhotoTaken,
     onSendAgain,
+    onReadOnPhone,
     onSave,
     onLongChange: setIsLong,
     onAddPhoto,

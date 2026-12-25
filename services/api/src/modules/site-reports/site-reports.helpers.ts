@@ -12,20 +12,21 @@ export class ReportRateLimiter {
     private readonly windowMs = REPORT_WINDOW_MS,
   ) {}
 
-  /** true when this sender may send one more now (and counts it) */
-  allow(sender: string, now = Date.now()): boolean {
+  /** true when this sender may send `count` more now (and counts them); all or none */
+  allow(sender: string, now = Date.now(), count = 1): boolean {
     if (now - this.site.start >= this.windowMs) this.site = { start: now, count: 0 };
-    if (this.site.count >= this.perSite) return false;
+    if (this.site.count + count > this.perSite) return false;
     const entry = this.hits.get(sender);
     if (!entry || now - entry.start >= this.windowMs) {
+      if (count > this.perSender) return false;
       if (this.hits.size > 10_000) this.prune(now);
-      this.hits.set(sender, { start: now, count: 1 });
-    } else if (entry.count >= this.perSender) {
+      this.hits.set(sender, { start: now, count });
+    } else if (entry.count + count > this.perSender) {
       return false;
     } else {
-      entry.count += 1;
+      entry.count += count;
     }
-    this.site.count += 1;
+    this.site.count += count;
     return true;
   }
 

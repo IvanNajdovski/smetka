@@ -8,7 +8,7 @@ import { XMarkIcon } from '@heroicons/react/20/solid';
 import { CameraIcon, PhotoIcon, QrCodeIcon } from '@heroicons/react/24/outline';
 import { FormBanner, Skeleton } from '@smetka/ui';
 import { FOLLOW_ALL, isPicked, receiptGap, scanReview, togglePicked } from '@smetka/api-client';
-import { ReceiptParseStatusEnum } from '@smetka/shared-types';
+import { ReceiptParseStatusEnum, ReceiptUploadErrorCodeEnum } from '@smetka/shared-types';
 import type { IReceipt } from '@smetka/shared-types';
 import { MAX_RECEIPT_PHOTOS } from '@smetka/validation';
 import type { TUploadReceiptInput } from '@smetka/validation';
@@ -253,9 +253,11 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     try {
       uploaded = await upload.mutateAsync(input);
     } catch (error) {
-      if (!isStale(run)) {
-        dispatch({ type: 'failed', error: ErrorHelpers.getApiErrorMessage(error, t(UPLOAD_FAILED_KEY)) });
+      if (isStale(run)) return;
+      if (ErrorHelpers.getApiErrorCode(error) === ReceiptUploadErrorCodeEnum.PhotoReadsSpent) {
+        return dispatch({ type: 'failed', error: t('photoReadsSpent'), canReadHere: true });
       }
+      dispatch({ type: 'failed', error: ErrorHelpers.getApiErrorMessage(error, t(UPLOAD_FAILED_KEY)) });
       return;
     }
     // cancelled while it uploaded: the draft goes too
@@ -302,6 +304,11 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
 
   const readTextAndUpload = async (files: File[], qrPayloadBase64: string, run: number) => {
     if (photoConsent) return uploadPhotos(files, qrPayloadBase64, run);
+    await readHereAndUpload(files, qrPayloadBase64, run);
+  };
+
+  // the browser reads the photos; only their text is sent
+  const readHereAndUpload = async (files: File[], qrPayloadBase64: string, run: number) => {
     setLastScan({ files, qrPayloadBase64, viaPhoto: false });
     const ocrPages: string[][] = [];
     try {
@@ -421,6 +428,15 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
           {state.step === ReceiptScanStepEnum.Pick ? (
             <div className="mt-4 flex flex-col gap-4">
               {state.error ? <FormBanner tone="error">{state.error}</FormBanner> : null}
+              {state.canReadHere && lastScan ? (
+                <button
+                  type="button"
+                  onClick={() => void readHereAndUpload(lastScan.files, lastScan.qrPayloadBase64, startRun())}
+                  className={`${SECONDARY_BUTTON} self-start`}
+                >
+                  {t('readHere')}
+                </button>
+              ) : null}
               {photos.length < 2 ? (
                 <SegmentedControl
                   label={t('modeLabel')}

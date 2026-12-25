@@ -20,6 +20,15 @@ export const DEFAULT_RECEIPT_PHOTO_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.
 export const RECEIPT_PHOTO_TRIES = 2;
 /** Per call; the whole read stays under Cloudflare's 100 s request limit. */
 export const RECEIPT_PHOTO_TIMEOUT_MS = 25_000;
+/**
+ * Photos read in 24 hours: one account's, and everyone's together (Gemini's
+ * free quota was 600 requests a day, shared with the nightly matching).
+ * Counted in memory, so a restart starts over; Google's own quota or
+ * prepaid credit is the hard stop.
+ */
+export const RECEIPT_PHOTOS_PER_USER = 20;
+export const RECEIPT_PHOTOS_PER_SITE = 400;
+export const RECEIPT_PHOTOS_WINDOW_MS = 24 * 60 * 60 * 1000;
 const RETRY_STATUSES = new Set([429, 500, 502, 503, 504]);
 
 export class ReceiptPhotoReadError extends Error {}

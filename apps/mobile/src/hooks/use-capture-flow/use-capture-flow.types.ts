@@ -29,6 +29,8 @@ export enum CaptureErrorEnum {
   UploadFailed = 'uploadFailed',
   /** Gemini is off or overloaded (503) */
   ReadingUnavailable = 'readingUnavailable',
+  /** no more photos are read today (429): the phone's own text still can be sent */
+  PhotoReadsSpent = 'photoReadsSpent',
   /** another account has this receipt */
   OtherAccount = 'otherAccount',
   /** the server couldn't read the code's payload at all */
@@ -83,7 +85,8 @@ export type TCaptureAction =
   | { type: 'retake'; index: number }
   | { type: 'keep-photo'; isLong: boolean }
   | { type: 'remove'; index: number }
-  | { type: 'upload-retried' }
+  /** `onPhone`: with the phone's text instead of the photos */
+  | { type: 'upload-retried'; onPhone?: boolean }
   | { type: 'matching'; receipt: IReceipt; done: number; total: number; current?: string }
   | { type: 'upload-succeeded'; receipt: IReceipt }
   | { type: 'upload-failed'; error: CaptureErrorEnum }

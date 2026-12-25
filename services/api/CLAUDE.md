@@ -275,7 +275,11 @@ the printed lines (models `RECEIPT_PHOTO_MODELS`, default 3.5 then 3.1
 Flash-Lite, two tries each on 429/5xx) and `parseReceiptBody` does the rest;
 with both, the photo's parse wins unless only the OCR one adds up. Letting
 the model build the items itself was half as accurate (20-photo test,
-2026-12-03). Off or failing with no OCR lines: 503. A phone's camera loses
+2026-12-03). Off or failing with no OCR lines: 503. At most 20 photos
+in 24 hours per account and 400 for everyone (`RECEIPT_PHOTOS_PER_USER`,
+`RECEIPT_PHOTOS_PER_SITE`, in memory, a restart forgets them); past that the OCR
+lines count, or without them a 429 with `code: receipt_photo_reads_spent`,
+and the app and site offer to read the photos on the device. A phone's camera loses
 the code's receipt number (`parseQrPayload` leaves `receiptNumber` out): it
 is then read in print, beside ДАТУМ (`printedReceiptNumber`, which also
 undoes a slashed zero read as 8/6 where the code's surviving bytes show it);

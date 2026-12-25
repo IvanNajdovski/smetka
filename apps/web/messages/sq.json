@@ -1563,6 +1563,8 @@
     "readingPhoto": "Gemini po e lexon faturën…",
     "readWithGemini": "Lexo vetëm këtë faturë me Gemini",
     "readWithGeminiHint": "Te Google dërgohen vetëm fotot e kësaj fature; Сметка nuk i ruan. Skanimet e ardhshme mbeten në pajisjen tuaj.",
+    "photoReadsSpent": "Leximi i saktë është shteruar për sot. Kjo pajisje mund ta lexojë faturën, me pak më pak saktësi.",
+    "readHere": "Lexoje në këtë pajisje",
     "takePhoto": "Bëj foto",
     "choosePhoto": "Zgjidh një foto",
     "longReceiptHint": "Fotografojeni pjesë-pjesë, nga lart poshtë, me produktet e fundit të fotos së mëparshme sërish në pamje. Të përsëriturat i numërojmë një herë.",

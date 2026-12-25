@@ -11,6 +11,12 @@ export class ErrorHelpers {
     return fallback;
   }
 
+  /** the API's machine-readable `code` for a refusal, when it sent one */
+  static getApiErrorCode(error: unknown): string | undefined {
+    const body = error instanceof ApiError ? (error.body as { code?: unknown } | undefined) : undefined;
+    return typeof body?.code === 'string' ? body.code : undefined;
+  }
+
   static getFieldErrors<TFieldName extends string>(
     error: ZodError,
   ): Partial<Record<TFieldName, string>> {
