@@ -417,7 +417,7 @@
     "startOver": "Start over",
     "reading": "Reading the receipt…",
     "cameraTitle": "Camera access needed",
-    "cameraText": "Сметка reads the code and the printed items from your receipt. Photos stay on your phone: only the recognised text is sent.",
+    "cameraText": "Сметка reads the code and the printed items from your receipt. Photos stay on your phone unless you allow Gemini AI to read them.",
     "allowCamera": "Allow camera",
     "openSettings": "Open Settings",
     "qrTitle": "Scan the code",
@@ -435,7 +435,9 @@
       "ocrFailed": "Reading the photo failed. Try taking it again.",
       "uploadFailed": "Couldn't send the receipt. Check your connection and try again.",
       "qrRejected": "This code couldn't be read as a fiscal receipt. Scan it again, close up.",
-      "otherAccount": "This receipt was already added by another account."
+      "otherAccount": "This receipt was already added by another account.",
+      "numberUnreadable": "We couldn’t read the receipt number beside the date. Take the photo again with the bottom of the receipt in it, flat and sharp.",
+      "readingUnavailable": "The receipt can’t be read right now. Your photo is kept: try again in a minute."
     },
     "matching": "Matching the products…",
     "save": "Save receipt",
@@ -464,7 +466,12 @@
     "savedSaving": "<big>{amount}</big> less at {store} today",
     "savedSavingBasis": "Comparing today’s prices of {compared} of {total} products",
     "viewReceipt": "View receipt",
-    "scanAnother": "Scan another receipt"
+    "scanAnother": "Scan another receipt",
+    "readingGemini": "Reading the receipt with Gemini…",
+    "allowGemini": "Allow Gemini AI for precise reading",
+    "allowGeminiOn": "Your photo is sent to Google for reading. Сметка doesn’t keep it.",
+    "allowGeminiOff": "Your photo stays on the phone, but more lines are misread.",
+    "tryGemini": "For a more precise reading, retake the photo and allow Gemini AI."
   },
   "Diet": {
     "label": "Diet facts",

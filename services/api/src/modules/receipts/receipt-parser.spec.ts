@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { VatClassEnum } from '@smetka/shared-types';
 
-import { parseQrPayload, parseReceiptBody } from './receipt-parser.helpers.js';
+import { parseQrPayload, parseReceiptBody, printedReceiptNumber } from './receipt-parser.helpers.js';
 
 describe('parseReceiptBody', () => {
   it('splits two items OCR joined into one row (website scan of a KAM receipt)', () => {
@@ -65,7 +65,7 @@ describe('parseQrPayload', () => {
     ['dm 15-11-2026', 'AC455111220AC455111220AC00238977', [0x1c, 0xd3, 0x01, 0x00, 0x00, 0x00], '0119580'],
   ])('%s: the printed receipt number', (_label, prefix, tail, receiptNumber) => {
     const serial = prefix.slice(0, 11);
-    expect(parseQrPayload(payload(prefix, tail))).toEqual({ deviceSerial: serial, receiptNumber });
+    expect(parseQrPayload(payload(prefix, tail))).toMatchObject({ deviceSerial: serial, receiptNumber });
   });
 
   it('two receipts from the same register get different numbers (the bug: both keyed 00266360)', () => {
@@ -87,7 +87,7 @@ describe('parseQrPayload', () => {
       'QUM0NTUxMTM5MTFBQzQ1NTExMzkxMUFDMDAyNjYzNjBToAIAAAAAAEq7ifEH6VJ0pkVZnY6pH4YrpyoGz0c2MgJJNt70mdxTfK9GTjywo9i6S0tNKZC2eAMJNX9B5Ln+3k4elyHDdc89498AvruKXcJgLUsWov2lchJ+UnHlyFDTSJxjLtSSyQ==',
       'base64',
     );
-    expect(parseQrPayload(real)).toEqual({ deviceSerial: 'AC455113911', receiptNumber: '0172115' });
+    expect(parseQrPayload(real)).toMatchObject({ deviceSerial: 'AC455113911', receiptNumber: '0172115' });
   });
 
   it('a register printing two different serials (Spar M.75, 2026-11-15): first serial, printed number', () => {
@@ -95,20 +95,59 @@ describe('parseQrPayload', () => {
       'QUM0NTUxMTEyOTZBQzQ1NTgwNTY2NEFDMDAyNjU0MjQ4ogAAAAAAAMnnOMAfe5aG0Cv+DPhfdUrZ4h7yziyQ7uP7dOtJRMv80F/chZd9KLX9x5aGvhq/RocyxHlN/en1d+3Vw0FfiJmn3kw7kgxoJnhNPEUMnvLAi6fADrhx4wBjLSe+dKuDLg==',
       'base64',
     );
-    expect(parseQrPayload(real)).toEqual({ deviceSerial: 'AC455111296', receiptNumber: '0041528' });
+    expect(parseQrPayload(real)).toMatchObject({ deviceSerial: 'AC455111296', receiptNumber: '0041528' });
   });
 
-  it('refuses a payload whose counter was lost to a UTF-8 decode', () => {
+  it('leaves the number out when a UTF-8 decode lost the counter', () => {
     const lossy = payload('AC455113913AC455113913AC00266173', [0xef, 0xbf, 0xbd, 0x01, 0x01, 0x00]);
-    expect(() => parseQrPayload(lossy)).toThrow(/lost in decoding/);
+    expect(parseQrPayload(lossy)).toMatchObject({ deviceSerial: 'AC455113913' });
+    expect(parseQrPayload(lossy).receiptNumber).toBeUndefined();
   });
 
-  it('throws on a payload with no counter after the prefix', () => {
-    expect(() => parseQrPayload(Buffer.from('AC123456789AC123456789AC00042', 'latin1'))).toThrow();
+  it('a counter decoded as one valid UTF-8 character is lost too (C3 A9 -> E9)', () => {
+    const lossy = payload('AC455113913AC455113913AC00266173', [0xe9, 0x01, 0x00, 0x00, 0x00, 0xef, 0xbf, 0xbd]);
+    expect(parseQrPayload(lossy).receiptNumber).toBeUndefined();
+  });
+
+  it('an ASCII counter survives a UTF-8 decode', () => {
+    const lossy = payload('AC455113913AC455113913AC00266173', [0x2a, 0x01, 0x00, 0x00, 0x00, 0xef, 0xbf, 0xbd]);
+    expect(parseQrPayload(lossy).receiptNumber).toBe('0000298');
+  });
+
+  it('leaves the number out when no counter follows the prefix', () => {
+    const cut = Buffer.from('AC123456789AC123456789AC00042', 'latin1');
+    expect(parseQrPayload(cut).receiptNumber).toBeUndefined();
   });
 
   it('throws on a payload that does not match the expected shape', () => {
     expect(() => parseQrPayload(Buffer.from('not a receipt', 'latin1'))).toThrow();
+  });
+});
+
+describe('printedReceiptNumber', () => {
+  const none = Buffer.alloc(0);
+  // KAM 0172115: 53 a0 02 00 as the phone sends it
+  const kamTail = Buffer.from([0x53, 0xef, 0xbf, 0xbd, 0x02, 0x00, 0x00]);
+
+  it.each([
+    ['on the date line', ['0041528   ДАТУМ 15-11-2026 19:05:30'], '0041528'],
+    ['Vero, with ЧАС', ['0467808  ДАТУМ 21-10-2026 ЧАС 18:42:38'], '0467808'],
+    ['alone on the line above', ['0041528', 'ДАТУМ 15-11-2026 19:05:30'], '0041528'],
+  ])('%s', (_label, lines, expected) => {
+    expect(printedReceiptNumber(lines, none)).toBe(expected);
+  });
+
+  it('keeps a number the lost counter agrees with', () => {
+    expect(printedReceiptNumber(['0172115   ДАТУМ 23-11-2026 12:00:00'], kamTail)).toBe('0172115');
+  });
+
+  it('turns a slashed zero read as 8 back, by what is left of the counter', () => {
+    expect(printedReceiptNumber(['8172115   ДАТУМ 23-11-2026 12:00:00'], kamTail)).toBe('0172115');
+  });
+
+  it('is undefined without a number beside the date', () => {
+    expect(printedReceiptNumber(['ДАН.БРОЈ: 4029992100497', 'ДАТУМ 15-11-2026 19:05:30'], none)).toBeUndefined();
+    expect(printedReceiptNumber(['0041528'], none)).toBeUndefined();
   });
 });
 

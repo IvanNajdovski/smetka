@@ -46,7 +46,8 @@ line items, no total. Those come from OCR over the printed body.
 
 In practice the mobile app can't get the bytes: expo-camera hands over a
 decoded string only. `apps/mobile` re-encodes it so the ASCII prefix is
-exact, but the trailing bytes may be lost — see `apps/mobile/CLAUDE.md`,
+exact, but the trailing bytes are mostly lost, and the server reads the
+printed receipt number instead — see `apps/mobile/CLAUDE.md`,
 "QR: no raw bytes available".
 
 ## Validation gate

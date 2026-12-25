@@ -1,4 +1,3 @@
-import { ApiError } from '@smetka/api-client';
 import type { IReceipt, IReceiptWithLines } from '@smetka/shared-types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useReducer, useRef } from 'react';
@@ -12,8 +11,15 @@ import * as receiptsService from '@/api/services/receipts/receipts.service';
 import { qrPayloadToBase64 } from '@/utils/helpers/qr-payload.helpers';
 import { OcrServices } from '@/utils/services/ocr.services';
 
-import { captureReducer, DRAFT_LOAD_WAITS_MS, INITIAL_CAPTURE_STATE, retry } from './use-capture-flow.helpers';
+import {
+  captureReducer,
+  DRAFT_LOAD_WAITS_MS,
+  INITIAL_CAPTURE_STATE,
+  retry,
+  uploadErrorToAction,
+} from './use-capture-flow.helpers';
 import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
+import type { IReceiptPhoto, TScanInput } from './use-capture-flow.types';
 
 // apps/web's receipt scan: the receipt goes up as a draft, its lines are
 // matched one at a time (so the screen can say which), and only Save keeps
@@ -83,22 +89,14 @@ export const useCaptureFlow = () => {
     [queryClient],
   );
 
+  // with a photo the server has Gemini read it first, which takes several seconds
   const send = useCallback(
-    async (qrPayloadBase64: string, ocrLines: string[], run: number) => {
+    async (qrPayloadBase64: string, input: TScanInput, run: number) => {
       let uploaded: IReceipt;
       try {
-        uploaded = await uploadMutation.mutateAsync({ qrPayloadBase64, ocrLines, draft: true });
+        uploaded = await uploadMutation.mutateAsync({ qrPayloadBase64, ...input, draft: true });
       } catch (error) {
-        if (runRef.current !== run) return;
-        const status = error instanceof ApiError ? error.status : undefined;
-        // 422: the server couldn't parse the QR payload at all
-        if (status === 422) dispatch({ type: 'qr-rejected', error: CaptureErrorEnum.QrRejected });
-        else {
-          dispatch({
-            type: 'upload-failed',
-            error: status === 409 ? CaptureErrorEnum.OtherAccount : CaptureErrorEnum.UploadFailed,
-          });
-        }
+        if (runRef.current === run) dispatch(uploadErrorToAction(error));
         return;
       }
       // left while it uploaded: throw the draft away
@@ -111,22 +109,26 @@ export const useCaptureFlow = () => {
     [uploadMutation, matchLines],
   );
 
-  /** the photo is read on the phone, and its text sent straight away */
+  /** `base64` only comes when the user allows Gemini; without it the phone reads the photo */
   const onPhotoTaken = useCallback(
-    async (photoUri: string) => {
+    async ({ uri, base64 }: IReceiptPhoto) => {
       if (state.step !== CaptureStepEnum.Photo) return;
-      dispatch({ type: 'photo-taken' });
       const run = runRef.current;
-      let lines: string[];
-      try {
-        lines = await OcrServices.recognizeReceiptRows(photoUri);
-      } catch {
-        if (runRef.current === run) dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.OcrFailed });
-        return;
+      let input: TScanInput;
+      if (base64) input = { photoJpegBase64: base64 };
+      else {
+        dispatch({ type: 'recognizing' });
+        try {
+          input = { ocrLines: await OcrServices.recognizeReceiptRows(uri) };
+        } catch {
+          if (runRef.current === run) dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.OcrFailed });
+          return;
+        }
+        if (runRef.current !== run) return;
+        if (input.ocrLines.length === 0) return dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.NoText });
       }
-      if (runRef.current !== run) return;
-      dispatch({ type: 'ocr-succeeded', lines });
-      if (lines.length > 0) await send(state.qrPayloadBase64, lines, run);
+      dispatch({ type: 'read', input });
+      await send(state.qrPayloadBase64, input, run);
     },
     [state, send],
   );
@@ -134,7 +136,7 @@ export const useCaptureFlow = () => {
   const onSendAgain = useCallback(async () => {
     if (state.step !== CaptureStepEnum.SendFailed) return;
     dispatch({ type: 'upload-retried' });
-    await send(state.qrPayloadBase64, state.lines, runRef.current);
+    await send(state.qrPayloadBase64, state.input, runRef.current);
   }, [state, send]);
 
   /**

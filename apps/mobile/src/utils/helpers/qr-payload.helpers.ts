@@ -18,10 +18,10 @@
  * - Anything above U+00FF (e.g. U+FFFD from a lossy UTF-8 decode) is
  *   written as its UTF-8 bytes. The original byte is lost there.
  *
- * The server only reads the ASCII `AC{serial}AC{serial}AC{receiptNo}`
- * prefix (receipt-parser.helpers.ts `parseQrPayload`), and that prefix
- * comes through byte-for-byte either way. Verify against a real receipt
- * before relying on the trailing bytes for anything.
+ * The ASCII prefix (the register's serial) comes through byte-for-byte
+ * either way. The receipt number is in the first trailing bytes and usually
+ * doesn't: the server then reads the printed one from the photo
+ * (receipt-parser.helpers.ts `parseQrPayload`, `printedReceiptNumber`).
  */
 
 const FISCAL_QR_PREFIX_RE = /^AC\d+AC\d+AC[A-Za-z0-9]+/;
@@ -63,4 +63,17 @@ export const bytesToBase64 = (bytes: Uint8Array): string => {
   return output;
 };
 
-export const qrPayloadToBase64 = (data: string): string => bytesToBase64(qrStringToBytes(data));
+const ASCII_PREFIX_RE = /^AC\d+AC\d+AC\d{8}/;
+const REPLACEMENT_CHAR = '\uFFFD';
+
+/**
+ * Characters over U+00FF without a single U+FFFD mean some other decoding
+ * (Shift-JIS and the like): those bytes would give a wrong receipt number,
+ * so only the ASCII prefix is sent and the server takes the number from the
+ * photo, as it does for a payload with U+FFFD in it.
+ */
+export const qrPayloadToBase64 = (data: string): string => {
+  const isUnknownDecoding = !data.includes(REPLACEMENT_CHAR) && [...data].some((char) => (char.codePointAt(0) ?? 0) > 0xff);
+  const payload = isUnknownDecoding ? (ASCII_PREFIX_RE.exec(data)?.[0] ?? data) : data;
+  return bytesToBase64(qrStringToBytes(payload));
+};

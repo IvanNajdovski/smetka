@@ -4,6 +4,12 @@ export enum ReceiptParseStatusEnum {
   Manual = 'manual',
 }
 
+/** `code` in POST /receipts' 422 body when the fault isn't the scanned code itself */
+export enum ReceiptUploadErrorCodeEnum {
+  /** the code's receipt number was lost and the photo doesn't show the printed one: retake the photo */
+  NumberUnreadable = 'receipt_number_unreadable',
+}
+
 /** VAT classes on a Macedonian fiscal receipt: A=18%, Б=5%, В=10%, Г=0% — see services/ingest CLAUDE.md / docs/receipt-format.md for the raw layout this is parsed from. */
 export enum VatClassEnum {
   Standard = 'A',

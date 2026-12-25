@@ -20,3 +20,5 @@ export const SHOP_ROUTE_HIDDEN_STORAGE_KEY = 'smetka.shop.routeHidden';
 export const OFFLINE_CACHE_STORAGE_KEY = 'smetka.offline.cache';
 /** the account's lists as the server last had them, and whose they are */
 export const SHOPPING_LISTS_COPY_STORAGE_KEY = 'smetka.lists.copy';
+// receipt photos may go to Google's Gemini for reading (off when missing)
+export const GEMINI_CONSENT_STORAGE_KEY = 'smetka.receipts.gemini';

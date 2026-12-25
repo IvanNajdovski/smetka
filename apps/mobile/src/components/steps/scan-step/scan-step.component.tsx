@@ -1,24 +1,33 @@
 import { CameraView } from 'expo-camera';
 import type { BarcodeScanningResult } from 'expo-camera';
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { CameraPermissionGate } from '@/components/layouts/camera-permission-gate/camera-permission-gate.component';
+import { useGeminiConsent } from '@/hooks/use-gemini-consent/use-gemini-consent.hook';
+import { pickReceiptPictureSize } from '@/utils/helpers/picture-size.helpers';
 import { isFiscalReceiptQr } from '@/utils/helpers/qr-payload.helpers';
 
 import type { IScanStepProps } from './scan-step.types';
+
+// the server takes about 3.3 MB of JPEG: a picture at the camera's full
+// size (12 MP and up) is squeezed harder to fit
+const SIZED_QUALITY = 0.85;
+const FULL_SIZE_QUALITY = 0.5;
 
 // One camera for the whole scan: it finds the receipt's code by itself, then
 // the same view takes the photo of the items
 export const ScanStep = ({ hasCode, error, onCodeScanned, onPhotoTaken }: IScanStepProps) => {
   const t = useTranslations('Capture');
+  const { isAllowed, setIsAllowed } = useGeminiConsent();
 
   const cameraRef = useRef<CameraView>(null);
 
   const [isCameraReady, setIsCameraReady] = useState(false);
+  const [pictureSize, setPictureSize] = useState<string>();
   const [isCapturing, setIsCapturing] = useState(false);
   const [hasCaptureFailed, setHasCaptureFailed] = useState(false);
   const [isOtherCode, setIsOtherCode] = useState(false);
@@ -35,9 +44,21 @@ export const ScanStep = ({ hasCode, error, onCodeScanned, onPhotoTaken }: IScanS
 
   // fires repeatedly while a code is in view; the capture reducer ignores
   // everything after the first accepted scan
-  const handleBarcodeScanned = ({ data }: BarcodeScanningResult) => {
-    if (isFiscalReceiptQr(data)) onCodeScanned(data);
+  const handleBarcodeScanned = ({ data, raw }: BarcodeScanningResult) => {
+    // Android can leave `data` empty for a code with binary in it; `raw` has the text then
+    const payload = [data, raw].find((text) => text && isFiscalReceiptQr(text));
+    if (payload) onCodeScanned(payload);
     else setIsOtherCode(true);
+  };
+
+  // the sizes are only known once the camera runs; without a fitting one it
+  // stays at the camera's default
+  const handleCameraReady = async () => {
+    if (!pictureSize) {
+      const sizes = await cameraRef.current?.getAvailablePictureSizesAsync().catch(() => []);
+      setPictureSize(pickReceiptPictureSize(sizes ?? []));
+    }
+    setIsCameraReady(true);
   };
 
   const handleCapture = async () => {
@@ -45,10 +66,13 @@ export const ScanStep = ({ hasCode, error, onCodeScanned, onPhotoTaken }: IScanS
     setIsCapturing(true);
     setHasCaptureFailed(false);
     try {
-      // full quality: small receipt print is the hardest part for OCR.
-      // The photo is only read on-device and never uploaded.
-      const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
-      onPhotoTaken(photo.uri);
+      const photo = await cameraRef.current.takePictureAsync({
+        // read on the phone it's never uploaded, so nothing to save on
+        quality: !isAllowed ? 1 : pictureSize ? SIZED_QUALITY : FULL_SIZE_QUALITY,
+        base64: isAllowed,
+      });
+      if (isAllowed && !photo.base64) throw new Error('The camera returned no picture data');
+      onPhotoTaken({ uri: photo.uri, base64: isAllowed ? photo.base64 : undefined });
     } catch {
       setHasCaptureFailed(true);
     } finally {
@@ -72,9 +96,22 @@ export const ScanStep = ({ hasCode, error, onCodeScanned, onPhotoTaken }: IScanS
             // most fiscal receipts print a Data Matrix, some printers a QR
             barcodeScannerSettings={{ barcodeTypes: ['datamatrix', 'qr'] }}
             onBarcodeScanned={hasCode ? undefined : handleBarcodeScanned}
-            onCameraReady={() => setIsCameraReady(true)}
+            pictureSize={pictureSize}
+            onCameraReady={() => void handleCameraReady()}
           />
         </CameraPermissionGate>
+      </View>
+      <View className="flex-row items-center gap-3">
+        <View className="flex-1 gap-0.5">
+          <Text className="text-base font-medium text-foreground">{t('allowGemini')}</Text>
+          <Text className="text-sm text-slate">{isAllowed ? t('allowGeminiOn') : t('allowGeminiOff')}</Text>
+        </View>
+        <Switch
+          accessibilityLabel={t('allowGemini')}
+          disabled={isCapturing}
+          value={isAllowed}
+          onValueChange={setIsAllowed}
+        />
       </View>
       {hasCode ? (
         <ActionButton

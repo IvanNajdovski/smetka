@@ -859,6 +859,7 @@
         "h": "If you create an account",
         "p": [
           "- What we store: your email address, your password as a one-way hash (never the password itself), when the account was created and last logged in, and what you save: shopping lists, followed products and, if you scan them, receipts with their lines, store and time.",
+          "- Receipt photos: when Gemini reads a receipt for you (only if you allow it), the photo is sent to Google for reading. We don't keep it.",
           "- Why: to give you the account features you asked for (contract). Account emails (confirming your address, resetting your password) are sent through an email delivery service, which receives your address and the message.",
           "- How long: until you delete the account. You can delete it at any time in Account settings, which removes the account and everything in it at once; a deleted account can't be restored.",
           "- On your device: logging in saves a login code in your browser's local storage (not a cookie) so you stay logged in; logging out removes it.",
