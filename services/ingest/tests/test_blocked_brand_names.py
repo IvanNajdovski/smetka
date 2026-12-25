@@ -13,6 +13,9 @@ from brand_rules import is_blocked_brand_name
         ("П.ЛИФЕ", True),
         ("Пјур Лајф", True),
         ("PURE LIFE", True),
+        # "СВЕЖИ ЈУНЕШКИ ЌЕБАПИ МАП 450гр": modified-atmosphere packaging, not a maker
+        ("МАП", True),
+        ("MAP", True),
         ("Ариста", False),
         ("Новито", False),
     ],
