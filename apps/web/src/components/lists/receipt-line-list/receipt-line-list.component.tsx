@@ -63,10 +63,12 @@ export const ReceiptLineList = ({ receipt, selection }: IReceiptLineListProps) =
 
   // a longer receipt's products start folded: in a scan the ones to review
   // matter, on the page what it costs elsewhere comes after them
-  const [isMatchedOpen, setIsMatchedOpen] = useState(receipt.lines.length <= MATCHED_OPEN_MAX);
-  // the page's products as one list or a fold per department, all closed at first
-  const [view, setView] = useState(ProductViewModeEnum.All);
-  const [openGroups, setOpenGroups] = useState<string[]>([]);
+  const isShort = receipt.lines.length <= MATCHED_OPEN_MAX;
+  const [isMatchedOpen, setIsMatchedOpen] = useState(isShort);
+  // the page's products in a fold per department or as one list; the folds
+  // start open on a short receipt, closed on a longer one
+  const [view, setView] = useState(ProductViewModeEnum.Categories);
+  const [toggledGroups, setToggledGroups] = useState<string[]>([]);
 
   // the matched product whose printed lines are being given another one
   const [changing, setChanging] = useState<string>();
@@ -243,7 +245,8 @@ export const ReceiptLineList = ({ receipt, selection }: IReceiptLineListProps) =
       ) : null}
 
       <section aria-labelledby="matched-heading">
-        <div className="flex items-center gap-3">
+        {/* the switch lies over the heading, left of its arrow, so opening moves neither */}
+        <div className="relative flex min-h-10 items-center">
           <h3 id="matched-heading" className="flex min-w-0 flex-1">
             {matched.length > 0 ? (
               <AccordionButton
@@ -259,14 +262,17 @@ export const ReceiptLineList = ({ receipt, selection }: IReceiptLineListProps) =
               </span>
             )}
           </h3>
-          {isMatchedOpen && groups.length > 1 ? <ViewModeToggle value={view} onChange={setView} /> : null}
+          {isMatchedOpen && groups.length > 1 ? (
+            <ViewModeToggle value={view} onChange={setView} className="absolute right-8" />
+          ) : null}
         </div>
         {matched.length === 0 ? (
           <p className="mt-1 text-sm text-slate">{tr('noneMatched')}</p>
         ) : !isMatchedOpen ? null : isGrouped ? (
           <ul className="mt-2 flex flex-col divide-y divide-line rounded-card border border-line">
             {groups.map((group) => {
-              const isOpen = openGroups.includes(group.key);
+              const isToggled = toggledGroups.includes(group.key);
+              const isOpen = isShort !== isToggled;
               const name = group.category
                 ? localName({ mk: group.category.name, en: group.category.nameEn, sq: group.category.nameSq })
                 : tr('otherCategory');
@@ -278,7 +284,7 @@ export const ReceiptLineList = ({ receipt, selection }: IReceiptLineListProps) =
                       detail={formatDenars(group.total, locale)}
                       isOpen={isOpen}
                       onToggle={() =>
-                        setOpenGroups((open) => (isOpen ? open.filter((key) => key !== group.key) : [...open, group.key]))
+                        setToggledGroups((keys) => (isToggled ? keys.filter((key) => key !== group.key) : [...keys, group.key]))
                       }
                     />
                   </h4>

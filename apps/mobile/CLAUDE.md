@@ -181,7 +181,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   product". The list groups receipts by month and has a search and, with
   two chains or more, a store filter (`q`, `chainId`); totals are labelled by
   `receiptTotalKind()`. A receipt's products fold away (closed on a long
-  receipt) and split by department as on the site. A receipt (under its lines) and Spending show
+  receipt) and are split by department by default, as on the site. A receipt (under its lines) and Spending show
   `charts/cost-over-time-chart`, apps/web's chart drawn with
   react-native-svg over the same `buildCostChart()`; the touched week reads
   above the plot. Spending starts with `charts/month-spending-chart` (this
