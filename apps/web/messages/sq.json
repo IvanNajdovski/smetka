@@ -1556,7 +1556,7 @@
     "scanTitle": "Skano një faturë",
     "scanHint": "Fotografoni të gjithë faturën, të sheshtë dhe në dritë të mirë, me kodin katror në fund brenda kuadrit. Fotografia mbetet në pajisjen tuaj: dërgohet vetëm teksti.",
     "scanHintPhoto": "Fotografoni të gjithë faturën, të sheshtë dhe në dritë të mirë, me kodin katror në fund brenda kuadrit.",
-    "photoReadConsent": "Gjithmonë lejoni Gemini të Google t’i lexojë fotot e mia. Shumë më e saktë; çdo foto që skanoni dërgohet te Google për lexim dhe Сметка nuk e ruan. Hiqeni shenjën për ta ndaluar.",
+    "photoReadConsent": "Për përputhje më të mirë të produkteve, lejoni Gemini AI ta lexojë faturën. Ne nuk e ruajmë foton.",
     "readingPhoto": "Gemini po e lexon faturën…",
     "readWithGemini": "Lexo vetëm këtë foto me Gemini",
     "readWithGeminiHint": "Te Google dërgohet vetëm kjo foto; Сметка nuk e ruan. Skanimet e ardhshme mbeten në pajisjen tuaj.",
