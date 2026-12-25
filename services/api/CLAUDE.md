@@ -504,7 +504,8 @@ chain today (lines it lacks at what was paid), only chains carrying at
 least half the matched products, cheapest first (all these counts are of
 different products, one printed twice counts once); `saving`/`compared` cover only
 the products both that chain and the receipt's own price today (today against
-today, what the apps show). `GET /receipts/:id` carries
+today, what the apps show). `GET /receipts/:id` also gives each matched line
+its department (`category`, mk/en/sq), and carries
 `worthToday` too, and the ok-status filter applies only to the all-receipts
 figure (one receipt shows even when total_mismatch).
 `usuallyCheaperCount` (list and one receipt) and each line's `cheaperAt`

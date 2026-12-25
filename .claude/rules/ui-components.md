@@ -33,7 +33,8 @@ kind-by-kind to what each app actually ends up needing):
   `scan-receipt-button`: opens the receipt scan modal; `shop-menu` (web and
   mobile): Shopping's three dots, Save as list and Cancel; `add-button`:
   the + / ✓ beside the product menu, drawn by `product-actions` with
-  `quickAdd`;
+  `quickAdd`; `accordion-button` (web and mobile): the heading of a part
+  that folds away, the caller renders the part;
   `list-link-button`: the header's way to `/list` with the count left; admin `image-upload-button`: the gold list's
   "+" that uploads the files clicked or dropped on it)
 - `components/inputs/` — form fields, banners, switches, and other small
@@ -117,7 +118,8 @@ kind-by-kind to what each app actually ends up needing):
 
 - `components/lists/` — a list that loads and acts on its own data inside
   another component (mobile and web `receipt-line-suggestions`, web
-  `receipt-line-list` (a receipt's Not matched and Matched lines),
+  `receipt-line-list` (a receipt's Not matched and Matched lines; the page's products fold away and
+  can be split by department),
   `receipt-photo-list` (a scan's photos in one row of three with arrows;
   mobile `receipt-photo-strip`), `gold-image-list`,
   `gold-row-images` (a gold list row's thumbnails plus the upload "+");
@@ -382,4 +384,5 @@ Home's personal pieces: `carousels/my-deals-carousel`,
 `cards/month-compare-card`,
 `cards/personal-inflation-card`; `indicators/matching-progress` is a
 scanned receipt's "3 / 10", `indicators/code-frame` the square over the
-camera while it looks for the code.
+camera while it looks for the code. `navigation/view-mode-toggle` is the
+site's By category / All switch, on a receipt's products.

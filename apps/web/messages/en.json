@@ -1656,7 +1656,9 @@
     "photoStaysHint": "The photos stay on your device: only the text is sent.",
     "replacePhoto": "Replace photo",
     "changePhotos": "Back to the photos",
-    "photosDone": "Done, scan the QR code"
+    "photosDone": "Done, scan the QR code",
+    "productsCount": "Products ({count})",
+    "otherCategory": "Other"
   },
   "ImagePreview": {
     "open": "Show the photo of {name}",

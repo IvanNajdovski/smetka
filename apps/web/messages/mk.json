@@ -1656,7 +1656,9 @@
     "photoStaysHint": "Фотографиите остануваат на вашиот уред: се испраќа само текстот.",
     "replacePhoto": "Замени ја фотографијата",
     "changePhotos": "Назад кон фотографиите",
-    "photosDone": "Готово, скенирај го QR-кодот"
+    "photosDone": "Готово, скенирај го QR-кодот",
+    "productsCount": "Производи ({count})",
+    "otherCategory": "Друго"
   },
   "ImagePreview": {
     "open": "Прикажи ја сликата од {name}",

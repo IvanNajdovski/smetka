@@ -1656,7 +1656,9 @@
     "photoStaysHint": "Fotot mbeten në pajisjen tuaj: dërgohet vetëm teksti.",
     "replacePhoto": "Zëvendëso foton",
     "changePhotos": "Kthehu te fotot",
-    "photosDone": "Gati, skano kodin QR"
+    "photosDone": "Gati, skano kodin QR",
+    "productsCount": "Produktet ({count})",
+    "otherCategory": "Të tjera"
   },
   "ImagePreview": {
     "open": "Shfaq foton e {name}",

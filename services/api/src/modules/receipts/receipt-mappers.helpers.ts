@@ -49,6 +49,10 @@ export interface IReceiptLineRow {
   productName: string | null;
   productNameEn?: string | null;
   productImageUrl?: string | null;
+  categoryId?: string | null;
+  categoryName?: string | null;
+  categoryNameEn?: string | null;
+  categoryNameSq?: string | null;
 }
 
 export function toReceipt(row: IReceiptRow): IReceipt {
@@ -93,5 +97,15 @@ export function toReceiptLine(row: IReceiptLineRow): IReceiptLineWithProduct {
     productName: row.productName ?? undefined,
     productNameEn: row.productNameEn ?? undefined,
     productImageUrl: row.productImageUrl ?? undefined,
+    ...(row.categoryId && row.categoryName
+      ? {
+          category: {
+            id: row.categoryId,
+            name: row.categoryName,
+            ...(row.categoryNameEn ? { nameEn: row.categoryNameEn } : {}),
+            ...(row.categoryNameSq ? { nameSq: row.categoryNameSq } : {}),
+          },
+        }
+      : {}),
   };
 }

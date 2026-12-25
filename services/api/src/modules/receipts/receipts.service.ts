@@ -9,7 +9,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 
-import { ReceiptParseStatusEnum, ReceiptUploadErrorCodeEnum, VatClassEnum } from '@smetka/shared-types';
+import { LocaleEnum, ReceiptParseStatusEnum, ReceiptUploadErrorCodeEnum, VatClassEnum } from '@smetka/shared-types';
 import type {
   IReceipt,
   IReceiptLineSuggestion,
@@ -28,11 +28,14 @@ import type { TCostOverTimeQuery, TListReceiptsQuery, TMatchReceiptLineInput, TU
 import { ConfigService } from '@nestjs/config';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, gte, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 
 import { escapeLike } from '../../common/search/admin-search.helpers.js';
 import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import {
+  categories,
+  categoryTranslations,
   chainTaxNumbers,
   chains,
   fiscalDevices,
@@ -462,6 +465,7 @@ export class ReceiptsService {
       throw new NotFoundException('Receipt not found');
     }
 
+    const department = alias(categories, 'department');
     // receipt_lines has no position column, so this order isn't guaranteed
     // to match the printed order — see services/api/CLAUDE.md's Receipts
     // section
@@ -480,9 +484,20 @@ export class ReceiptsService {
         productName: goldProducts.canonicalName,
         productNameEn: goldProducts.canonicalNameEn,
         productImageUrl: goldProducts.imageUrl,
+        categoryId: department.id,
+        categoryName: department.name,
+        categoryNameEn: department.nameEn,
+        categoryNameSq: categoryTranslations.name,
       })
       .from(receiptLines)
       .leftJoin(goldProducts, eq(goldProducts.id, receiptLines.goldProductId))
+      .leftJoin(categories, eq(categories.id, goldProducts.categoryId))
+      // two levels: a product filed on a main category is its own department
+      .leftJoin(department, eq(department.id, sql`coalesce(${categories.parentId}, ${categories.id})`))
+      .leftJoin(
+        categoryTranslations,
+        and(eq(categoryTranslations.categoryId, department.id), eq(categoryTranslations.locale, LocaleEnum.Sq)),
+      )
       .where(eq(receiptLines.receiptId, receiptId));
 
     const worth = (await this.worthToday(userId, [receiptId])).byReceipt.get(receiptId);

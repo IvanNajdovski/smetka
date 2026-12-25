@@ -1,13 +1,16 @@
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
-import { hasWeighedLines, receiptAdditions, ReceiptTotalKindEnum, receiptTotalKind } from '@smetka/api-client';
+import { groupLinesByCategory, hasWeighedLines, MATCHED_OPEN_MAX, receiptAdditions, ReceiptTotalKindEnum, receiptTotalKind } from '@smetka/api-client';
 import { WorthToday } from '@/components/discovery/worth-today';
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
+import type { IReceiptLineWithProduct } from '@smetka/shared-types';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useCostOverTimeQuery, useDeleteReceiptMutation, useReceiptQuery } from '@/api/queries/receipts/receipts.queries';
+import { AccordionButton } from '@/components/buttons/accordion-button/accordion-button.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ReceiptLineCard } from '@/components/cards/receipt-line-card/receipt-line-card.component';
@@ -15,8 +18,18 @@ import { CostOverTimeChart } from '@/components/charts/cost-over-time-chart/cost
 import { ParseStatusBadge } from '@/components/indicators/parse-status-badge/parse-status-badge.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { ViewModeToggle } from '@/components/navigation/view-mode-toggle/view-mode-toggle.component';
+import { ProductViewModeEnum } from '@/components/navigation/view-mode-toggle/view-mode-toggle.constants';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDate, formatDenars, receiptPlace, TOTAL_LABEL_KEYS } from '@/utils/helpers/format.helpers';
+import { localName } from '@/utils/helpers/locale-name.helpers';
+
+// the lines without a product, before the departments
+const UNMATCHED_KEY = 'unmatched';
+
+type TRow =
+  | { key: string; line: IReceiptLineWithProduct }
+  | { key: string; heading: string; total: number; isOpen: boolean };
 
 const ReceiptDetailScreen = () => {
   const { locale } = useLocale();
@@ -30,6 +43,11 @@ const ReceiptDetailScreen = () => {
   const list = useShoppingList();
   const today = useTranslations('Today');
   const receipt = receiptQuery.data;
+
+  // unset: a longer receipt starts folded, so what it costs elsewhere is in reach
+  const [isOpenChosen, setIsOpenChosen] = useState<boolean>();
+  const [view, setView] = useState(ProductViewModeEnum.All);
+  const [openGroups, setOpenGroups] = useState<string[]>([UNMATCHED_KEY]);
 
   if (receiptQuery.isLoading) {
     return <ScreenLoader />;
@@ -47,14 +65,45 @@ const ReceiptDetailScreen = () => {
   const totalKind = receiptTotalKind(receipt);
   const isOk = receipt.parseStatus === ReceiptParseStatusEnum.Ok;
 
+  const isLinesOpen = isOpenChosen ?? receipt.lines.length <= MATCHED_OPEN_MAX;
+  const unmatched = receipt.lines.filter((line) => !line.goldProductId);
+  const departments = groupLinesByCategory(receipt.lines.filter((line) => line.goldProductId));
+  const isGrouped = view === ProductViewModeEnum.Categories && departments.length > 1;
+  const groups = [
+    ...groupLinesByCategory(unmatched).map((group) => ({
+      ...group,
+      key: UNMATCHED_KEY,
+      heading: t('notMatched', { count: group.lines.length }),
+    })),
+    ...departments.map((group) => ({
+      ...group,
+      heading: `${
+        group.category
+          ? localName(locale, { mk: group.category.name, en: group.category.nameEn, sq: group.category.nameSq })
+          : t('otherCategory')
+      } (${group.lines.length})`,
+    })),
+  ];
+  const toRow = (line: IReceiptLineWithProduct): TRow => ({ key: line.id, line });
+  const rows: TRow[] = !isLinesOpen
+    ? []
+    : isGrouped
+      ? groups.flatMap(({ key, heading, total, lines }) => {
+          const isOpen = openGroups.includes(key);
+          return [{ key, heading, total, isOpen }, ...(isOpen ? lines.map(toRow) : [])];
+        })
+      : receipt.lines.map(toRow);
+  const toggleGroup = (key: string) =>
+    setOpenGroups((open) => (open.includes(key) ? open.filter((k) => k !== key) : [...open, key]));
+
   // a wrong scan: the receipt and its lines go, and spending is rebuilt
   const handleRemove = () => deleteMutation.mutate(receipt.id, { onSuccess: () => router.back() });
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
       <FlatList
-        data={receipt.lines}
-        keyExtractor={(line) => line.id}
+        data={rows}
+        keyExtractor={(row) => row.key}
         contentContainerClassName="px-5 pb-6"
         ListHeaderComponent={
           <View className="gap-3 py-5">
@@ -107,11 +156,32 @@ const ReceiptDetailScreen = () => {
                 <ActionButton label={t('scanAgain')} variant="secondary" onPress={() => router.push('/capture')} />
               </View>
             ) : null}
+            {receipt.lines.length > 0 ? (
+              <View className="flex-row items-center gap-3 border-b border-line">
+                <AccordionButton
+                  label={t('productsCount', { count: receipt.lines.length })}
+                  isOpen={isLinesOpen}
+                  onToggle={() => setIsOpenChosen(!isLinesOpen)}
+                />
+                {isLinesOpen && departments.length > 1 ? <ViewModeToggle value={view} onChange={setView} /> : null}
+              </View>
+            ) : null}
           </View>
         }
-        renderItem={({ item }) => (
-          <ReceiptLineCard line={item} receiptId={receipt.id} canMatch={Boolean(receipt.chainName)} />
-        )}
+        renderItem={({ item }) =>
+          'line' in item ? (
+            <ReceiptLineCard line={item.line} receiptId={receipt.id} canMatch={Boolean(receipt.chainName)} />
+          ) : (
+            <View className="flex-row border-b border-line">
+              <AccordionButton
+                label={item.heading}
+                detail={formatDenars(item.total, locale)}
+                isOpen={item.isOpen}
+                onToggle={() => toggleGroup(item.key)}
+              />
+            </View>
+          )
+        }
         ListFooterComponent={
           costQuery.data && costQuery.data.weeks.length > 1 ? (
             <View className="pt-6">
@@ -119,7 +189,11 @@ const ReceiptDetailScreen = () => {
             </View>
           ) : null
         }
-        ListEmptyComponent={<Text className="py-6 text-center text-base text-slate">{t('noItems')}</Text>}
+        ListEmptyComponent={
+          receipt.lines.length === 0 ? (
+            <Text className="py-6 text-center text-base text-slate">{t('noItems')}</Text>
+          ) : null
+        }
       />
     </SafeAreaView>
   );

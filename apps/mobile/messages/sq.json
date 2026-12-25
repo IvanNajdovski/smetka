@@ -377,7 +377,10 @@
     "allStores": "Të gjitha",
     "noResults": "Nuk u gjet asnjë faturë.",
     "signedOutTitle": "Ruani faturat këtu",
-    "signedOutText": "Hyni për të skanuar fatura dhe për të parë sa shpenzoni çdo muaj."
+    "signedOutText": "Hyni për të skanuar fatura dhe për të parë sa shpenzoni çdo muaj.",
+    "productsCount": "Produktet ({count})",
+    "otherCategory": "Të tjera",
+    "notMatched": "Të panjohura ({count})"
   },
   "CostChart": {
     "titleAll": "Ndryshimi i çmimeve të produkteve tuaja",
@@ -948,5 +951,10 @@
   "ScrollRow": {
     "scrollLeft": "Lëviz majtas",
     "scrollRight": "Lëviz djathtas"
+  },
+  "ViewModeToggle": {
+    "label": "Shfaq produktet",
+    "byCategory": "Sipas kategorisë",
+    "all": "Të gjitha"
   }
 }
