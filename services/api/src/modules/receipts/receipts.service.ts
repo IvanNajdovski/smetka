@@ -75,6 +75,7 @@ import { zeroVariants } from './receipt-ocr-repair.helpers.js';
 import { isContainedMatch, isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
 import { matchStoreByAddress } from './receipt-store-match.helpers.js';
 import { isReceiptPhotoReadEnabled, readReceiptPhoto, ReceiptPhotoReadError } from './receipt-photo-reader.helpers.js';
+import { stitchReceiptPages } from './receipt-stitch.helpers.js';
 
 // 18% / 5% / 10% / 0% — see docs/receipt-format.md. docs/receipt-format.md's
 // footer "VAT breakdown" has no concrete parseable format documented (no
@@ -153,32 +154,35 @@ export class ReceiptsService {
   }
 
   /**
-   * The printed lines parsed: from the photo when one came and photo reading
-   * is on (receipt-photo-reader.helpers.ts), else the device's OCR lines.
-   * With both, the photo's parse wins unless only the OCR one adds up.
+   * The printed lines parsed: from the photos when they came and photo
+   * reading is on (receipt-photo-reader.helpers.ts), else the device's OCR
+   * lines; several photos of one receipt are joined first
+   * (receipt-stitch.helpers.ts). With both, the photos' parse wins unless
+   * only the OCR one adds up. `lines` are the ones for the receipt number.
    */
-  private async parseUpload(
-    input: TUploadReceipt,
-  ): Promise<{ body: ReturnType<typeof parseReceiptBody>; photoLines?: string[] }> {
-    const fromOcr = input.ocrLines.length > 0 ? parseReceiptBody(input.ocrLines) : undefined;
-    if (!input.photoJpegBase64) return { body: parseReceiptBody(input.ocrLines) };
+  private async parseUpload(input: TUploadReceipt): Promise<{ body: ReturnType<typeof parseReceiptBody>; lines: string[] }> {
+    const addsUp = (b: ReturnType<typeof parseReceiptBody>) =>
+      b.total !== undefined && b.lines.length > 0 && Math.abs(sum(b.lines.map((l) => l.lineTotal)) - b.total) <= TOTAL_TOLERANCE;
+    const ocrPages = input.ocrPages ?? [input.ocrLines];
+    const fromOcr = ocrPages.some((page) => page.length > 0) ? stitchReceiptPages(ocrPages, addsUp) : undefined;
+    const photos = input.photosJpegBase64 ?? (input.photoJpegBase64 ? [input.photoJpegBase64] : []);
+    if (photos.length === 0) return fromOcr ?? stitchReceiptPages([[]], addsUp);
     if (!isReceiptPhotoReadEnabled()) {
-      if (fromOcr) return { body: fromOcr };
+      if (fromOcr) return fromOcr;
       // not a 422: nothing is wrong with the code or the photo
       throw new ServiceUnavailableException('Reading receipt photos is turned off');
     }
-    let photoLines;
+    let photoPages;
     try {
-      photoLines = await readReceiptPhoto(input.photoJpegBase64);
+      photoPages = await Promise.all(photos.map((photo) => readReceiptPhoto(photo)));
     } catch (error) {
       if (!(error instanceof ReceiptPhotoReadError)) throw error;
-      if (fromOcr) return { body: fromOcr };
+      if (fromOcr) return fromOcr;
       throw new ServiceUnavailableException('The photo could not be read right now. Try again in a minute.');
     }
-    const fromPhoto = parseReceiptBody(photoLines);
-    const addsUp = (b: ReturnType<typeof parseReceiptBody>) =>
-      b.total !== undefined && b.lines.length > 0 && Math.abs(sum(b.lines.map((l) => l.lineTotal)) - b.total) <= TOTAL_TOLERANCE;
-    return { body: fromOcr && !addsUp(fromPhoto) && addsUp(fromOcr) ? fromOcr : fromPhoto, photoLines };
+    const fromPhotos = stitchReceiptPages(photoPages, addsUp);
+    const isOcrBetter = fromOcr && !addsUp(fromPhotos.body) && addsUp(fromOcr.body);
+    return { body: isOcrBetter ? fromOcr.body : fromPhotos.body, lines: fromPhotos.lines };
   }
 
   async upload(userId: string, input: TUploadReceipt): Promise<IReceipt> {
@@ -198,7 +202,7 @@ export class ReceiptsService {
     let receiptNumber = qr.receiptNumber;
     if (receiptNumber === undefined) {
       parsed = await this.parseUpload(input);
-      receiptNumber = printedReceiptNumber(parsed.photoLines ?? input.ocrLines, qr.counterTail);
+      receiptNumber = printedReceiptNumber(parsed.lines, qr.counterTail);
       if (receiptNumber === undefined) {
         throw new UnprocessableEntityException({
           message: 'The receipt number beside the date could not be read from the photo',

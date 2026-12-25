@@ -10,6 +10,7 @@ import { FormBanner, Skeleton } from '@smetka/ui';
 import { FOLLOW_ALL, isPicked, receiptGap, scanReview, togglePicked } from '@smetka/api-client';
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import type { IReceipt } from '@smetka/shared-types';
+import { MAX_RECEIPT_PHOTOS } from '@smetka/validation';
 import type { TUploadReceiptInput } from '@smetka/validation';
 
 import { useRouter } from '@/i18n/navigation';
@@ -31,6 +32,8 @@ import { ScanSummaryCard } from '@/components/cards/scan-summary-card/scan-summa
 import { MyProductsSwitch } from '@/components/inputs/my-products-switch/my-products-switch.component';
 import { StepProgress } from '@/components/indicators/step-progress/step-progress.component';
 import { ReceiptLineList } from '@/components/lists/receipt-line-list/receipt-line-list.component';
+import { ReceiptPhotoList } from '@/components/lists/receipt-photo-list/receipt-photo-list.component';
+import type { IReceiptPhotoItem } from '@/components/lists/receipt-photo-list/receipt-photo-list.types';
 
 import {
   CLOSE_UP_FAILED_KEY,
@@ -50,8 +53,8 @@ const PRIMARY_BUTTON =
 const SECONDARY_BUTTON =
   'inline-flex items-center justify-center gap-2 rounded-control border border-line px-4 py-2.5 text-sm font-medium text-foreground hover:bg-ink-2/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal';
 
-// "Scan receipt": a photo of a fiscal receipt is read in the browser (code +
-// text), sent as text like the phone app does, and the result lists what
+// "Scan receipt": the photos of a fiscal receipt (several for a long one, top
+// to bottom) are read in the browser (code + text), sent as text like the phone app does, and the result lists what
 // we matched and, for the rest, the products the line could be. It can be
 // cancelled or closed at any point: nothing is kept without Save.
 // Rendered by ModalRenderer only while open (openModal(ModalTypeEnum.ReceiptScan, {})).
@@ -65,6 +68,9 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const closeUpFileInput = useRef<HTMLInputElement>(null);
   const [state, dispatch] = useReducer(receiptScanReducer, { step: ReceiptScanStepEnum.Pick });
   const [isDragging, setIsDragging] = useState(false);
+  const [photos, setPhotos] = useState<IReceiptPhotoItem[]>([]);
+  // the thumbnails' object URLs, freed when the modal closes
+  const photoUrlsRef = useRef<string[]>([]);
   // the unsaved draft's id, deleted when the user leaves without Save
   const draftIdRef = useRef<string>(undefined);
   // bumped by every new scan and every cancel: a reading, upload or matching
@@ -76,8 +82,8 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const [photoConsent, setPhotoConsent] = useState(
     () => RECEIPT_PHOTO_READ_ENABLED && LocalStorageService.get(PHOTO_READ_CONSENT_STORAGE_KEY) === 'true',
   );
-  // the last scan's photo and code, for "Read the photo with Gemini instead"
-  const [lastScan, setLastScan] = useState<{ receiptPhoto: File; qrPayloadBase64: string; viaPhoto: boolean; lines?: string[] } | null>(null);
+  // the last scan's photos and code, for "Read the photo with Gemini instead"
+  const [lastScan, setLastScan] = useState<{ files: File[]; qrPayloadBase64: string; viaPhoto: boolean; lines?: string[] } | null>(null);
   const changePhotoConsent = (value: boolean) => {
     setPhotoConsent(value);
     LocalStorageService.set(PHOTO_READ_CONSENT_STORAGE_KEY, String(value));
@@ -144,13 +150,38 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     if (draftId) void receiptsService.discardDraft(draftId).catch(() => undefined);
   }, []);
   useEffect(() => discard, [discard]);
+  useEffect(
+    () => () => {
+      for (const url of photoUrlsRef.current) URL.revokeObjectURL(url);
+    },
+    [],
+  );
 
   const close = () => {
     discard();
     onClose();
   };
+  // back to the photos taken: a scan stopped or failed midway keeps them
   const cancel = () => {
     discard();
+    dispatch({ type: 'reset' });
+  };
+  // a new receipt, or this one photographed again
+  const startOver = () => {
+    cancel();
+    setPhotos([]);
+  };
+
+  const addPhotos = (files: FileList | null) => {
+    const images = [...(files ?? [])].filter((file) => file.type.startsWith('image/'));
+    // several picked at once come in the picker's order: use the one they were taken in
+    if (images.length > 1) images.sort((a, b) => a.lastModified - b.lastModified);
+    const added = images
+      .slice(0, MAX_RECEIPT_PHOTOS - photos.length)
+      .map((file) => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }));
+    if (added.length === 0) return;
+    photoUrlsRef.current.push(...added.map((photo) => photo.url));
+    setPhotos([...photos, ...added]);
     dispatch({ type: 'reset' });
   };
 
@@ -229,79 +260,87 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     if (!isStale(run)) dispatch({ type: 'progress', stage, share });
   };
 
-  // the photo itself to the server, which has Gemini read it
-  const uploadPhoto = async (receiptPhoto: File, qrPayloadBase64: string, run: number) => {
-    setLastScan({ receiptPhoto, qrPayloadBase64, viaPhoto: true });
-    let photoJpegBase64;
+  // the photos themselves to the server, which has Gemini read them
+  const uploadPhotos = async (files: File[], qrPayloadBase64: string, run: number) => {
+    setLastScan({ files, qrPayloadBase64, viaPhoto: true });
+    let photosJpegBase64;
     try {
-      photoJpegBase64 = await ReceiptOcrServices.toJpegBase64(receiptPhoto);
+      photosJpegBase64 = await Promise.all(files.map((file) => ReceiptOcrServices.toJpegBase64(file)));
     } catch {
       if (!isStale(run)) dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
       return;
     }
     if (isStale(run)) return;
     dispatch({ type: 'read', viaPhoto: true });
-    await uploadDraft({ qrPayloadBase64, photoJpegBase64, draft: true }, run);
+    await uploadDraft({ qrPayloadBase64, photosJpegBase64, draft: true }, run);
   };
 
-  const readTextAndUpload = async (receiptPhoto: File, qrPayloadBase64: string, run: number) => {
-    if (photoConsent) return uploadPhoto(receiptPhoto, qrPayloadBase64, run);
-    setLastScan({ receiptPhoto, qrPayloadBase64, viaPhoto: false });
-    let lines;
+  const readTextAndUpload = async (files: File[], qrPayloadBase64: string, run: number) => {
+    if (photoConsent) return uploadPhotos(files, qrPayloadBase64, run);
+    setLastScan({ files, qrPayloadBase64, viaPhoto: false });
+    const ocrPages: string[][] = [];
     try {
-      lines = await ReceiptOcrServices.readText(receiptPhoto, progressOf(run));
+      for (const [index, file] of files.entries()) {
+        const progress = progressOf(run);
+        ocrPages.push(await ReceiptOcrServices.readText(file, (stage, share) => progress(stage, (index + share) / files.length)));
+        if (isStale(run)) return;
+      }
     } catch {
       if (!isStale(run)) dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
       return;
     }
-    if (isStale(run)) return;
-    setLastScan({ receiptPhoto, qrPayloadBase64, viaPhoto: false, lines });
-    if (lines.length === 0) return dispatch({ type: 'failed', error: t(NO_TEXT_KEY) });
+    setLastScan({ files, qrPayloadBase64, viaPhoto: false, lines: ocrPages.flat() });
+    if (ocrPages.some((page) => page.length === 0)) return dispatch({ type: 'failed', error: t(NO_TEXT_KEY) });
     dispatch({ type: 'read' });
-    await uploadDraft({ qrPayloadBase64, ocrLines: lines, draft: true }, run);
+    await uploadDraft({ qrPayloadBase64, ocrPages, draft: true }, run);
   };
 
-  // the whole receipt: its code, then its text
-  const scan = async (file: File | undefined) => {
-    if (!file || !file.type.startsWith('image/')) return;
+  // the receipt's code, then its text
+  const scan = async () => {
+    const files = photos.map((photo) => photo.file);
+    if (files.length === 0) return;
     const run = startRun();
-    let code;
+    let code: string | null = null;
     try {
-      code = await ReceiptOcrServices.readCode(file, progressOf(run));
+      // printed at the bottom, so most likely on the last photo
+      for (const file of files.toReversed()) {
+        code = await ReceiptOcrServices.readCode(file, progressOf(run));
+        if (isStale(run)) return;
+        if (code) break;
+      }
     } catch {
       if (!isStale(run)) dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
       return;
     }
-    if (isStale(run)) return;
     // a whole-receipt photo often has too few pixels on the code: keep the
-    // photo for its text and ask for the code alone
-    if (!code) return dispatch({ type: 'needCloseUp', receiptPhoto: file });
-    await readTextAndUpload(file, code, run);
+    // photos for their text and ask for the code alone
+    if (!code) return dispatch({ type: 'needCloseUp' });
+    await readTextAndUpload(files, code, run);
   };
 
-  // a close-up of the code; the text still comes from the receipt photo
-  const scanCloseUp = async (closeUp: File | undefined, receiptPhoto: File) => {
+  // a close-up of the code; the text still comes from the receipt's photos
+  const scanCloseUp = async (closeUp: File | undefined) => {
     if (!closeUp || !closeUp.type.startsWith('image/')) return;
     const run = startRun();
     let code;
     try {
       code = await ReceiptOcrServices.readCode(closeUp, progressOf(run));
     } catch {
-      if (!isStale(run)) dispatch({ type: 'needCloseUp', receiptPhoto, error: t(READ_FAILED_KEY) });
+      if (!isStale(run)) dispatch({ type: 'needCloseUp', error: t(READ_FAILED_KEY) });
       return;
     }
     if (isStale(run)) return;
-    if (!code) return dispatch({ type: 'needCloseUp', receiptPhoto, error: t(CLOSE_UP_FAILED_KEY) });
-    await readTextAndUpload(receiptPhoto, code, run);
+    if (!code) return dispatch({ type: 'needCloseUp', error: t(CLOSE_UP_FAILED_KEY) });
+    await readTextAndUpload(photos.map((photo) => photo.file), code, run);
   };
 
   const onPicked = (event: React.ChangeEvent<HTMLInputElement>) => {
-    void scan(event.target.files?.[0]);
+    addPhotos(event.target.files);
     event.target.value = '';
   };
 
   const onCloseUpPicked = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (state.step === ReceiptScanStepEnum.CloseUp) void scanCloseUp(event.target.files?.[0], state.receiptPhoto);
+    if (state.step === ReceiptScanStepEnum.CloseUp) void scanCloseUp(event.target.files?.[0]);
     event.target.value = '';
   };
 
@@ -341,27 +380,39 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                 onDrop={(e) => {
                   e.preventDefault();
                   setIsDragging(false);
-                  void scan(e.dataTransfer.files?.[0]);
+                  addPhotos(e.dataTransfer.files);
                 }}
                 className={`flex flex-col items-center gap-3 rounded-card border-2 border-dashed px-4 py-8 text-center transition-colors ${
                   isDragging ? 'border-teal bg-teal-soft' : 'border-line'
                 }`}
               >
-                <PhotoIcon aria-hidden className="size-10 text-slate" />
+                {photos.length > 0 ? (
+                  <ReceiptPhotoList photos={photos} onRemove={(id) => setPhotos(photos.filter((photo) => photo.id !== id))} />
+                ) : (
+                  <PhotoIcon aria-hidden className="size-10 text-slate" />
+                )}
                 <p className="max-w-sm text-sm text-ink-2">
-                  {photoConsent ? t('scanHintPhoto') : t('scanHint')}
+                  {photos.length > 0 ? t('longReceiptHint') : photoConsent ? t('scanHintPhoto') : t('scanHint')}
                 </p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  <button type="button" onClick={() => cameraInput.current?.click()} className={`${PRIMARY_BUTTON} sm:hidden`}>
-                    <CameraIcon aria-hidden className="size-5" />
-                    {t('takePhoto')}
-                  </button>
-                  <button type="button" onClick={() => fileInput.current?.click()} className={SECONDARY_BUTTON}>
-                    <PhotoIcon aria-hidden className="size-5" />
-                    {t('choosePhoto')}
-                  </button>
-                </div>
-                <p className="hidden text-xs text-slate sm:block">{t('dropPhoto')}</p>
+                {photos.length < MAX_RECEIPT_PHOTOS ? (
+                  <>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => cameraInput.current?.click()}
+                        className={`${photos.length > 0 ? SECONDARY_BUTTON : PRIMARY_BUTTON} sm:hidden`}
+                      >
+                        <CameraIcon aria-hidden className="size-5" />
+                        {photos.length > 0 ? t('addPhoto') : t('takePhoto')}
+                      </button>
+                      <button type="button" onClick={() => fileInput.current?.click()} className={SECONDARY_BUTTON}>
+                        <PhotoIcon aria-hidden className="size-5" />
+                        {t('choosePhoto')}
+                      </button>
+                    </div>
+                    <p className="hidden text-xs text-slate sm:block">{t('dropPhoto')}</p>
+                  </>
+                ) : null}
               </div>
               {RECEIPT_PHOTO_READ_ENABLED ? (
                 <label className="flex items-start gap-2.5 text-sm text-ink-2">
@@ -374,8 +425,13 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                   <span>{t('photoReadConsent')}</span>
                 </label>
               ) : null}
+              {photos.length > 0 ? (
+                <button type="button" onClick={() => void scan()} className={PRIMARY_BUTTON}>
+                  {t('readReceipt')}
+                </button>
+              ) : null}
               <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={onPicked} />
-              <input ref={fileInput} type="file" accept="image/*" hidden onChange={onPicked} />
+              <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={onPicked} />
             </div>
           ) : null}
 
@@ -400,7 +456,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                 </div>
               </div>
               <div className="flex justify-end">
-                <button type="button" onClick={() => dispatch({ type: 'reset' })} className={SECONDARY_BUTTON}>
+                <button type="button" onClick={startOver} className={SECONDARY_BUTTON}>
                   {t('startOver')}
                 </button>
               </div>
@@ -494,8 +550,8 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                         onClick={() => {
                           const scanned = lastScan;
                           if (!scanned) return;
-                          // this photo only: the "always" tick stays as it is
-                          void uploadPhoto(scanned.receiptPhoto, scanned.qrPayloadBase64, startRun());
+                          // this receipt only: the "always" tick stays as it is
+                          void uploadPhotos(scanned.files, scanned.qrPayloadBase64, startRun());
                         }}
                         className={SECONDARY_BUTTON}
                       >
@@ -533,7 +589,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
               ) : null}
               <div className="flex flex-col gap-2 sm:flex-row-reverse">
                 {problem ? (
-                  <button type="button" onClick={cancel} disabled={isSaving} className={`${PRIMARY_BUTTON} disabled:opacity-60`}>
+                  <button type="button" onClick={startOver} disabled={isSaving} className={`${PRIMARY_BUTTON} disabled:opacity-60`}>
                     <CameraIcon aria-hidden className="size-5" />
                     {t('retake')}
                   </button>
@@ -561,7 +617,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
               >
                 {t('viewReceipt')}
               </button>
-              <button type="button" onClick={cancel} className={SECONDARY_BUTTON}>
+              <button type="button" onClick={startOver} className={SECONDARY_BUTTON}>
                 {t('scanAnother')}
               </button>
             </div>

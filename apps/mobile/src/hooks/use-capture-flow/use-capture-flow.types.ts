@@ -1,9 +1,11 @@
 import type { IReceipt } from '@smetka/shared-types';
 
 export enum CaptureStepEnum {
-  ScanQr = 'scan-qr',
+  /** first: the photo of the printed items, more than one for a long receipt */
   Photo = 'photo',
-  /** the phone reads the photo itself (Gemini not allowed) */
+  /** then the fiscal code, scanned live (no photo of it) */
+  ScanQr = 'scan-qr',
+  /** the phone reads the photo: is it a receipt, and its text when Gemini isn't allowed */
   Recognizing = 'recognizing',
   /** the text, or the photo for Gemini to read on the server, is on its way */
   Uploading = 'uploading',
@@ -20,6 +22,8 @@ export enum CaptureStepEnum {
 export enum CaptureErrorEnum {
   NoText = 'noText',
   OcrFailed = 'ocrFailed',
+  /** text, but no prices: not a receipt, so it's never sent */
+  NotAReceipt = 'photoNotAReceipt',
   /** the receipt number beside the date isn't readable on the photo */
   NumberUnreadable = 'numberUnreadable',
   UploadFailed = 'uploadFailed',
@@ -37,32 +41,42 @@ export interface IReceiptPhoto {
   base64?: string;
 }
 
-/** what POST /receipts gets to read: the photo when the user allows Gemini, else the text the phone read */
-export type TScanInput = { photoJpegBase64: string } | { ocrLines: string[] };
+/** one photo of the receipt, read; a long receipt has several, top to bottom */
+export interface IReceiptPage {
+  ocrLines: string[];
+  /** only when the user allows Gemini to read it */
+  photoJpegBase64?: string;
+}
+
+/** what POST /receipts gets to read: the photos when the user allows Gemini, else the text the phone read */
+export type TScanInput = { photosJpegBase64: string[] } | { ocrPages: string[][] };
 
 export type TCaptureState =
-  | { step: CaptureStepEnum.ScanQr; error?: CaptureErrorEnum }
-  | { step: CaptureStepEnum.Photo; qrPayloadBase64: string; error?: CaptureErrorEnum }
-  | { step: CaptureStepEnum.Recognizing; qrPayloadBase64: string }
-  | { step: CaptureStepEnum.Uploading; qrPayloadBase64: string; input: TScanInput }
-  | { step: CaptureStepEnum.SendFailed; qrPayloadBase64: string; input: TScanInput; error: CaptureErrorEnum }
+  // `pages`: the photos taken before this one
+  | { step: CaptureStepEnum.Photo; pages: IReceiptPage[]; error?: CaptureErrorEnum }
+  | { step: CaptureStepEnum.Recognizing; pages: IReceiptPage[] }
+  | { step: CaptureStepEnum.ScanQr; pages: IReceiptPage[]; error?: CaptureErrorEnum }
+  | { step: CaptureStepEnum.Uploading; qrPayloadBase64: string; pages: IReceiptPage[] }
+  | { step: CaptureStepEnum.SendFailed; qrPayloadBase64: string; pages: IReceiptPage[]; error: CaptureErrorEnum }
   | {
       step: CaptureStepEnum.Matching;
       qrPayloadBase64: string;
-      input: TScanInput;
+      pages: IReceiptPage[];
       receipt: IReceipt;
       done: number;
       total: number;
       current?: string;
     }
-  | { step: CaptureStepEnum.Result; qrPayloadBase64: string; input: TScanInput; receipt: IReceipt }
+  | { step: CaptureStepEnum.Result; qrPayloadBase64: string; pages: IReceiptPage[]; receipt: IReceipt }
   | { step: CaptureStepEnum.Saved; receiptId: string; addedCount: number };
 
 export type TCaptureAction =
   | { type: 'qr-scanned'; qrPayloadBase64: string }
   | { type: 'recognizing' }
   | { type: 'ocr-failed'; error: CaptureErrorEnum }
-  | { type: 'read'; input: TScanInput }
+  | { type: 'read'; page: IReceiptPage }
+  | { type: 'add-photo' }
+  | { type: 'retake-last' }
   | { type: 'upload-retried' }
   | { type: 'matching'; receipt: IReceipt; done: number; total: number; current?: string }
   | { type: 'upload-succeeded'; receipt: IReceipt }
@@ -70,5 +84,4 @@ export type TCaptureAction =
   | { type: 'photo-rejected'; error: CaptureErrorEnum }
   | { type: 'qr-rejected'; error: CaptureErrorEnum }
   | { type: 'saved'; receiptId: string; addedCount: number }
-  | { type: 'retake-photo' }
   | { type: 'restart' };

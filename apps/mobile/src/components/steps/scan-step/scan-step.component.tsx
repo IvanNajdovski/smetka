@@ -1,3 +1,4 @@
+import { MAX_RECEIPT_PHOTOS } from '@smetka/validation';
 import { CameraView } from 'expo-camera';
 import type { BarcodeScanningResult } from 'expo-camera';
 import { useRef, useState } from 'react';
@@ -18,9 +19,17 @@ import type { IScanStepProps } from './scan-step.types';
 const SIZED_QUALITY = 0.85;
 const FULL_SIZE_QUALITY = 0.5;
 
-// One camera for the whole scan: it finds the receipt's code by itself, then
-// the same view takes the photo of the items
-export const ScanStep = ({ hasCode, error, onCodeScanned, onPhotoTaken }: IScanStepProps) => {
+// One camera for the whole scan: it takes the photo of the items, then the
+// same view finds the receipt's code by itself (scanned live, no second photo)
+export const ScanStep = ({
+  isCodeNext,
+  photoCount,
+  error,
+  onCodeScanned,
+  onPhotoTaken,
+  onAddPhoto,
+  onRetake,
+}: IScanStepProps) => {
   const t = useTranslations('Capture');
   const { isAllowed, setIsAllowed } = useGeminiConsent();
 
@@ -34,12 +43,12 @@ export const ScanStep = ({ hasCode, error, onCodeScanned, onPhotoTaken }: IScanS
 
   const message = error
     ? t(`errors.${error}`)
-    : hasCode
-      ? hasCaptureFailed
-        ? t('photoFailed')
-        : undefined
-      : isOtherCode
+    : isCodeNext
+      ? isOtherCode
         ? t('notAReceipt')
+        : undefined
+      : hasCaptureFailed
+        ? t('photoFailed')
         : undefined;
 
   // fires repeatedly while a code is in view; the capture reducer ignores
@@ -65,9 +74,10 @@ export const ScanStep = ({ hasCode, error, onCodeScanned, onPhotoTaken }: IScanS
     if (!cameraRef.current) return;
     setIsCapturing(true);
     setHasCaptureFailed(false);
+    setIsOtherCode(false);
     try {
       const photo = await cameraRef.current.takePictureAsync({
-        // read on the phone it's never uploaded, so nothing to save on
+        // without Gemini it's never uploaded, so nothing to save on
         quality: !isAllowed ? 1 : pictureSize ? SIZED_QUALITY : FULL_SIZE_QUALITY,
         base64: isAllowed,
       });
@@ -83,11 +93,11 @@ export const ScanStep = ({ hasCode, error, onCodeScanned, onPhotoTaken }: IScanS
   return (
     <View className="flex-1 gap-4 px-5 pb-4">
       <View accessibilityLiveRegion="polite" className="gap-1">
-        <Text className="text-xl font-semibold text-foreground">{hasCode ? t('photoTitle') : t('qrTitle')}</Text>
-        <Text className="text-base text-slate">{hasCode ? t('photoText') : t('qrText')}</Text>
+        <Text className="text-xl font-semibold text-foreground">{isCodeNext ? t('qrTitle', { count: photoCount }) : photoCount > 0 ? t('nextPhotoTitle', { number: photoCount + 1 }) : t('photoTitle')}</Text>
+        <Text className="text-base text-slate">{isCodeNext ? t('qrText') : photoCount > 0 ? t('nextPhotoText') : t('photoText')}</Text>
       </View>
       {message ? <FormBanner tone="warning">{message}</FormBanner> : null}
-      <View className={`flex-1 overflow-hidden rounded-2xl border-2 ${hasCode ? 'border-teal' : 'border-line'}`}>
+      <View className={`flex-1 overflow-hidden rounded-2xl border-2 ${isCodeNext ? 'border-teal' : 'border-line'}`}>
         <CameraPermissionGate>
           <CameraView
             ref={cameraRef}
@@ -95,30 +105,40 @@ export const ScanStep = ({ hasCode, error, onCodeScanned, onPhotoTaken }: IScanS
             facing="back"
             // most fiscal receipts print a Data Matrix, some printers a QR
             barcodeScannerSettings={{ barcodeTypes: ['datamatrix', 'qr'] }}
-            onBarcodeScanned={hasCode ? undefined : handleBarcodeScanned}
+            onBarcodeScanned={isCodeNext ? handleBarcodeScanned : undefined}
             pictureSize={pictureSize}
             onCameraReady={() => void handleCameraReady()}
           />
         </CameraPermissionGate>
       </View>
-      <View className="flex-row items-center gap-3">
-        <Text className="flex-1 text-sm text-foreground">{t('allowGemini')}</Text>
-        <Switch
-          accessibilityLabel={t('allowGemini')}
-          disabled={isCapturing}
-          value={isAllowed}
-          onValueChange={setIsAllowed}
-        />
-      </View>
-      {hasCode ? (
-        <ActionButton
-          label={t('takePhoto')}
-          loadingLabel={t('takingPhoto')}
-          loading={isCapturing}
-          disabled={!isCameraReady}
-          onPress={() => void handleCapture()}
-        />
-      ) : null}
+      {isCodeNext ? (
+        <View className="gap-2">
+          {photoCount < MAX_RECEIPT_PHOTOS ? (
+            <ActionButton label={t('addPhoto')} variant="secondary" onPress={onAddPhoto} />
+          ) : null}
+          <ActionButton label={t('retake')} variant="secondary" onPress={onRetake} />
+        </View>
+      ) : (
+        <>
+          {/* decided before the photo: it's what the photo is taken for */}
+          <View className="flex-row items-center gap-3">
+            <Text className="flex-1 text-sm text-foreground">{t('allowGemini')}</Text>
+            <Switch
+              accessibilityLabel={t('allowGemini')}
+              disabled={isCapturing}
+              value={isAllowed}
+              onValueChange={setIsAllowed}
+            />
+          </View>
+          <ActionButton
+            label={t('takePhoto')}
+            loadingLabel={t('takingPhoto')}
+            loading={isCapturing}
+            disabled={!isCameraReady}
+            onPress={() => void handleCapture()}
+          />
+        </>
+      )}
     </View>
   );
 };

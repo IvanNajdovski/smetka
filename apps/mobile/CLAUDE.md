@@ -527,18 +527,25 @@ receive notifications. What the server sends is in
 no step to confirm the read text or to send it.
 
 `hooks/use-capture-flow`: a pure reducer (`use-capture-flow.helpers.ts`,
-unit-tested) drives code → photo → reading → upload → matching → result →
-saved. **The Gemini switch on the scan step (`Capture.allowGemini`)
+unit-tested) drives photo → reading → code → upload → matching → result →
+saved. **Photo first, code second (user, 2026-12-25)**; Take photo is always on
+screen in the photo step, and the code is scanned live, never photographed.
+Nothing is sent before both are there. ML Kit reads every photo on the phone
+first, and one without at least three prices (`looksLikeReceipt()`) is refused
+there, so Gemini only ever gets receipts. **A long receipt takes up to
+`MAX_RECEIPT_PHOTOS` photos** ("Add a photo" on the code step), top to bottom;
+the server joins them and drops the repeated rows. The code comes last because
+only it says no more photos follow. **The Gemini switch on the scan step (`Capture.allowGemini`)
 decides who reads** (`hooks/use-gemini-consent`: off until the user turns it
 on, remembered on the phone): on, the photo goes to `POST /receipts` as
-base64 and the server has Gemini copy the printed lines; off, ML Kit reads it
-on the phone and only the text goes. Both send the QR bytes and `draft:
+base64 and the server has Gemini copy the printed lines; off, only ML Kit's
+text goes. Both send the QR bytes and `draft:
 true`, and the server parses, checks the total and sets `parseStatus` (see
 `services/api/CLAUDE.md`, Receipts). With the switch on **the API needs
 `RECEIPT_PHOTO_READ_ENABLED=true` and `GEMINI_API_KEY`**, else the scan ends
 on "can't be read right now" (503). `uploadErrorToAction()` decides where a
-failure goes: only a bad code scans the code again, an unreadable receipt
-number retakes the photo, anything else keeps what was read
+failure goes: only a bad code scans the code again (photo kept), an unreadable receipt
+number retakes the last photo, anything else keeps what was read
 (`steps/send-failed-step`, Try again). The hook then resolves the draft's
 lines one at a time (`indicators/matching-progress`: "3 / 10" and the
 printed line) and puts the result in the receipt's query cache.
@@ -550,8 +557,7 @@ folded past `MATCHED_OPEN_MAX`, a checkbox per product (`scanReview()` / `IFollo
 the site), and the text the phone read folded at the bottom (`lists/scanned-text`). A
 line there has no product actions (`ReceiptLineCard`'s `selection`), only on
 the saved receipt; the suggestions have none anywhere. When the total doesn't check out the banner says by how
-much (`receiptGap()`), and Retake is the main button. The retake keeps the
-scanned QR. Save opens `steps/saved-step`: matched, new on My products
+much (`receiptGap()`), and Retake, which starts over, is the main button. Save opens `steps/saved-step`: matched, new on My products
 (`addedCount` from the API) and, only when `bestReceiptSaving()` finds one,
 the saving at a named chain. **Leaving without Save deletes the draft**
 (close, start over, retake, or the screen going away); a receipt saved
@@ -568,7 +574,7 @@ build.
 
 The fiscal code is a **Data Matrix** on most receipts and a QR on some, so
 `steps/scan-step` scans both (`barcodeTypes: ['datamatrix', 'qr']`); the same
-`CameraView` then takes the photo.
+`CameraView` takes the photo before that.
 
 ### QR: no raw bytes available (known limitation)
 
@@ -592,8 +598,7 @@ doesn't know.
 `steps/scan-step` sets the camera's `pictureSize` to the one nearest 2000 px
 (`pickReceiptPictureSize()`), which is what Gemini was tested with; at the
 camera's full size the JPEG could pass the API's limit (4.5 MB of base64), so
-without a fitting size the quality is lowered instead. One photo per receipt; a long one
-that needs two isn't supported.
+without a fitting size the quality is lowered instead.
 
 ### OCR: ML Kit via `@infinitered/react-native-mlkit-text-recognition`
 

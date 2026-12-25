@@ -23,9 +23,9 @@ import { PublicModule } from './public.module.js';
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     PublicModule,
-    // a receipt photo sent for reading (POST /receipts, ~1 MB of base64) is
+    // up to five receipt photos sent for reading (POST /receipts, ~1 MB of base64 each) are
     // over Fastify's 1 MB default body limit
-    new FastifyAdapter({ bodyLimit: 6 * 1024 * 1024 }),
+    new FastifyAdapter({ bodyLimit: 12 * 1024 * 1024 }),
   );
   await app.register(fastifyStatic, {
     root: join(process.cwd(), '..', '..', 'data', 'uploads'),

@@ -349,9 +349,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `public/zxing/` (copied from node_modules by `scripts/copy-zxing-wasm.mjs`
   on `dev`/`build`, gitignored); bumping `zxing-wasm` means updating
   `ZXING_WASM_URL`. A small code photographed from afar (~6 px per module)
-  won't read, the modal keeps the photo and asks for a close-up of the
-  code (`ReceiptScanStepEnum.CloseUp`); the text still comes from the first
-  photo. Some printers' codes (Spar, Tinex) don't read in zxing even sharp
+  won't read, the modal keeps the photos and asks for a close-up of the
+  code (`ReceiptScanStepEnum.CloseUp`); the text still comes from the receipt's
+  photos. **A long receipt takes up to `MAX_RECEIPT_PHOTOS` photos**
+  (`lists/receipt-photo-list`), top to bottom, the code looked for last photo
+  first; the server joins them and drops the repeated rows. Some printers' codes (Spar, Tinex) don't read in zxing even sharp
   and close: thermal dots bleed into each other. Before the text is read,
   `prepareForOcr` keeps only the paper (largest bright, colourless patch;
   the table or rug around it is painted white, else Tesseract reads it as
@@ -363,7 +365,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   the time word, enlarged 3x, digits only, and each field kept where two
   agree, sent as a last "ДАТУМ ..." line (the page read took 27 for 77 and
   08 for 09; the server keeps the last plausible date). Only
-  `{ qrPayloadBase64, ocrLines }` goes to `POST /receipts`; the photo never
+  `{ qrPayloadBase64, ocrPages }` (one list per photo) goes to `POST /receipts`; the photo never
   leaves the device. Three visible steps, as on mobile: Scan, Review,
   Saved. Review (`cards/scan-summary-card`) has one switch for My products right
   under the total (`inputs/my-products-switch`, in view whenever Save is),

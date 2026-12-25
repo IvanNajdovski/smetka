@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { groupOcrLinesIntoRows, ocrResultToRows } from './ocr-lines.helpers';
+import { groupOcrLinesIntoRows, looksLikeReceipt, ocrResultToRows } from './ocr-lines.helpers';
 import type { IOcrLine } from './ocr-lines.helpers';
 
 const line = (text: string, left: number, top: number, right = left + 100, bottom = top + 20): IOcrLine => ({
@@ -41,5 +41,22 @@ describe('ocrResultToRows', () => {
       blocks: [{ lines: [line('1 x 79,00', 400, 100)] }, { lines: [line('J6301170', 10, 100)] }],
     });
     expect(rows).toEqual(['J6301170   1 x 79,00']);
+  });
+});
+
+describe('looksLikeReceipt', () => {
+  it.each([
+    ['a receipt with one item', ['J6301170   1 x 79,00', 'SAPUN ZA PRAVEWE BAL   79,00 A', 'BKYNEH NPOMET   79,00'], true],
+    ['commas read as dots, thousands, a gap', ['2 x 1.250,00', '2.500.00', '49, 00 B'], true],
+    ['a shelf label with one price', ['MLEKO 1L', '69,00'], false],
+    ['a date, a phone and a time', ['24-12-2026 18:05:11', '02/3123.45.67', '070-123,45'], false],
+    ['ordinary text', ['Hello', 'nothing printed here'], false],
+  ])('%s', (_label, rows, expected) => {
+    expect(looksLikeReceipt(rows)).toBe(expected);
+  });
+
+  it('takes the last lines of a long receipt as a further photo', () => {
+    expect(looksLikeReceipt(['BKYNEH NPOMET   79,00'], true)).toBe(true);
+    expect(looksLikeReceipt(['nothing printed here'], true)).toBe(false);
   });
 });

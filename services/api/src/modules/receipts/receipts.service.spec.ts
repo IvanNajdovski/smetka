@@ -263,6 +263,28 @@ describe('ReceiptsService.upload with a code whose receipt number was lost', () 
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('reads a long receipt in two photos, the repeated rows once', async () => {
+    const pages = [OK_LINES.slice(0, 2), [...OK_LINES.slice(0, 3), '0172115   ДАТУМ 30-09-2026 12:00:00']];
+    const fetchMock = vi.fn(async (_url: string, init: { body: string }) => {
+      const isFirst = init.body.includes('PHOTO1');
+      return new Response(
+        JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ lines: pages[isFirst ? 0 : 1] }) }] } }] }),
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const { db, calls } = createFakeDb([[], [], [receiptRow({ receiptNumber: '0172115' })]]);
+    await new ReceiptsService(db).upload(USER_ID, {
+      qrPayloadBase64: lossyQr,
+      ocrLines: [],
+      photosJpegBase64: ['PHOTO1', 'PHOTO2'],
+      draft: true,
+    });
+    const values = calls.filter((c) => c.method === 'values').map((c) => c.args[0]);
+    expect(values[0]).toMatchObject({ receiptNumber: '0172115', parseStatus: ReceiptParseStatusEnum.Ok });
+    expect(values[1]).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('asks for another photo when the number is not on it', async () => {
     vi.stubGlobal('fetch', answer(OK_LINES));
     const { db } = createFakeDb([]);

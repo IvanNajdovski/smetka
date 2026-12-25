@@ -4,8 +4,8 @@ import { ReceiptOcrStageEnum } from '@/utils/services/receipt-ocr.services';
 
 /**
  * pick -> reading -> uploading -> matching -> result -> saved; any failure goes back to pick with
- * the reason. When the receipt photo's code doesn't read: close-up (the
- * photo kept) -> reading -> ...
+ * the reason. When no photo's code reads: close-up -> reading -> ... The
+ * photos themselves are the modal's own state, kept through all of it.
  */
 export const receiptScanReducer = (state: TReceiptScanState, action: TReceiptScanAction): TReceiptScanState => {
   switch (action.type) {
@@ -14,7 +14,7 @@ export const receiptScanReducer = (state: TReceiptScanState, action: TReceiptSca
     case 'progress':
       return state.step === ReceiptScanStepEnum.Reading ? { ...state, stage: action.stage, share: action.share } : state;
     case 'needCloseUp':
-      return { step: ReceiptScanStepEnum.CloseUp, receiptPhoto: action.receiptPhoto, error: action.error };
+      return { step: ReceiptScanStepEnum.CloseUp, error: action.error };
     case 'read':
       return { step: ReceiptScanStepEnum.Uploading, viaPhoto: action.viaPhoto };
     case 'matching':
