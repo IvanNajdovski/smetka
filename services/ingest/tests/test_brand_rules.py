@@ -139,3 +139,20 @@ def test_bare_hansaplast_rule_is_fast_on_long_numbers():
     start = time.perf_counter()
     rule_target("Hansaplast", "ХАНЗАПЛАСТ " + "1" * 60 + " X")
     assert time.perf_counter() - start < 0.5
+
+
+# 2026-12-25: "ОЛИ" is short for Олимпус on dairy and juice; the book is no brand
+@pytest.mark.parametrize("raw, brand", [
+    ("ОЛИ ГРЧКИ ЈОГУРТ БЕЗ ЛАКТОЗА 0% 150ГР", "Olympus"),
+    ("JOGURT OLI VISOKOPROTEINSKI 180GR PRASKA", "Olympus"),
+    ("СОК ПРИРОДЕН ОД ЈАБОЛКО,АРОНИЈА,ГРОЗЈЕ И КАЛИНКА 1Л ОЛИ", "Olympus"),
+    ("БУВОТ ОЛИ", None),
+    ("KNIGA BUVOT OLI 12169", None),
+    ("БК ОЛИ ГИФТ 3701,3702,3703,3Л,СР", "Oli"),
+])
+def test_oli(raw, brand):
+    assert rule_target("Oli", raw) == brand
+
+
+def test_grower_is_no_brand():
+    assert rule_target("Karapetkovski", "СВЕЖИ КРАСТАВИЦИ К.ПЕТКОВСКИ") is None

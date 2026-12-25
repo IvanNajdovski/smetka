@@ -70,6 +70,9 @@ the marker (median; few pairs except Zito):
 - **`КЛАСА` is not always a grade**: `ЕКСТРА КЛАСА` rice, `1 КЛАСА` pickles,
   egg sizes (`М-КЛАСА`), sausage `2KLASA` and pellets `А КЛАСА` are part of
   the product. That is why grades count only on Fruit & Vegetables.
+- **Zito's grade letter** also stands before the grower's name ("БАНАНА Б
+  КАРАПЕТКОВСКИ", "КАРФИОЛ А К.ПЕТКОВСКИ") or as "Б КЛАСА" (0125). The grower
+  (Карапетковски, once a brand here) is dropped from the product's name.
 - **Zito's trailing ` Б`** also catches "ПАРКИНГ БИЛЕТ ЗОНА Б" and "ПИЛЕ
   ПЕЧЕНО ЦЕКИН Б".
 

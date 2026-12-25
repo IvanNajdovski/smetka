@@ -42,6 +42,7 @@ import variant_guard
 from brand_logos import cyrillic_to_latin
 from categorize import out_of_scope_main_ids
 from gold_images import move_gold_images
+from grower_names import strip_grower
 from normalize import bag_litres
 from sets import giftish, plain, set_conflict, set_kind
 from llm_match import (
@@ -143,6 +144,10 @@ class SilverItem:
     sale_type: str
     # the listing's latest regular price, for price_guard (None = unknown)
     price: float | None = None
+
+    def __post_init__(self) -> None:
+        # only read (prompt, guards, names), never a key: rows go by id
+        self.raw_string = strip_grower(self.raw_string)
 
 
 def latest_prices(conn, silver_ids: list[str]) -> dict[str, float]:
