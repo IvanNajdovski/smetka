@@ -1883,5 +1883,21 @@
     "terms": "Delivery terms",
     "open": "Open the shop",
     "minOrder": "orders from {min}"
+  },
+  "OpenDay": {
+    "openUntil": "Open until {time}",
+    "closedAt": "Closed at {time}",
+    "openSunday": "Usually open on Sundays",
+    "openHoliday": "Public holiday: usually open, hours may differ",
+    "closedToday": "Closed today",
+    "closedSunday": "Usually closed on Sundays",
+    "closedHoliday": "Usually closed on public holidays",
+    "check": "Check if it’s open today",
+    "hidden": "Stores closed today are left out.",
+    "hiddenHoliday": "Public holiday: stores that are usually closed are left out.",
+    "shown": "Stores closed today are included.",
+    "allClosed": "The stores here with your products are closed today.",
+    "showClosed": "Show them",
+    "hideClosed": "Leave them out"
   }
 }

@@ -25,6 +25,20 @@ export interface IShopPlanItem {
   byWeight?: boolean;
 }
 
+/** whether a store opens on the day the plan was made (Skopje time) */
+export interface IStoreOpenDay {
+  /** YYYY-MM-DD: an answer kept from another day says nothing about today */
+  date: string;
+  /** check: its own hours are unknown and the usual rule doesn't settle it */
+  state: 'open' | 'closed' | 'check';
+  /** HH:MM, when its hours are known; "00:00" is midnight */
+  closes?: string;
+  /** what makes the day special */
+  reason?: 'sunday' | 'holiday';
+  /** from the usual rule (malls open, others closed), not the store's own hours */
+  isUsual: boolean;
+}
+
 export interface IShopPlanStore {
   storeId: string;
   name: string;
@@ -50,6 +64,8 @@ export interface IShopPlanStore {
   trip?: IShopPlanTrip;
   /** the day its prices are really from (YYYY-MM-DD), when the chain's list is more than 3 days old */
   listDate?: string;
+  /** none on an ordinary day when its hours are unknown */
+  openDay?: IStoreOpenDay;
 }
 
 export interface IShopPlanOffer {
@@ -78,7 +94,15 @@ export interface IShopPlanTrip {
 }
 
 
+export interface IShopClosedStores {
+  /** left out; shown because the shopper asked; or shown because no open store has any of the list */
+  mode: 'hidden' | 'shown' | 'allClosed';
+  reason?: 'sunday' | 'holiday';
+}
+
 export interface IShopPlanResult {
+  /** set when stores here are closed on the day the plan was made */
+  closedStores?: IShopClosedStores;
   /** the price day compared */
   day?: string;
   area: ShopPlanAreaEnum;

@@ -3,7 +3,7 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { ProductImage } from '@/components/indicators/product-image/product-image.component';
 import { useLocale, useTranslations } from 'next-intl';
-import { isWeighed, kgUnit, quantityLabel } from '@smetka/api-client';
+import { isWeighed, kgUnit, openDayNote, quantityLabel } from '@smetka/api-client';
 import type { IShopPlanItem } from '@smetka/shared-types';
 import { Disclosure, DisclosureButton, DisclosurePanel, Field, Label, Switch } from '@headlessui/react';
 import { ArrowTopRightOnSquareIcon, ChevronDownIcon, MapPinIcon } from '@heroicons/react/20/solid';
@@ -32,6 +32,7 @@ export const ShopPlanStoreCard = ({
 }: IShopPlanStoreCardProps) => {
   const locale = useLocale();
   const t = useTranslations('ShopPlan');
+  const to = useTranslations('OpenDay');
   const localName = useLocalName();
 
   // "2 ×" before a piece's price, "300 g ×" before a price per kg
@@ -42,6 +43,7 @@ export const ShopPlanStoreCard = ({
   const priceOf = (item: IShopPlanItem) =>
     item.price === undefined ? '—' : `${formatDenars(item.price, locale)}${item.byWeight ? `/${kgUnit(locale)}` : ''}`;
 
+  const openNote = openDayNote(store.openDay, new Date());
   const closest = planStore.closest;
   const closestKm = closest?.distanceKm;
   const address = [store.address ?? store.name, store.town].filter(Boolean).join(', ');
@@ -77,6 +79,11 @@ export const ShopPlanStoreCard = ({
             <span className="block truncate text-sm font-semibold text-foreground">{store.name}</span>
           ) : null}
           <span className="block truncate text-xs text-slate">{address}</span>
+          {openNote ? (
+            <span className={`block text-xs ${openNote.tone === 'warning' ? 'text-amber' : 'text-slate'}`}>
+              {to(openNote.key, { time: openNote.time ?? '' })}
+            </span>
+          ) : null}
           {store.listDate ? (
             <span className="block text-xs text-slate">{t('oldList', { day: formatLongDay(store.listDate, locale) })}</span>
           ) : null}

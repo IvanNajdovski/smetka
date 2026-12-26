@@ -7,3 +7,4 @@ export * from './departments';
 export * from './price-checks';
 export * from './cost-chart';
 export * from './receipt-scan';
+export * from './open-day';

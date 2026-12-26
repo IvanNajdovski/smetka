@@ -47,6 +47,7 @@ export const ShopWhereStep = ({
           preferredChainIds={preferredChainIds}
           picked={picked}
           onPick={onPick}
+          onToggleClosed={shop.toggleClosed}
         />
       ) : null}
     </View>

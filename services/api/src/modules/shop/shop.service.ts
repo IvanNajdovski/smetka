@@ -3,13 +3,15 @@ import { Inject, Injectable } from '@nestjs/common';
 import { inArray, sql } from 'drizzle-orm';
 
 import { ShopPlanAreaEnum } from '@smetka/shared-types';
-import type { IShopPlan, IShopPlanItem, IShopPlanResult, IShopPlanStore, IShopTown } from '@smetka/shared-types';
+import type { IShopClosedStores, IShopPlan, IShopPlanItem, IShopPlanResult, IShopPlanStore, IShopTown } from '@smetka/shared-types';
 import type { TShopPlanInput } from '@smetka/validation';
 
 import { loadOldListDates } from '../../common/chain-lists/chain-list-dates.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldProducts } from '../database/schema.js';
 import { EXACT_GEOCODE_CONFIDENCE } from '../landing/landing.helpers.js';
+import { skopjeDay, storeOpenDay } from './shop-hours.helpers.js';
+import type { IStoreDayHours } from './shop-hours.helpers.js';
 import { bestPlan, distanceKm, pickRadius, shortlistPerChain } from './shop-plan.helpers.js';
 import type { IShopCandidate, TStorePrices } from './shop-plan.helpers.js';
 import { straightTripKm } from './shop-trip.helpers.js';
@@ -89,6 +91,7 @@ export class ShopService {
     if (wanted.length === 0) return empty;
     const goldIds = wanted.map((f) => f.goldProductId);
 
+    const shopDay = skopjeDay(new Date());
     // the stores to compare, with a one-list chain's real stores
     const storeRows = await this.db.execute<{
       id: string;
@@ -103,13 +106,17 @@ export class ShopService {
       lng: string | null;
       locator_only: boolean;
       one_list: boolean;
+      in_mall: boolean;
+      hours: IStoreDayHours[] | null;
       exact: boolean;
     }>(sql`
       with last_day as (select chain_id, max(day) as day from chain_day_stores group by chain_id)
       select st.id, ch.id as chain_id, ch.slug, ch.name as chain_name, ch.logo_url, st.name, st.address, st.town,
              st.lat::text as lat, st.lng::text as lng, st.locator_only,
              st.lat is not null and coalesce(st.geocode_confidence >= ${EXACT_GEOCODE_CONFIDENCE}, true) as exact,
-             coalesce(cds.stores, 0) <= 1 as one_list
+             coalesce(cds.stores, 0) <= 1 as one_list, st.in_mall,
+             (select jsonb_agg(jsonb_build_object('source', h.source, 'weekday', h.weekday, 'opens', h.opens, 'closes', h.closes))
+              from store_opening_hours h where h.store_id = st.id and h.weekday in (${shopDay.weekday}, 7)) as hours
       from stores st
       join chains ch on ch.id = st.chain_id and ch.enabled
       left join last_day ld on ld.chain_id = ch.id
@@ -155,7 +162,7 @@ export class ShopService {
       }
       if (nearest > widest) userTown = null;
     }
-    const candidates: IShopCandidate[] = [];
+    let candidates: IShopCandidate[] = [];
     for (const s of shoppable) {
       if (!nearby) {
         candidates.push({ id: s.id, chainId: s.chain_id });
@@ -217,6 +224,20 @@ export class ShopService {
       if (p) prices.set(c.id, p);
     }
 
+    // stores closed today stay out, unless the shopper plans for another day
+    // or no open store has any of the list
+    const openDays = new Map(
+      shoppable.map((s) => [s.id, storeOpenDay({ inMall: s.in_mall, town: s.town, hours: s.hours ?? [] }, shopDay)]),
+    );
+    const open = candidates.filter((c) => openDays.get(c.id)?.state !== 'closed');
+    let closedStores: IShopClosedStores | undefined;
+    if (open.length < candidates.length) {
+      const hasOpen = open.some((c) => prices.get(c.id)?.size);
+      const reason = shopDay.isHoliday ? 'holiday' : shopDay.weekday === 7 ? 'sunday' : undefined;
+      closedStores = { mode: input.includeClosed ? 'shown' : hasOpen ? 'hidden' : 'allClosed', reason };
+      if (closedStores.mode === 'hidden') candidates = open;
+    }
+
     // a store with no exact pin can't go on the map or the route, so it
     // stands in only for a chain with no pinned store carrying any of the
     // products (Zur Market); else a cheaper unpinned Vero beat the pinned
@@ -260,6 +281,7 @@ export class ShopService {
         subtotal: Math.round(items.reduce((t, i) => t + (i.price ?? 0) * (i.quantity ?? 1), 0) * 100) / 100,
         foundCount: prices.get(id)?.size ?? 0,
         listDate: listDates.get(s.slug),
+        openDay: openDays.get(id),
         items,
         offers: [...(prices.get(id) ?? [])].map(([g, price]) => ({
           goldProductId: g,
@@ -352,7 +374,7 @@ export class ShopService {
 
     await this.measureTrips(plans, others, nearby ? { lat: input.lat as number, lng: input.lng as number } : undefined);
 
-    return { day, area, radiusKm, town: nearby ? (userTown ?? undefined) : input.town, products, plans, others };
+    return { closedStores, day, area, radiusKm, town: nearby ? (userTown ?? undefined) : input.town, products, plans, others };
   }
 
   /**

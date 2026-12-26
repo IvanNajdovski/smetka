@@ -27,11 +27,13 @@ export const ShopPlanResult = ({
   preferredChainIds = [],
   picked,
   onPick,
+  onToggleClosed,
 }: IShopPlanResultProps) => {
   const tp = useTranslations('ShopPrefs');
   const t = useTranslations('Plan');
   const today = useTranslations('Today');
   const labels = useTranslations('ListBook');
+  const to = useTranslations('OpenDay');
   // the option picked before (kept on the phone), else the one answer
   const [selected, setSelected] = useState<string | undefined>(picked?.id);
   const [only, setOnly] = useState<boolean | undefined>(picked?.only);
@@ -69,6 +71,7 @@ export const ShopPlanResult = ({
       </View>
     );
   const covered = total - plan.missing.length;
+  const closed = result.closedStores;
   const budgetLine = budget
     ? [
         tp('budgetPlan', { estimate: formatDenars(plan.total, locale), budget: formatDenars(budget, locale) }),
@@ -126,6 +129,24 @@ export const ShopPlanResult = ({
           </Pressable>
         ) : null}
       </View>
+      {/* Sundays and holidays: which stores the answer left out */}
+      {closed ? (
+        <View className="-mt-2 gap-1">
+          <Text className="text-sm text-slate">
+            {to(closed.mode === 'hidden' && closed.reason === 'holiday' ? 'hiddenHoliday' : closed.mode)}
+          </Text>
+          {closed.mode !== 'allClosed' && onToggleClosed ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={10}
+              onPress={() => onToggleClosed(closed.mode === 'hidden')}
+              className="self-start active:opacity-60"
+            >
+              <Text className="text-sm font-medium text-teal">{to(closed.mode === 'hidden' ? 'showClosed' : 'hideClosed')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
       {preferredChainIds.length > 0 && !preferred && <Text className="text-sm text-slate">{labels('unavailable')}</Text>}
         <>
           <ScrollView horizontal contentContainerClassName="gap-2 pb-2" showsHorizontalScrollIndicator={false}>

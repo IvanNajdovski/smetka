@@ -45,6 +45,10 @@ export const updateStoreStatusSchema = z.object({
 });
 export type TUpdateStoreStatusInput = z.infer<typeof updateStoreStatusSchema>;
 
+/** the admin's chain page: whether a store is in a mall */
+export const updateStoreMallSchema = z.object({ inMall: z.boolean() });
+export type TUpdateStoreMallInput = z.infer<typeof updateStoreMallSchema>;
+
 /** the admin's chain page: a person moves a store's pin (and may fix its
  *  street); stored as geocode_source 'manual', which no script overwrites */
 export const updateStoreLocationSchema = z.object({

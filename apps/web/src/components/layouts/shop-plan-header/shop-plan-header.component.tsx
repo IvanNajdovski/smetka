@@ -31,6 +31,7 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
   const tp = useTranslations('ShopPrefs');
+  const to = useTranslations('OpenDay');
   const { input, result, planQuery, isNearby, maxKm, trip, plan, tabs, selectedTab, anchor, alternativeLine } = shop;
   const { isShown: showOptions, toggle: toggleOptions } = useShownByDefault(SHOP_OPTIONS_STORAGE_KEY);
   const chosen = tabs.filter((tab) => tab.id === selectedTab);
@@ -92,6 +93,25 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
             onSelect={shop.selectTab}
             panelId={STORE_TAB_PANEL_ID}
           />
+          {/* Sundays and holidays: which stores the answer left out */}
+          {result.closedStores ? (
+            <p className="mt-2 text-sm text-ink-2">
+              {to(
+                result.closedStores.mode === 'hidden' && result.closedStores.reason === 'holiday'
+                  ? 'hiddenHoliday'
+                  : result.closedStores.mode,
+              )}{' '}
+              {result.closedStores.mode === 'allClosed' ? null : (
+                <button
+                  type="button"
+                  onClick={() => shop.toggleClosed(result.closedStores?.mode === 'hidden')}
+                  className="font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-teal"
+                >
+                  {to(result.closedStores.mode === 'hidden' ? 'showClosed' : 'hideClosed')}
+                </button>
+              )}
+            </p>
+          ) : null}
           {shop.budgetLine ? <p className="mt-1 text-sm text-ink-2 tabular-nums">{shop.budgetLine}</p> : null}
           {shop.distanceUnknown && shop.selectedTab === shop.primaryId ? (
             <p className="mt-1 text-xs text-slate">{tp('closestUnknown')}</p>

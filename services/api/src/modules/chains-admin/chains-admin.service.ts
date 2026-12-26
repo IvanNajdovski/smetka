@@ -4,7 +4,7 @@ import { and, asc, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
 
 import { ChainAdminFilterEnum, ChainStoreFilterEnum, StoreHoursReasonEnum } from '@smetka/shared-types';
 import type { IAdminPage, IChain, IChainIngestRequest, IChainIngestStop, IChainStoreAdmin } from '@smetka/shared-types';
-import type { TAdminListQuery, TUpdateChainInput, TUpdateStoreLocationInput, TUpdateStoreStatusInput } from '@smetka/validation';
+import type { TAdminListQuery, TUpdateChainInput, TUpdateStoreLocationInput, TUpdateStoreMallInput, TUpdateStoreStatusInput } from '@smetka/validation';
 import { filterCountColumns, nameSearch, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { chains, ingestRunChains, ingestRuns } from '../database/schema.js';
@@ -173,6 +173,7 @@ export class ChainsAdminService {
       googlePlaceId: (r.google_place_id as string | null) ?? undefined,
       businessStatus: (r.business_status as string | null) ?? undefined,
       businessStatusManual: Boolean(r.business_status_manual),
+      inMall: Boolean(r.in_mall),
       locatorOnly: Boolean(r.locator_only),
       geocodeSource: (r.geocode_source as string | null) ?? undefined,
       geocodeConfidence: r.geocode_confidence === null ? undefined : Number(r.geocode_confidence),
@@ -193,6 +194,13 @@ export class ChainsAdminService {
       business_status_checked_at = now(), business_status_manual = true where id = ${storeId} returning id`);
     if (![...rows].length) throw new NotFoundException(`store ${storeId} not found`);
     return { storeId, businessStatus: body.businessStatus };
+  }
+
+  /** in a mall or not: decides Sundays and holidays where the hours don't say */
+  async setStoreMall(storeId: string, body: TUpdateStoreMallInput): Promise<{ storeId: string; inMall: boolean }> {
+    const rows = await this.db.execute<{ id: string }>(sql`update stores set in_mall = ${body.inMall} where id = ${storeId} returning id`);
+    if (![...rows].length) throw new NotFoundException(`store ${storeId} not found`);
+    return { storeId, inMall: body.inMall };
   }
 
   /** a person's pin (exact: confidence 1) and, if given, street; marked

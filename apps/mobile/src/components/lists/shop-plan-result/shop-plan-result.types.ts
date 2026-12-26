@@ -21,4 +21,6 @@ export interface IShopPlanResultProps {
   picked?: IShopChoice;
   /** a store picked here */
   onPick?: (choice: IShopChoice) => void;
+  /** plan with (true) or without the stores closed today */
+  onToggleClosed?: (isIncluded: boolean) => void;
 }

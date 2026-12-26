@@ -14,6 +14,8 @@ export const shopPlanSchema = z
     maxKm: z.union([z.literal(1), z.literal(3), z.literal(5), z.literal(10)]).optional(),
     // markets the shopper left out: no plan uses them
     excludeChainIds: z.array(z.string().uuid()).max(50).optional(),
+    // plan with the stores closed today too (planning for another day)
+    includeClosed: z.boolean().optional(),
     items: z
       .array(z.object({ id: z.string().uuid(), qty: lineQtySchema }))
       .min(1)
