@@ -1490,6 +1490,17 @@ Serbia's run has a row but no per-chain stages.
 started, and `stopping`/`stopped` for Stop ingest (no migration: the column
 is free text).
 
+### Web shops (`landing/online-shops.queries.ts`, migration 0128)
+
+`onlineOffers` on the product page: the chains' web shops that have it in
+stock (`online_prices`, written by ingest's `online_shops.py`), one line a
+chain, cheapest first, at most 3 days old. A price reaches its product
+through the listing it was matched to (`chain_id` + `raw_string`), so merges
+and splits need nothing. They stay out of `offers`, "cheapest", the market
+price and shop plans. Eurofarm shows in both: its price list is its web
+shop's, so its ordinary offer counts like any other. The chain page carries
+`onlineShop` (link, delivery terms; an unknown term is absent).
+
 ### How old a chain's list is (`common/chain-lists`)
 
 A successful ingest isn't proof of new prices: KAM saves the same list under

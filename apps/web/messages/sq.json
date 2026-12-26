@@ -1868,5 +1868,19 @@
     "budgetPriced": "{priced} nga {total} me çmim",
     "budgetBasket": "Në shportë {basket} / {budget}",
     "sheetDone": "Gati"
+  },
+  "OnlineShop": {
+    "title": "Porosit online",
+    "subtitle": "Në dispozicion në këto dyqane online. Nuk hyn në krahasim, sepse dërgesa paguhet veçmas.",
+    "shopName": "{chain} online",
+    "feeAndFree": "Dërgesa {fee}, falas mbi {from}",
+    "free": "Dërgesë falas mbi {from}",
+    "fee": "Dërgesa {fee}",
+    "unknown": "Shiko dërgesën në dyqan",
+    "days": "{min}–{max} ditë pune",
+    "shopTitle": "Dyqani online",
+    "terms": "Kushtet e dërgesës",
+    "open": "Hap dyqanin",
+    "minOrder": "porosi minimale {min}"
   }
 }

@@ -178,6 +178,30 @@ export interface IProductRedirect {
   goldProductId: string;
 }
 
+/** a chain's web shop; a delivery term we don't know is absent */
+export interface IOnlineShop {
+  url: string;
+  /** denars */
+  freeDeliveryFrom?: number;
+  deliveryFee?: number;
+  /** the smallest order the shop delivers, in denars */
+  minOrder?: number;
+  /** working days */
+  deliveryDays?: { min: number; max: number };
+  termsUrl?: string;
+}
+
+/** a product's price in a chain's web shop, in stock there: beside the store
+ *  prices, never in them (no "cheapest", market price or shopping plan) */
+export interface IOnlineOffer {
+  chain: ILandingChainRef;
+  price: number;
+  regularPrice?: number;
+  /** the product's page in the shop */
+  url: string;
+  shop: IOnlineShop;
+}
+
 export interface IProductPage {
   goldProductId: string;
   name: string;
@@ -197,6 +221,8 @@ export interface IProductPage {
   day?: string;
   /** every chain selling it that day, cheapest first */
   offers: ILandingOffer[];
+  /** web shops that have it in stock, cheapest first; absent when none */
+  onlineOffers?: IOnlineOffer[];
   /** the median price across those chains */
   marketPrice?: number;
   dietary?: IProductDietary;
@@ -274,4 +300,6 @@ export interface IChainPage {
   stores: IChainStore[];
   /** towns with a store, most stores first */
   cities: { city: string; count: number }[];
+  /** its web shop, when it has one we know */
+  onlineShop?: IOnlineShop;
 }

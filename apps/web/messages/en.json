@@ -1868,5 +1868,19 @@
     "budgetPriced": "{priced} of {total} priced",
     "budgetBasket": "In basket {basket} / {budget}",
     "sheetDone": "Done"
+  },
+  "OnlineShop": {
+    "title": "Order online",
+    "subtitle": "In stock in these web shops. Not counted in the comparison, because delivery is extra.",
+    "shopName": "{chain} online",
+    "feeAndFree": "Delivery {fee}, free over {from}",
+    "free": "Free delivery over {from}",
+    "fee": "Delivery {fee}",
+    "unknown": "Check delivery in the shop",
+    "days": "{min}–{max} working days",
+    "shopTitle": "Online shop",
+    "terms": "Delivery terms",
+    "open": "Open the shop",
+    "minOrder": "orders from {min}"
   }
 }

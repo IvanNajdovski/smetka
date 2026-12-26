@@ -58,7 +58,8 @@ const STOP_GRACE_MS = 30_000;
  * Daytime imports only archive and parse (run_daily.py and poll_daily.py
  * with --no-silver). Once every chain is in (day_complete.py, asked after
  * each import and poll; 17:00 at the latest) the site's prices are refreshed
- * (chain_stats.py + fetch_flyers.py, minutes). Silver for the day's new
+ * (chain_stats.py + fetch_flyers.py, minutes), then the web shops' prices
+ * once a day (online_shops.py). Silver for the day's new
  * listings and every gold pass run at night: run_gold_daily.sh at 00:30 for
  * the day before (SMETKA_DAY), starting with new_listings.py.
  * Bulk silver for a whole chain stays manual (silver-for-chain skill).
@@ -119,6 +120,7 @@ export class IngestSchedulerService implements OnModuleInit {
   // the Skopje day the site's prices were last refreshed for (in memory: a
   // restart refreshes once more, which is harmless)
   private pricesDay: string | undefined;
+  private onlineShopsDay: string | undefined;
   // stores with a parsed list for pricesDay when its refresh ran: a chain
   // whose poll lands later (after the 17:00 fallback) refreshes them again
   private pricesStores = 0;
@@ -349,6 +351,12 @@ export class IngestSchedulerService implements OnModuleInit {
       // the day's push notifications, once today's prices are in (one per
       // user a day: a later refresh finds the day already claimed)
       void this.pushSender.sendDaily(day).catch((error: unknown) => this.logger.error(`push failed: ${String(error)}`));
+      // the web shops' prices, ~20 paced minutes (Zegin's 294 pages): on its
+      // own, so nothing waits for it; a shop that fails keeps its last prices
+      if (this.onlineShopsDay !== day) {
+        this.onlineShopsDay = day;
+        void this.runPlainScript('online_shops.py', [], 'online_shops.log');
+      }
     } finally {
       this.pricesRunning = false;
     }

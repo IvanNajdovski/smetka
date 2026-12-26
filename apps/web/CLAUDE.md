@@ -604,6 +604,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - An offer's or plan store's `listDate` (the chain's list is more than 3
   days old) prints "price from 9 December" under the chain's name on the
   product page, the shop plan card and `/shop`'s suggestion; the price still counts as usual.
+- **Web shops**: `lists/online-offer-list` ("Order online", under the prices
+  by chain on the product page) and `cards/online-shop-card` (above the
+  stores on the chain page), both with `indicators/delivery-terms`.
 - **Brand and product pages**: `/brands/[id]` (`layouts/brand-page`: a
   header with logo, description, website and `cards/manufacturer-card`, the
   brand's categories as `filter-chip`s that filter the compare list below

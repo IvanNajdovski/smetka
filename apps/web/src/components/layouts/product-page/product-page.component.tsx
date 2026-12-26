@@ -23,6 +23,7 @@ import { StoreAvailability } from '@/components/indicators/store-availability/st
 import { ProduceGradeEnum } from '@smetka/shared-types';
 import { ManufacturerCard } from '@/components/cards/manufacturer-card/manufacturer-card.component';
 import { SimilarProductRow } from '@/components/lists/similar-product-row/similar-product-row.component';
+import { OnlineOfferList } from '@/components/lists/online-offer-list/online-offer-list.component';
 import { PackContentsList } from '@/components/lists/pack-contents-list/pack-contents-list.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { DietBadges } from '@/components/indicators/diet-badges/diet-badges.component';
@@ -307,6 +308,8 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
               </ul>
             </div>
           ) : null}
+
+          {data.onlineOffers?.length ? <OnlineOfferList offers={data.onlineOffers} sectionClassName={SECTION_CLASS} /> : null}
 
           <PackContentsList
             items={data.packContents}
