@@ -62,6 +62,7 @@ import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import { escapeLike } from '../../common/search/admin-search.helpers.js';
 import { FUZZY_MIN_WORD_LENGTH, searchWords } from '../../common/search/search-skeleton.helpers.js';
 import { loadOldListDates } from '../../common/chain-lists/chain-list-dates.js';
+import { loadOnlineOffers, loadOnlineShop } from './online-shops.queries.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import {
   MIN_DEALS_FOR_FILTER,
@@ -2065,7 +2066,9 @@ export class LandingService implements OnApplicationBootstrap {
           select 1 from stores l where l.chain_id = ${c.id}::uuid and l.locator_only))
       order by name`);
     const stores = rows.map(toChainStore);
+    const onlineShop = await loadOnlineShop(this.db, c.id);
     return {
+      onlineShop,
       chain: {
         id: c.id,
         slug: c.slug,
@@ -2391,7 +2394,7 @@ export class LandingService implements OnApplicationBootstrap {
       where g.id = ${id}::uuid and g.status = 'released' and g.image_url is not null`);
     if (!g) throw new NotFoundException('Product not found');
 
-    const [images, brand, priced, listDates, dietRows, labelRows, packRows, inPackRows] = await Promise.all([
+    const [images, brand, priced, listDates, dietRows, labelRows, packRows, inPackRows, online] = await Promise.all([
       this.loadImageRows([id]),
       g.brand_id ? this.loadCatalogBrand(g.brand_id) : Promise.resolve(undefined),
       this.products({ page: 0, pageSize: 1 }, undefined, id),
@@ -2449,6 +2452,7 @@ export class LandingService implements OnApplicationBootstrap {
         left join brands b on b.id = p.brand_id
         where i.item_gold_product_id = ${id}::uuid and p.status = 'released' and p.image_url is not null
         order by p.canonical_name limit 12`),
+      loadOnlineOffers(this.db, id),
     ]);
     const item = priced.items[0];
     // a set's or pack's parts' brands in full, for one "About the brand" block each
@@ -2480,7 +2484,12 @@ export class LandingService implements OnApplicationBootstrap {
       department: g.dep_id ? { id: g.dep_id, name: g.dep_name!, nameEn: g.dep_name_en ?? undefined, nameSq: g.dep_name_sq ?? undefined } : undefined,
       brand,
       day: priced.day,
-      offers: (item?.offers ?? []).map((o) => ({ ...o, listDate: listDates.get(o.chain.slug) })),
+      offers: (item?.offers ?? []).map((o) => ({
+        ...o,
+        listDate: listDates.get(o.chain.slug),
+        onlinePrice: online.listChains.has(o.chain.id) || undefined,
+      })),
+      onlineOffers: online.offers.length ? online.offers : undefined,
       marketPrice: item?.marketPrice,
       dietary: d
         ? {

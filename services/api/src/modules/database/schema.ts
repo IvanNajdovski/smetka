@@ -2177,6 +2177,48 @@ export const unconfirmedPrices = pgTable(
   ],
 );
 
+/** a chain's web shop: its link and delivery terms (migration 0128) */
+export const onlineShops = pgTable('online_shops', {
+  chainId: uuid('chain_id')
+    .primaryKey()
+    .references(() => chains.id),
+  url: varchar('url', { length: 512 }).notNull(),
+  /** denars; null = not known */
+  freeDeliveryFrom: integer('free_delivery_from'),
+  deliveryFee: integer('delivery_fee'),
+  minOrder: integer('min_order'),
+  deliveryDaysMin: smallint('delivery_days_min'),
+  deliveryDaysMax: smallint('delivery_days_max'),
+  termsUrl: varchar('terms_url', { length: 512 }),
+  termsCheckedOn: date('terms_checked_on', { mode: 'string' }),
+  /** the chain's price list is this shop's (Eurofarm): its ordinary offers are online prices */
+  pricesInList: boolean('prices_in_list').notNull().default(false),
+  ...createdAt,
+});
+
+/** what a web shop has in stock now, matched to the chain's listing by its
+ *  text; replaced on every run of services/ingest's online_shops.py (0128) */
+export const onlinePrices = pgTable(
+  'online_prices',
+  {
+    chainId: uuid('chain_id')
+      .notNull()
+      .references(() => onlineShops.chainId, { onDelete: 'cascade' }),
+    shopProductId: varchar('shop_product_id', { length: 255 }).notNull(),
+    rawString: varchar('raw_string', { length: 400 }).notNull(),
+    name: varchar('name', { length: 400 }).notNull(),
+    url: varchar('url', { length: 1024 }).notNull(),
+    price: doublePrecision('price').notNull(),
+    regular: doublePrecision('regular'),
+    seenOn: date('seen_on', { mode: 'string' }).notNull(),
+    ...createdAt,
+  },
+  (table) => [
+    primaryKey({ columns: [table.chainId, table.shopProductId] }),
+    index('online_prices_chain_id_raw_string_idx').on(table.chainId, table.rawString),
+  ],
+);
+
 /**
  * Each chain's price for each gold product on a day (migration 0080), written by
  * services/ingest's chain_stats.py with that day's chainDepartmentStats. The

@@ -17,6 +17,7 @@ import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-ch
 import { ChainNewProducts } from '@/components/lists/chain-new-products/chain-new-products.component';
 import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
+import { OnlineShopCard } from '@/components/cards/online-shop-card/online-shop-card.component';
 import { ChainPricePanel } from '@/components/layouts/chain-price-panel/chain-price-panel.component';
 import { FlyerLinkList } from '@/components/lists/flyer-link-list/flyer-link-list.component';
 import { BrandSpotlight } from '@/components/layouts/brand-spotlight/brand-spotlight.component';
@@ -245,6 +246,8 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
           <p className="text-slate">{t('noHighlights', { chain: chain.name })}</p>
         )}
         <ChainNewProducts chainSlug={chain.slug} chainName={chain.name} className="mt-6 border-t border-line pt-6" />
+
+        {data.onlineShop ? <OnlineShopCard shop={data.onlineShop} chainName={chain.name} chainSlug={chain.slug} /> : null}
 
         {data.stores.length ? (
           <section aria-labelledby="stores-heading" className="mt-14">

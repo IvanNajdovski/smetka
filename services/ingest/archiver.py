@@ -82,9 +82,7 @@ EXPIRED_CERT_CHAINS = {"stokomak", "zito", "viola"}
 # items still gets the table (header plus "од 0 артикли"), so this can't
 # reject a real empty store.
 _HAS_TABLE = lambda body: b"</table>" in body  # noqa: E731
-COMPLETE = {"stokomak": _HAS_TABLE, "zito": _HAS_TABLE, "viola": _HAS_TABLE,
-            # or a page of the web shop's JSON (adapters/amaro.py, the backup)
-            "amaro": lambda body: _HAS_TABLE(body) or body.lstrip().startswith(b"[")}
+COMPLETE = {"stokomak": _HAS_TABLE, "zito": _HAS_TABLE, "viola": _HAS_TABLE, "amaro": _HAS_TABLE}
 EXPIRED_CERT_UNTIL = date(2026, 12, 15)
 _X509_V_FLAG_NO_CHECK_TIME = 0x200000  # OpenSSL flag; Python's ssl doesn't name it
 
@@ -127,8 +125,7 @@ CHAINS = {
     # "Проверка на цени" link, confirmed live 2026-09-18. 19 stores.
     "viola": viola.discover,
     # Amaro — a fourth chain on the proverkanaceni.mk platform (see
-    # adapters/amaro.py), confirmed live 2026-11-12. 8 stores. Its web shop
-    # is the backup while the price list is down.
+    # adapters/amaro.py), confirmed live 2026-11-12. 7 stores.
     "amaro": amaro.discover,
     # ceni.tinex.mk, proverkanaceni.mk software, every store (adapters/tinex.py)
     "tinex": tinex.discover,
