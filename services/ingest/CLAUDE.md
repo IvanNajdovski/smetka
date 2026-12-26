@@ -1215,8 +1215,12 @@ the shop can answer 503, which stops it) and loaded with source `ramstore` by go
 (no barcode on the pages; listings match by name). The description is six
 lines in a fixed order. Some pages carry another product's text, so `load`
 holds back and lists a page whose description shares no word with its name
-or category. That is 384 of the 2,530, and most look right but worded
-differently ("сок" for a nectar): read the list before dropping them. The maker line is evidence for a brand's manufacturer, not
+or category, unless a person's verdict in `data/ramstore_label_review.tsv`
+says otherwise (364 "ok", the wrong texts and adverts "wrong"; a page judged
+wrong later loses its row on the next load). It also writes the shop's SKU to
+`silver_products.chain_sku`. `label_facts.py --source ramstore` turns the
+lists into diet facts; "може да содржи" / "траги од" never count as
+contained. The maker line is evidence for a brand's manufacturer, not
 applied anywhere. Redirects aren't followed (delisted products go to
 `/search`, disallowed).
 

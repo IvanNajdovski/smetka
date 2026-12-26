@@ -2,7 +2,7 @@
 
 import pytest
 
-from ramstore_labels import fits, language, parse_description, parse_page
+from ramstore_labels import fits, language, parse_description, parse_page, reviewed
 
 
 def test_six_unlabelled_lines():
@@ -76,3 +76,8 @@ def test_parse_page():
     assert got["image"] == "https://ramstoredodoma.com.mk/images/thumbs/1.jpeg"
     assert "ingredients" not in got
     assert parse_page("<title>Пребарај</title>", "x") is None
+
+
+def test_reviewed_pages_win_over_the_word_check():
+    verdict = reviewed()
+    assert sum(verdict.values()) == 364 and list(verdict.values()).count(False) >= 22
