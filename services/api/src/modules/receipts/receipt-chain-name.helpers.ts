@@ -37,6 +37,19 @@ const CHAIN_NAMES: IChainName[] = [
   { slug: 'spar', likely: word('СПАР|SPAR') },
 ];
 
+const PRICE_RE = /\d[.,]\d{2}(?!\d)/;
+const SHOP_LINES = 6;
+
+/**
+ * The lines naming the company and the shop. A header whose end wasn't read
+ * runs on into the items, whose names must not be taken for a shop's: it
+ * stops at the first price.
+ */
+export function shopLines(headerLines: string[]): string[] {
+  const price = headerLines.findIndex((line) => PRICE_RE.test(line));
+  return headerLines.slice(0, price === -1 ? SHOP_LINES : Math.min(price, SHOP_LINES));
+}
+
 export interface IChainByName {
   slug: string;
   /** False: check the receipt's items against the chain's listings first. */

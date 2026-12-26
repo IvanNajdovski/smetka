@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { chainByPrintedName } from './receipt-chain-name.helpers.js';
+import { guessChainFromHeader } from './receipt-chain-ai.helpers.js';
+import { chainByPrintedName, shopLines } from './receipt-chain-name.helpers.js';
+import { isValidTaxNumber } from './receipt-ocr-repair.helpers.js';
 
 describe('chainByPrintedName', () => {
   it.each([
@@ -34,5 +36,42 @@ describe('chainByPrintedName', () => {
     [[]],
   ])('%j names no chain', (header) => {
     expect(chainByPrintedName(header)).toBeUndefined();
+  });
+});
+
+describe('shopLines', () => {
+  it('stops at the first price, so a product name is never taken for a shop', () => {
+    expect(shopLines(['ПРОДАВНИЦА', 'УЛИЦА 5', 'АМАРО ЛИКЕР   450,00 А', 'КАФЕ'])).toEqual(['ПРОДАВНИЦА', 'УЛИЦА 5']);
+  });
+});
+
+describe('isValidTaxNumber', () => {
+  // every chain's number we hold (2026-12-26)
+  it.each(['4030993116280', '4030996253296', '4030007627972', '4030000401200', '4030008017957', '4080012526359',
+    '4030999361839', '4430005100312', '4080026641738', '4030003488730', '4029992100497'])('%s fits', (number) => {
+    expect(isValidTaxNumber(number)).toBe(true);
+  });
+
+  it.each(['4030993116288', '4030993118280', '403099311628', ''])('%j does not', (number) => {
+    expect(isValidTaxNumber(number)).toBe(false);
+  });
+});
+
+describe('guessChainFromHeader', () => {
+  const chains = [{ slug: 'kipper', name: 'Kipper' }];
+  const answer = (text: string, status = 200) =>
+    (async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }), { status })) as unknown as typeof fetch;
+  const guess = (fetchImpl: typeof fetch) => guessChainFromHeader(['КНПЕР'], chains, { env: {}, fetchImpl });
+
+  it('takes a chain from the list only', async () => {
+    expect(await guess(answer('{"chain":"kipper"}'))).toBe('kipper');
+    expect(await guess(answer('{"chain":"none"}'))).toBeUndefined();
+    expect(await guess(answer('{"chain":"lidl"}'))).toBeUndefined();
+  });
+
+  it('is no answer when the model fails, never an error', async () => {
+    expect(await guess(answer('not json'))).toBeUndefined();
+    expect(await guess(answer('{}', 503))).toBeUndefined();
+    expect(await guess(async () => { throw new Error('down'); })).toBeUndefined();
   });
 });

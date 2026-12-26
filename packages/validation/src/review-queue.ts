@@ -105,3 +105,11 @@ export const reviewQueueQuerySchema = z.object({
 });
 export type TReviewQueueQuery = z.infer<typeof reviewQueueQuerySchema>;
 export type TReviewQueueQueryInput = z.input<typeof reviewQueueQuerySchema>;
+
+/** POST /admin/to-review/tax-numbers */
+export const resolveTaxNumberSchema = z.object({
+  taxNumber: z.string().regex(/^\d{13}$/),
+  chainId: z.string().uuid(),
+  decision: z.enum(['approve', 'reject']),
+});
+export type TResolveTaxNumberInput = z.infer<typeof resolveTaxNumberSchema>;

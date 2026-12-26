@@ -1,14 +1,18 @@
--- Tax numbers read on receipts whose chain was found by its printed name, for
--- the owner to check; and the two numbers added by hand on 2026-12-26 (no-op
--- where they already are). Safe to run twice and before the code.
-CREATE TABLE IF NOT EXISTS "chain_tax_number_candidates" (
+-- Tax numbers read on receipts whose chain was found by its shop name, one row
+-- per cash register, for To review > Tax numbers; and the two numbers added by
+-- hand on 2026-12-26 (no-op where they already are). Safe to run twice and
+-- before the code.
+CREATE TABLE IF NOT EXISTS "tax_number_sightings" (
 	"tax_number" varchar(13) NOT NULL,
 	"chain_id" uuid NOT NULL REFERENCES "chains"("id"),
+	"device_serial" varchar(40) NOT NULL,
 	"header" varchar(200),
-	"times_seen" integer DEFAULT 1 NOT NULL,
+	"matched_items" integer DEFAULT 0 NOT NULL,
+	"by_ai" boolean DEFAULT false NOT NULL,
+	"rejected_at" timestamp with time zone,
 	"last_seen_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	PRIMARY KEY ("tax_number", "chain_id")
+	PRIMARY KEY ("tax_number", "chain_id", "device_serial")
 );
 INSERT INTO "chain_tax_numbers" ("tax_number", "chain_id", "source")
 SELECT v.number, c.id, v.source

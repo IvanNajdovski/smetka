@@ -6,6 +6,7 @@ import {
   resolveProductNameSchema,
   resolveListingCheckSchema,
   resolveSizeReviewSchema,
+  resolveTaxNumberSchema,
   reviewQueueQuerySchema,
   setStoreHoursSchema,
 } from '@smetka/validation';
@@ -15,6 +16,7 @@ import type {
   TResolveProductNameInput,
   TResolveListingCheckInput,
   TResolveSizeReviewInput,
+  TResolveTaxNumberInput,
   TReviewQueueQuery,
   TSetStoreHoursInput,
 } from '@smetka/validation';
@@ -110,6 +112,17 @@ export class ReviewQueueController {
   @Get('held-gold')
   async heldGold(@Query(new ZodValidationPipe(reviewQueueQuerySchema)) query: TReviewQueueQuery) {
     return this.reviewQueueService.heldGold(query);
+  }
+
+  // To review > Tax numbers: read on receipts whose chain the shop name gave
+  @Get('tax-numbers')
+  async taxNumbers(@Query(new ZodValidationPipe(reviewQueueQuerySchema)) query: TReviewQueueQuery) {
+    return this.reviewQueueService.taxNumbers(query);
+  }
+
+  @Post('tax-numbers')
+  async resolveTaxNumber(@Body(new ZodValidationPipe(resolveTaxNumberSchema)) body: TResolveTaxNumberInput) {
+    return this.reviewQueueService.resolveTaxNumber(body);
   }
 
   // To review > Store hours: the chain's, Google's and a person's week per store

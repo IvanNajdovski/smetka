@@ -29,6 +29,7 @@ import type {
   TUpdateChainInput,
   TUpdateManufacturerInput,
   TReviewQueueQueryInput,
+  TResolveTaxNumberInput,
   TSetStoreHoursInput,
 } from '@smetka/validation';
 
@@ -596,6 +597,24 @@ export const useStoreHoursReviewQuery = (page: number, pageSize: number, filters
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
+
+export const useTaxNumbersReviewQuery = (page: number, pageSize: number, enabled = true) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'tax-numbers', page],
+    queryFn: () => adminService.listTaxNumbersReview(queueQuery({}, page, pageSize)),
+    enabled,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useResolveTaxNumberMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TResolveTaxNumberInput) => adminService.resolveTaxNumber(body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] }),
+  });
+};
 
 export const useSetStoreHoursMutation = () => {
   const queryClient = useQueryClient();

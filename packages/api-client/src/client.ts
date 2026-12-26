@@ -64,6 +64,7 @@ import type {
   ISizeReview,
   IHeldGold,
   IStoreHoursReviewItem,
+  ITaxNumberReviewItem,
   IChainStoreAdmin,
   IGoldImageCheck,
   IGoldImageCheckDecision,
@@ -138,6 +139,7 @@ import type {
   TResolveEnglishNameInput,
   TResolveProductNameInput,
   TResolveSizeReviewInput,
+  TResolveTaxNumberInput,
   TSetStoreHoursInput,
   TUpdateStoreStatusInput,
   TUpdateStoreLocationInput,
@@ -1346,6 +1348,15 @@ export class ApiClient {
   /** To review > Store hours; filterCounts counts stores per reason */
   listStoreHoursReview(query: TReviewQueueQueryInput = {}): Promise<IAdminPage<IStoreHoursReviewItem>> {
     return this.get(`/admin/to-review/store-hours?${this.queueQuery(query)}`);
+  }
+
+  /** To review > Tax numbers, most cash registers first */
+  listTaxNumbersReview(query: TReviewQueueQueryInput = {}): Promise<IPage<ITaxNumberReviewItem>> {
+    return this.get(`/admin/to-review/tax-numbers?${this.queueQuery(query)}`);
+  }
+
+  resolveTaxNumber(body: TResolveTaxNumberInput): Promise<{ taxNumber: string }> {
+    return this.post('/admin/to-review/tax-numbers', body);
   }
 
   /** a person's week for one store (replaces its manual hours) */

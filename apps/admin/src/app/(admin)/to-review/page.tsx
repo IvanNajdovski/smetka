@@ -22,6 +22,7 @@ import {
   useDuplicatesQuery,
   useAuditFindingsQuery,
   useStoreHoursReviewQuery,
+  useTaxNumbersReviewQuery,
 } from '@/api/queries/admin/admin.queries';
 import type { IQueueFilters } from '@/api/queries/admin/admin.queries';
 
@@ -48,6 +49,8 @@ import { auditKindLabel } from '@/components/cards/audit-finding-card/audit-find
 import { DuplicatePairCard } from '@/components/cards/duplicate-pair-card/duplicate-pair-card.component';
 import { StoreHoursCard } from '@/components/cards/store-hours-card/store-hours-card.component';
 import { STORE_HOURS_REASON_LABELS } from '@/components/cards/store-hours-card/store-hours-card.constants';
+import { TaxNumberCard } from '@/components/cards/tax-number-card/tax-number-card.component';
+import { taxNumberKey } from '@/components/cards/tax-number-card/tax-number-card.helpers';
 import { SizeReviewCard } from '@/components/cards/size-review-card/size-review-card.component';
 import { SilverReviewCard } from '@/components/cards/silver-review-card/silver-review-card.component';
 import { FilterChip, Skeleton } from '@smetka/ui';
@@ -129,6 +132,7 @@ const ToReviewContent = () => {
   const productNamesQuery = useProductNameReviewsQuery(pageOf('names'), QUEUE_PAGE_SIZE, filtersOf('names'), tab === 'names');
   const namesQuery = useEnglishNameReviewsQuery(pageOf('englishNames'), QUEUE_PAGE_SIZE, filtersOf('englishNames'), tab === 'englishNames');
   const storeHoursQuery = useStoreHoursReviewQuery(pageOf('storeHours'), QUEUE_PAGE_SIZE, filtersOf('storeHours'), tab === 'storeHours');
+  const taxNumbersQuery = useTaxNumbersReviewQuery(pageOf('taxNumbers'), QUEUE_PAGE_SIZE, tab === 'taxNumbers');
   const brandsQuery = useSilverReviewSampleQuery(
     SilverReviewModeEnum.UndeterminedBrand,
     pageOf('brands'),
@@ -198,6 +202,10 @@ const ToReviewContent = () => {
     () => (storeHoursQuery.data?.items ?? []).filter((s) => !done.has(s.storeId)),
     [storeHoursQuery.data, done],
   );
+  const taxNumbers = useMemo(
+    () => (taxNumbersQuery.data?.items ?? []).filter((n) => !done.has(taxNumberKey(n))),
+    [taxNumbersQuery.data, done],
+  );
   const isNewTab = NEW_TABS.some((t) => t.tab === tab);
   const queueTab = (isNewTab ? 'listings' : tab) as TQueueTab;
   const activeQuery = {
@@ -218,6 +226,7 @@ const ToReviewContent = () => {
     brandDoubts: brandDoubtsQuery,
     brandImages: brandImagesQuery,
     storeHours: storeHoursQuery,
+    taxNumbers: taxNumbersQuery,
   }[queueTab];
   const activeHint = [...QUEUE_TABS, ...NEW_TABS].find((t) => t.tab === tab)?.hint;
   const tabLabel = (t: TReviewTab) => [...QUEUE_TABS, ...NEW_TABS].find((q) => q.tab === t)?.label ?? t;
@@ -239,6 +248,7 @@ const ToReviewContent = () => {
     brandDoubts: brandDoubtRows.length,
     brandImages: brandImageGroups.length,
     storeHours: storeHours.length,
+    taxNumbers: taxNumbers.length,
   }[queueTab];
 
   const activeTotal = activeQuery.data?.total;
@@ -480,6 +490,12 @@ const ToReviewContent = () => {
         <div className="space-y-3">
           {storeHours.map((s) => (
             <StoreHoursCard key={s.storeId} item={s} onResolved={settle} />
+          ))}
+        </div>
+      ) : tab === 'taxNumbers' ? (
+        <div className="grid gap-3 md:grid-cols-2">
+          {taxNumbers.map((n) => (
+            <TaxNumberCard key={taxNumberKey(n)} item={n} onResolved={settle} />
           ))}
         </div>
       ) : tab === 'sizes' ? (
