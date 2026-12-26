@@ -134,9 +134,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `expo/bundledNativeModules.json`, React Navigation is vendored inside it).
   `Tabs` comes from `expo-router/js-tabs` — the `Tabs` export on
   `expo-router` itself is deprecated in 57.
-- **Receipts are hidden for now** (`utils/constants/features.constants.ts`
+- **Receipts can be switched off** (`utils/constants/features.constants.ts`
   `RECEIPTS_ENABLED`, on only with `EXPO_PUBLIC_RECEIPTS_ENABLED=true` at
-  build time; `eas.json` sets it for `preview` only). While off: the scanner (`/scan`) has no receipt option, the
+  build time; `eas.json` sets it for `preview` and `production`). While off: the scanner (`/scan`) has no receipt option, the
   receipts / spending / capture routes don't exist (their `Stack.Protected` guard includes the flag), there is
   no Receipts tab (four buttons, so Scan is drawn like a tab, not raised), and Home shows none of their cards. The
   account is pitched on lists: login and register show

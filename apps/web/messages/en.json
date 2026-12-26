@@ -861,7 +861,7 @@
         "h": "If you create an account",
         "p": [
           "- What we store: your email address, your password as a one-way hash (never the password itself), when the account was created and last logged in, and what you save: shopping lists, followed products and, if you scan them, receipts with their lines, store and time.",
-          "- Receipt photos: when Gemini reads a receipt for you (only if you allow it), the photo is sent to Google for reading. We don't keep it.",
+          "- Receipt photos: when Gemini reads a receipt for you (only if you allow it), the photo goes through our server to Google for reading. We don't keep it. Google doesn't use it to improve its products; it may keep it for a limited time, only to prevent misuse or where the law requires it. If you don't allow it, the photo stays on your device.",
           "- Why: to give you the account features you asked for (contract). Account emails (confirming your address, resetting your password) are sent through an email delivery service, which receives your address and the message.",
           "- How long: until you delete the account. You can delete it at any time in Account settings, which removes the account and everything in it at once; a deleted account can't be restored.",
           "- On your device: logging in saves a login code in your browser's local storage (not a cookie) so you stay logged in; logging out removes it.",
@@ -877,7 +877,7 @@
           "The Сметка app for phones shows the same prices as the site, and everything on this page applies to it too. This is what is different:",
           "On Google Play the app is published by KODEON D.O.O. (developer name CodeOn Apps). {operator} remains the controller of your data.",
           "- Location: only if you allow it. The app reads your position while you use it, to show the stores near you, their distance and the route. It is rounded to about 100 metres before it leaves your phone, and our server uses it to answer. The place you shop from is saved on your phone and, if you are signed in, with your account. You can refuse and pick a town instead.",
-          "- Camera: only to scan. The picture is read on your phone and is never sent to us; we receive the barcode number, to find the product.",
+          "- Camera: only to scan. Barcodes are read on your phone, and we receive only the number, to find the product. Receipts are read on your phone too, and we receive the printed text and the fiscal code; the photo leaves your phone only if you allow Gemini to read it (see “If you create an account”).",
           "- Notifications: only if you are signed in and turn them on. We store your phone's notification address and the app's language; the messages travel through Expo and Google (Android) or Apple (iPhone). Turning them off or signing out deletes the address.",
           "- Maps: the map images load from OpenStreetMap, which receives your IP address to send them. If you open directions, Google Maps opens with the stores' locations.",
           "- On your phone: the login code is kept in the phone's secure storage; your list, favourites and settings in the app's own storage. Removing the app removes them. The app has no ads and no usage tracking."
@@ -913,6 +913,7 @@
         "p": [
           "- Cloudflare, Inc.: delivers the site, protects it from attacks and stores product images. Cloudflare may process data outside North Macedonia, under the safeguards the law requires.",
           "- OpenFreeMap: map images on the store maps.",
+          "- Google (Gemini): receipt photos, only if you allow Gemini to read them.",
           "- Your browser maker's push service (Google, Mozilla, Apple or Microsoft): only if you have an account and turn on browser notifications.",
           "We give no data to the chains, brands or anyone else, except where the law requires it."
         ]
@@ -1559,7 +1560,7 @@
     "scanTitle": "Scan a receipt",
     "scanHint": "Photograph the whole receipt, flat and in good light, with the square code at the bottom in view. The photo stays on your device: only the text is sent.",
     "scanHintPhoto": "Photograph the whole receipt, flat and in good light, with the square code at the bottom in view.",
-    "photoReadConsent": "For better product matching, allow Gemini AI to read the receipt. We don’t save the photo.",
+    "photoReadConsent": "For better product matching, allow Gemini AI to read the receipt. The photo is sent to Google; we don’t save it.",
     "readingPhoto": "Reading the receipt with Gemini…",
     "readWithGemini": "Read just this receipt with Gemini",
     "readWithGeminiHint": "Only this receipt’s photos are sent to Google for reading; Сметка doesn’t keep them. Your next scans stay on your device.",

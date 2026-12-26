@@ -244,7 +244,7 @@ describe('ReceiptsService.upload with a code whose receipt number was lost', () 
 
   beforeEach(() => {
     vi.stubEnv('RECEIPT_PHOTO_READ_ENABLED', 'true');
-    vi.stubEnv('GEMINI_API_KEY', 'test');
+    vi.stubEnv('RECEIPT_GEMINI_API_KEY', 'test');
   });
   afterEach(() => {
     vi.unstubAllEnvs();
