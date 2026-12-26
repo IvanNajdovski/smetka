@@ -275,7 +275,7 @@ live before assuming it matches anything here.
 | `kam` | dated PDF per store | Store roster and file paths from `POST kam.com.mk/ShopsWeb/LoadShopList` (has city and coordinates). pdfplumber tables. PDFs list in-stock items only (no "Не" rows): a product missing from a KAM day doesn't mean KAM stopped selling it, and the archive has gaps in September. |
 | `ramstore` | one big HTML page per store | Roster from `/marketet/`. A page can hold 16k+ rows. |
 | `kipper` | WordPress admin-ajax (POST) | Roster from paginated `/marketet/{n}/`; post ids come from the listing cards. Keep paginating past the apparent end (150 looked final; 164 is real). No addresses. |
-| `stokomak`, `zito`, `viola`, `amaro` | `*.proverkanaceni.mk` | One vendor; `zito`/`viola`/`amaro` reuse `stokomak`'s `list_stores()`/`discover()`/`parse()` via a `base` param. 100 items/page, page count from page 1. Amaro: 7 Skopje stores, http only (https doesn't connect), names in Cyrillic. |
+| `stokomak`, `zito`, `viola`, `amaro` | `*.proverkanaceni.mk` | One vendor; `zito`/`viola`/`amaro` reuse `stokomak`'s `list_stores()`/`discover()`/`parse()` via a `base` param. 100 items/page, page count from page 1. Amaro: 8 Skopje stores, http only (https doesn't connect), names in Cyrillic. Its web shop is read apart (`online_shops.py`, below). |
 | `tinex` | `ceni.tinex.mk` (proverkanaceni.mk software on Tinex's own host) | Same GET, table and page-count text as Stokomak; the parser is Stokomak's. Every store with a price list is archived (user, 2026-11-30; it was 7 Skopje stores while the server took ~0.6 s a row): 37 stores, "Конто ..." accounting units with lists of their own included, empty entries and the reserve left out, addresses from tinex.com.mk/marketi where listed (the price site has none). Pages are capped at 100 rows (~2.5 s each on 2026-11-30); the run is ~2,000 pages (~198k rows), ~12.5 h at 20 s a request, and `discover()` paces its own first-page requests 20 s apart too (18 quick requests got 403s). It also rate-limits with a temporary 403 (the first run, one request at a time, lost pages 20-40 and 56-77 of 84), so: one worker, `archiver.DELAYS` 20 s, a 300 s timeout (`TIMEOUTS`), and `THROTTLE_403` backs off 60/120/240/480 s on a 403 instead of failing the page. Prices have no thousands separator ("1799 ден."). Released to gold 2026-11-25 (user), after its silver was checked. |
 | `zurmarket`, `dim` | `ceni.zur.mk` admin-ajax (POST) | admin-ajax is always at the site root; each chain has its own `action` string (read it from the embed page, don't guess). Its "Промоција" label is on every row, so `is_promo` = `price < regular_price`. No `promo_start`. Thousands comma. No category data. Names are typed in the old Macedonian keyboard setting (`` ` ``=Ж, `]`/`}`=Ќ, `|`/`\`=Ѓ, `£`=Ч, stray `?`/`!`); `clean_name()` maps them back. |
 | `spar` | JSON API `api.prod.spar.mk` | Separate from Dim despite spar.mk redirecting to dim.mk. `per_page=500` max. Names are YUSCII (`^ORAPI MA[KI` = ЧОРАПИ МАШКИ), decoded in `parsers/spar.py`. Its category field is junk. Availability filtered client-side. |
@@ -335,7 +335,9 @@ live before assuming it matches anything here.
   downloading at the 17:00 fallback, a failed parse) gets its latest
   earlier day's `gold_chain_prices`, `chain_day_stores`,
   `unconfirmed_prices` and `chain_department_stats` copied to the day
-  (`carry_forward`, at most `CARRY_DAYS` = 3 days old; enabled chains only),
+  (`carry_forward`, from at most `CARRY_DAYS` = 3 days back; enabled chains
+  only; a carried day is carried again, so a list that stays down keeps its
+  last prices, which the site dates once they are over 3 days old),
   so the site never shows it priceless. The next refresh after its list
   lands replaces them (`tests/test_chain_stats_carry.py`).
 - `fetch_flyers.py [chain...]` archives every current flyer each hero chain
@@ -377,6 +379,24 @@ live before assuming it matches anything here.
   `data/uploads/flyers/` are deleted the same way, and `sweep_disk()`
   empties that folder once no row points into it (the NAS's copy goes on
   its first run with this code).
+
+- `online_shops.py [chain...] [--dry-run]`: what the chains' web shops charge
+  today -> `online_prices` (migration 0128), for the "Order online" lines on
+  the product page. Never part of store prices, "cheapest", the market price
+  or a shopping plan. Runs once a day after the price refresh, log
+  `online_shops.log`. Readers: Amaro (WooCommerce), Viola (`/api/products`),
+  Zegin (294 list pages) and Ramstore (`Catalog/OBAjaxFilterProducts`, 100 a
+  page, up to 45 s each; prices of its default zone, Skopje Centar) and
+  Eurofarm (the feed we archive, read again for product links). Only
+  products that are one of the chain's own listings: by equal name (Ramstore,
+  Viola, Eurofarm) or the hand-checked `data/<chain>_shop_matches.tsv` (Amaro, Zegin;
+  add rows there for new products). More than 2x from the store price is left
+  out and printed. A failed or half-empty run keeps the old rows; the API
+  hides them after 3 days. `online_shops` holds each shop's link and delivery
+  terms (minimum order included; set by migration, checked by hand). Eurofarm's
+  shop is also its price list, so it shows in both places (user). Not used: Zito's bigshop.mk (closed for
+  maintenance 2026-12-26, though its feed still answers), KAM (no ordering),
+  Kipper (prices all 0), Stokomak (no shop).
 
 **Store locations** (on demand only, user decision 2026-11-24: never in a cron job or the ingest worker): the web chain page's map.
 `stores.geocode_source` says where a pin came from (migration 0070):
@@ -1208,12 +1228,18 @@ from its images are in `data/brand-catalogs/vincinni_*.json`.
 **Ramstore's web shop** (`ramstore_labels.py fetch`, then `load [--apply]`):
 SKU, categories, what the product is, ingredients, storage, maker and
 importer from ramstoredodoma.com.mk, saved in
-`data/brand-catalogs/ramstore_products.json` (resumable, about 2 hours for
-the ~3,400 sitemap pages) and loaded with source `ramstore` by gold product
+`data/brand-catalogs/ramstore_products.json` (3,047 products, 2,530 with
+ingredients; resumable, 4 hours or more for the ~3,460 sitemap pages, and
+the shop can answer 503, which stops it) and loaded with source `ramstore` by gold product
 (no barcode on the pages; listings match by name). The description is six
 lines in a fixed order. Some pages carry another product's text, so `load`
 holds back and lists a page whose description shares no word with its name
-or category. The maker line is evidence for a brand's manufacturer, not
+or category, unless a person's verdict in `data/ramstore_label_review.tsv`
+says otherwise (364 "ok", the wrong texts and adverts "wrong"; a page judged
+wrong later loses its row on the next load). It also writes the shop's SKU to
+`silver_products.chain_sku`. `label_facts.py --source ramstore` turns the
+lists into diet facts; "може да содржи" / "траги од" never count as
+contained. The maker line is evidence for a brand's manufacturer, not
 applied anywhere. Redirects aren't followed (delisted products go to
 `/search`, disallowed).
 

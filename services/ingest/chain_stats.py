@@ -175,7 +175,9 @@ group by 2
 CARRY_DAYS = 3
 
 # the enabled chains with no gold_chain_prices of their own on the day, and
-# their latest earlier day within CARRY_DAYS
+# their latest earlier day within CARRY_DAYS. A carried day counts too, on
+# purpose (user, 2026-12-26): while a chain's list stays down its last prices
+# stay on the site, which dates them once the list is over 3 days old
 CARRY_FROM_SQL = """
 select t.chain_id, max(t.day) from gold_chain_prices t join chains c on c.id = t.chain_id and c.enabled
 where t.day < %(day)s::date and t.day >= %(day)s::date - %(carry)s

@@ -68,3 +68,12 @@ def test_mk_label_beats_off():
     out = merge({'contains_dairy': True, 'sources': {'contains_dairy': 'gs1_mk'}},
                 {'contains_dairy': (True, 'open_food_facts'), 'nova_group': (3, 'open_food_facts')})
     assert 'contains_dairy' not in out and out['nova_group'] == 3
+
+
+@pytest.mark.parametrize('text,found', [
+    ('Пченкарен гриз (палента). Може да содржи траги на глутен и соја.', []),
+    ('ПЧЕНИЧНО БРАШНО, ШЕЌЕР. МОЖЕ ДА СОДРЖИ ТРАГИ ОД МЛЕКО, ЈАЈЦА И ОРЕВИ', ['gluten']),
+    ('Какао маса, шеќер, содржи траги од лешници. Млеко во прав', ['milk']),
+])
+def test_traces_are_not_ingredients(text, found):
+    assert ingredient_allergens(text) == found

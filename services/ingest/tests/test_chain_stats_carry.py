@@ -38,6 +38,15 @@ def test_only_chains_missing_today_carry_their_latest_day(conn, seed):
     assert today == {parsed: 100.0, late: 85.0}
 
 
+def test_a_carried_day_is_carried_again(conn, seed):
+    """A list that stays down keeps its last prices on the site, which dates them (user, 2026-12-26)."""
+    chain, gold = seed.chain("down"), str(uuid.uuid4())
+    for n in range(5, 0, -1):  # the last real day, then its copies
+        _price(conn, chain, DAY - dt.timedelta(days=n), gold, 70)
+    carried = dict(conn.execute(CARRY_FROM_SQL, {"day": DAY, "carry": CARRY_DAYS}).fetchall())
+    assert {str(k): v for k, v in carried.items()} == {chain: DAY - dt.timedelta(days=1)}
+
+
 def test_carried_unconfirmed_rows_follow_the_carried_chain_only(conn, seed):
     late, parsed = seed.chain("late"), seed.chain("parsed")
     gold = str(uuid.uuid4())
