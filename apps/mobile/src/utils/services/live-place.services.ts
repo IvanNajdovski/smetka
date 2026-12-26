@@ -2,7 +2,7 @@ import type { TShopPlace } from '@smetka/shared-types';
 
 import { SHOP_TRIP_PLACE_STORAGE_KEY } from '@/utils/constants/storage.constants';
 
-import { LocationResultEnum, LocationServices } from './location.services';
+import { LocationResultEnum, LocationServices, type TLocationResult } from './location.services';
 import { StorageServices } from './storage.services';
 
 interface IPoint {
@@ -27,15 +27,24 @@ export const isPhonePlace = (saved: TShopPlace | undefined): boolean =>
 
 export class LivePlaceServices {
   /** where the phone is now, without asking for permission; with no position,
-   *  the last one read, then the saved one */
-  static async read(saved: TShopPlace | undefined): Promise<IPoint | undefined> {
-    const before = saved && 'lat' in saved ? { lat: saved.lat, lng: saved.lng } : undefined;
+   *  the last one read since the app opened. Never the coordinates saved with
+   *  "my location": they may be days old and from another part of town, so
+   *  with nothing read the screens ask for the place instead. */
+  static async read(): Promise<IPoint | undefined> {
     const position = await LocationServices.getPositionIfAllowed();
-    if (position.status === LocationResultEnum.Denied) return before;
-    if (position.status !== LocationResultEnum.Ok) return last ?? before;
+    if (position.status === LocationResultEnum.Denied) return undefined;
+    if (position.status !== LocationResultEnum.Ok) return last;
     const now = { lat: position.lat, lng: position.lng };
     if (!last || kmBetween(last, now) > MOVED_KM) last = now;
     return last;
+  }
+
+  /** "Use my location" was tapped: asks for permission, and the answer counts
+   *  as the last position read */
+  static async locate(): Promise<TLocationResult> {
+    const position = await LocationServices.getCurrentPosition();
+    if (position.status === LocationResultEnum.Ok) last = { lat: position.lat, lng: position.lng };
+    return position;
   }
 
   /** a trip starts here: its stores mustn't change on the way to them */

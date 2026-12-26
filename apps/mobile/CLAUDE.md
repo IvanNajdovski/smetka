@@ -275,7 +275,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   - The place is the town picked (or a pin put on the site's map), else
     where the phone is now, only if location was allowed before (never
     asks). A saved place labelled `gps` means "my location": its coordinates
-    are only the fallback (`LivePlaceServices`, shared with Shopping). It is
+    are never used (`LivePlaceServices`, shared with Shopping): with no
+    position the screens ask for the place. It is
     read on every visit and when the app comes back; under 300 m changes
     nothing. A trip keeps the place it was started from until it ends (6 h
     at most), so its stores don't change on the way.
@@ -446,7 +447,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   the lines by stop (`groupByStop`), ticked off, total against the budget,
   Finish. Location is asked only on "Use my location" (`expo-location`,
   foreground only, `utils/services/location.services.ts`): a last known
-  position under 10 min old, else a fix with a 15 s timeout. Coordinates are
+  position under 1 min old, else a fix with a 15 s timeout (10 s when read
+  quietly), else a last known one under 30 min old. Coordinates are
   rounded to 3 decimals before they're sent.
 - **Data names** (products, brands, categories) go through
   `utils/helpers/locale-name.helpers.ts`'s `localName`, sizes through

@@ -43,7 +43,7 @@ export const useShopPlan = (
       let active = true;
       void (async () => {
         const held = holdsTrip ? await LivePlaceServices.heldForTrip() : undefined;
-        const place = held ?? (await LivePlaceServices.read(saved));
+        const place = held ?? (await LivePlaceServices.read());
         if (active) setPhone({ place });
       })();
       return () => {
@@ -51,9 +51,9 @@ export const useShopPlan = (
       };
     }, [isSettled, followsPhone, saved, holdsTrip, resumes, reads]), // eslint-disable-line react-hooks/exhaustive-deps
   );
-  // the saved one isn't planned from before the phone answered: it may be from another town
+  // the coordinates saved with "my location" are never planned from: they may be from another town
   const needsPhone = isSettled && followsPhone && !phone;
-  const place = !followsPhone ? saved : phone ? (phone.place ?? saved) : undefined;
+  const place = followsPhone ? phone?.place : saved;
   /** the trip starts: its place stays until it ends, wherever the shopper drives */
   const holdPlace = () => {
     if (followsPhone && place && 'lat' in place) void LivePlaceServices.holdForTrip(place);

@@ -94,12 +94,13 @@ describe('MapLink', () => {
     expect(map().nearby.start).toEqual({ lat: 41.03, lng: 21.33 });
   });
 
-  it('location switched off since: the saved position', async () => {
+  it('location switched off since: asks for the place, never the old position', async () => {
     api.settings = { busy: false, shop: { place: { lat: 42.005, lng: 21.39, label: 'gps' } } };
     api.getPosition.mockResolvedValue({ status: 'denied' });
     await show();
     await tap();
-    expect(map().nearby.start).toEqual({ lat: 42.005, lng: 21.39 });
+    expect(map().map).toEqual({});
+    expect(map().nearby.place).toBeUndefined();
   });
 
   it('a pin put on the map by hand stays put', async () => {

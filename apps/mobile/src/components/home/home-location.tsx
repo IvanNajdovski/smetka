@@ -5,7 +5,8 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
 import { ShopPlacePicker } from '@/components/lists/shop-place-picker/shop-place-picker.component';
-import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
+import { LivePlaceServices } from '@/utils/services/live-place.services';
+import { LocationResultEnum } from '@/utils/services/location.services';
 import { shopPlacePatch } from '@/utils/helpers/shop-place.helpers';
 import type { Place } from './home-place';
 
@@ -24,7 +25,7 @@ export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
   const [error, setError] = useState<LocationResultEnum>();
   const locate = async () => {
     setLocating(true);
-    const result = await LocationServices.getCurrentPosition();
+    const result = await LivePlaceServices.locate();
     setLocating(false);
     if (result.status !== LocationResultEnum.Ok) {
       setError(result.status);
