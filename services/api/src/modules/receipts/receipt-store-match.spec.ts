@@ -95,3 +95,33 @@ describe('matchStoreByAddress', () => {
     expect(matchStoreByAddress(header, vero)).toBe('vero9');
   });
 });
+
+describe('Ramstore receipt #0180, Capital Mall (2026-10-21)', () => {
+  const RAMSTORE = ['ФИСКАЛНА СМЕТКА', '#0180', 'РАМСТОРЕ МАКЕДОНИЈА ДОО', 'СВ. КИРИЛ И МЕТОДИЈ 13-СКОПЈЕ', 'КАПИТАЛ МОЛ',
+    'БУЛ.ЈАНЕ САНДАНСКИ 71 А-СКОПЈЕ', 'П О В Е Л Е Т Е  П О В Т О Р Н О !', 'ДАН.БРОЈ: 4030003488730',
+    'ДДВ БРОЈ: МК4030003488730', 'КОКА КОЛА ПЕТ 0.45Л     43,00 А', 'ПЕЛИСТЕРКА ГАЗИРАНА', '0.5Л     22,00 А',
+    'ФРУКТАЛ СОК ОД ПОРТО', 'КАЛ 50% 0.2Л     26,00 А', '- - - - - - - - - - - - - - -',
+    'ПРОМЕТ ОД МАКЕДОНСКИ ПР.     91,00', 'ВКУПНО ДДВ     13,88', 'ВКУПЕН ПРОМЕТ     91,00', 'НА КРЕДИТ     91,00',
+    '0500442   ДАТУМ 21-10-2026   18:17:50'];
+  const seat = { id: 'seat', address: 'ул. Св. Кирил и Методиј бр. 13' };
+  const mall = { id: 'mall', address: 'бул. Јане Сандански бр. 71' };
+  const names = (lines: string[]) => parseReceiptBody(lines).lines.map((l) => l.rawString);
+
+  it('joins a name cut mid-word, keeps the space between words', () => {
+    const r = parseReceiptBody(RAMSTORE);
+    expect(r.taxNumbers).toEqual(['4030003488730']);
+    expect(r.total).toBe(91);
+    expect(names(RAMSTORE)).toEqual(['КОКА КОЛА ПЕТ 0.45Л', 'ПЕЛИСТЕРКА ГАЗИРАНА 0.5Л', 'ФРУКТАЛ СОК ОД ПОРТОКАЛ 50% 0.2Л']);
+  });
+
+  it('joins with a misread digit in the tax number, and only for Ramstore', () => {
+    expect(names(RAMSTORE.map((l) => l.replace('4030003488730', '4030003468730')))[2]).toContain('ПОРТОКАЛ');
+    expect(names(RAMSTORE.map((l) => l.replace('4030003488730', '4029992100497')))[2]).toContain('ПОРТО КАЛ');
+  });
+
+  it("finds the store below the company's seat, never the seat itself", () => {
+    const header = parseReceiptBody(RAMSTORE).headerLines;
+    expect(matchStoreByAddress(header, [seat, mall])).toBe('mall');
+    expect(matchStoreByAddress(header, [seat, { id: 'other', address: 'Партизанска 5' }])).toBeUndefined();
+  });
+});

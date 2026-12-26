@@ -308,7 +308,7 @@ carry the gold product's `productNameEn` and `productImageUrl`.
 
 - The phone sends raw OCR lines and QR text; all parsing is server-side in
   `receipt-parser.helpers.ts`, so it lives in one place. It's tested on
-  real receipts from Spar, Zegin, dm, KAM and Vero (`receipt-parser.spec.ts`).
+  real receipts from Spar, Zegin, dm, KAM, Vero and Ramstore (`receipt-*.spec.ts`).
 - The parser tolerates a Latin-only OCR: `normalizeMarkerText()` maps Latin
   look-alikes to Cyrillic on a copy of each line before matching
   `ВКУПЕН ПРОМЕТ`/`ДАТУМ`; `normalizeVatLetter()` maps VAT-letter
@@ -326,7 +326,10 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   have street addresses in `stores`; Zegin's branches are names (one is
   called "МОЈА АПТЕКА", printed on every Moja Apteka receipt, which is why
   addresses without a house number are ignored). Add a chain's tax number
-  from its first real receipt.
+  from its first real receipt (Ramstore: 0127). Ramstore prints its seat
+  above the store's address; the seat line is skipped.
+- **Ramstore cuts names at 20 characters, mid-word** ("ПОРТО" / "КАЛ"):
+  `joinNameLines` joins them without a space, for its tax number only.
 - Upload: dedup on `(deviceSerial, receiptNumber)`. An existing `ok`
   receipt is returned; the same user's non-`ok` receipt is replaced (a
   retake), by a draft only once it's saved; another user's is a 409. `RECEIPTS_ALLOW_RESCAN=true` (local
