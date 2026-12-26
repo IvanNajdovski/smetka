@@ -331,7 +331,17 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   have street addresses in `stores`; Zegin's branches are names (one is
   called "МОЈА АПТЕКА", printed on every Moja Apteka receipt, which is why
   addresses without a house number are ignored). Add a chain's tax number
-  from its first real receipt (Ramstore: 0127). Ramstore prints its seat
+  from its first real receipt (Ramstore: 0127). With no known number the
+  printed shop name gives the chain (`chainByPrintedName`,
+  `receipt-chain-name.helpers.ts`): exactly one chain named, and for names
+  that are ordinary words (Дим, Виола, Амаро) an item the chain lists too.
+  When no name fits and the shopper let Gemini read the photo, the model
+  picks a chain from the shop lines (`receipt-chain-ai.helpers.ts`), also
+  only with a listed item; without that consent nothing is sent. Such a store
+  isn't saved for the device. The unknown number, if its check digit fits
+  (`isValidTaxNumber`), goes to `tax_number_sightings` (0129), a row per cash
+  register, and waits on To review > Tax numbers; approving copies it to
+  `chainTaxNumbers`. Ramstore prints its seat
   above the store's address; the seat line is skipped.
 - **Ramstore cuts names at 20 characters, mid-word** ("ПОРТО" / "КАЛ"):
   `joinNameLines` joins them without a space, for its tax number only.

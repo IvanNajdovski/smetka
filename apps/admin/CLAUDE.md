@@ -123,6 +123,11 @@ chain edits) invalidate it too.
   approves the ticked subset; "Not the same" rejects the group (its pairs
   never merge or come back). The Gold list's toolbar links here with the
   count.
+- To review > Tax numbers (Chains group): numbers read on receipts whose
+  chain the printed shop name (or the model) gave, most cash registers first,
+  with the company name, matching items and what speaks against it. Approve
+  adds it to `chain_tax_numbers`, so receipts find the chain by it; Reject
+  holds for that number and chain for good.
 - To review > Audit (searchable, chain select, score select, kind chips with
   counts): open `gold_audit_findings` scored 4+ (the select: 5+, 3+ or all,
   `score` in the URL; `sort=newest` by when it was found) from
