@@ -67,6 +67,7 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
     session.items.map((i) => ({ id: i.id, qty: i.qty })),
     session.isReady && session.items.length > 0,
     preferredChainIds,
+    true,
   );
 
   const scroll = useRef<ScrollView>(null);
@@ -140,8 +141,10 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
   };
   const startShopping = async () => {
     setNotice(undefined);
-    if (await session.start()) go(ShopStepEnum.Shopping);
-    else setError(t('startFailed'));
+    if (await session.start()) {
+      if (!isUnderWay) shop.holdPlace();
+      go(ShopStepEnum.Shopping);
+    } else setError(t('startFailed'));
   };
   const saveAsList = async (name: string) => {
     try {
@@ -154,6 +157,7 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
   const switchToPending = async () => {
     if (!pendingList) return;
     await session.startOver();
+    shop.releasePlace();
     session.pickOnly(pendingList);
     setPendingList(undefined);
     go(ShopStepEnum.Products);
@@ -174,6 +178,7 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
     setIsFinishFailed(false);
     // the next trip starts from the suggestion again
     pick(undefined);
+    shop.releasePlace();
     setNotice(t(session.mode === 'trip' ? 'finishedTrip' : 'finished'));
     go(ShopStepEnum.Products);
   };
@@ -186,6 +191,7 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
     setIsEndAsked(false);
     setIsFinishFailed(false);
     pick(undefined);
+    shop.releasePlace();
     setNotice(t('cancelledTrip'));
     go(ShopStepEnum.Products);
   };

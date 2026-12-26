@@ -5,13 +5,15 @@ import { useTranslations } from 'use-intl';
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { useAppResumes } from '@/hooks/use-app-resumes/use-app-resumes.hook';
 import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
-import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
+import { isPhonePlace, LivePlaceServices } from '@/utils/services/live-place.services';
 
 import { localStores, type Place } from './home-place';
 
-// Where the shopper is (Home and Search's map): the saved shopping place, else
-// the phone's position when location was allowed before, and the stores near it.
+// Where the shopper is (Home and Search's map): the town they picked, else
+// where the phone is now (when location was allowed before), read again on
+// every visit and when the app comes back, and the stores near it.
 // The position is read only while isEnabled (Search: once the map is opened)
 export const useNearbyStores = (isEnabled = true) => {
   const t = useTranslations();
@@ -22,6 +24,7 @@ export const useNearbyStores = (isEnabled = true) => {
   const savedPlace = savedShopPlace(shop, savedTown);
   // re-run the place lookup only when the saved place itself changes
   const savedPlaceKey = JSON.stringify(savedPlace ?? null);
+  const resumes = useAppResumes();
   const [place, setPlace] = useState<Place>();
   // where the shopper is has been looked up, found or not; asked anew each time it's enabled
   const [isPlaceChecked, setIsPlaceChecked] = useState(false);
@@ -32,22 +35,22 @@ export const useNearbyStores = (isEnabled = true) => {
       void (async () => {
         if (!isEnabled) setIsPlaceChecked(false);
         if (loadingSettings) return;
-        // the saved shopping place first (docs/shopping-flow.md, section 3)
-        if (savedPlace) {
+        // a picked place first (docs/shopping-flow.md, section 3)
+        if (savedPlace && !isPhonePlace(savedPlace)) {
           setPlace('town' in savedPlace ? { town: savedPlace.town } : { lat: savedPlace.lat, lng: savedPlace.lng });
           setIsPlaceChecked(true);
           return;
         }
         if (!isEnabled) return;
-        const pos = await LocationServices.getPositionIfAllowed();
+        const now = await LivePlaceServices.read(savedPlace);
         if (!active) return;
-        setPlace(pos.status === LocationResultEnum.Ok ? { lat: pos.lat, lng: pos.lng } : undefined);
+        setPlace(now);
         setIsPlaceChecked(true);
       })();
       return () => {
         active = false;
       };
-    }, [loadingSettings, savedPlaceKey, isEnabled]), // eslint-disable-line react-hooks/exhaustive-deps
+    }, [loadingSettings, savedPlaceKey, isEnabled, resumes]), // eslint-disable-line react-hooks/exhaustive-deps
   );
   const directory = useChainDirectoryQuery();
   const local = useMemo(() => localStores(directory.data, place), [directory.data, place]);

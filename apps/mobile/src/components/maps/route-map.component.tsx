@@ -6,7 +6,7 @@ import { useTranslations } from 'use-intl';
 import { useUnstableNativeVariable } from 'nativewind';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
 import { useTheme } from '@/context/theme/useTheme.hook';
-import { project, viewport, type Point } from './route.helpers';
+import { project, viewport, viewportAround, type Point } from './route.helpers';
 
 interface MapProps {
   stops: Point[];
@@ -14,6 +14,8 @@ interface MapProps {
   path?: [number, number][];
   nearby: Point[];
   connect?: boolean;
+  /** opens with `start` in the middle, wide enough for this many of the stops */
+  aroundStart?: number;
   /** a picture of the map: no dragging, no zoom buttons */
   still?: boolean;
 }
@@ -48,6 +50,7 @@ function Canvas({
   width,
   height,
   connect = true,
+  aroundStart,
   still = false,
 }: MapProps & { width: number; height: number }) {
   const t = useTranslations('Route');
@@ -56,7 +59,10 @@ function Canvas({
   const teal = useUnstableNativeVariable('--teal') ?? (dark ? '#34c39a' : '#0c6b5a');
   const surface = useUnstableNativeVariable('--surface') ?? (dark ? '#1a201c' : '#ffffff');
   const line = path?.length ? path.map(([lng, lat]) => ({ lng, lat })) : [...(start ? [start] : []), ...stops];
-  const fit = viewport([...line, ...stops, ...(start ? [start] : [])], width, height);
+  const fit =
+    start && aroundStart
+      ? viewportAround(start, stops.slice(0, aroundStart), width, height)
+      : viewport([...line, ...stops, ...(start ? [start] : [])], width, height);
   const [view, setView] = useState(fit);
   const [drag, setDrag] = useState<{ x: number; y: number }>();
   const [failed, setFailed] = useState(false);

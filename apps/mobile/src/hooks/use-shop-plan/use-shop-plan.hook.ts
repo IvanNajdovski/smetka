@@ -1,14 +1,16 @@
 import { shopReason } from '@smetka/api-client';
 import { ShopPreferenceEnum, type IShopPrefs, type TShopPlace } from '@smetka/shared-types';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 
 import { SHOP_PLAN_QUERY_KEY, useShopPlanQuery } from '@/api/queries/shop/shop.queries';
 import { useConnection } from '@/context/connection/useConnection.hook';
+import { useAppResumes } from '@/hooks/use-app-resumes/use-app-resumes.hook';
 import { useShopPrefs } from '@/hooks/use-shop-prefs/use-shop-prefs.hook';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
-import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
+import { isPhonePlace, LivePlaceServices } from '@/utils/services/live-place.services';
 
 import { lastPlanFor, recommendedPlan } from './use-shop-plan.helpers';
 
@@ -20,27 +22,48 @@ export const useShopPlan = (
   items: { id: string; qty: number }[],
   enabled: boolean,
   preferredChainIds: readonly string[],
+  /** Shopping: a trip under way is planned from where it was started */
+  holdsTrip = false,
 ) => {
-  const { settings, current, savePrefs } = useShopPrefs();
+  const { settings, current, savePrefs: save } = useShopPrefs();
   // the town saved before prefs existed counts as the place
   const savedPlace = current.place;
   const saved = useMemo(() => savedShopPlace({ place: savedPlace }, settings.town), [savedPlace, settings.town]);
-  // none saved: the phone's position if location was allowed before (never
-  // asks), as Home plans; used for this visit and never saved by itself
-  const [quiet, setQuiet] = useState<{ place?: TShopPlace }>();
+  // "My location", or none saved: where the phone is now if location was
+  // allowed before (never asks), as Home; read on every visit and never
+  // saved by itself
+  const [phone, setPhone] = useState<{ place?: TShopPlace }>();
+  const resumes = useAppResumes();
+  const [reads, setReads] = useState(0);
   const isSettled = settings.loaded || settings.error;
-  const needsQuiet = isSettled && !saved && !quiet;
-  useEffect(() => {
-    if (!needsQuiet) return;
-    let active = true;
-    void LocationServices.getPositionIfAllowed().then((pos) => {
-      if (active) setQuiet(pos.status === LocationResultEnum.Ok ? { place: { lat: pos.lat, lng: pos.lng } } : {});
-    });
-    return () => {
-      active = false;
-    };
-  }, [needsQuiet]);
-  const place = saved ?? quiet?.place;
+  const followsPhone = isPhonePlace(saved);
+  useFocusEffect(
+    useCallback(() => {
+      if (!isSettled || !followsPhone) return;
+      let active = true;
+      void (async () => {
+        const held = holdsTrip ? await LivePlaceServices.heldForTrip() : undefined;
+        const place = held ?? (await LivePlaceServices.read(saved));
+        if (active) setPhone({ place });
+      })();
+      return () => {
+        active = false;
+      };
+    }, [isSettled, followsPhone, saved, holdsTrip, resumes, reads]), // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  // the saved one isn't planned from before the phone answered: it may be from another town
+  const needsPhone = isSettled && followsPhone && !phone;
+  const place = !followsPhone ? saved : phone ? (phone.place ?? saved) : undefined;
+  /** the trip starts: its place stays until it ends, wherever the shopper drives */
+  const holdPlace = () => {
+    if (followsPhone && place && 'lat' in place) void LivePlaceServices.holdForTrip(place);
+  };
+  const releasePlace = () => void LivePlaceServices.endTrip().then(() => setReads((n) => n + 1));
+  const savePrefs = (change: IShopPrefs) => {
+    // a place picked during a trip counts at once
+    if ('place' in change) releasePlace();
+    save(change);
+  };
   const prefs: IShopPrefs = { ...current, place };
   // stores closed today, asked for to plan another day; not kept
   const [includeClosed, setIncludeClosed] = useState(false);
@@ -90,9 +113,11 @@ export const useShopPlan = (
     prefs,
     place,
     preference,
-    isLoaded: isSettled && !needsQuiet,
+    isLoaded: isSettled && !needsPhone,
     /** saves what changes at once (the sheet has no Apply) */
     savePrefs,
+    holdPlace,
+    releasePlace,
     result,
     /** when it was answered (ms) */
     answeredAt: query.data ? query.dataUpdatedAt : kept?.at,

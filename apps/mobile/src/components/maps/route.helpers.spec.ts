@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { directions, project, viewport } from './route.helpers';
+import { directions, project, viewport, viewportAround } from './route.helpers';
 
 const a = { lat: 41.99, lng: 21.42 };
 const b = { lat: 42.01, lng: 21.45 };
@@ -16,6 +16,17 @@ describe('shopping route', () => {
     expect(directions([])).toBeUndefined();
     expect(directions([b])).not.toContain('waypoints');
     expect(viewport([a], 350, 400).z).toBe(16);
+  });
+  it('keeps the shopper in the middle and the stores in view, however far', () => {
+    for (const far of [b, { lat: 41.2, lng: 22.4 }]) {
+      const { x, y, z } = viewportAround(a, [c, far], 320, 440);
+      expect({ x, y }).toEqual({ x: expect.closeTo(project(a).x, 9), y: expect.closeTo(project(a).y, 9) });
+      for (const p of [c, far]) {
+        expect(Math.abs(project(p).x - x) * 256 * 2 ** z).toBeLessThanOrEqual(120);
+        expect(Math.abs(project(p).y - y) * 256 * 2 ** z).toBeLessThanOrEqual(170);
+      }
+    }
+    expect(viewportAround(a, [], 320, 440).z).toBe(16);
   });
   it('fits the whole path with padding in portrait', () => {
     const { x, y, z } = viewport([a, b, c], 320, 440);
