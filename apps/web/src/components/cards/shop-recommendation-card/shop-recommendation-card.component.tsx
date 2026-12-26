@@ -2,6 +2,7 @@
 
 import { MapIcon } from '@heroicons/react/20/solid';
 import { useLocale, useTranslations } from 'next-intl';
+import { openDayNote } from '@smetka/api-client';
 import { Skeleton } from '@smetka/ui';
 
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
@@ -10,7 +11,7 @@ import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-loc
 import { formatLongDay } from '@/utils/helpers/date.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
-import { BudgetNote, ReasonNote } from './shop-recommendation-card.helpers';
+import { BudgetNote, ClosedNote, ReasonNote } from './shop-recommendation-card.helpers';
 import type { IShopRecommendationCardProps } from './shop-recommendation-card.types';
 
 // The end of /shop's first step: the one trip we'd suggest (the preferred
@@ -56,6 +57,9 @@ export const ShopRecommendationCard = ({ shop, budget, onOptions }: IShopRecomme
                 </p>
               ) : null,
             )}
+            {trip.chains.map((c) => (
+              <ClosedNote key={c.storeId} note={openDayNote(c.openDay, new Date())} name={trip.chains.length > 1 ? c.name : undefined} />
+            ))}
             <ReasonNote reason={shop.reason} />
           </div>
           <div className="max-w-[45%] shrink-0 text-right">

@@ -1,3 +1,4 @@
+import type { IStoreOpenDay } from '@smetka/shared-types';
 import type { TShopPlanState } from '@/hooks/use-shop-plan/use-shop-plan.hook';
 import type { SHOP_MAX_KM_OPTIONS } from './shop-plan-panel.constants';
 
@@ -24,6 +25,7 @@ export interface IShopTripSummary {
     storeName: string;
     /** the day its prices are from, when the chain's list is old */
     listDate?: string;
+    openDay?: IStoreOpenDay;
     logoUrl?: string;
     logoOnDark?: boolean;
     productIds: string[];

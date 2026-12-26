@@ -39,9 +39,9 @@ export const ShopPlanResult = ({
   const [only, setOnly] = useState<boolean | undefined>(picked?.only);
   const { isShown: showOptions, toggle: toggleOptions } = useShownByDefault(SHOP_OPTIONS_HIDDEN_STORAGE_KEY);
   const opts = useMemo(() => shopOptions(result, preference), [result, preference]);
-  const { mix, primary, stores, options, addsProducts, mixRecommended, distanceUnknown } = opts;
+  const { mix, mixStore, primary, stores, options, addsProducts, mixRecommended, distanceUnknown } = opts;
   const choices = [
-    ...(mix && primary ? [{ id: 'mix', title: t('mix'), store: primary, trip: mix.plan, canLimit: addsProducts }] : []),
+    ...(mix && mixStore ? [{ id: 'mix', title: t('mix'), store: mixStore, trip: mix.plan, canLimit: addsProducts }] : []),
     ...stores.map((store) => {
       const trip = options.get(store.storeId)!;
       return { id: store.storeId, title: store.chain.name, store, trip, canLimit: trip.stores.length > 1 };

@@ -1,4 +1,4 @@
-import { shopOptions } from '@smetka/api-client';
+import { openDayNote, shopOptions } from '@smetka/api-client';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -13,7 +13,7 @@ import { formatDenars } from '@/utils/helpers/format.helpers';
 import { LivePlaceServices } from '@/utils/services/live-place.services';
 import { LocationResultEnum } from '@/utils/services/location.services';
 
-import { BudgetNote, ReasonNote } from './shop-recommendation-card.helpers';
+import { BudgetNote, ClosedNote, ReasonNote } from './shop-recommendation-card.helpers';
 import type { IShopRecommendationCardProps } from './shop-recommendation-card.types';
 
 // Shopping's first step ends here (apps/web's shop-recommendation-card): the
@@ -83,6 +83,7 @@ export const ShopRecommendationCard = ({ shop, budget, total, onOptions, onPick 
                     {store.name}
                   </Text>
                 ) : null}
+                <ClosedNote note={openDayNote(store.openDay, new Date())} />
               </View>
               {trip.stores.length > 1 ? (
                 <Text className="text-sm text-foreground">{formatDenars(store.subtotal, locale)}</Text>

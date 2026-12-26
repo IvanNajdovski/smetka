@@ -1,6 +1,8 @@
 import { ShopPreferenceEnum } from '@smetka/shared-types';
 import type { IShopPlan, IShopPlanItem, IShopPlanResult, IShopPlanStore, IShopPlanTrip } from '@smetka/shared-types';
 
+import { openDayNote } from './open-day';
+
 // a 2-3 store split is offered only when it saves both this share of the
 // one-store total and this many denars (or finds products one store lacks)
 const SPLIT_MIN_SHARE = 0.1;
@@ -191,6 +193,22 @@ export interface IShopAlternative {
   method?: IShopPlanTrip['method'];
 }
 
+/** by its own hours it has already closed for the day; false when unknown */
+export const isShutForToday = (store: IShopPlanStore, now: Date) => openDayNote(store.openDay, now)?.key === 'closedAt';
+const hasShutStop = (plan: IShopPlan | undefined, now: Date) => !!plan?.stores.some((s) => isShutForToday(s, now));
+
+// Late in the day: the store surely still open that finds the most, then the
+// cheapest. One finding under half of what the shut store does isn't a
+// replacement, and a store with unknown hours never is: it's likely shut too.
+const stillOpenStore = (stores: IShopPlanStore[], products: IShopPlanItem[], shut: IShopPlanStore, now: Date) => {
+  const wanted = new Set(products.map((p) => p.goldProductId));
+  const count = (s: IShopPlanStore) => s.offers.filter((o) => wanted.has(o.goldProductId)).length;
+  return stores
+    .filter((s) => openDayNote(s.openDay, now)?.key === 'openUntil' && count(s) * 2 >= count(shut))
+    .map((s) => ({ s, found: count(s), total: shareOut([s], products).total }))
+    .sort((a, b) => b.found - a.found || a.total - b.total)[0]?.s;
+};
+
 /**
  * One representative branch per chain, plus the worthwhile split (more
  * products, or 10% and 100 den on the same ones). Balanced: the split is the
@@ -200,10 +218,14 @@ export interface IShopAlternative {
  * Cheapest basket: any split within the travel limit that saves anything
  * (or finds more). Closest market: the nearest store among those with the
  * most products (`primary`), never a split.
+ * After closing time a store known to be shut gives way to one known to be
+ * open (`insteadOf`), and a split with a shut stop isn't suggested; not when
+ * the shopper asked for closed stores too (planning for another day).
  */
 export const shopOptions = (
   result: IShopPlanResult | undefined,
   preference: ShopPreferenceEnum = ShopPreferenceEnum.Balanced,
+  now: Date = new Date(),
 ) => {
   const products = result?.products ?? [];
   const cheapest = result?.plans[0]?.stores[0];
@@ -211,25 +233,35 @@ export const shopOptions = (
   const stores = cheapest ? [cheapest, ...others] : [];
   const options = chainPlans(stores, products);
   const closest = preference === ShopPreferenceEnum.Closest ? closestStore(stores, products) : undefined;
-  const primary = closest?.store ?? sharedBasketStore(stores, products) ?? cheapest;
-  const single =
-    primary && primary !== cheapest ? { maxStores: 1, ...shareOut([primary], products) } : result?.plans[0];
-  const singleTrip = primary === cheapest ? (result?.plans[0]?.trip ?? cheapest?.trip) : primary?.trip;
+  const usual = closest?.store ?? sharedBasketStore(stores, products) ?? cheapest;
+  const oneStore = (store: IShopPlanStore | undefined): IShopPlan | undefined =>
+    store && store !== cheapest ? { maxStores: 1, ...shareOut([store], products) } : result?.plans[0];
+  const usualSingle = oneStore(usual);
+  const usualTrip = usual === cheapest ? (result?.plans[0]?.trip ?? cheapest?.trip) : usual?.trip;
   const mix =
-    !result || !single
+    !result || !usualSingle
       ? undefined
       : preference === ShopPreferenceEnum.Cheapest
-        ? (cheapestSplit(result.plans, single, singleTrip) ?? bestSplit(result.plans, single))
-        : bestSplit(result.plans, single);
-  const addsProducts = !!(mix && single && mix.plan.missing.length < single.missing.length);
-  const travel = extraTravel(mix?.plan, singleTrip);
+        ? (cheapestSplit(result.plans, usualSingle, usualTrip) ?? bestSplit(result.plans, usualSingle))
+        : bestSplit(result.plans, usualSingle);
+  const addsProducts = !!(mix && usualSingle && mix.plan.missing.length < usualSingle.missing.length);
+  const travel = extraTravel(mix?.plan, usualTrip);
+  const isForToday = result?.closedStores?.mode !== 'shown';
+  const open =
+    isForToday && usual && isShutForToday(usual, now) ? stillOpenStore(stores, products, usual, now) : undefined;
+  const primary = open ?? usual;
+  const single = open ? oneStore(open) : usualSingle;
+  // a split with a shut stop isn't suggested; when its one store is shut too
+  // and nothing replaces it, the usual answer stays, marked closed
+  const isMixShut =
+    !!open || (isForToday && hasShutStop(mix?.plan, now) && !!usual && !isShutForToday(usual, now));
   const mixRecommended =
-    preference !== ShopPreferenceEnum.Closest && !!(mix && travel && travel.km <= SPLIT_MAX_EXTRA_KM);
+    preference !== ShopPreferenceEnum.Closest && !!(mix && !isMixShut && travel && travel.km <= SPLIT_MAX_EXTRA_KM);
   const recommended = mixRecommended ? mix?.plan : single;
   let alternative: IShopAlternative | undefined;
   if (mix && single && mixRecommended) {
     alternative = { kind: 'single', plan: single, extraKm: travel && -travel.km, method: travel?.method };
-  } else if (mix && single) {
+  } else if (mix && single && !isMixShut) {
     const have = new Set(single.stores.flatMap((st) => st.items.map((i) => i.goldProductId)));
     alternative = {
       kind: addsProducts ? 'more' : 'save',
@@ -248,6 +280,10 @@ export const shopOptions = (
     stores,
     options,
     primary,
+    /** the closed store the answer would have been, when `primary` replaces it */
+    insteadOf: open && usual,
+    /** the store the split was compared with (`primary`, but whatever the hour) */
+    mixStore: usual,
     single,
     mix,
     addsProducts,
@@ -266,10 +302,13 @@ export const shopOptions = (
  *    negative when the split's trip is shorter, none when unknown
  *  - closest: Closest market's pick (with distances known; without, the
  *    pick is the cheapest of the fullest stores: fullest/complete)
+ *  - openNow: it's still open, the usual pick (`shut`) has closed for today
  *  - complete: one store with everything, the cheapest such
  *  - fullest: one store, the cheapest of those with the most products */
 export interface IShopReason {
-  kind: 'preferred' | 'split' | 'closest' | 'complete' | 'fullest';
+  kind: 'preferred' | 'split' | 'closest' | 'openNow' | 'complete' | 'fullest';
+  /** openNow: the closed store's chain */
+  shut?: string;
   saved?: number;
   adds?: number;
   extraKm?: number;
@@ -279,13 +318,13 @@ export const shopReason = (
   result: IShopPlanResult | undefined,
   preference: ShopPreferenceEnum = ShopPreferenceEnum.Balanced,
   preferredChainIds: readonly string[] = [],
+  now: Date = new Date(),
 ): IShopReason | undefined => {
-  const { stores, mix, single, mixRecommended, addsProducts, alternative, recommended, distanceUnknown } = shopOptions(
-    result,
-    preference,
-  );
+  const { stores, mix, single, mixRecommended, addsProducts, alternative, recommended, distanceUnknown, insteadOf } =
+    shopOptions(result, preference, now);
   if (!recommended) return undefined;
   if (stores.some((s) => preferredChainIds.includes(s.chain.id))) return { kind: 'preferred' };
+  if (insteadOf) return { kind: 'openNow', shut: insteadOf.chain.name };
   if (mixRecommended && mix && single) {
     // when the split is the answer, the line under it is the one store, its
     // travel negated: negate it back, keeping the sign (a split can be shorter)

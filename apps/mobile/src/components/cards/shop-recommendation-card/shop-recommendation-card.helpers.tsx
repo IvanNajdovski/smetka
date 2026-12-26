@@ -1,5 +1,5 @@
 import { Text } from 'react-native';
-import type { IShopReason } from '@smetka/api-client';
+import type { IOpenDayNote, IShopReason } from '@smetka/api-client';
 import { useTranslations } from 'use-intl';
 
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -55,9 +55,19 @@ export const ReasonNote = ({ reason }: { reason?: IShopReason }) => {
             ? 'reasonPreferred'
             : reason.kind === 'closest'
               ? 'reasonClosest'
-              : reason.kind === 'complete'
-                ? 'reasonComplete'
-                : 'reasonFullest',
+              : reason.kind === 'openNow'
+                ? 'reasonOpenNow'
+                : reason.kind === 'complete'
+                  ? 'reasonComplete'
+                  : 'reasonFullest',
+          { store: reason.shut ?? '' },
         );
   return <Text className="text-sm font-medium text-teal">{text}</Text>;
+};
+
+/** the suggested store is closed now, or may be: said before anyone sets off */
+export const ClosedNote = ({ note }: { note?: IOpenDayNote }) => {
+  const t = useTranslations('OpenDay');
+  if (note?.tone !== 'warning') return null;
+  return <Text className="text-xs text-amber">{t(note.key, { time: note.time ?? '' })}</Text>;
 };

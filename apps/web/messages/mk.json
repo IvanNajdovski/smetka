@@ -1825,6 +1825,7 @@
     "undo": "Врати",
     "finishOffline": "Без интернет сте. Штиклирањата се чуваат; завршете кога ќе се вратите на интернет.",
     "basketCount": "{done} од {total} во кошничката",
+    "reasonOpenNow": "Сè уште е отворено, {store} веќе затвори",
     "reasonPreferred": "Вашиот омилен синџир",
     "reasonSplitSave": "Заштедувате {amount} со уште една продавница",
     "reasonSplitMore": "{count, plural, one {Наоѓа уште {count} производ} other {Наоѓа уште {count} производи}} со уште една продавница",

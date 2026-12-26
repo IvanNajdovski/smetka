@@ -93,6 +93,10 @@ export const useShopPlan = (
           ? { town, items: sentItems, ...exclude }
           : undefined;
   const planQuery = useShopPlanQuery(input);
+  // open or closed as of the answer, so the trip doesn't switch stores
+  // under a shopper when the clock passes closing time
+  const [openedAt] = useState(() => Date.now());
+  const plannedAt = new Date(Math.max(openedAt, planQuery.dataUpdatedAt));
   const [storeLimit, setStoreLimit] = useState(3);
   const raw = input ? planQuery.data : undefined;
   const result = raw && { ...raw, plans: raw.plans.filter(p => p.maxStores <= storeLimit) };
@@ -109,8 +113,8 @@ export const useShopPlan = (
             products,
           ),
         };
-  const { cheapest, others, options, primary, mix, addsProducts, mixRecommended, alternative, single, distanceUnknown } =
-    shopOptions(result, preference);
+  const { cheapest, others, options, primary, mix, addsProducts, mixRecommended, alternative, single, distanceUnknown, mixStore } =
+    shopOptions(result, preference, plannedAt);
   for (const [id, choice] of options) {
     if (choice.stores.length > storeLimit) {
       options.set(id, { maxStores: storeLimit, ...shareOut(choice.stores.slice(0, storeLimit), products) });
@@ -131,7 +135,7 @@ export const useShopPlan = (
   // travel rule), else one store, all of the list there
   const isDefault = tabId === null;
   const mixSelected = mix !== undefined && (tabId === MIX_TAB || (isDefault && !preferred && mixRecommended));
-  const anchor = mixSelected ? primary : viewed ?? (isDefault && !preferred ? primary : cheapest);
+  const anchor = mixSelected ? mixStore : viewed ?? (isDefault && !preferred ? primary : cheapest);
   const option = anchor && options.get(anchor.storeId);
   const canShopOnly = mixSelected ? addsProducts : (option?.stores.length ?? 0) > 1;
   const showOnly = (isDefault ? !mixSelected : onlyStore) && canShopOnly;
@@ -165,6 +169,7 @@ export const useShopPlan = (
           productIds: st.items.map((i) => i.goldProductId),
           subtotal: st.subtotal,
           listDate: st.listDate,
+          openDay: st.openDay,
         })),
       }
     : undefined;
@@ -197,7 +202,7 @@ export const useShopPlan = (
   const stopsKm = routeKm(stops, start);
   // what the mix saves against buying everything at the cheapest store
   const mixSavings =
-    mix?.saved !== undefined && primary ? tl('savedVsOne', { amount: formatDenars(mix.saved, locale), store: primary.chain.name }) : undefined;
+    mix?.saved !== undefined && mixStore ? tl('savedVsOne', { amount: formatDenars(mix.saved, locale), store: mixStore.chain.name }) : undefined;
   const savedNote = isMix ? mixSavings : undefined;
   // the cards' numbers of stores without an exact pin: off the map and out
   // of the drive time, so both say so
@@ -299,7 +304,7 @@ export const useShopPlan = (
       : [];
   const selectedTab = isMix ? MIX_TAB : (anchor?.storeId ?? '');
   // why the shown trip is the suggested one; none once the shopper picks
-  const reason = isDefault ? shopReason(result, preference, preferredChainIds) : undefined;
+  const reason = isDefault ? shopReason(result, preference, preferredChainIds, plannedAt) : undefined;
 
   // the one line under the answer, while the answer is the recommended one:
   // the split it passed over (or, when the split is the answer, one store)

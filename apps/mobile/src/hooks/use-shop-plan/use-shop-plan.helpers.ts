@@ -83,10 +83,10 @@ export const planForChoice = (
   preference: ShopPreferenceEnum | undefined,
   choice: IShopChoice,
 ): TShopTrip | undefined => {
-  const { mix, primary, stores, options, addsProducts } = shopOptions(result, preference);
+  const { mix, mixStore, stores, options, addsProducts } = shopOptions(result, preference);
   if (choice.id === 'mix') {
-    if (!mix || !primary) return undefined;
-    return choice.only && addsProducts ? shareOut([primary], result.products) : mix.plan;
+    if (!mix || !mixStore) return undefined;
+    return choice.only && addsProducts ? shareOut([mixStore], result.products) : mix.plan;
   }
   const store = stores.find((s) => s.storeId === choice.id);
   const trip = store && options.get(store.storeId);

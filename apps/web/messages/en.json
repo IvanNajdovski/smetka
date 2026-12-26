@@ -1825,6 +1825,7 @@
     "undo": "Undo",
     "finishOffline": "You're offline. Your ticks are kept; finish once you're back online.",
     "basketCount": "{done} of {total} in the basket",
+    "reasonOpenNow": "Still open, {store} has already closed",
     "reasonPreferred": "Your preferred chain",
     "reasonSplitSave": "Saves {amount} with a second stop",
     "reasonSplitMore": "{count, plural, one {Finds {count} more product} other {Finds {count} more products}} with a second stop",

@@ -1825,6 +1825,7 @@
     "undo": "Zhbëj",
     "finishOffline": "Jeni pa internet. Shenjat ruhen; përfundoni kur të ktheheni në internet.",
     "basketCount": "{done} nga {total} në shportë",
+    "reasonOpenNow": "Ende hapur, {store} tashmë është mbyllur",
     "reasonPreferred": "Zinxhiri juaj i preferuar",
     "reasonSplitSave": "Kurseni {amount} me një dyqan tjetër",
     "reasonSplitMore": "{count, plural, one {Gjen edhe {count} produkt} other {Gjen edhe {count} produkte}} me një dyqan tjetër",
