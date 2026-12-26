@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { sql, type SQL } from 'drizzle-orm';
 
@@ -10,7 +10,6 @@ import type {
   IAdminPage,
   IHeldGold,
   IStoreHoursReviewItem,
-  ITaxNumberReviewItem,
   IListingCheckGroup,
   IListingCheckMember,
   IPage,
@@ -21,7 +20,7 @@ import type {
   ISizeReview,
   SizeReviewReasonEnum,
 } from '@smetka/shared-types';
-import type { TResolveListingCheckInput, TResolveSizeReviewInput, TResolveTaxNumberInput, TReviewQueueQuery, TSetStoreHoursInput } from '@smetka/validation';
+import type { TResolveListingCheckInput, TResolveSizeReviewInput, TReviewQueueQuery, TSetStoreHoursInput } from '@smetka/validation';
 import { STORE_HOURS_CTE, STORE_HOURS_OPEN, STORE_HOURS_ORDER, toDays } from './store-hours.queries.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { BROKEN_IMAGE_URL, MISSING_IMAGE_DEPARTMENTS } from '../catalog-admin/catalog-admin.constants.js';
@@ -87,14 +86,6 @@ const UNIT_TYPES: Record<'g' | 'ml' | 'count', string> = { g: 'weight', ml: 'vol
 const silverQueueFilters = (q: TReviewQueueQuery): SQL[] =>
   [silverSearch(q.search), q.chain ? sql`ch.slug = ${q.chain}` : undefined].filter((c): c is SQL => c !== undefined);
 
-/** a number and chain nobody approved or rejected yet, over all its cash registers */
-const OPEN_TAX_NUMBERS = sql`select t.tax_number, t.chain_id, count(*)::int registers, max(t.matched_items)::int matched_items,
-    bool_and(t.by_ai) by_ai, max(t.last_seen_at) last_seen_at,
-    array_remove(array_agg(distinct t.header), null) headers
-  from tax_number_sightings t
-  where not exists (select 1 from chain_tax_numbers k where k.tax_number = t.tax_number)
-  group by t.tax_number, t.chain_id having count(t.rejected_at) = 0`;
-
 /** one page of the query with limit 1 and offset 0, for pageTotal() */
 const firstRow = (q: TReviewQueueQuery): TReviewQueueQuery => ({ ...q, limit: 1, offset: 0 });
 
@@ -115,7 +106,6 @@ export class ReviewQueueService {
       missing_images: number;
       broken_images: number;
       store_hours: number;
-      tax_numbers: number;
       copyright_images: number;
       image_checks: number;
       brand_images: number;
@@ -143,7 +133,6 @@ export class ReviewQueueService {
         (select count(*)::int from gold_image_checks where status = 'pending' and gold_image_id is not null) image_checks,
         (select count(distinct i.gold_product_id)::int from gold_product_images i where ${BROKEN_IMAGE_URL}) broken_images,
         (with ${STORE_HOURS_CTE} select count(*)::int from store_hours where ${STORE_HOURS_OPEN}) store_hours,
-        (select count(*)::int from (${OPEN_TAX_NUMBERS}) t) tax_numbers,
         (select count(distinct brand_id)::int from brand_image_suggestions where status = 'pending') brand_images,
         (select count(*)::int from silver_products s
            left join categories c on c.id = s.category_id left join categories pc on pc.id = c.parent_id
@@ -166,7 +155,6 @@ export class ReviewQueueService {
       missingImages: row.missing_images,
       brokenImages: row.broken_images,
       storeHours: row.store_hours,
-      taxNumbers: row.tax_numbers,
       copyrightImages: row.copyright_images,
       imageChecks: row.image_checks,
       brandImages: row.brand_images,
@@ -693,67 +681,6 @@ export class ReviewQueueService {
     }));
     const filterCounts = Object.fromEntries([...counts].map((c) => [c.reason, c.n]));
     return { items, total: await pageTotal(list, q.offset, () => this.storeHours(firstRow(q))), filterCounts };
-  }
-
-  /** To review > Tax numbers: the ones read from most cash registers first */
-  async taxNumbers(q: TReviewQueueQuery): Promise<IPage<ITaxNumberReviewItem>> {
-    const rows = await this.db.execute<{
-      total_count: number;
-      tax_number: string;
-      chain_id: string;
-      slug: string;
-      chain_name: string;
-      headers: string[];
-      registers: number;
-      matched_items: number;
-      by_ai: boolean;
-      other_chains: string[];
-      last_seen_at: string;
-    }>(sql`with open_numbers as (${OPEN_TAX_NUMBERS})
-      select count(*) over ()::int total_count, o.*, c.slug, c.name chain_name,
-        array(select c2.name from open_numbers o2 join chains c2 on c2.id = o2.chain_id
-              where o2.tax_number = o.tax_number and o2.chain_id <> o.chain_id order by 1) other_chains
-      from open_numbers o join chains c on c.id = o.chain_id
-      order by o.registers desc, o.matched_items desc, o.tax_number, c.slug
-      limit ${q.limit} offset ${q.offset}`);
-    const list = [...rows];
-    const items = list.map((r) => ({
-      taxNumber: r.tax_number,
-      chainId: r.chain_id,
-      chainSlug: r.slug,
-      chainName: r.chain_name,
-      headers: r.headers,
-      registers: r.registers,
-      matchedItems: r.matched_items,
-      isAiGuess: r.by_ai,
-      otherChains: r.other_chains,
-      lastSeenAt: new Date(r.last_seen_at).toISOString(),
-    }));
-    return { items, total: await pageTotal(list, q.offset, () => this.taxNumbers(firstRow(q))) };
-  }
-
-  /** approve: receipts find the chain by this number from now on; reject:
-   *  the pair never comes back, whatever registers print it */
-  async resolveTaxNumber(body: TResolveTaxNumberInput): Promise<{ taxNumber: string }> {
-    const { taxNumber, chainId, decision } = body;
-    await this.db.transaction(async (tx) => {
-      const seen = [
-        ...(await tx.execute<{ header: string | null }>(
-          sql`select header from tax_number_sightings where tax_number = ${taxNumber} and chain_id = ${chainId} order by created_at`,
-        )),
-      ];
-      if (seen.length === 0) throw new NotFoundException(`tax number ${taxNumber} was not read for this chain`);
-      if (decision === 'reject') {
-        await tx.execute(sql`update tax_number_sightings set rejected_at = now()
-          where tax_number = ${taxNumber} and chain_id = ${chainId}`);
-        return;
-      }
-      const source = `approved in admin: ${seen.length} cash register(s), "${seen.find((r) => r.header)?.header ?? ''}"`.slice(0, 200);
-      const added = await tx.execute<{ tax_number: string }>(sql`insert into chain_tax_numbers (tax_number, chain_id, source)
-        values (${taxNumber}, ${chainId}, ${source}) on conflict (tax_number) do nothing returning tax_number`);
-      if ([...added].length === 0) throw new ConflictException(`tax number ${taxNumber} already belongs to a chain`);
-    });
-    return { taxNumber };
   }
 
   /** a person's week for one store: replaces its 'manual' hours (a day left

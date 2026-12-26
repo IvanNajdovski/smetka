@@ -196,15 +196,6 @@ export function closestTaxNumber(read: string, known: string[]): string | undefi
   return first.k;
 }
 
-const TAX_NUMBER_WEIGHTS = [7, 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
-
-/** Whether a 13-digit tax number's last digit fits the others: all 11 known chains' do, and most misreads don't. */
-export function isValidTaxNumber(number: string): boolean {
-  if (!/^\d{13}$/.test(number)) return false;
-  const rest = 11 - (TAX_NUMBER_WEIGHTS.reduce((sum, weight, i) => sum + weight * Number(number[i]), 0) % 11);
-  return Number(number[12]) === (rest >= 10 ? 0 : rest);
-}
-
 // a date digit -> what it may really be (slashed zeros, and 2 read as 7)
 const DATE_DIGIT_SWAPS: Record<string, string[]> = { '0': ['2', '8'], '8': ['0'], '6': ['0'], '7': ['2'] };
 

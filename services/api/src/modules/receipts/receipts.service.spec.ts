@@ -606,18 +606,16 @@ describe('ReceiptsService.matchLine', () => {
 describe('ReceiptsService.upload with a tax number we do not know', () => {
   const chainId = '44444444-4444-4444-8444-444444444444';
   const enabled = ['kipper', 'amaro'].map((slug) => ({ id: slug === 'kipper' ? chainId : OTHER_USER_ID, slug, name: slug }));
-  const listed = [{ rawString: 'САПУН ЗА ПРАВЕЊЕ БАЛОНИ' }];
+  const listed = [{ id: 'listing' }];
   const store = { id: '55555555-5555-4555-8555-555555555555', address: 'Партизански Одреди 10', name: 'Киппер 1' };
   const other = { ...store, id: '66666666-6666-4666-8666-666666666666', address: 'Илинденска 2' };
-  // the check digit fits; one off
-  const VALID = '4030007627972';
-  const MISREAD = '4030007627973';
-  const headed = (name: string, number: string) => [name, 'ПАРТИЗАНСКИ ОДРЕДИ 10', `ДАН.БРОЈ: ${number}`, `ДДВ БРОЈ: МК${number}`, ...OK_LINES];
-  const upload = async (name: string, results: unknown[][], number = VALID, photo = false) => {
+  const UNKNOWN = '4030007627972';
+  const headed = (name: string) => [name, 'ПАРТИЗАНСКИ ОДРЕДИ 10', `ДАН.БРОЈ: ${UNKNOWN}`, `ДДВ БРОЈ: МК${UNKNOWN}`, ...OK_LINES];
+  const upload = async (name: string, results: unknown[][], photo = false) => {
     const { db, calls } = createFakeDb([[], [], [], ...results]); // dedup, fiscal device, known tax numbers
     await new ReceiptsService(db).upload(USER_ID, {
       qrPayloadBase64: QR_BASE64,
-      ocrLines: photo ? [] : headed(name, number),
+      ocrLines: photo ? [] : headed(name),
       ...(photo ? { photoJpegBase64: 'AAAA' } : {}),
       draft: true,
     });
@@ -630,19 +628,10 @@ describe('ReceiptsService.upload with a tax number we do not know', () => {
     vi.unstubAllGlobals();
   });
 
-  it('takes the chain from the printed shop name, notes the number and does not remember the store', async () => {
-    const values = await upload('КИПЕР МАРКЕТ ДООЕЛ', [enabled, listed, [], [store, other], inserted]);
-    expect(values[0]).toEqual([
-      { taxNumber: VALID, chainId, deviceSerial: expect.any(String), header: 'КИПЕР МАРКЕТ ДООЕЛ', matchedItems: 1, byAi: false },
-    ]);
-    expect(values[1]).toMatchObject({ chainId, storeId: store.id });
-    expect(values).toHaveLength(3); // the number, the receipt, its lines: no fiscal device
-  });
-
-  it('does not note a number whose check digit is wrong', async () => {
-    const values = await upload('КИПЕР МАРКЕТ ДООЕЛ', [enabled, [store, other], inserted], MISREAD);
+  it('takes the chain from the printed shop name and does not remember the store', async () => {
+    const values = await upload('КИПЕР МАРКЕТ ДООЕЛ', [enabled, [store, other], inserted]);
     expect(values[0]).toMatchObject({ chainId, storeId: store.id });
-    expect(values).toHaveLength(2);
+    expect(values).toHaveLength(2); // the receipt and its lines: no fiscal device
   });
 
   it('leaves the chain empty when an ordinary word is all it has and the chain lists none of the items', async () => {
@@ -655,24 +644,23 @@ describe('ReceiptsService.upload with a tax number we do not know', () => {
     vi.stubEnv('RECEIPT_PHOTO_READ_ENABLED', 'true');
     vi.stubEnv('RECEIPT_GEMINI_API_KEY', 'test');
     const fetchMock = vi.fn(async (_url: string, init: { body: string }) => {
-      const text = JSON.stringify(init.body.includes('inline_data') ? { lines: headed('КНПЕР ДООЕЛ', VALID) } : { chain });
+      const text = JSON.stringify(init.body.includes('inline_data') ? { lines: headed('КНПЕР ДООЕЛ') } : { chain });
       return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }));
     });
     vi.stubGlobal('fetch', fetchMock);
     return fetchMock;
   };
 
-  it("asks the model about a misread name when the photo was read by Gemini, and marks the number as its guess", async () => {
+  it("asks the model about a misread name when the photo was read by Gemini", async () => {
     const fetchMock = stubGemini('kipper');
-    const values = await upload('', [enabled, listed, [], [store, other], inserted], VALID, true);
+    const values = await upload('', [enabled, listed, [store, other], inserted], true);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(values[0]).toMatchObject([{ taxNumber: VALID, chainId, byAi: true }]);
-    expect(values[1]).toMatchObject({ chainId });
+    expect(values[0]).toMatchObject({ chainId, storeId: store.id });
   });
 
   it("drops the model's pick when that chain lists none of the items", async () => {
     stubGemini('kipper');
-    const values = await upload('', [enabled, [], inserted], VALID, true);
+    const values = await upload('', [enabled, [], inserted], true);
     expect(values[0]).toMatchObject({ chainId: undefined });
   });
 

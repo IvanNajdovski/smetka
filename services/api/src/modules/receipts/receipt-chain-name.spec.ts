@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { guessChainFromHeader } from './receipt-chain-ai.helpers.js';
 import { chainByPrintedName, shopLines } from './receipt-chain-name.helpers.js';
-import { isValidTaxNumber } from './receipt-ocr-repair.helpers.js';
 
 describe('chainByPrintedName', () => {
   it.each([
@@ -42,18 +41,6 @@ describe('chainByPrintedName', () => {
 describe('shopLines', () => {
   it('stops at the first price, so a product name is never taken for a shop', () => {
     expect(shopLines(['ПРОДАВНИЦА', 'УЛИЦА 5', 'АМАРО ЛИКЕР   450,00 А', 'КАФЕ'])).toEqual(['ПРОДАВНИЦА', 'УЛИЦА 5']);
-  });
-});
-
-describe('isValidTaxNumber', () => {
-  // every chain's number we hold (2026-12-26)
-  it.each(['4030993116280', '4030996253296', '4030007627972', '4030000401200', '4030008017957', '4080012526359',
-    '4030999361839', '4430005100312', '4080026641738', '4030003488730', '4029992100497'])('%s fits', (number) => {
-    expect(isValidTaxNumber(number)).toBe(true);
-  });
-
-  it.each(['4030993116288', '4030993118280', '403099311628', ''])('%j does not', (number) => {
-    expect(isValidTaxNumber(number)).toBe(false);
   });
 });
 

@@ -318,31 +318,6 @@ export const chainTaxNumbers = pgTable(
   (table) => [index('chain_tax_numbers_chain_id_idx').on(table.chainId)],
 );
 
-// tax numbers read on receipts whose chain came from the shop name, one row
-// per cash register: evidence for To review > Tax numbers. Nothing finds a
-// chain with them until a person approves the number, which copies it into
-// chainTaxNumbers (migration 0129)
-export const taxNumberSightings = pgTable(
-  'tax_number_sightings',
-  {
-    taxNumber: varchar('tax_number', { length: 13 }).notNull(),
-    chainId: uuid('chain_id')
-      .notNull()
-      .references(() => chains.id),
-    deviceSerial: varchar('device_serial', { length: 40 }).notNull(),
-    // the company's name, as printed above the number
-    header: varchar('header', { length: 200 }),
-    // items on the receipt that are in the chain's price list
-    matchedItems: integer('matched_items').notNull().default(0),
-    // the model picked the chain from the header, no name pattern did
-    byAi: boolean('by_ai').notNull().default(false),
-    rejectedAt: timestamp('rejected_at', { withTimezone: true }),
-    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
-    ...createdAt,
-  },
-  (table) => [primaryKey({ columns: [table.taxNumber, table.chainId, table.deviceSerial] })],
-);
-
 // canonical grocery category (e.g. "Fresh Fruit", "Instant Coffee") — NOT a
 // fixed enum, deliberately: same design as `products` itself, an LLM
 // clustering pass discovers and names these from real per-chain category

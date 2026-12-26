@@ -2,7 +2,7 @@ import { StoreHoursReasonEnum } from '@smetka/shared-types';
 import type { TMissingImageDepartment } from '@smetka/validation';
 import { AUDIT_KIND_LABELS } from '@/components/cards/audit-finding-card/audit-finding-card.constants';
 
-export type TQueueTab = 'listings' | 'duplicates' | 'audit' | 'heldGold' | 'images' | 'missingImages' | 'brokenImages' | 'copyrightImages' | 'imageChecks' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands' | 'brandDoubts' | 'brandImages' | 'storeHours' | 'taxNumbers';
+export type TQueueTab = 'listings' | 'duplicates' | 'audit' | 'heldGold' | 'images' | 'missingImages' | 'brokenImages' | 'copyrightImages' | 'imageChecks' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands' | 'brandDoubts' | 'brandImages' | 'storeHours';
 
 /** a Data section's list, filtered to what isn't on the site yet */
 export type TNewTab = 'newBrands' | 'newManufacturers' | 'newChains';
@@ -33,7 +33,7 @@ export const REVIEW_GROUPS: { label: string; tabs: TReviewTab[] }[] = [
   { label: 'Silver', tabs: ['listings', 'names', 'englishNames', 'brands', 'brandDoubts'] },
   { label: 'Brands', tabs: ['brandImages', 'newBrands'] },
   { label: 'Manufacturers', tabs: ['newManufacturers'] },
-  { label: 'Chains', tabs: ['newChains', 'storeHours', 'taxNumbers'] },
+  { label: 'Chains', tabs: ['newChains', 'storeHours'] },
 ];
 
 export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
@@ -41,11 +41,6 @@ export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
     tab: 'storeHours',
     label: 'Store hours',
     hint: 'Opening hours per store: the chain’s own (its site or store list) beside Google’s, days they disagree on in amber. Fill in or fix the week (use Google Maps ↗ to check) and Save: your hours win on the site. Empty day = unknown. Chips: disagreeing, only one source, nothing yet, and the ones you already entered (to edit). Chain hours come from store_hours.py, run per chain.',
-  },
-  {
-    tab: 'taxNumbers',
-    label: 'Tax numbers',
-    hint: 'Tax numbers read on receipts from chains whose number we don’t have; the printed shop name gave the chain. Approve when the printed name is that chain’s company, best after two cash registers and with matching items: receipts then find the chain by the number. A wrong one would mislabel everyone’s receipts. Reject and it never comes back.',
   },
   {
     tab: 'listings',
