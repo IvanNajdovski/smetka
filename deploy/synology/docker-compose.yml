@@ -17,7 +17,7 @@
 #   NEXT_PUBLIC_RECEIPTS_ENABLED  "true": receipt scanning for logged-in users (site + API)
 #   NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED  "true": receipt photos read by Gemini, with consent (site + API)
 #   PUSH_ENABLED         "true": the mobile app's daily notification, sent by the worker (variable, off)
-#   RECEIPT_GEMINI_API_KEY  a paid Gemini project's key, for receipt photos (secret)
+#   RECEIPT_GEMINI_API_KEY  a paid Gemini project's key, for receipt photos (secret; GEMINI_API_KEY until it's set)
 #   GEMINI_API_KEY, GOOGLE_API_KEY, CLOUDFLARE_*, ... the worker's keys (secrets)
 #   BACKUP_R2_BUCKET (variable), BACKUP_PASSPHRASE (secret), optional BACKUP_R2_ACCESS_KEY_ID /
 #     BACKUP_R2_SECRET_ACCESS_KEY: the nightly dump's encrypted off-site copy
@@ -105,7 +105,7 @@ services:
       # receipt photos read by Gemini when the user ticks it (from
       # NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED); the photo is never stored
       RECEIPT_PHOTO_READ_ENABLED: "${RECEIPT_PHOTO_READ_ENABLED:-false}"
-      # a paid project's key, never the worker's free GEMINI_API_KEY
+      # a paid project's key; the deploy sends the worker's free one until it's set
       RECEIPT_GEMINI_API_KEY: "${RECEIPT_GEMINI_API_KEY:-}"
       # daily per-visitor limits: logged and alerted only, until "true" blocks
       TRAFFIC_DAILY_ENFORCE: "${TRAFFIC_DAILY_ENFORCE:-false}"

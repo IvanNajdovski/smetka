@@ -477,7 +477,7 @@
     "viewReceipt": "View receipt",
     "scanAnother": "Scan another receipt",
     "readingGemini": "Reading the receipt with Gemini…",
-    "allowGemini": "For better product matching, allow Gemini AI to read the receipt. The photo is sent to Google; we don’t save it.",
+    "allowGemini": "For better product matching, allow Gemini AI to read the receipt. The photo is sent to Google; we don’t save it. Google may use it to improve its products, and people there may see it.",
     "tryGemini": "For a more precise reading, retake the photo and allow Gemini AI.",
     "readOnPhone": "Read it on this phone",
     "modeLabel": "How many photos",

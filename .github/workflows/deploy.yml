@@ -168,8 +168,10 @@ jobs:
       GHCR_USER: ${{ github.actor }}
       ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      # a paid Gemini project's key, for users' receipt photos only
-      RECEIPT_GEMINI_API_KEY: ${{ secrets.RECEIPT_GEMINI_API_KEY }}
+      # users' receipt photos: a paid Gemini project's key once it's set, until
+      # then the worker's free one (Google may use those photos: the consent
+      # and privacy texts say so, change them with the key)
+      RECEIPT_GEMINI_API_KEY: ${{ secrets.RECEIPT_GEMINI_API_KEY || secrets.GEMINI_API_KEY }}
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

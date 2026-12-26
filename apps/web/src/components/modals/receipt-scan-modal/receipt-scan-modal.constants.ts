@@ -15,4 +15,5 @@ export const SAVE_FAILED_KEY = 'saveFailed';
 export const UPLOAD_FAILED_KEY = 'uploadFailed';
 
 // remembers the "Let Gemini read the photo" tick between scans
-export const PHOTO_READ_CONSENT_STORAGE_KEY = 'smetka.receiptPhotoRead';
+// a new key when what they agree to changes (v2: Google may use the photo), so they're asked again
+export const PHOTO_READ_CONSENT_STORAGE_KEY = 'smetka.receiptPhotoRead.v2';
