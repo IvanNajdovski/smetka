@@ -19,21 +19,17 @@ const row = (slug: string, more: object) => ({
   name: slug,
   logo_url: null,
   logo_on_dark: false,
-  prices_in_list: false,
-  url: null,
-  price: null,
   regular: null,
   ...more,
 });
 const dbOf = (rows: unknown[]) => ({ execute: async () => rows }) as unknown as TDrizzleDB;
 
 describe('loadOnlineOffers', () => {
-  it('splits shops with a price from chains whose price list is their shop', async () => {
-    const { offers, listChains } = await loadOnlineOffers(
-      dbOf([row('amaro', { url: 'https://amaro.mk/p', price: 600, regular: 750 }), row('eurofarm', { prices_in_list: true })]),
+  it('gives a shop its price and delivery terms', async () => {
+    const offers = await loadOnlineOffers(
+      dbOf([row('amaro', { url: 'https://amaro.mk/p', price: 600, regular: 750 })]),
       'g',
     );
-    expect([...listChains]).toEqual(['eurofarm']);
     expect(offers).toHaveLength(1);
     expect(offers[0]).toMatchObject({
       chain: { slug: 'amaro' },
@@ -44,7 +40,7 @@ describe('loadOnlineOffers', () => {
   });
 
   it('leaves unknown terms and an equal regular price out', async () => {
-    const { offers } = await loadOnlineOffers(
+    const offers = await loadOnlineOffers(
       dbOf([row('zegin', { url: 'u', price: 50, regular: 50, delivery_fee: null, delivery_days_min: null })]),
       'g',
     );

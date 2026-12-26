@@ -40,6 +40,12 @@ def test_feeds():
     [v] = o.viola_products([{"id": "0000005", "name": "BIOKAP  ampuli (x1)", "price": 115, "originalPrice": 115, "quantity": 0.0}])
     assert (v["name"], v["regular"], v["in_stock"]) == ("BIOKAP ampuli (x1)", None, False)
 
+    sale, plain = o.eurofarm_products([{"id": 1, "naslov_mk": "Always", "cena": 299, "acena": 259, "kolicina": 4},
+                                       {"id": 2016, "naslov_mk": "ACC", "cena": 223, "acena": 223, "kolicina": 0}])
+    assert (sale["price"], sale["regular"], sale["in_stock"]) == (259, 299, True)
+    assert (plain["price"], plain["regular"], plain["in_stock"]) == (223, None, False)
+    assert plain["url"] == "https://e-eurofarmapteka.mk/product.php?product=2016"
+
 
 def test_ramstore_form_fields():
     assert dict(o._form({"a": None, "b": True, "c": {"d": [1, 2]}})) == {"a": "", "b": "true", "c[d][0]": "1", "c[d][1]": "2"}
@@ -48,10 +54,10 @@ def test_ramstore_form_fields():
 def test_rows_leave_out_unknown_out_of_stock_and_odd_prices():
     def p(id_, price=100, regular=None, stock=True):
         return o.product(id_, f"P{id_}", "https://x", price, regular, stock)
-    known = {str(i): f"raw{i}" for i in range(1, 7)}
-    rows, odd = o.rows_of([p(1), p(2, stock=False), p(3, 1000), p(4, 40), p(5, 45, 90), p(6), p(9)],
-                          known, {"raw1": 110, "raw3": 100, "raw4": 100, "raw5": 100})
-    assert [r["raw_string"] for r in rows] == ["raw1", "raw5", "raw6"]  # a half-price sale is no mismatch
+    known = {str(i): f"raw{i}" for i in range(1, 8)}
+    rows, odd = o.rows_of([p(1), p(2, stock=False), p(3, 1000), p(4, 40), p(5, 45, 90), p(6), p(7, 201, 420), p(9)],
+                          known, {"raw1": 110, "raw3": 100, "raw4": 100, "raw5": 100, "raw7": 201})
+    assert [r["raw_string"] for r in rows] == ["raw1", "raw5", "raw6", "raw7"]  # a half-price sale is no mismatch
     assert len(odd) == 2
 
 

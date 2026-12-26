@@ -11,7 +11,6 @@ CREATE TABLE IF NOT EXISTS "online_shops" (
   "delivery_days_max" smallint,
   "terms_url" varchar(512),
   "terms_checked_on" date,
-  "prices_in_list" boolean DEFAULT false NOT NULL,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 CREATE TABLE IF NOT EXISTS "online_prices" (
@@ -39,9 +38,9 @@ FROM "chains" WHERE slug = 'viola' ON CONFLICT ("chain_id") DO NOTHING;
 INSERT INTO "online_shops" ("chain_id", "url", "free_delivery_from", "terms_url", "terms_checked_on")
 SELECT id, 'https://zegin.com.mk/mk/products', 1800, 'https://zegin.com.mk/mk/politika-za-dostava-na-proizvodi', '2026-12-26'
 FROM "chains" WHERE slug = 'zegin' ON CONFLICT ("chain_id") DO NOTHING;
--- Eurofarm's price list is its online shop's; delivery terms not found yet
-INSERT INTO "online_shops" ("chain_id", "url", "prices_in_list")
-SELECT id, 'https://e-eurofarmapteka.mk/', true
+-- e-eurofarmapteka.mk/cart.php, 2026-12-26 (the fee below 2,000 den isn't printed)
+INSERT INTO "online_shops" ("chain_id", "url", "free_delivery_from", "delivery_days_min", "delivery_days_max", "terms_url", "terms_checked_on")
+SELECT id, 'https://e-eurofarmapteka.mk/products.php', 2000, 1, 3, 'https://e-eurofarmapteka.mk/terms.php', '2026-12-26'
 FROM "chains" WHERE slug = 'eurofarm' ON CONFLICT ("chain_id") DO NOTHING;
 -- ramstoredodoma.com.mk/shipping-returns, 2026-12-26: from 500 den; 150 den up to 1,500, 100 den up to 3,000 (the higher one kept), free above
 INSERT INTO "online_shops" ("chain_id", "url", "free_delivery_from", "delivery_fee", "min_order", "terms_url", "terms_checked_on")

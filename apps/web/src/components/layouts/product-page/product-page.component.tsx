@@ -264,7 +264,6 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                             {o.shortDated ? null : t('neverCheapest')}
                           </span>
                         ) : null}
-                        {o.onlinePrice ? <span className="text-xs text-slate">{t('onlinePrice')}</span> : null}
                         {o.listDate ? (
                           <span className="text-xs text-slate" title={t('oldListHint', { chain: o.chain.name })}>
                             {t('oldList', { day: formatLongDay(o.listDate, locale) })}

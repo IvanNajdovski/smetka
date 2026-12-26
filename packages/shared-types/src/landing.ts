@@ -228,9 +228,6 @@ export interface ILandingOffer {
   /** the day the price is really from (YYYY-MM-DD), when the chain's list is
    *  more than 3 days old; product page only */
   listDate?: string;
-  /** the chain's list is its web shop's (Eurofarm): an online price; product
-   *  page only */
-  onlinePrice?: boolean;
 }
 
 /** a product priced at every chain that sells it that day: `chain` and the

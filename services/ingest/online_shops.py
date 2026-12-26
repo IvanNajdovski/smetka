@@ -4,8 +4,8 @@ prices: no "cheapest", no market price, no shopping plan.
 
 A shop product counts only when it is one of the chain's own price-list
 listings, so a shop never creates silver or gold:
-- Ramstore and Viola name products exactly as their price lists do: matched by
-  name every day (new products come in by themselves);
+- Ramstore, Viola and Eurofarm name products exactly as their price lists do:
+  matched by name every day (new products come in by themselves);
 - Amaro and Zegin name them differently: data/<chain>_shop_matches.tsv,
   matched by hand (shop id, shop name, listing text).
 A price more than MAX_RATIO away from the chain's own store price is left out
@@ -19,8 +19,8 @@ older than 3 days. Raw answers: ARCHIVE_ROOT/online/<chain>/<day>.json.gz.
 
 The ingest worker runs it once a day after the price refresh (~15 minutes,
 one paced request at a time per shop). A new shop: a reader in SHOPS and its
-row in online_shops (link, delivery terms). Eurofarm needs none: its price
-list is its web shop's (online_shops.prices_in_list). Zito's bigshop.mk was
+row in online_shops (link, delivery terms). Eurofarm's price list is its web
+shop's feed, so it shows in both places. Zito's bigshop.mk was
 closed for maintenance on 2026-12-26 (its feed still answers: don't use it
 until people can order); KAM's site has no ordering.
 """
@@ -44,6 +44,7 @@ import httpx
 
 import archiver
 import db
+from adapters import eurofarm
 
 DATA = Path(__file__).resolve().parent / "data"
 DELAY = 1.0
@@ -53,6 +54,7 @@ MAX_RATIO = 2.0
 AMARO_API = "https://amaro.mk/wp-json/wc/store/v1/products"  # WooCommerce; robots.txt allows it
 VIOLA = "https://www.viola.com.mk"
 ZEGIN = "https://zegin.com.mk"
+EUROFARM = "https://e-eurofarmapteka.mk"
 RAMSTORE = "https://ramstoredodoma.com.mk"
 RAMSTORE_PAGE = "/%D0%BE%D0%B2%D0%BE%D1%88%D1%98%D0%B5"  # any category: its filter form and token serve the whole shop
 
@@ -208,8 +210,31 @@ def fetch_ramstore(client: httpx.Client) -> tuple[list, list[dict]]:
     return list(found.values()), list(found.values())
 
 
-SHOPS = {"amaro": fetch_amaro, "viola": fetch_viola, "zegin": fetch_zegin, "ramstore": fetch_ramstore}
-BY_NAME = {"viola", "ramstore"}
+def eurofarm_products(items: list[dict]) -> list[dict]:
+    """The price list's own rules (parsers/eurofarm.py): `acena` is the price
+    now only when it is above 0 and below `cena`."""
+    out = []
+    for i in items:
+        full, action = float(i.get("cena") or 0), float(i.get("acena") or 0)
+        if i.get("naslov_mk") and full:
+            out.append(product(i["id"], i["naslov_mk"], f"{EUROFARM}/product.php?product={i['id']}",
+                               action if 0 < action < full else full, full, float(i.get("kolicina") or 0) > 0))
+    return out
+
+
+def fetch_eurofarm(client: httpx.Client) -> tuple[list, list[dict]]:
+    items: dict[int, dict] = {}
+    for _label, url, form in eurofarm.discover(client):
+        time.sleep(DELAY)
+        r = client.post(url, data=form)
+        r.raise_for_status()
+        items.update((p["id"], p) for p in r.json()["proizvodi"]["data"])
+    return list(items.values()), eurofarm_products(list(items.values()))
+
+
+SHOPS = {"amaro": fetch_amaro, "viola": fetch_viola, "zegin": fetch_zegin, "ramstore": fetch_ramstore,
+         "eurofarm": fetch_eurofarm}
+BY_NAME = {"viola", "ramstore", "eurofarm"}
 
 
 def name_key(s: str) -> str:
@@ -254,8 +279,9 @@ def rows_of(products: list[dict], known: dict[str, str], in_store: dict[str, flo
         if raw is None or not p["in_stock"] or p["price"] <= 0:
             continue
         shelf = in_store.get(raw)
-        full = p["regular"] or p["price"]  # a sale may well halve the price
-        if shelf and not 1 / MAX_RATIO <= full / shelf <= MAX_RATIO:
+        # a sale may well halve the price, here or in the stores: either price will do
+        near = [x for x in (p["price"], p["regular"]) if x and shelf and 1 / MAX_RATIO <= x / shelf <= MAX_RATIO]
+        if shelf and not near:
             odd.append(f"{p['name']} {p['price']:g} online, {shelf:g} in store ({raw})")
             continue
         rows.append({"shop_product_id": p["id"], "raw_string": raw, "name": p["name"], "url": p["url"],

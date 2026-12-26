@@ -2191,8 +2191,6 @@ export const onlineShops = pgTable('online_shops', {
   deliveryDaysMax: smallint('delivery_days_max'),
   termsUrl: varchar('terms_url', { length: 512 }),
   termsCheckedOn: date('terms_checked_on', { mode: 'string' }),
-  /** the chain's price list is this shop's (Eurofarm): its ordinary offers are online prices */
-  pricesInList: boolean('prices_in_list').notNull().default(false),
   ...createdAt,
 });
 

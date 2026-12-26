@@ -385,14 +385,15 @@ live before assuming it matches anything here.
   or a shopping plan. Runs once a day after the price refresh, log
   `online_shops.log`. Readers: Amaro (WooCommerce), Viola (`/api/products`),
   Zegin (294 list pages) and Ramstore (`Catalog/OBAjaxFilterProducts`, 100 a
-  page, up to 45 s each; prices of its default zone, Skopje Centar). Only
+  page, up to 45 s each; prices of its default zone, Skopje Centar) and
+  Eurofarm (the feed we archive, read again for product links). Only
   products that are one of the chain's own listings: by equal name (Ramstore,
-  Viola) or the hand-checked `data/<chain>_shop_matches.tsv` (Amaro, Zegin;
+  Viola, Eurofarm) or the hand-checked `data/<chain>_shop_matches.tsv` (Amaro, Zegin;
   add rows there for new products). More than 2x from the store price is left
   out and printed. A failed or half-empty run keeps the old rows; the API
   hides them after 3 days. `online_shops` holds each shop's link and delivery
-  terms (minimum order included; set by migration, checked by hand); `prices_in_list` marks Eurofarm,
-  whose price list is its web shop's. Not used: Zito's bigshop.mk (closed for
+  terms (minimum order included; set by migration, checked by hand). Eurofarm's
+  shop is also its price list, so it shows in both places (user). Not used: Zito's bigshop.mk (closed for
   maintenance 2026-12-26, though its feed still answers), KAM (no ordering),
   Kipper (prices all 0), Stokomak (no shop).
 

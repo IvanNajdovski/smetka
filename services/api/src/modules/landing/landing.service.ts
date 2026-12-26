@@ -2487,9 +2487,8 @@ export class LandingService implements OnApplicationBootstrap {
       offers: (item?.offers ?? []).map((o) => ({
         ...o,
         listDate: listDates.get(o.chain.slug),
-        onlinePrice: online.listChains.has(o.chain.id) || undefined,
       })),
-      onlineOffers: online.offers.length ? online.offers : undefined,
+      onlineOffers: online.length ? online : undefined,
       marketPrice: item?.marketPrice,
       dietary: d
         ? {

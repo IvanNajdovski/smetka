@@ -36,13 +36,12 @@ export const loadOnlineShop = async (db: TDrizzleDB, chainId: string): Promise<I
 };
 
 /** the web shops that have a product in stock, cheapest first, one line a
- *  chain; and the chains whose ordinary price list is their web shop's. A
- *  price finds its product through the listing it was matched to, so a merge
+ *  chain. A price finds its product through the listing it was matched to, so a merge
  *  or split of the product moves it too */
 export const loadOnlineOffers = async (
   db: TDrizzleDB,
   goldProductId: string,
-): Promise<{ offers: IOnlineOffer[]; listChains: Set<string> }> => {
+): Promise<IOnlineOffer[]> => {
   const rows = await db.execute<
     TShopRow & {
       chain_id: string;
@@ -50,16 +49,15 @@ export const loadOnlineOffers = async (
       name: string;
       logo_url: string | null;
       logo_on_dark: boolean;
-      prices_in_list: boolean;
-      url: string | null;
-      price: number | null;
+      url: string;
+      price: number;
       regular: number | null;
     }
   >(sql`
-    select c.id as chain_id, c.slug, c.name, c.logo_url, c.logo_on_dark, s.prices_in_list, ${SHOP_COLUMNS}, p.url, p.price, p.regular
+    select c.id as chain_id, c.slug, c.name, c.logo_url, c.logo_on_dark, ${SHOP_COLUMNS}, p.url, p.price, p.regular
     from online_shops s
     join chains c on c.id = s.chain_id and c.enabled
-    left join lateral (
+    join lateral (
       select op.url, op.price, op.regular
       from silver_products_gold_product l
       join silver_products sp on sp.id = l.silver_product_id and sp.chain_id = s.chain_id and sp.check_status in ('legacy', 'checked')
@@ -67,22 +65,12 @@ export const loadOnlineOffers = async (
       where l.gold_product_id = ${goldProductId}::uuid
         and op.seen_on >= (now() at time zone 'Europe/Skopje')::date - ${ONLINE_PRICE_DAYS}::int
       order by op.price, op.shop_product_id limit 1) p on true
-    where s.prices_in_list or p.price is not null
     order by p.price, c.name`);
-  return {
-    listChains: new Set(rows.filter((r) => r.prices_in_list).map((r) => r.chain_id)),
-    offers: rows.flatMap((r) =>
-      r.price === null || r.url === null
-        ? []
-        : [
-            {
-              chain: { id: r.chain_id, slug: r.slug, name: r.name, logoUrl: r.logo_url ?? undefined, logoOnDark: r.logo_on_dark || undefined },
-              price: r.price,
-              regularPrice: r.regular !== null && r.regular > r.price ? r.regular : undefined,
-              url: r.url,
-              shop: toShop(r),
-            },
-          ],
-    ),
-  };
+  return rows.map((r) => ({
+    chain: { id: r.chain_id, slug: r.slug, name: r.name, logoUrl: r.logo_url ?? undefined, logoOnDark: r.logo_on_dark || undefined },
+    price: r.price,
+    regularPrice: r.regular !== null && r.regular > r.price ? r.regular : undefined,
+    url: r.url,
+    shop: toShop(r),
+  }));
 };

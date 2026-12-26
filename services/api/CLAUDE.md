@@ -1497,8 +1497,8 @@ stock (`online_prices`, written by ingest's `online_shops.py`), one line a
 chain, cheapest first, at most 3 days old. A price reaches its product
 through the listing it was matched to (`chain_id` + `raw_string`), so merges
 and splits need nothing. They stay out of `offers`, "cheapest", the market
-price and shop plans. A chain with `prices_in_list` (Eurofarm) has its
-ordinary offer marked `onlinePrice` instead. The chain page carries
+price and shop plans. Eurofarm shows in both: its price list is its web
+shop's, so its ordinary offer counts like any other. The chain page carries
 `onlineShop` (link, delivery terms; an unknown term is absent).
 
 ### How old a chain's list is (`common/chain-lists`)
