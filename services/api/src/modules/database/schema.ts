@@ -314,6 +314,25 @@ export const chainTaxNumbers = pgTable(
   (table) => [index('chain_tax_numbers_chain_id_idx').on(table.chainId)],
 );
 
+// tax numbers read on receipts whose chain came from the printed shop name:
+// evidence for the owner, never used to find a chain until the number is
+// copied into chainTaxNumbers (migration 0129)
+export const chainTaxNumberCandidates = pgTable(
+  'chain_tax_number_candidates',
+  {
+    taxNumber: varchar('tax_number', { length: 13 }).notNull(),
+    chainId: uuid('chain_id')
+      .notNull()
+      .references(() => chains.id),
+    // the header's first line, the company's printed name
+    header: varchar('header', { length: 200 }),
+    timesSeen: integer('times_seen').notNull().default(1),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    ...createdAt,
+  },
+  (table) => [primaryKey({ columns: [table.taxNumber, table.chainId] })],
+);
+
 // canonical grocery category (e.g. "Fresh Fruit", "Instant Coffee") — NOT a
 // fixed enum, deliberately: same design as `products` itself, an LLM
 // clustering pass discovers and names these from real per-chain category

@@ -602,3 +602,28 @@ describe('ReceiptsService.matchLine', () => {
     expect(calls.some((c) => c.method === 'delete')).toBe(false);
   });
 });
+
+describe('ReceiptsService.upload with a tax number we do not know', () => {
+  const chainId = '44444444-4444-4444-8444-444444444444';
+  const headed = (name: string) => [name, 'ПАРТИЗАНСКИ ОДРЕДИ 10', 'ДАН.БРОЈ: 4099999999999', 'ДДВ БРОЈ: МК4099999999999', ...OK_LINES];
+  const upload = async (name: string, results: unknown[][]) => {
+    const { db, calls } = createFakeDb([[], [], [], ...results]); // dedup, fiscal device, known tax numbers
+    await new ReceiptsService(db).upload(USER_ID, { qrPayloadBase64: QR_BASE64, ocrLines: headed(name), draft: true });
+    return calls.filter((c) => c.method === 'values').map((c) => c.args[0]);
+  };
+
+  it('takes the chain from the printed shop name, notes the number and does not remember the store', async () => {
+    const store = { id: '55555555-5555-4555-8555-555555555555', address: 'Партизански Одреди 10', name: 'Киппер 1' };
+    const other = { ...store, id: '66666666-6666-4666-8666-666666666666', address: 'Илинденска 2' };
+    const values = await upload('КИПЕР МАРКЕТ ДООЕЛ', [[{ id: chainId }], [], [store, other], [receiptRow({ saved: false })]]);
+    expect(values[0]).toEqual([{ taxNumber: '4099999999999', chainId, header: 'КИПЕР МАРКЕТ ДООЕЛ' }]);
+    expect(values[1]).toMatchObject({ chainId, storeId: store.id });
+    expect(values).toHaveLength(3); // the number, the receipt, its lines: no fiscal device
+  });
+
+  it('leaves the chain empty when an ordinary word is all it has and the chain lists none of the items', async () => {
+    const values = await upload('АМАРО ДООЕЛ', [[{ id: chainId }], [], [receiptRow({ saved: false })]]);
+    expect(values[0]).toMatchObject({ chainId: undefined });
+    expect(values).toHaveLength(2);
+  });
+});

@@ -28,7 +28,7 @@ import type {
 } from '@smetka/shared-types';
 import type { TCostOverTimeQuery, TListReceiptsQuery, TMatchReceiptLineInput, TUploadReceipt } from '@smetka/validation';
 import { ConfigService } from '@nestjs/config';
-import { and, asc, desc, eq, inArray, isNotNull, isNull, gte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, gte, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
@@ -38,6 +38,7 @@ import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import {
   categories,
   categoryTranslations,
+  chainTaxNumberCandidates,
   chainTaxNumbers,
   chains,
   fiscalDevices,
@@ -79,6 +80,7 @@ import {
 import { zeroVariants } from './receipt-ocr-repair.helpers.js';
 import { LATIN_NAME_FROM, LATIN_NAME_TO, latinNameKey, latinNameText, packUnitsOf } from './receipt-latin-match.helpers.js';
 import { isContainedMatch, isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
+import { chainByPrintedName } from './receipt-chain-name.helpers.js';
 import { matchStoreByAddress } from './receipt-store-match.helpers.js';
 import {
   isReceiptPhotoReadEnabled,
@@ -271,10 +273,15 @@ export class ReceiptsService {
     const { body } = parsed ?? (await this.parseUpload(userId, input));
 
     // the store and chain: from the fiscal device in the QR when we know it,
-    // else the chain from the printed tax number and the store from the
-    // header address. Without a chain every line stays unmatched; the
+    // else the chain from the printed tax number (or the printed shop name)
+    // and the store from the header address. Without a chain every line stays unmatched; the
     // receipt and lines are still stored.
-    const device = await this.resolveStore(qr.deviceSerial, body.taxNumbers, body.headerLines);
+    const device = await this.resolveStore(
+      qr.deviceSerial,
+      body.taxNumbers,
+      body.headerLines,
+      body.lines.map((line) => line.rawString),
+    );
 
     // a draft stores its lines unmatched: the client resolves them one by
     // one (resolveLine) to show progress, then saves
@@ -1047,12 +1054,15 @@ export class ReceiptsService {
    * The receipt's store and chain. A known fiscal device gives both. Else the
    * printed tax number gives the chain (when it names exactly one) and the
    * header address the store; a store found that way is remembered for the
-   * device, so the next receipt from that till resolves directly.
+   * device, so the next receipt from that till resolves directly. With no
+   * known number the printed shop name gives the chain (chainByName); that
+   * store isn't remembered, a name being weaker than a number.
    */
   private async resolveStore(
     deviceSerial: string,
     taxNumbers: string[],
     headerLines: string[],
+    itemNames: string[],
   ): Promise<{ storeId?: string; chainId: string } | undefined> {
     const [device] = await this.db
       .select({ storeId: fiscalDevices.storeId, chainId: stores.chainId })
@@ -1060,29 +1070,79 @@ export class ReceiptsService {
       .innerJoin(stores, eq(stores.id, fiscalDevices.storeId))
       .where(eq(fiscalDevices.serial, deviceSerial));
     if (device) return device;
-    if (taxNumbers.length === 0) return undefined;
 
     // a misread digit or two (website OCR) still finds the chain: each read
     // number goes to the closest known one (the table holds a few dozen rows)
-    const known = await this.db
-      .select({ chainId: chainTaxNumbers.chainId, taxNumber: chainTaxNumbers.taxNumber })
-      .from(chainTaxNumbers);
+    const known = taxNumbers.length === 0
+      ? []
+      : await this.db
+          .select({ chainId: chainTaxNumbers.chainId, taxNumber: chainTaxNumbers.taxNumber })
+          .from(chainTaxNumbers);
     const matched = taxNumbers
       .map((read) => closestTaxNumber(read, known.map((k) => k.taxNumber)))
       .filter((n): n is string => !!n);
     const chainIds = [...new Set(known.filter((k) => matched.includes(k.taxNumber)).map((k) => k.chainId))];
-    if (chainIds.length !== 1) return undefined;
-    const chainId = chainIds[0];
+    if (chainIds.length > 1) return undefined;
+    const byNumber = chainIds.length === 1;
+    const chainId = byNumber ? chainIds[0] : await this.chainByName(headerLines, itemNames, taxNumbers);
+    if (!chainId) return undefined;
 
     const chainStores = await this.db
       .select({ id: stores.id, address: stores.address, name: stores.name })
       .from(stores)
       .where(eq(stores.chainId, chainId));
     const storeId = matchStoreByAddress(headerLines, chainStores);
-    if (storeId) {
+    if (storeId && byNumber) {
       await this.db.insert(fiscalDevices).values({ serial: deviceSerial, storeId }).onConflictDoNothing();
     }
     return { storeId, chainId };
+  }
+
+  /**
+   * The chain whose name the header prints. A name that is also an ordinary
+   * word counts only when the chain lists something on the receipt. The
+   * receipt's unknown tax numbers are noted for the owner, who adds them to
+   * chain_tax_numbers; nothing uses them before that.
+   */
+  private async chainByName(
+    headerLines: string[],
+    itemNames: string[],
+    taxNumbers: string[],
+  ): Promise<string | undefined> {
+    const named = chainByPrintedName(headerLines);
+    if (!named) return undefined;
+    const [chain] = await this.db
+      .select({ id: chains.id })
+      .from(chains)
+      .where(and(eq(chains.slug, named.slug), eq(chains.enabled, true)));
+    if (!chain) return undefined;
+    if (!named.sure && !(await this.listsAnyOf(chain.id, itemNames))) return undefined;
+    if (taxNumbers.length > 0) {
+      await this.db
+        .insert(chainTaxNumberCandidates)
+        .values(taxNumbers.map((taxNumber) => ({ taxNumber, chainId: chain.id, header: headerLines[0]?.slice(0, 200) })))
+        .onConflictDoUpdate({
+          target: [chainTaxNumberCandidates.taxNumber, chainTaxNumberCandidates.chainId],
+          set: { timesSeen: sql`${chainTaxNumberCandidates.timesSeen} + 1`, lastSeenAt: new Date() },
+        })
+        .catch((error: unknown) =>
+          this.logger.warn(`Tax number candidate not saved: ${error instanceof Error ? error.message : String(error)}`),
+        );
+    }
+    return chain.id;
+  }
+
+  /** Whether one of the chain's listings starts with one of these receipt names (registers cut names short). */
+  private async listsAnyOf(chainId: string, itemNames: string[]): Promise<boolean> {
+    const keys = [...new Set(itemNames.map((name) => receiptMatchKey(name)))].filter((key) => key.length >= PREFIX_MIN_KEY);
+    if (keys.length === 0) return false;
+    const normalized = sql`regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]', '', 'g')`;
+    const [hit] = await this.db
+      .select({ id: silverProducts.id })
+      .from(silverProducts)
+      .where(and(eq(silverProducts.chainId, chainId), or(...keys.map((key) => sql`${normalized} like ${`${key}%`}`))))
+      .limit(1);
+    return !!hit;
   }
 
   /** The receipt (with its store's chain) and one of its lines; 404 for someone else's receipt, as get() does. */
