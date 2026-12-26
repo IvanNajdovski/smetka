@@ -8,7 +8,8 @@
  *
  * Off unless RECEIPT_PHOTO_READ_ENABLED=true and RECEIPT_GEMINI_API_KEY is
  * set: the key of a paid Gemini project. Development and tests fall back to
- * GEMINI_API_KEY, the free one; production never does: there Google may use
+ * GEMINI_API_KEY, the free one; production takes only what the deploy passes
+ * (for now the free key too, as the consent text says): there Google may use
  * the photos and have people read them.
  * The photo is sent to Google and never stored here.
  */
