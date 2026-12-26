@@ -388,8 +388,35 @@ function splitMergedItems(line: string): string[] {
   return [match[1], ...splitMergedItems(match[2])];
 }
 
+/**
+ * Ramstore's till cuts a name at exactly 20 characters, mid-word ("ФРУКТАЛ СОК
+ * ОД ПОРТО" / "КАЛ 50% 0.2Л", receipt #0180, 2026-10-21); the other chains wrap
+ * between words, at up to 24.
+ */
+const RAMSTORE_TAX_NUMBER = '4030003488730';
+const RAMSTORE_NAME_WIDTH = 20;
+
+/**
+ * An item's name lines as one name. With a cut width, a line that fills it and
+ * ends in a letter runs on into a next line that starts with one. A word that
+ * happens to end at the cut is joined to the next too: the print can't tell
+ * them apart, and it's the rarer case.
+ */
+function joinNameLines(parts: string[], cutWidth?: number): string {
+  let name = '';
+  parts.forEach((part, i) => {
+    const previous = parts[i - 1]?.trim() ?? '';
+    const isCut = previous.length === cutWidth && /\p{L}$/u.test(previous) && /^\p{L}/u.test(part.trim());
+    name += isCut ? part.trim() : ` ${part.trim()}`;
+  });
+  return name.replace(/\s+/g, ' ').trim();
+}
+
 export function parseReceiptBody(ocrLinesIn: string[], now: Date = new Date()): IParsedReceiptBody {
   const ocrLines = ocrLinesIn.map(cleanOcrLine).flatMap(splitMergedItems);
+  const header = parseReceiptHeader(ocrLines);
+  const isRamstore = header.taxNumbers.some((read) => closestTaxNumber(read, [RAMSTORE_TAX_NUMBER]));
+  const cutWidth = isRamstore ? RAMSTORE_NAME_WIDTH : undefined;
   const lines: (IParsedReceiptLine & IRawNumbers)[] = [];
   let total: number | undefined;
   let rawTotal: string | undefined;
@@ -491,7 +518,7 @@ export function parseReceiptBody(ocrLinesIn: string[], now: Date = new Date()): 
       const lineTotal = parseMkNumber(isTotalOnly ? itemMatch[1] : itemMatch[2]);
       if (vatClass && lineTotal !== null) {
         const nameParts = isTotalOnly ? names : [...names, itemMatch[1].trim()];
-        const rawString = nameParts.join(' ').replace(/\s+/g, ' ').trim();
+        const rawString = joinNameLines(nameParts, cutWidth);
         if (rawString) {
           nameGroups.push(nameParts);
           lines.push({
@@ -528,13 +555,13 @@ export function parseReceiptBody(ocrLinesIn: string[], now: Date = new Date()): 
   }
 
   rejoinShiftedNames(nameGroups, pending ? [] : names).forEach((parts, i) => {
-    lines[i].rawString = parts.join(' ').replace(/\s+/g, ' ').trim();
+    lines[i].rawString = joinNameLines(parts, cutWidth);
   });
 
   // slashed zeros read as 8/6: let the receipt's own arithmetic decide
   const repaired = repairZeroMisreads(lines, rawTotal);
   const outLines: IParsedReceiptLine[] = repaired.lines.map(({ rawQty: _q, rawUnit: _u, rawTotal: _t, ...line }) => line);
-  return { lines: outLines, total: rawTotal === undefined ? total : repaired.total, purchasedAt, ...parseReceiptHeader(ocrLines) };
+  return { lines: outLines, total: rawTotal === undefined ? total : repaired.total, purchasedAt, ...header };
 }
 
 /** The seller's tax numbers and the header lines above them (company, shop, address). */
