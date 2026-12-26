@@ -28,8 +28,6 @@ export interface IReviewQueueCounts {
   brokenImages: number;
   /** stores whose opening hours need a person (sources differ, one source, or none) */
   storeHours: number;
-  /** tax numbers read on receipts, waiting for a person to approve */
-  taxNumbers: number;
   /** product images staged for replacing (copyright doubt, watermark) */
   copyrightImages: number;
   /** photos that may belong to a listing that left their product (gold_image_checks pending) */
@@ -329,24 +327,4 @@ export interface IBrandImageSuggestionDecision {
   status: 'accepted' | 'rejected';
   logoUrl: string | null;
   imageUrl: string | null;
-}
-
-/** To review > Tax numbers: a number read on receipts whose chain came from
- *  the shop name; approving it finds that chain by number from then on */
-export interface ITaxNumberReviewItem {
-  taxNumber: string;
-  chainId: string;
-  chainSlug: string;
-  chainName: string;
-  /** the company names printed above it */
-  headers: string[];
-  /** different cash registers it was read from */
-  registers: number;
-  /** the most items one receipt shared with the chain's price list */
-  matchedItems: number;
-  /** only the model named the chain, never the printed name */
-  isAiGuess: boolean;
-  /** other chains the same number was read for */
-  otherChains: string[];
-  lastSeenAt: string;
 }

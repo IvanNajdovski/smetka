@@ -28,7 +28,6 @@ import type {
   TUpdateChainInput,
   TUpdateManufacturerInput,
   TReviewQueueQueryInput,
-  TResolveTaxNumberInput,
   TSetStoreHoursInput,
   TAllRunsQueryInput,
 } from '@smetka/validation';
@@ -196,8 +195,6 @@ export const resolveListingCheck = (silverProductId: string, body: TResolveListi
   apiClient.resolveListingCheck(silverProductId, body);
 
 export const listHeldGold = (query: TReviewQueueQueryInput) => apiClient.listHeldGold(query);
-export const listTaxNumbersReview = (query: TReviewQueueQueryInput) => apiClient.listTaxNumbersReview(query);
-export const resolveTaxNumber = (body: TResolveTaxNumberInput) => apiClient.resolveTaxNumber(body);
 export const listStoreHoursReview = (query: TReviewQueueQueryInput) => apiClient.listStoreHoursReview(query);
 export const setStoreHours = (storeId: string, body: TSetStoreHoursInput) => apiClient.setStoreHours(storeId, body);
 

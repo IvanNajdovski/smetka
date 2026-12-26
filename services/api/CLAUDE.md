@@ -338,10 +338,7 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   When no name fits and the shopper let Gemini read the photo, the model
   picks a chain from the shop lines (`receipt-chain-ai.helpers.ts`), also
   only with a listed item; without that consent nothing is sent. Such a store
-  isn't saved for the device. The unknown number, if its check digit fits
-  (`isValidTaxNumber`), goes to `tax_number_sightings` (0129), a row per cash
-  register, and waits on To review > Tax numbers; approving copies it to
-  `chainTaxNumbers`. Ramstore prints its seat
+  isn't saved for the device. Ramstore prints its seat
   above the store's address; the seat line is skipped.
 - **Ramstore cuts names at 20 characters, mid-word** ("ПОРТО" / "КАЛ"):
   `joinNameLines` joins them without a space, for its tax number only.
