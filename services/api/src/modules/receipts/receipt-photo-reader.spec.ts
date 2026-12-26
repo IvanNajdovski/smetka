@@ -5,6 +5,7 @@ import {
   parseModelLines,
   readReceiptPhoto,
   ReceiptPhotoReadError,
+  receiptPhotoKey,
   receiptPhotoModels,
 } from './receipt-photo-reader.helpers.js';
 
@@ -21,9 +22,12 @@ describe('receipt photo reader', () => {
     expect(isReceiptPhotoReadEnabled({ RECEIPT_PHOTO_READ_ENABLED: 'true' } as NodeJS.ProcessEnv)).toBe(false);
   });
 
-  it('never uses the free key', () => {
+  it('uses the free key in development only, and the paid one first', () => {
     const free = { RECEIPT_PHOTO_READ_ENABLED: 'true', GEMINI_API_KEY: 'free' } as NodeJS.ProcessEnv;
-    expect(isReceiptPhotoReadEnabled(free)).toBe(false);
+    expect(receiptPhotoKey(free)).toBe('free');
+    expect(receiptPhotoKey({ ...free, RECEIPT_GEMINI_API_KEY: 'paid' })).toBe('paid');
+    expect(receiptPhotoKey({ ...free, NODE_ENV: 'production' })).toBe('');
+    expect(isReceiptPhotoReadEnabled({ ...free, NODE_ENV: 'production' })).toBe(false);
   });
 
   it('fails when the prepaid credit is spent', async () => {

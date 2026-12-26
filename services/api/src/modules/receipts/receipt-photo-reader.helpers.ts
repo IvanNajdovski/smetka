@@ -7,8 +7,9 @@
  * and in-browser Tesseract none (2026-12-03).
  *
  * Off unless RECEIPT_PHOTO_READ_ENABLED=true and RECEIPT_GEMINI_API_KEY is
- * set: the key of a paid Gemini project. Never fall back to GEMINI_API_KEY,
- * the free one: there Google may use the photos and have people read them.
+ * set: the key of a paid Gemini project. Development and tests fall back to
+ * GEMINI_API_KEY, the free one; production never does: there Google may use
+ * the photos and have people read them.
  * The photo is sent to Google and never stored here.
  */
 
@@ -34,8 +35,12 @@ const RETRY_STATUSES = new Set([429, 500, 502, 503, 504]);
 
 export class ReceiptPhotoReadError extends Error {}
 
+/** The paid key; outside production, the free one when there is no paid key. */
+export const receiptPhotoKey = (env: NodeJS.ProcessEnv = process.env): string =>
+  env.RECEIPT_GEMINI_API_KEY || (env.NODE_ENV === 'production' ? '' : env.GEMINI_API_KEY) || '';
+
 export const isReceiptPhotoReadEnabled = (env: NodeJS.ProcessEnv = process.env): boolean =>
-  env.RECEIPT_PHOTO_READ_ENABLED === 'true' && Boolean(env.RECEIPT_GEMINI_API_KEY);
+  env.RECEIPT_PHOTO_READ_ENABLED === 'true' && Boolean(receiptPhotoKey(env));
 
 export const receiptPhotoModels = (env: NodeJS.ProcessEnv = process.env): string[] => {
   const listed = (env.RECEIPT_PHOTO_MODELS ?? '').split(',').map((m) => m.trim()).filter(Boolean);
@@ -73,7 +78,7 @@ export const readReceiptPhoto = async (
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
           {
             method: 'POST',
-            headers: { 'content-type': 'application/json', 'x-goog-api-key': env.RECEIPT_GEMINI_API_KEY ?? '' },
+            headers: { 'content-type': 'application/json', 'x-goog-api-key': receiptPhotoKey(env) },
             body: JSON.stringify({
               contents: [{ parts: [{ text: RECEIPT_PHOTO_PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: jpegBase64 } }] }],
               generationConfig: { temperature: 0, responseMimeType: 'application/json' },

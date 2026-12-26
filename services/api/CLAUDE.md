@@ -271,7 +271,7 @@ disabled + reason; disabling bumps `token_version`), `DELETE
 **Photo reading** (`receipt-photo-reader.helpers.ts`): `POST /receipts` may
 carry `photoJpegBase64` instead of (or with) `ocrLines`. With
 `RECEIPT_PHOTO_READ_ENABLED=true` and `RECEIPT_GEMINI_API_KEY` (a paid
-project's key; never the free `GEMINI_API_KEY`), Gemini only copies
+project's key; only outside production does the free `GEMINI_API_KEY` stand in), Gemini only copies
 the printed lines (models `RECEIPT_PHOTO_MODELS`, default 3.5 then 3.1
 Flash-Lite, two tries each on 429/5xx) and `parseReceiptBody` does the rest;
 with both, the photo's parse wins unless only the OCR one adds up. Letting
