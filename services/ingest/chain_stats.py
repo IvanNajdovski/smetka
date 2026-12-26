@@ -175,10 +175,14 @@ group by 2
 CARRY_DAYS = 3
 
 # the enabled chains with no gold_chain_prices of their own on the day, and
-# their latest earlier day within CARRY_DAYS
+# their latest earlier day within CARRY_DAYS that a list was really parsed for:
+# a carried day has rows too, and copying those again renewed old prices
+# without end (Amaro's of 2026-12-21 still showed on the 25th)
 CARRY_FROM_SQL = """
 select t.chain_id, max(t.day) from gold_chain_prices t join chains c on c.id = t.chain_id and c.enabled
 where t.day < %(day)s::date and t.day >= %(day)s::date - %(carry)s
+  and exists (select 1 from store_days sd join stores s on s.store_no = sd.store_no
+              where s.chain_id = t.chain_id and sd.day = t.day)
   and not exists (select 1 from gold_chain_prices x where x.day = %(day)s::date and x.chain_id = t.chain_id)
 group by 1
 """
