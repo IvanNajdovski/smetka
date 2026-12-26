@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -40,11 +40,15 @@ const HomeScreen = () => {
   const nearby = useNearbyStores();
   // the open map, on one market or all of them
   const [map, setMap] = useState<{ chainId?: string }>();
+  // the place and the stores are known: the place picker doesn't flash before the map
+  const isMapReady = nearby.isPlaceChecked && !nearby.isLoading;
+  // left while still looking for the shopper: the map doesn't open by itself on the way back
+  useFocusEffect(useCallback(() => () => setMap(undefined), []));
 
   return (
     <ScreenShell edges={['top']}>
       <ScrollView contentContainerClassName="gap-5 px-5 pb-8 pt-4">
-        <HomeHeader town={nearby.town} />
+        <HomeHeader town={nearby.town} isMapLoading={!!map && !isMapReady} onMap={() => setMap({})} />
         {trip?.items.length ? <ContinueShopping /> : null}
         <HomeLists />
         {isAuthenticated ? (
@@ -58,7 +62,7 @@ const HomeScreen = () => {
           onSelect={nearby.local.length ? (chainId) => setMap({ chainId }) : undefined}
         />
         {hasReceipts ? <Restock products={spendingQuery.data?.topProducts ?? []} /> : null}
-        <NearbyMap nearby={nearby} map={map} onClose={() => setMap(undefined)} />
+        <NearbyMap nearby={nearby} map={isMapReady ? map : undefined} onClose={() => setMap(undefined)} />
         {hasReceipts ? (
           <>
             <MonthCompareCard comparison={compareMonths(months, new Date())} />

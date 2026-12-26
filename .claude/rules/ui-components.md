@@ -367,7 +367,7 @@ product page's swipeable photos; `components/lists/` holds a screen's
 larger sections (`product-list`, `chain-store-list`, `shop-place-picker`,
 `shop-plan-result`). `inputs/filter-chips` is a sideways row of chips, one
 picked (`bg-teal-soft`, teal border and text), `isSmall` for a second,
-narrower row (Search's subcategories); `buttons/browse-link-button` a
+narrower row (Search's subcategories); `buttons/map-button` the way to the stores map; `buttons/browse-link-button` a
 row that opens a browse screen; `indicators/brand-logo` the square brand
 logo on its plate.
 `indicators/chain-logo` puts a chain's logo on its `logo-plate`.

@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import type { ISettingsGroupProps } from './settings-group.types';
 
@@ -14,7 +14,7 @@ export const SettingsGroup = ({ title, rows }: ISettingsGroupProps) => {
           <Pressable
             key={row.label}
             accessibilityRole="link"
-            accessibilityState={{ disabled: !row.onPress }}
+            accessibilityState={{ disabled: !row.onPress, busy: row.isLoading }}
             disabled={!row.onPress}
             onPress={row.onPress}
             className={`flex-row items-center gap-3 px-4 py-4 active:bg-background ${index > 0 ? 'border-t border-line' : ''}`}
@@ -32,7 +32,11 @@ export const SettingsGroup = ({ title, rows }: ISettingsGroupProps) => {
                 </Text>
               </View>
             ) : null}
-            {row.onPress ? <Text className="text-base text-slate">›</Text> : null}
+            {row.isLoading ? (
+              <ActivityIndicator size={18} className="text-teal" />
+            ) : row.onPress ? (
+              <Text className="text-base text-slate">›</Text>
+            ) : null}
           </Pressable>
         ))}
       </View>

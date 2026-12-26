@@ -229,21 +229,24 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   A department resets the subcategory; the typed text narrows within
   both. With nothing typed or picked it shows Browse: Promotions
   (`/deals`), Brands, Chains.
-- **Profile** (`/profile`) holds only the person's things, as rows with
+- **Profile** (`/profile`) holds the person's things, as rows with
   their current value (`layouts/settings-group`): Notifications (the inbox,
   signed in, with the unread count), My products, favourite
-  markets and town; notifications on this phone, language and theme; the site's privacy
+  markets and town; Browse (Promotions, Brands, Chains and the Map, the
+  user's wish; also on Search); notifications on this phone, language and theme; the site's privacy
   policy and terms (`layouts/legal-links`); sign out and delete. A new
   setting gets a row there and a screen under `settings/`. That phone switch is
   listed signed out too, and leads to Sign in; while the account doesn't load
   its row is gray and can't be opened.
-- **Home** (`(tabs)/index`) is kept short: town, search and
+- **Home** (`(tabs)/index`) is kept short: town, search with
+  the map in its box (`buttons/map-button`: easy to find, no row of its own) and
   the way to Shopping (`buttons/shop-button`, the site header's cart with
   its count) and to the account (`buttons/account-button`, on every tab,
   to Profile), the trip under way (`continue-shopping`), the lists (`lists/home-lists`), one row
   of promotions, the collections in season (nothing out of season) and the
   markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
-  Deals, Brands, Chains and the Map (`home/map-link`) are on Search.
+  Deals, Brands and Chains are on Search, and the Map again in its
+  header (`home/map-link`).
   Every section's title is `layouts/section-header` (title, "View all →").
   The parts:
   - Never `flex-1` on a card in a sideways row: the phone gives it a zero
@@ -264,8 +267,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     summaries carry `chainName`, not an id. It needs no server route; a
     user with very many promotions would see only those in the first 60.
     With none, today's promotions (`carousels/deals-carousel`) take the row.
-  - `home/home-map`: the stores nearby, full screen, from Search's Map
-    (all; it reads the phone's position on the tap, not when Search opens) or a market in the row (`ChainRail`'s `onSelect`: that market's
+  - `home/home-map`: the stores nearby, full screen, from the Map button on
+    Home and Search (all; Search reads the phone's position on the tap, not when Search opens) or a market in the row (`ChainRail`'s `onSelect`: that market's
     only); chips change the filter. `localStores` (`home/home-place.ts`)
     takes exact pins within `NEARBY_KM` of the position, or of the middle
     of the picked town's stores, nearest first. The nearest ten are

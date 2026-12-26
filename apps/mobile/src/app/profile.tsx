@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 import { useUnreadNotificationsCount } from '@/api/queries/notifications/notifications.queries';
 import { usePhoneSettings, useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { MapLink } from '@/components/home/map-link';
 import { AccountAvatar } from '@/components/indicators/account-avatar/account-avatar.component';
 import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { LegalLinks } from '@/components/layouts/legal-links/legal-links.component';
@@ -19,8 +20,8 @@ import { LANGUAGE_NAMES } from '@/utils/constants/settings.constants';
 import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
 
 // Behind the header's account button, open to all: who is signed in (or how
-// to), what the app remembers about the shopper, and its settings. The
-// app's sections are in the tabs, not here.
+// to), what the app remembers about the shopper, the ways to browse, and
+// the app's settings.
 const ProfileScreen = () => {
   const { isAuthenticated, isUserFailed, user, signOut } = useAuth();
   const { locale } = useLocale();
@@ -110,6 +111,20 @@ const ProfileScreen = () => {
             </Pressable>
           ) : null}
         </View>
+
+        <MapLink>
+          {({ isLoading, open }) => (
+            <SettingsGroup
+              title={t('Browse.title')}
+              rows={[
+                { label: t('Browse.deals'), onPress: () => router.push('/deals') },
+                { label: t('Browse.brands'), onPress: () => router.push('/brands') },
+                { label: t('Browse.chains'), onPress: () => router.push('/chains') },
+                { label: t('Dashboard.map'), isLoading, onPress: open },
+              ]}
+            />
+          )}
+        </MapLink>
 
         <SettingsGroup
           title={t('Me.settings')}
