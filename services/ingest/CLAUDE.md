@@ -335,8 +335,9 @@ live before assuming it matches anything here.
   downloading at the 17:00 fallback, a failed parse) gets its latest
   earlier day's `gold_chain_prices`, `chain_day_stores`,
   `unconfirmed_prices` and `chain_department_stats` copied to the day
-  (`carry_forward`, at most `CARRY_DAYS` = 3 days after its last
-  parsed list, a carried day never counting as one; enabled chains only),
+  (`carry_forward`, from at most `CARRY_DAYS` = 3 days back; enabled chains
+  only; a carried day is carried again, so a list that stays down keeps its
+  last prices, which the site dates once they are over 3 days old),
   so the site never shows it priceless. The next refresh after its list
   lands replaces them (`tests/test_chain_stats_carry.py`).
 - `fetch_flyers.py [chain...]` archives every current flyer each hero chain
