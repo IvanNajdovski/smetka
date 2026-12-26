@@ -294,5 +294,14 @@ The answer leaves out stores closed on the day it is made (Skopje time;
 - `closedStores.mode`: `hidden` (left out, "Show them" plans with
   `includeClosed`), `shown`, or `allClosed` (no open store has any of the
   list, so the closed ones show, marked).
+- After closing time (known hours only, not when planning for another day):
+  the API swaps a shut branch for one of the same chain still open that lists
+  as many of the products (`withoutShutBranches`); `shopOptions` then
+  replaces a shut suggestion with a store known to be open that finds at
+  least half as many (`insteadOf`, reason `openNow`), and never suggests a
+  split with a shut stop beside an open one. A store with unknown hours never
+  replaces a shut one: it's likely shut too. With no replacement the usual
+  answer stays, marked closed. A preferred chain and the shopper's own pick
+  stay as they are. Before opening time nothing moves.
 - `openDayNote` (`packages/api-client`) picks each store's line; an answer kept
   from another day shows none.

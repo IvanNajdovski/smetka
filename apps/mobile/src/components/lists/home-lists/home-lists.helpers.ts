@@ -1,4 +1,4 @@
-import { extraTravel, shopOptions } from '@smetka/api-client';
+import { extraTravel, isShutForToday, shopOptions } from '@smetka/api-client';
 import type { IShopPlan, IShopPlanResult, ShopPreferenceEnum } from '@smetka/shared-types';
 
 /** another market must save at least this much more to be worth the stop */
@@ -33,10 +33,15 @@ export const bestMarkets = (
 ): IBestMarkets | undefined => {
   const { single, primary, cheapest } = shopOptions(result, preference);
   if (!result || !single?.stores.some((s) => s.items.length > 0)) return undefined;
+  // late in the day: no market already shut beside one that isn't
+  const now = new Date();
+  const isShut = (p: IShopPlan) => p.stores.some((s) => isShutForToday(s, now));
+  const isForToday = result.closedStores?.mode !== 'shown';
   let best: IShopPlan = single;
   for (const markets of [2, 3]) {
     const plan = result.plans.find((p) => p.maxStores === markets && p.stores.length === markets);
-    if (plan && isBetter(plan, best)) best = plan;
+    if (!plan || (isForToday && isShut(plan) && !isShut(single))) continue;
+    if (isBetter(plan, best)) best = plan;
   }
   if (best === single) return { plan: single };
   const trip = primary === cheapest ? (result.plans[0]?.trip ?? cheapest?.trip) : primary?.trip;

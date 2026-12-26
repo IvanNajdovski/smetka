@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 
-import type { IShopReason } from '@smetka/api-client';
+import type { IOpenDayNote, IShopReason } from '@smetka/api-client';
 
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
@@ -50,6 +50,18 @@ export const ReasonNote = ({ reason }: { reason?: IShopReason }) => {
         ]
           .filter(Boolean)
           .join(' · ')
-      : t(reason.kind === 'preferred' ? 'reasonPreferred' : reason.kind === 'closest' ? 'reasonClosest' : reason.kind === 'complete' ? 'reasonComplete' : 'reasonFullest');
+      : t(reason.kind === 'preferred' ? 'reasonPreferred' : reason.kind === 'closest' ? 'reasonClosest' : reason.kind === 'openNow' ? 'reasonOpenNow' : reason.kind === 'complete' ? 'reasonComplete' : 'reasonFullest', { store: reason.shut ?? '' });
   return <p className="text-xs font-medium text-teal">{text}</p>;
+};
+
+/** the suggested store is closed now, or may be: said before anyone sets off */
+export const ClosedNote = ({ note, name }: { note?: IOpenDayNote; name?: string }) => {
+  const t = useTranslations('OpenDay');
+  if (note?.tone !== 'warning') return null;
+  return (
+    <p className="text-xs text-amber">
+      {name ? `${name}: ` : ''}
+      {t(note.key, { time: note.time ?? '' })}
+    </p>
+  );
 };

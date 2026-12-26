@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { describe, test } from 'vitest';
 import { ShopPlanAreaEnum, ShopPreferenceEnum, type IShopPlan } from '@smetka/shared-types';
 
 import { bestSplit, chainPlans, compareTrips, extraTravel, sharedBasketStore, shareOut, shopOptions, shopReason } from './shop-options';
@@ -233,4 +233,45 @@ test('a shorter split says shorter, and Closest market without distances never c
   const unpinned = store('Cheap', { milk: 490, bread: 490 });
   const flat = { area: ShopPlanAreaEnum.Town, products: basket, plans: [{ maxStores: 1, ...shareOut([unpinned], basket) }], others: [town] };
   assert.deepEqual(shopReason(flat, ShopPreferenceEnum.Closest), { kind: 'complete' });
+});
+
+describe('late in the day', () => {
+  const until = (closes?: string) => (closes ? { date: '2026-12-28', state: 'open' as const, closes, isUsual: false } : undefined);
+  const late = new Date(2026, 11, 28, 21, 30);
+  const result = (kamCloses?: string, veroCloses?: string, ramCloses?: string, ramSells: Record<string, number> = { milk: 900, bread: 1200 }) => {
+    const kam = { ...store('KAM', { milk: 850, bread: 1000 }, road(0.5)), openDay: until(kamCloses) };
+    const vero = { ...store('Vero', { milk: 650, bread: 1100 }, road(1)), openDay: until(veroCloses) };
+    const ramstore = { ...store('Ramstore', ramSells, road(2)), openDay: until(ramCloses) };
+    const one = { maxStores: 1, ...shareOut([kam], basket), trip: road(0.5) };
+    const two = { maxStores: 2, ...shareOut([kam, vero], basket), trip: road(1.5) };
+    return { area: ShopPlanAreaEnum.Nearby, products: basket, plans: [one, two], others: [vero, ramstore] };
+  };
+  const names = (r: ReturnType<typeof result>, now = late) =>
+    shopOptions(r, ShopPreferenceEnum.Balanced, now).recommended?.stores.map((s) => s.chain.name);
+
+  test('a shut pick gives way to a store known to be open, and says so', () => {
+    const r = result('21:00', undefined, '22:00');
+    assert.deepEqual(names(r), ['Ramstore']);
+    assert.deepEqual(shopReason(r, ShopPreferenceEnum.Balanced, [], late), { kind: 'openNow', shut: 'KAM' });
+    assert.equal(shopOptions(r, ShopPreferenceEnum.Balanced, late).alternative, undefined);
+    // before closing time: the usual split
+    assert.deepEqual(names(r, new Date(2026, 11, 28, 20, 59)), ['KAM', 'Vero']);
+  });
+
+  test('never to a store with unknown hours, or one that finds under half', () => {
+    assert.deepEqual(names(result('21:00')), ['KAM', 'Vero']);
+    assert.deepEqual(names(result('21:00', undefined, '22:00', {})), ['KAM', 'Vero']);
+  });
+
+  test('a split with a shut second stop is one store', () => {
+    const r = result('22:00', '21:00');
+    assert.deepEqual(names(r), ['KAM']);
+    assert.deepEqual(shopReason(r, ShopPreferenceEnum.Balanced, [], late), { kind: 'complete' });
+  });
+
+  test('stays as it was when planning for another day, or for a preferred chain', () => {
+    const r = result('21:00', undefined, '22:00');
+    assert.deepEqual(names({ ...r, closedStores: { mode: 'shown' } } as typeof r), ['KAM', 'Vero']);
+    assert.deepEqual(shopReason(r, ShopPreferenceEnum.Balanced, ['KAM'], late), { kind: 'preferred' });
+  });
 });

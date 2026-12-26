@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isPublicHoliday, skopjeDay, storeOpenDay, storeOpenDays, type IStoreDayHours } from './shop-hours.helpers.js';
+import { isPublicHoliday, skopjeDay, skopjeTime, storeOpenDay, storeOpenDays, withoutShutBranches, type IStoreDayHours } from './shop-hours.helpers.js';
 
 // the ministry's 2027 list, as published in November 2026
 const HOLIDAYS_2027 = [
@@ -93,5 +93,32 @@ describe('storeOpenDays', () => {
   it('without hours: only the days the usual rule knows', () => {
     expect(storeOpenDays(shop(), SATURDAY).map((d) => [d.date, d.state])).toEqual([['2026-12-27', 'closed']]);
     expect(storeOpenDays(shop(), MONDAY)).toEqual([]);
+  });
+});
+
+describe('withoutShutBranches', () => {
+  const until = (closes?: string) => ({ date: '2026-12-28', state: 'open' as const, closes, isUsual: false });
+  const near = { id: 'near', chainId: 'kam' };
+  const far = { id: 'far', chainId: 'kam' };
+  const other = { id: 'other', chainId: 'vero' };
+  const openDays = new Map([['near', until('21:00')], ['far', until('22:00')], ['other', undefined]]);
+  const ids = (time: string, found: (id: string) => number = () => 5) =>
+    withoutShutBranches([near, far, other], openDays, found, time).map((s) => s.id);
+
+  it('keeps every store until one closes, then its chain’s open one', () => {
+    expect(ids('20:59')).toEqual(['near', 'far', 'other']);
+    expect(ids('21:00')).toEqual(['far', 'other']);
+  });
+
+  it('keeps them all once the whole chain is shut', () => {
+    expect(ids('22:00')).toEqual(['near', 'far', 'other']);
+  });
+
+  it('keeps a shut store when the open one lists fewer products', () => {
+    expect(ids('21:30', (id) => (id === 'far' ? 2 : 5))).toEqual(['near', 'far', 'other']);
+  });
+
+  it('reads the clock in Skopje', () => {
+    expect(skopjeTime(new Date('2026-12-26T20:05:00Z'))).toBe('21:05');
   });
 });

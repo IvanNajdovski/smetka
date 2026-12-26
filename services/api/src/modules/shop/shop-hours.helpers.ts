@@ -71,6 +71,32 @@ export function skopjeDay(now: Date): IStoreDay {
   return storeDay(date);
 }
 
+/** HH:MM in Skopje at `now`. */
+export const skopjeTime = (now: Date): string =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Skopje', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
+
+/** Already closed for the day (shut), surely still to be open, or unknown. */
+const lateState = (day: IStoreOpenDay | undefined, time: string): 'open' | 'shut' | undefined => {
+  if (day?.state !== 'open' || !day.closes || day.reason === 'holiday') return undefined;
+  // 00:00 to 05:00 is after midnight: still open all evening
+  return day.closes > '05:00' && day.closes <= time ? 'shut' : 'open';
+};
+
+/** Late in the day, a chain's shut stores give way to its stores still open
+ *  that list as many of the products; with none, they stay. */
+export function withoutShutBranches<T extends { id: string; chainId: string }>(
+  stores: T[],
+  openDays: ReadonlyMap<string, IStoreOpenDay | undefined>,
+  found: (id: string) => number,
+  time: string,
+): T[] {
+  const mostOpen = new Map<string, number>();
+  for (const s of stores) {
+    if (lateState(openDays.get(s.id), time) === 'open') mostOpen.set(s.chainId, Math.max(mostOpen.get(s.chainId) ?? 0, found(s.id)));
+  }
+  return stores.filter((s) => lateState(openDays.get(s.id), time) !== 'shut' || (mostOpen.get(s.chainId) ?? 0) < Math.max(1, found(s.id)));
+}
+
 /** One weekday's hours from the first source that names it: undefined = unknown, no periods = closed. */
 const hoursOn = (hours: IStoreDayHours[], weekday: number): { opens: string; closes: string }[] | undefined => {
   for (const source of SOURCES) {

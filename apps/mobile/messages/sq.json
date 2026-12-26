@@ -946,6 +946,7 @@
     "finishOffline": "Pa lidhje: shenjat ruhen në telefon. Përfundoni kur të ktheheni në internet.",
     "notSaved": "Ende e paruajtur (pa lidhje?). Ndryshimet ruhen në telefon dhe dërgohen kur të kthehet.",
     "basketCount": "{done} nga {total} në shportë",
+    "reasonOpenNow": "Ende hapur, {store} tashmë është mbyllur",
     "reasonPreferred": "Zinxhiri juaj i preferuar",
     "reasonSplitSave": "Kurseni {amount} me një dyqan tjetër",
     "reasonSplitMore": "{count, plural, one {Gjen edhe {count} produkt} other {Gjen edhe {count} produkte}} me një dyqan tjetër",

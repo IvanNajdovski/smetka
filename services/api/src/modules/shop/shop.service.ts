@@ -10,7 +10,7 @@ import { loadOldListDates } from '../../common/chain-lists/chain-list-dates.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldProducts } from '../database/schema.js';
 import { EXACT_GEOCODE_CONFIDENCE } from '../landing/landing.helpers.js';
-import { skopjeDay, storeOpenDay } from './shop-hours.helpers.js';
+import { skopjeDay, storeOpenDay, skopjeTime, withoutShutBranches } from './shop-hours.helpers.js';
 import type { IStoreDayHours } from './shop-hours.helpers.js';
 import { bestPlan, distanceKm, pickRadius, shortlistPerChain } from './shop-plan.helpers.js';
 import type { IShopCandidate, TStorePrices } from './shop-plan.helpers.js';
@@ -251,6 +251,10 @@ export class ShopService {
     if (nearby) {
       radiusKm = maxKm ?? pickRadius(mappable, prices, SHOP_RADIUS_STEPS);
       pool = mappable.filter((c) => (c.distanceKm ?? 0) <= (radiusKm as number));
+    }
+    // planning for another day: tonight's closing time says nothing
+    if (!input.includeClosed) {
+      pool = withoutShutBranches(pool, openDays, (id) => prices.get(id)?.size ?? 0, skopjeTime(new Date()));
     }
     const shortlist = shortlistPerChain(pool, prices);
 
