@@ -98,6 +98,12 @@ cd services/ingest && uv sync && uv run pytest -q
   accessibility label. Before adding an element, check what beside it
   already says it, and drop one. Exceptions: the tab bar, and a list whose
   rows are the chains themselves (logo beside the name).
+- **Branch names say what the work is (user, 2026-12-26):**
+  `<area>/<short-topic>`, like `receipts/ramstore-tax-number` or
+  `mobile/notification-icon`. Never a generated name
+  (`claude/elegant-einstein-u5p87m`): when a session starts on one, create a
+  meaningful branch before the first commit and push that. Don't rename a
+  branch that has an open PR (GitHub closes the PR).
 - **Costly data runs are write → confirm → snapshot.** After any ingest,
   silver/gold matching pass or other slow or quota-burning run: query the
   row counts you expect (an exit code isn't proof, and neither is "the docs

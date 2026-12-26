@@ -1205,6 +1205,18 @@ ingredient list. `label_facts.py` reads Macedonian text only, so English
 lists add no diet facts. The Vincinni catalogue and the nutrition read
 from its images are in `data/brand-catalogs/vincinni_*.json`.
 
+**Ramstore's web shop** (`ramstore_labels.py fetch`, then `load [--apply]`):
+SKU, categories, what the product is, ingredients, storage, maker and
+importer from ramstoredodoma.com.mk, saved in
+`data/brand-catalogs/ramstore_products.json` (resumable, about 2 hours for
+the ~3,400 sitemap pages) and loaded with source `ramstore` by gold product
+(no barcode on the pages; listings match by name). The description is six
+lines in a fixed order. Some pages carry another product's text, so `load`
+holds back and lists a page whose description shares no word with its name
+or category. The maker line is evidence for a brand's manufacturer, not
+applied anywhere. Redirects aren't followed (delisted products go to
+`/search`, disallowed).
+
 ## Images
 
 - A gold product has several images (`gold_product_images`, by `position`);
