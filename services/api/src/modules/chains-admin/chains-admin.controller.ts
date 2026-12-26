@@ -4,8 +4,8 @@ import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Patch
 
 import type { FastifyRequest } from 'fastify';
 
-import { adminListQuerySchema, updateChainSchema, updateStoreLocationSchema, updateStoreStatusSchema } from '@smetka/validation';
-import type { TAdminListQuery, TUpdateChainInput, TUpdateStoreLocationInput, TUpdateStoreStatusInput } from '@smetka/validation';
+import { adminListQuerySchema, updateChainSchema, updateStoreLocationSchema, updateStoreMallSchema, updateStoreStatusSchema } from '@smetka/validation';
+import type { TAdminListQuery, TUpdateChainInput, TUpdateStoreLocationInput, TUpdateStoreMallInput, TUpdateStoreStatusInput } from '@smetka/validation';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   removeOtherVersions,
@@ -69,6 +69,14 @@ export class ChainsAdminController {
     @Body(new ZodValidationPipe(updateStoreLocationSchema)) body: TUpdateStoreLocationInput,
   ) {
     return this.chainsAdminService.setStoreLocation(storeId, body);
+  }
+
+  @Patch('stores/:storeId/mall')
+  async setStoreMall(
+    @Param('storeId', ParseUUIDPipe) storeId: string,
+    @Body(new ZodValidationPipe(updateStoreMallSchema)) body: TUpdateStoreMallInput,
+  ) {
+    return this.chainsAdminService.setStoreMall(storeId, body);
   }
 
   @Patch(':id')

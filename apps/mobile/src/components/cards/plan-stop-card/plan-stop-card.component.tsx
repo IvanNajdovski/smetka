@@ -2,7 +2,7 @@ import { ProductActions } from '@/components/buttons/product-actions/product-act
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
-import { quantityLabel } from '@smetka/api-client';
+import { openDayNote, quantityLabel } from '@smetka/api-client';
 
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -18,6 +18,8 @@ export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
   const checked = new Set(items.filter((i) => i.checked).map((i) => i.id));
   const { locale } = useLocale();
   const t = useTranslations('Plan');
+  const to = useTranslations('OpenDay');
+  const openNote = openDayNote(store.openDay, new Date());
 
   return (
     <View className="gap-2 rounded-card border border-line p-4">
@@ -38,6 +40,11 @@ export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
               .filter(Boolean)
               .join(' · ')}
           </Text>
+          {openNote ? (
+            <Text className={`text-xs ${openNote.tone === 'warning' ? 'text-amber' : 'text-slate'}`}>
+              {to(openNote.key, { time: openNote.time ?? '' })}
+            </Text>
+          ) : null}
         </View>
         {/* a single stop's sum is the trip's total, already on the option */}
         {stop ? (

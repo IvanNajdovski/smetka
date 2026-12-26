@@ -106,6 +106,8 @@ export type TStoreBusinessStatus = 'OPERATIONAL' | 'CLOSED_TEMPORARILY' | 'CLOSE
 export interface IChainStoreAdmin extends IStoreHoursReviewItem {
   /** the status was set by a person (the Google scripts leave it alone) */
   businessStatusManual: boolean;
+  /** in a mall: open on Sundays and holidays when its own hours don't say */
+  inMall: boolean;
   /** a branch of a nationally priced chain (dm, Eurofarm): no price list of its own */
   locatorOnly: boolean;
   /** where the pin came from: feed, site, google, nominatim, osm, manual (a person) */

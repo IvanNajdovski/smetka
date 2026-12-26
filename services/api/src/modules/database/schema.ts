@@ -234,6 +234,10 @@ export const stores = pgTable(
     // chain page's map, matched by receipts, never given prices (those stay
     // on the chain's one synthetic store); migration 0071
     locatorOnly: boolean('locator_only').notNull().default(false),
+    // in a shopping mall, which may open on Sundays and public holidays; used
+    // where the store's own hours don't say (shop-hours.helpers.ts). Set by a
+    // person on the admin's chain page (migration 0130)
+    inMall: boolean('in_mall').notNull().default(false),
     // small number for the narrow price tables (priceStores, storeDays);
     // migration 0046. The uuid stays the key other tables reference.
     storeNo: integer('store_no').notNull().generatedAlwaysAsIdentity(),

@@ -139,6 +139,7 @@ import type {
   TResolveProductNameInput,
   TResolveSizeReviewInput,
   TSetStoreHoursInput,
+  TUpdateStoreMallInput,
   TUpdateStoreStatusInput,
   TUpdateStoreLocationInput,
   TDecideImageCheckInput,
@@ -1514,6 +1515,11 @@ export class ApiClient {
   /** a person sets a store open / temporarily / permanently closed */
   setStoreStatus(storeId: string, body: TUpdateStoreStatusInput): Promise<{ storeId: string; businessStatus: string }> {
     return this.patch(`/admin/chains/stores/${storeId}/status`, body);
+  }
+
+  /** whether a store is in a mall (Sundays and holidays without hours of its own) */
+  setStoreMall(storeId: string, body: TUpdateStoreMallInput): Promise<{ storeId: string; inMall: boolean }> {
+    return this.patch(`/admin/chains/stores/${storeId}/mall`, body);
   }
 
   /** a person moves a store's pin (and may fix its street) */

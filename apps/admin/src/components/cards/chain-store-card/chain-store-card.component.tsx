@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { TStoreBusinessStatus } from '@smetka/shared-types';
 import { FormBanner } from '@smetka/ui';
 
-import { useSetStoreStatusMutation } from '@/api/queries/admin/admin-data.queries';
+import { useSetStoreMallMutation, useSetStoreStatusMutation } from '@/api/queries/admin/admin-data.queries';
 import { StoreHoursCard } from '@/components/cards/store-hours-card/store-hours-card.component';
 import { StoreLocationForm } from '@/components/forms/store-location-form/store-location-form.component';
 import { mapsUrl } from '@/components/cards/store-hours-card/store-hours-card.helpers';
@@ -23,6 +23,7 @@ import type { IChainStoreCardProps } from './chain-store-card.types';
 // Google Maps' coordinates or a place link) and fixes the street.
 export const ChainStoreCard = ({ store }: IChainStoreCardProps) => {
   const statusMutation = useSetStoreStatusMutation();
+  const mallMutation = useSetStoreMallMutation();
   const [editing, setEditing] = useState<'hours' | 'location' | undefined>();
   const [now] = useState(() => new Date());
 
@@ -68,6 +69,18 @@ export const ChainStoreCard = ({ store }: IChainStoreCardProps) => {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <label
+            className="flex items-center gap-1.5 text-xs text-foreground"
+            title="Mall stores open on Sundays and holidays; others are taken as closed, unless their hours say otherwise"
+          >
+            <input
+              type="checkbox"
+              checked={store.inMall}
+              disabled={mallMutation.isPending}
+              onChange={(e) => mallMutation.mutate({ storeId: store.storeId, body: { inMall: e.target.checked } })}
+            />
+            In a mall
+          </label>
           <select
             aria-label={`${store.name} status`}
             value={store.businessStatus ?? ''}
@@ -100,6 +113,11 @@ export const ChainStoreCard = ({ store }: IChainStoreCardProps) => {
           ))}
         </div>
       </div>
+      {mallMutation.error ? (
+        <div className="mt-2">
+          <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(mallMutation.error, 'Couldn’t save the mall setting.')}</FormBanner>
+        </div>
+      ) : null}
       {statusMutation.error ? (
         <div className="mt-2">
           <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(statusMutation.error, 'Couldn’t save the status.')}</FormBanner>

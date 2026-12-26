@@ -42,6 +42,8 @@ export const useShopPlan = (
   }, [needsQuiet]);
   const place = saved ?? quiet?.place;
   const prefs: IShopPrefs = { ...current, place };
+  // stores closed today, asked for to plan another day; not kept
+  const [includeClosed, setIncludeClosed] = useState(false);
   // a string settles (a new array every render would never stop debouncing)
   const linesKey = useDebounce(items.map((i) => `${i.id}:${i.qty}`).join(','), 600);
   const input = useMemo(() => {
@@ -56,9 +58,10 @@ export const useShopPlan = (
     return {
       ...(near ? { lat: place.lat, lng: place.lng, ...(current.maxKm ? { maxKm: current.maxKm } : {}) } : { town: place.town }),
       ...(current.excludedChainIds?.length ? { excludeChainIds: current.excludedChainIds } : {}),
+      ...(includeClosed ? { includeClosed } : {}),
       items: lines,
     };
-  }, [enabled, place, current.maxKm, current.excludedChainIds, linesKey]);
+  }, [enabled, place, current.maxKm, current.excludedChainIds, includeClosed, linesKey]);
   const query = useShopPlanQuery(input);
   const preference = current.preference ?? ShopPreferenceEnum.Balanced;
   // no answer: the last plan that still fits
@@ -99,6 +102,7 @@ export const useShopPlan = (
     retry: () => void query.refetch(),
     recommended,
     reason,
+    toggleClosed: setIncludeClosed,
     /** an empty answer's fixes, offered in place */
     fixes: {
       widen:

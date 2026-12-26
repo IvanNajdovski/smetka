@@ -276,3 +276,23 @@ picker.
 18. For both guests and signed-in shoppers, refresh after 23 hours and
     reopen after 25 hours. Close the trip once as of hour 24. Repeat with
     a product tick at hour 23 and verify the trip stays active at hour 25.
+
+## Stores closed today
+
+The answer leaves out stores closed on the day it is made (Skopje time;
+`services/api/src/modules/shop/shop-hours.helpers.ts`):
+
+- A store's own hours decide, day by day: a person's, else the chain's, else
+  Google's. Where they don't say, stores in malls (`stores.in_mall`, set on the
+  admin's chain page) open on Sundays and public holidays; the others work
+  Monday to Saturday. Without hours, a store in Ohrid or Struga is "check":
+  stores there open on Sundays outside malls too.
+- Public holidays are the days off for all citizens; days for one community
+  are ordinary days. Fixed dates and Easter Monday are computed; **add Рамазан
+  Бајрам to `BAJRAM` each year** from the ministry's programme. No source has
+  holiday hours, so on a holiday a store is never said to close at a time.
+- `closedStores.mode`: `hidden` (left out, "Show them" plans with
+  `includeClosed`), `shown`, or `allClosed` (no open store has any of the
+  list, so the closed ones show, marked).
+- `openDayNote` (`packages/api-client`) picks each store's line; an answer kept
+  from another day shows none.

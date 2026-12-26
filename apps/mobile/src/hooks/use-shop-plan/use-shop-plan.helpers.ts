@@ -43,7 +43,8 @@ export const lastPlanFor = (asked: readonly IAskedPlan[], input: TShopPlanInput)
         linesOf(was) === linesOf(input) &&
         isSamePlace(was, input) &&
         was.maxKm === input.maxKm &&
-        chainsOf(was) === chainsOf(input)
+        chainsOf(was) === chainsOf(input) &&
+        !was.includeClosed === !input.includeClosed
       );
     })
     // the order in the cache says nothing: a restart turns it around

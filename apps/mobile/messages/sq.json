@@ -977,5 +977,21 @@
     "promotion": "Oferta",
     "weekly": "Kursime javore",
     "emptyHint": "Këtu do të shfaqen uljet dhe ofertat për produktet që ndjek."
+  },
+  "OpenDay": {
+    "openUntil": "Hapur deri në {time}",
+    "closedAt": "Mbyllur që nga ora {time}",
+    "openSunday": "Zakonisht hapur të dielave",
+    "openHoliday": "Festë: zakonisht hapur, orari mund të ndryshojë",
+    "closedToday": "Mbyllur sot",
+    "closedSunday": "Zakonisht mbyllur të dielave",
+    "closedHoliday": "Zakonisht mbyllur në festa",
+    "check": "Kontrolloni nëse është hapur sot",
+    "hidden": "Dyqanet që sot janë mbyllur nuk janë përfshirë.",
+    "hiddenHoliday": "Festë: dyqanet që zakonisht mbyllen nuk janë përfshirë.",
+    "shown": "Janë përfshirë edhe dyqane që sot janë mbyllur.",
+    "allClosed": "Dyqanet këtu me produktet tuaja sot janë mbyllur.",
+    "showClosed": "Shfaqi",
+    "hideClosed": "Mos i përfshi"
   }
 }

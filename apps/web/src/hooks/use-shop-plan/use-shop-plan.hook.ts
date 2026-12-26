@@ -78,7 +78,12 @@ export const useShopPlan = (
         return { id, qty: Number(qty) };
       })
     : [];
-  const exclude = excluded.length ? { excludeChainIds: excluded } : {};
+  // stores closed today, asked for to plan another day; not kept
+  const [includeClosed, setIncludeClosed] = useState(false);
+  const exclude = {
+    ...(excluded.length ? { excludeChainIds: excluded } : {}),
+    ...(includeClosed ? { includeClosed } : {}),
+  };
   const input: TShopPlanInput | undefined =
     sentItems.length === 0
       ? undefined
@@ -344,6 +349,11 @@ export const useShopPlan = (
     setClosestChains([]);
   };
 
+  const toggleClosed = (isIncluded: boolean) => {
+    resetView();
+    setIncludeClosed(isIncluded);
+  };
+
   const selectTab = (id: string) => {
     if (id !== tabId) {
       AnalyticsServices.track(AnalyticsEventEnum.PlanTab, {
@@ -435,6 +445,7 @@ export const useShopPlan = (
 
 
   return {
+    toggleClosed,
     input, result, preferred, planQuery, products, productCount,
     storeLimit, changeStoreLimit: (limit: number) => {
       setStoreLimit(limit);

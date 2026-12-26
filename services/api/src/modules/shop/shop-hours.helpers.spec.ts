@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+
+import { isPublicHoliday, skopjeDay, storeOpenDay, type IStoreDayHours } from './shop-hours.helpers.js';
+
+// the ministry's 2027 list, as published in November 2026
+const HOLIDAYS_2027 = [
+  '2027-01-01', '2027-01-07', '2027-03-09', '2027-05-01', '2027-05-03', '2027-05-24',
+  '2027-08-02', '2027-09-08', '2027-10-11', '2027-10-23', '2027-12-08',
+];
+
+const days = (year: number) => {
+  const out: string[] = [];
+  for (let ms = Date.UTC(year, 0, 1); ms < Date.UTC(year + 1, 0, 1); ms += 86_400_000) out.push(new Date(ms).toISOString().slice(0, 10));
+  return out;
+};
+
+describe('isPublicHoliday', () => {
+  it('gives exactly the published 2027 list', () => {
+    expect(days(2027).filter(isPublicHoliday)).toEqual(HOLIDAYS_2027);
+  });
+
+  it('frees the Monday after a holiday on a Sunday (2026)', () => {
+    expect(['2026-05-25', '2026-08-03', '2026-10-12', '2026-04-13', '2026-03-20'].every(isPublicHoliday)).toBe(true);
+  });
+
+  it('is an ordinary day when only one community has it off', () => {
+    expect(['2027-01-06', '2027-01-19', '2027-04-30', '2027-11-22'].some(isPublicHoliday)).toBe(false);
+  });
+});
+
+describe('skopjeDay', () => {
+  it('is already Sunday in Skopje late on Saturday UTC', () => {
+    expect(skopjeDay(new Date('2026-12-26T23:30:00Z'))).toEqual({ date: '2026-12-27', weekday: 7, isHoliday: false });
+  });
+});
+
+const row = (weekday: number, opens: string | null, closes: string | null, source = 'site'): IStoreDayHours => ({ source, weekday, opens, closes });
+const shop = (over: Partial<Parameters<typeof storeOpenDay>[0]> = {}) => ({ inMall: false, town: 'Скопје', hours: [], ...over });
+const SUNDAY = { date: '2026-12-27', weekday: 7, isHoliday: false };
+const MONDAY = { date: '2026-12-28', weekday: 1, isHoliday: false };
+const NEW_YEAR = { date: '2027-01-01', weekday: 5, isHoliday: true };
+
+describe('storeOpenDay on a Sunday', () => {
+  it.each([
+    ['no hours: closed by the usual rule', shop(), { state: 'closed', isUsual: true }],
+    ['no hours, in a mall: open', shop({ inMall: true }), { state: 'open', isUsual: true }],
+    ['no hours in Ohrid: check', shop({ town: 'Охрид' }), { state: 'check', isUsual: true }],
+    ['its own hours win over the rule', shop({ hours: [row(7, '09:00:00', '17:00:00')] }), { state: 'open', closes: '17:00', isUsual: false }],
+    ['a mall store that says closed', shop({ inMall: true, hours: [row(7, null, null)] }), { state: 'closed', isUsual: false }],
+    ["a person's hours win over the chain's", shop({ hours: [row(7, '09:00:00', '17:00:00'), row(7, null, null, 'manual')] }), { state: 'closed', isUsual: false }],
+  ])('%s', (_name, store, expected) => {
+    expect(storeOpenDay(store, SUNDAY)).toMatchObject({ date: '2026-12-27', reason: 'sunday', ...expected });
+  });
+});
+
+describe('storeOpenDay on other days', () => {
+  it('says nothing on an ordinary day without hours', () => {
+    expect(storeOpenDay(shop(), MONDAY)).toBeUndefined();
+  });
+
+  it('closes at the end of the last period', () => {
+    const hours = [row(1, '17:00:00', '20:00:00'), row(1, '08:00:00', '12:00:00')];
+    expect(storeOpenDay(shop({ hours }), MONDAY)).toEqual({ date: '2026-12-28', state: 'open', closes: '20:00', isUsual: false });
+  });
+
+  it.each([
+    ['a store with Friday hours is still closed', shop({ hours: [row(5, '07:00:00', '20:00:00')] }), 'closed'],
+    ['a mall store opens', shop({ inMall: true }), 'open'],
+    ['a store open on Sundays may open', shop({ hours: [row(7, '09:00:00', '17:00:00')] }), 'check'],
+    ['a store in Struga may open', shop({ town: 'Струга' }), 'check'],
+  ])('public holiday: %s', (_name, store, state) => {
+    expect(storeOpenDay(store, NEW_YEAR)).toMatchObject({ state, reason: 'holiday', isUsual: true });
+  });
+});

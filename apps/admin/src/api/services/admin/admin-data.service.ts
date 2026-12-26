@@ -8,6 +8,7 @@ import type {
   TUpdateGoldPackItemInput,
   TUpdateAdminSilverInput,
   TUpdateAdminUserInput,
+  TUpdateStoreMallInput,
   TUpdateStoreStatusInput,
   TUpdateStoreLocationInput,
 } from '@smetka/validation';
@@ -20,6 +21,7 @@ export const pageManufacturers = (query: Partial<TAdminListQuery>) => apiClient.
 export const pageChains = (query: Partial<TAdminListQuery>) => apiClient.pageChains(query);
 export const pageChainStores = (slug: string, query: Partial<TAdminListQuery>) => apiClient.pageChainStores(slug, query);
 export const setStoreLocation = (storeId: string, body: TUpdateStoreLocationInput) => apiClient.setStoreLocation(storeId, body);
+export const setStoreMall = (storeId: string, body: TUpdateStoreMallInput) => apiClient.setStoreMall(storeId, body);
 export const setStoreStatus = (storeId: string, body: TUpdateStoreStatusInput) => apiClient.setStoreStatus(storeId, body);
 export const pageBrands = (query: Partial<TAdminListQuery>) => apiClient.pageBrands(query);
 
