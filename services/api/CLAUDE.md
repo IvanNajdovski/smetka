@@ -1301,6 +1301,9 @@ cached per department like the hero, the department rows warmed at start
 rows from one user's followed products (released or not, uncached).
 Department rows also carry `subcategories` (each with its product count,
 biggest first, from the same `cur` CTE) for the row's own chips.
+Its stores carry `openDays` (`storeOpenDays`: today until the next sure
+opening, the shop's Sunday and holiday rule included) for the app's map;
+the phone's clock turns them into open or closed (`storeOpenNow`, api-client).
 
 `GET /landing/chains/:slug` is the chain page: the enabled chain (404
 otherwise), its highlights, flyers, `priceLevel` and `priceMoves` taken from the cached hero slide (so

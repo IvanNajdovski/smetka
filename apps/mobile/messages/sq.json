@@ -981,6 +981,10 @@
   "OpenDay": {
     "openUntil": "Hapur deri në {time}",
     "closedAt": "Mbyllur që nga ora {time}",
+    "opensToday": "Mbyllur · hapet sot në {time}",
+    "opensTomorrow": "Mbyllur · hapet nesër në {time}",
+    "opensOn": "Mbyllur · hapet {weekday, select, 1 {të hënën} 2 {të martën} 3 {të mërkurën} 4 {të enjten} 5 {të premten} 6 {të shtunën} other {të dielën}} në {time}",
+    "closedForNow": "Mbyllur përkohësisht",
     "openSunday": "Zakonisht hapur të dielave",
     "openHoliday": "Festë: zakonisht hapur, orari mund të ndryshojë",
     "closedToday": "Mbyllur sot",

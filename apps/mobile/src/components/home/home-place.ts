@@ -11,8 +11,8 @@ const middle = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floo
 export function localStores(directory: IChainDirectory | undefined, place?: Place) {
   if (!place) return [];
   const pins = (directory?.chains ?? []).flatMap(({ chain, stores }) =>
-    stores.flatMap(({ id, name, address, city, lat, lng, approximate }) =>
-      approximate || lat == null || lng == null ? [] : [{ id, chain, name, address, city, lat, lng }],
+    stores.flatMap(({ id, name, address, city, lat, lng, approximate, openDays, isTemporarilyClosed }) =>
+      approximate || lat == null || lng == null ? [] : [{ id, chain, name, address, city, lat, lng, openDays, isTemporarilyClosed }],
     ),
   );
   const isInTown = (city?: string) => 'town' in place && city?.trim().toLowerCase() === place.town.trim().toLowerCase();

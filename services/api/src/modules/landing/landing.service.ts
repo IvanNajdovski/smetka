@@ -64,6 +64,7 @@ import { FUZZY_MIN_WORD_LENGTH, searchWords } from '../../common/search/search-s
 import { loadOldListDates } from '../../common/chain-lists/chain-list-dates.js';
 import { loadOnlineOffers, loadOnlineShop } from './online-shops.queries.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
+import { skopjeDay, storeOpenDays, type IStoreDayHours } from '../shop/shop-hours.helpers.js';
 import {
   MIN_DEALS_FOR_FILTER,
   CHAIN_BRANDS,
@@ -1927,10 +1928,16 @@ export class LandingService implements OnApplicationBootstrap {
           logo_on_dark: boolean;
           website_url: string | null;
         }>(sql`select id, slug, name, logo_url, logo_on_dark, website_url from chains where enabled`),
-        this.db.execute<TStoreRow & { chain_id: string }>(sql`
+        this.db.execute<
+          TStoreRow & { chain_id: string; in_mall: boolean; business_status: string | null; hours: IStoreDayHours[] | null }
+        >(sql`
           select s.chain_id, s.id, s.name, s.address, s.town, s.lat::text as lat, s.lng::text as lng,
-                 s.geocode_confidence::text as geocode_confidence
-          from stores s join chains c on c.id = s.chain_id and c.enabled
+                 s.geocode_confidence::text as geocode_confidence, s.in_mall, s.business_status, h.hours
+          from stores s
+          left join (
+            select store_id, jsonb_agg(jsonb_build_object('source', source, 'weekday', weekday, 'opens', opens, 'closes', closes)) as hours
+            from store_opening_hours group by store_id) h on h.store_id = s.id
+          join chains c on c.id = s.chain_id and c.enabled
           where not s.excluded_from_comparison
             and coalesce(s.business_status, '') <> 'CLOSED_PERMANENTLY'
             and (s.locator_only or not exists (
@@ -1938,9 +1945,15 @@ export class LandingService implements OnApplicationBootstrap {
           order by s.town nulls last, s.name`),
       ]);
       const byChain = new Map<string, IChainStore[]>();
+      const today = skopjeDay(new Date());
       for (const r of stores) {
         const list = byChain.get(r.chain_id) ?? [];
-        list.push(toChainStore(r));
+        const openDays = storeOpenDays({ inMall: r.in_mall, town: r.town, hours: r.hours ?? [] }, today);
+        list.push({
+          ...toChainStore(r),
+          ...(openDays.length ? { openDays } : {}),
+          ...(r.business_status === 'CLOSED_TEMPORARILY' ? { isTemporarilyClosed: true } : {}),
+        });
         byChain.set(r.chain_id, list);
       }
       const { counts, products } = await this.chainDirectoryProducts();

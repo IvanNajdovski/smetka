@@ -37,3 +37,51 @@ export const openDayNote = (openDay: IStoreOpenDay | undefined, now: Date): IOpe
   const isPast = closes > '05:00' && closes <= `${two(now.getHours())}:${two(now.getMinutes())}`;
   return isPast ? { key: 'closedAt', time: closes, tone: 'warning' } : { key: 'openUntil', time: closes, tone: 'plain' };
 };
+
+/** message keys of the map's lines about now, beside OpenDay's */
+export type TOpenNowKey = TOpenDayKey | 'opensToday' | 'opensTomorrow' | 'opensOn' | 'closedForNow';
+
+export interface IOpenNow {
+  /** surely (by its hours) or usually (by the Sunday and holiday rule) closed at this moment */
+  isClosed: boolean;
+  /** none: nothing is known, and nothing is said */
+  key?: TOpenNowKey;
+  /** HH:MM */
+  time?: string;
+  /** ISO weekday it opens on, for opensOn */
+  weekday?: number;
+}
+
+const dateOf = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+
+/** the next day it surely opens after today; a day nothing is known about ends the search */
+const nextOpening = (openDays: IStoreOpenDay[], now: Date): IOpenNow | undefined => {
+  for (let ahead = 1; ahead <= 6; ahead++) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead);
+    const day = openDays.find((d) => d.date === dateOf(date));
+    if (day?.state === 'closed') continue;
+    if (day?.state !== 'open' || !day.opens) return undefined;
+    return ahead === 1
+      ? { isClosed: true, key: 'opensTomorrow', time: day.opens }
+      : { isClosed: true, key: 'opensOn', time: day.opens, weekday: date.getDay() || 7 };
+  }
+  return undefined;
+};
+
+/** whether a store on the map is open at this moment, by the device's clock */
+export const storeOpenNow = (
+  store: { openDays?: IStoreOpenDay[]; isTemporarilyClosed?: boolean },
+  now: Date,
+): IOpenNow => {
+  if (store.isTemporarilyClosed) return { isClosed: true, key: 'closedForNow' };
+  const openDays = store.openDays ?? [];
+  const today = openDays.find((d) => d.date === dateOf(now));
+  const note = openDayNote(today, now);
+  if (!today || !note) return { isClosed: false };
+  if (today.state === 'open') {
+    const isEarly = today.opens !== undefined && `${two(now.getHours())}:${two(now.getMinutes())}` < today.opens;
+    if (isEarly) return { isClosed: true, key: 'opensToday', time: today.opens };
+    if (note.key !== 'closedAt') return { isClosed: false, key: note.key, time: note.time };
+  } else if (today.state === 'check') return { isClosed: false, key: 'check' };
+  return nextOpening(openDays, now) ?? { isClosed: true, key: note.key, time: note.time };
+};
