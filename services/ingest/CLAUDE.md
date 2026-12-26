@@ -1209,12 +1209,14 @@ from its images are in `data/brand-catalogs/vincinni_*.json`.
 **Ramstore's web shop** (`ramstore_labels.py fetch`, then `load [--apply]`):
 SKU, categories, what the product is, ingredients, storage, maker and
 importer from ramstoredodoma.com.mk, saved in
-`data/brand-catalogs/ramstore_products.json` (resumable, about 2 hours for
-the ~3,400 sitemap pages) and loaded with source `ramstore` by gold product
+`data/brand-catalogs/ramstore_products.json` (3,047 products, 2,530 with
+ingredients; resumable, 4 hours or more for the ~3,460 sitemap pages, and
+the shop can answer 503, which stops it) and loaded with source `ramstore` by gold product
 (no barcode on the pages; listings match by name). The description is six
 lines in a fixed order. Some pages carry another product's text, so `load`
 holds back and lists a page whose description shares no word with its name
-or category. The maker line is evidence for a brand's manufacturer, not
+or category. That is 384 of the 2,530, and most look right but worded
+differently ("сок" for a nectar): read the list before dropping them. The maker line is evidence for a brand's manufacturer, not
 applied anywhere. Redirects aren't followed (delisted products go to
 `/search`, disallowed).
 
