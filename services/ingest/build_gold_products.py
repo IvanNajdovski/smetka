@@ -2085,5 +2085,14 @@ if __name__ == "__main__":
             multi_chain_merge(args.provider, args.like, args.limit, args.dry_run, args.recheck)
         elif args.command == "sync":
             sync(args.provider, args.like, args.limit, args.dry_run, sync_chains)
+            # Only full or Montenegro syncs may promote retailer evidence.
+            if (not args.dry_run and not args.like and args.limit is None
+                    and (not sync_chains or "montenegro" in sync_chains)):
+                sql = Path(__file__).with_name("promote_chain_barcodes.sql").read_text()
+                with db.connect() as conn, conn.cursor() as cur:
+                    cur.execute(sql)
+                    promoted = cur.rowcount
+                    conn.commit()
+                print(f"added {promoted} Montenegro Foods barcode(s)")
         elif args.command == "cross-chain-merge":
             cross_chain_merge(args.provider, args.like, args.dry_run, args.brand_only, args.recheck)
