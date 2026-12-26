@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const phone = vi.hoisted(() => ({ read: vi.fn(), stored: new Map<string, unknown>() }));
+const phone = vi.hoisted(() => ({ read: vi.fn(), ask: vi.fn(), stored: new Map<string, unknown>() }));
 vi.mock('./location.services', () => ({
   LocationResultEnum: { Ok: 'ok', Denied: 'denied', Failed: 'failed' },
-  LocationServices: { getPositionIfAllowed: phone.read },
+  LocationServices: { getPositionIfAllowed: phone.read, getCurrentPosition: phone.ask },
 }));
 vi.mock('./storage.services', () => ({
   StorageServices: {
@@ -34,21 +34,28 @@ describe('LivePlaceServices', () => {
 
   it('is where the phone is now, not where it was saved; a few steps change nothing', async () => {
     phone.read.mockResolvedValueOnce(ok(41.03, 21.33));
-    expect(await service.LivePlaceServices.read(karpos)).toEqual({ lat: 41.03, lng: 21.33 });
+    expect(await service.LivePlaceServices.read()).toEqual({ lat: 41.03, lng: 21.33 });
     phone.read.mockResolvedValueOnce(ok(41.031, 21.331));
-    expect(await service.LivePlaceServices.read(karpos)).toEqual({ lat: 41.03, lng: 21.33 });
+    expect(await service.LivePlaceServices.read()).toEqual({ lat: 41.03, lng: 21.33 });
     phone.read.mockResolvedValueOnce(ok(41.05, 21.33));
-    expect(await service.LivePlaceServices.read(karpos)).toEqual({ lat: 41.05, lng: 21.33 });
+    expect(await service.LivePlaceServices.read()).toEqual({ lat: 41.05, lng: 21.33 });
   });
 
-  it('without a position: the last one read, else the saved one', async () => {
+  it('without a position: the last one read, never the coordinates saved before', async () => {
     phone.read.mockResolvedValue({ status: 'failed' });
-    expect(await service.LivePlaceServices.read(karpos)).toEqual({ lat: 42.005, lng: 21.39 });
+    expect(await service.LivePlaceServices.read()).toBeUndefined();
     phone.read.mockResolvedValueOnce(ok(41.03, 21.33));
-    await service.LivePlaceServices.read(karpos);
-    expect(await service.LivePlaceServices.read(karpos)).toEqual({ lat: 41.03, lng: 21.33 });
+    await service.LivePlaceServices.read();
+    expect(await service.LivePlaceServices.read()).toEqual({ lat: 41.03, lng: 21.33 });
     phone.read.mockResolvedValue({ status: 'denied' });
-    expect(await service.LivePlaceServices.read(undefined)).toBeUndefined();
+    expect(await service.LivePlaceServices.read()).toBeUndefined();
+  });
+
+  it('"Use my location" counts as read, so a quiet try that fails right after keeps it', async () => {
+    phone.ask.mockResolvedValueOnce(ok(41.03, 21.33));
+    await service.LivePlaceServices.locate();
+    phone.read.mockResolvedValue({ status: 'failed' });
+    expect(await service.LivePlaceServices.read()).toEqual({ lat: 41.03, lng: 21.33 });
   });
 
   it('a trip keeps its place until it ends, or for six hours', async () => {

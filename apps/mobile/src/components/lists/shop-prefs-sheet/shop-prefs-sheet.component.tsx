@@ -9,7 +9,8 @@ import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { MultiSelect } from '@/components/inputs/multi-select/multi-select.component';
 import { Choice } from '@/components/lists/list-book/combine';
-import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
+import { LivePlaceServices } from '@/utils/services/live-place.services';
+import { LocationResultEnum } from '@/utils/services/location.services';
 
 import { SHOP_PREFS_KM, SHOP_PREFS_PREFERENCES } from './shop-prefs-sheet.constants';
 import type { IShopPrefsSheetProps } from './shop-prefs-sheet.types';
@@ -36,7 +37,7 @@ export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: I
 
   const locate = async () => {
     setLocating('locating');
-    const result = await LocationServices.getCurrentPosition();
+    const result = await LivePlaceServices.locate();
     if (result.status === LocationResultEnum.Ok) {
       setLocating('idle');
       onChange({ place: { lat: result.lat, lng: result.lng, label: 'gps' } });

@@ -10,7 +10,8 @@ import { alternativeChoice, alternativeText } from '@/components/lists/shop-plan
 import { ShopPlacePicker } from '@/components/lists/shop-place-picker/shop-place-picker.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
-import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
+import { LivePlaceServices } from '@/utils/services/live-place.services';
+import { LocationResultEnum } from '@/utils/services/location.services';
 
 import { BudgetNote, ReasonNote } from './shop-recommendation-card.helpers';
 import type { IShopRecommendationCardProps } from './shop-recommendation-card.types';
@@ -36,7 +37,7 @@ export const ShopRecommendationCard = ({ shop, budget, total, onOptions, onPick 
   const locate = async () => {
     setIsLocating(true);
     setLocationError(undefined);
-    const result = await LocationServices.getCurrentPosition();
+    const result = await LivePlaceServices.locate();
     setIsLocating(false);
     if (result.status === LocationResultEnum.Ok)
       shop.savePrefs({ place: { lat: result.lat, lng: result.lng, label: 'gps' } });

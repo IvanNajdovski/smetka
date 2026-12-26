@@ -42,7 +42,7 @@ export const useNearbyStores = (isEnabled = true) => {
           return;
         }
         if (!isEnabled) return;
-        const now = await LivePlaceServices.read(savedPlace);
+        const now = await LivePlaceServices.read();
         if (!active) return;
         setPlace(now);
         setIsPlaceChecked(true);
