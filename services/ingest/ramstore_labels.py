@@ -17,8 +17,13 @@ chain_site_images.py does, and writes one row per gold product with source
 'ramstore'; label_facts.py then reads the ingredients.
 
 Some pages carry another product's text (Smirnoff vodka described as a
-Fontaine du Sud wine), so load holds back a page whose description shares no
-word with its name or category, and lists it.
+Fontaine du Sud wine, Eva tuna with corn flakes' ingredients), so load holds
+back a page whose description shares no word with its name or category, and
+lists it. A person's verdict on a page (data/ramstore_label_review.tsv) wins:
+19 in 20 of the held ones were right, only worded generally.
+
+load also writes the shop's SKU to silver_products.chain_sku where the
+listing has none (the daily import never touches it).
 
 robots.txt disallows /search, where the shop redirects delisted products:
 redirects aren't followed. One request every 1.5 s; 403/425/429 stops.
@@ -43,6 +48,7 @@ from chain_site_images import KAM_TRANSLIT, PAUSE_S, STOP_STATUSES, USER_AGENT, 
 SITEMAP = "https://ramstoredodoma.com.mk/sitemap.xml"
 OUT = Path(__file__).resolve().parents[2] / "data" / "brand-catalogs" / "ramstore_products.json"
 SOURCE = "ramstore"
+REVIEW = Path(__file__).resolve().parent / "data" / "ramstore_label_review.tsv"
 
 LINES = ("description", "ingredients", "shelf_life", "storage", "maker", "importer")
 # some pages head each line; the heading then says which line it is
@@ -112,6 +118,12 @@ def fits(product: dict) -> bool:
     return bool(about & _stems(product.get("description", "")))
 
 
+def reviewed() -> dict[str, bool]:
+    """SKU -> whether a person found the page's ingredients to be the product's own."""
+    lines = [l.split("\t") for l in REVIEW.read_text().splitlines() if l and not l.startswith("#")]
+    return {sku: verdict == "ok" for sku, verdict, *_ in lines[1:]}
+
+
 def language(text: str) -> str | None:
     """'mk' for mostly Cyrillic text; cosmetics print Latin INCI names."""
     letters = re.findall(r"[^\W\d_]", text)
@@ -164,16 +176,20 @@ def load(apply: bool) -> None:
     by_key = {name_key(p["name"]): p for p in products}
     with db.connect() as conn, conn.cursor() as cur:
         cur.execute(
-            """select l.gold_product_id::text, r.raw_string from raw_products r
+            """select l.gold_product_id::text, r.raw_string, r.silver_product_id::text from raw_products r
                join chains c on c.id = r.chain_id
                join silver_products_gold_product l on l.silver_product_id = r.silver_product_id
                where c.slug = 'ramstore' order by r.last_seen desc""")
         matched: dict[str, dict] = {}
-        for gold_id, raw in cur.fetchall():
+        skus: dict[str, str] = {}  # SKU -> the latest listing of that name
+        for gold_id, raw, silver_id in cur.fetchall():
             product = next((by_key[k] for k in ramstore_keys(raw) if k in by_key), None)
+            if product and product.get("sku"):
+                skus.setdefault(product["sku"], silver_id)
             if product and "ingredients" in product:
                 matched.setdefault(gold_id, product)  # the latest listing's page
-        held = {p["url"]: p for p in matched.values() if not fits(p)}
+        verdict = reviewed()
+        held = {p["url"]: p for p in matched.values() if not verdict.get(p["sku"], fits(p))}
         rows = {g: p for g, p in matched.items() if p["url"] not in held}
         for p in held.values():
             print(f"  held back: {p['name']}  <-  {p.get('description', '(no description)')[:80]}")
@@ -189,7 +205,14 @@ def load(apply: bool) -> None:
                          fields = excluded.fields, fetched_at = now()""",
                     (gold_id, SOURCE, p["url"], p["ingredients"], language(p["ingredients"]),
                      json.dumps(p, ensure_ascii=False)))
+            # a page a later review found wrong
+            cur.execute("delete from product_label_data where source = %s and source_url = any(%s)", (SOURCE, list(held)))
+            cur.executemany(
+                """update silver_products s set chain_sku = %(sku)s where s.id = %(id)s and s.chain_sku is null
+                   and not exists (select 1 from silver_products o where o.chain_id = s.chain_id and o.chain_sku = %(sku)s)""",
+                [{"sku": sku, "id": silver_id} for sku, silver_id in skus.items()])
             conn.commit()
+        print(f"{len(skus)} listings with a shop SKU")
         print(f"{'loaded' if apply else 'would load'} {len(rows)} gold products, held back {len(held)} pages, "
               f"from {len(products)} shop products")
 

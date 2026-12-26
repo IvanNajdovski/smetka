@@ -12,6 +12,7 @@ A label value replaces a rule value; it never replaces a person's (manual).
 
     uv run label_facts.py            # dry run
     uv run label_facts.py --apply
+    uv run label_facts.py --source ramstore [--apply]   # one label source only, no Open Food Facts
 """
 
 from __future__ import annotations
@@ -61,13 +62,17 @@ def declared_allergens(text: str | None) -> list[str]:
 # phrases that name an allergen word without containing it
 NOT_ALLERGEN_RE = re.compile(
     r'какао ?путер|путер од (кикирики|кикиритки|бадем|лешни)\w*|млечн\w* киселин\w*|'
-    r'(кокосов|бадемов|овесн|оризов|сојин|сојино|растителн)\w* млеко|без \w+', re.I)
+    r'(кокосов|бадемов|овесн|оризов|сојин|сојино|растителн)\w* млеко|(пченкар|пченк|оризов|палент)\w* гриз|без \w+', re.I)
+
+
+# traces aren't ingredients: "Може да содржи траги од млеко" says nothing about milk in it
+MAY_CONTAIN_RE = re.compile(r'мож[еe]\w* д[аa] (?:содрж|има)\w*[^.;]*|(?:содржи )?траг\w* (?:од|на) [^.;]*', re.I)
 
 
 def ingredient_allergens(text: str | None) -> list[str]:
     if not text:
         return []
-    t = NOT_ALLERGEN_RE.sub(' ', text.lower())
+    t = NOT_ALLERGEN_RE.sub(' ', MAY_CONTAIN_RE.sub(' ', text.lower()))
     return sorted(k for k, rx in INGREDIENT_ALLERGENS.items() if re.search(rx, t))
 
 
@@ -206,6 +211,7 @@ def main() -> None:
 
     ap = argparse.ArgumentParser()
     ap.add_argument('--apply', action='store_true')
+    ap.add_argument('--source')
     args = ap.parse_args()
     cols = ('contains_meat', 'contains_pork', 'contains_fish', 'contains_dairy', 'contains_egg',
             'contains_oil', 'contains_alcohol', 'is_vegan', 'is_vegetarian', 'allergens', 'additives',
@@ -216,12 +222,12 @@ def main() -> None:
                        from product_label_data d
                        join lateral (select b.gold_product_id from gold_product_barcodes b where b.barcode = d.barcode
                                      union select d.gold_product_id where d.gold_product_id is not null) g on true
-                       where d.found order by d.fetched_at""")
+                       where d.found and (%(s)s::text is null or d.source = %(s)s) order by d.fetched_at""", {'s': args.source})
         labels = cur.fetchall()
         cur.execute("""select b.gold_product_id::text, p.allergens, p.ingredients_text, p.nova_group, p.nutriscore_grade
                        from product_data p join gold_product_barcodes b on b.barcode = p.barcode
                        where p.source = 'open_food_facts'""")
-        off = cur.fetchall()
+        off = [] if args.source else cur.fetchall()
         cur.execute(f"select gold_product_id::text, {', '.join(cols)}, sources from gold_product_dietary")
         existing = {r[0]: dict(zip(cols + ('sources',), r[1:])) for r in cur.fetchall()}
         stats: Counter = Counter()
