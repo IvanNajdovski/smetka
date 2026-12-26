@@ -300,6 +300,33 @@ describe('ReceiptsService.upload with a code whose receipt number was lost', () 
     await expect(new ReceiptsService(db).upload(USER_ID, photo)).rejects.toMatchObject({ status: 503 });
   });
 
+  it('reads 20 photos a day for an account, then is a 429 with a code, and leaves others alone', async () => {
+    const fetchMock = answer(['no number here']);
+    vi.stubGlobal('fetch', fetchMock);
+    const service = new ReceiptsService(createFakeDb([]).db);
+    const long = { qrPayloadBase64: lossyQr, ocrLines: [], photosJpegBase64: ['1', '2', '3', '4', '5'], draft: true };
+    for (let i = 0; i < 4; i += 1) await expect(service.upload(USER_ID, long)).rejects.toMatchObject({ status: 422 });
+    await expect(service.upload(USER_ID, photo)).rejects.toMatchObject({
+      status: 429,
+      response: { code: ReceiptUploadErrorCodeEnum.PhotoReadsSpent },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(20);
+    await expect(service.upload(OTHER_USER_ID, photo)).rejects.toMatchObject({ status: 422 });
+  });
+
+  it('stops at the whole site\'s 400, and still takes text read on the device', async () => {
+    const fetchMock = answer(['no number here']);
+    vi.stubGlobal('fetch', fetchMock);
+    const { db } = createFakeDb([[], [], [receiptRow({ receiptNumber: '0172115' })]]);
+    const service = new ReceiptsService(db);
+    const long = { qrPayloadBase64: lossyQr, ocrLines: [], photosJpegBase64: ['1', '2', '3', '4', '5'], draft: true };
+    for (let i = 0; i < 80; i += 1) await expect(service.upload(`user-${i}`, long)).rejects.toMatchObject({ status: 422 });
+    await expect(service.upload(USER_ID, photo)).rejects.toMatchObject({ status: 429 });
+    expect(fetchMock).toHaveBeenCalledTimes(400);
+    await service.upload(USER_ID, { ...photo, ocrLines: [...OK_LINES.slice(0, 3), '8172115   DATYM 30-09-2026 12:00:00'] });
+    expect(fetchMock).toHaveBeenCalledTimes(400);
+  });
+
   it("takes the number from the phone's own text when no photo is sent", async () => {
     const { db, calls } = createFakeDb([[], [], [receiptRow({ receiptNumber: '0172115' })]]);
     await new ReceiptsService(db).upload(USER_ID, {

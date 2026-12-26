@@ -1,5 +1,7 @@
 import {
   ConflictException,
+  HttpException,
+  HttpStatus,
   Inject,
   Injectable,
   Logger,
@@ -78,7 +80,15 @@ import { zeroVariants } from './receipt-ocr-repair.helpers.js';
 import { LATIN_NAME_FROM, LATIN_NAME_TO, latinNameKey, latinNameText, packUnitsOf } from './receipt-latin-match.helpers.js';
 import { isContainedMatch, isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
 import { matchStoreByAddress } from './receipt-store-match.helpers.js';
-import { isReceiptPhotoReadEnabled, readReceiptPhoto, ReceiptPhotoReadError } from './receipt-photo-reader.helpers.js';
+import {
+  isReceiptPhotoReadEnabled,
+  readReceiptPhoto,
+  RECEIPT_PHOTOS_PER_SITE,
+  RECEIPT_PHOTOS_PER_USER,
+  RECEIPT_PHOTOS_WINDOW_MS,
+  ReceiptPhotoReadError,
+} from './receipt-photo-reader.helpers.js';
+import { ReportRateLimiter } from '../site-reports/site-reports.helpers.js';
 import { stitchReceiptPages } from './receipt-stitch.helpers.js';
 
 // 18% / 5% / 10% / 0% — see docs/receipt-format.md. docs/receipt-format.md's
@@ -148,6 +158,7 @@ type TStatsDb = Pick<TDrizzleDB, 'select' | 'insert' | 'update' | 'delete'>;
 @Injectable()
 export class ReceiptsService {
   private readonly logger = new Logger(ReceiptsService.name);
+  private readonly photoLimiter = new ReportRateLimiter(RECEIPT_PHOTOS_PER_USER, RECEIPT_PHOTOS_PER_SITE, RECEIPT_PHOTOS_WINDOW_MS);
 
   constructor(
     @Inject('DRIZZLE_DB') private readonly db: TDrizzleDB,
@@ -168,7 +179,7 @@ export class ReceiptsService {
    * (receipt-stitch.helpers.ts). With both, the photos' parse wins unless
    * only the OCR one adds up. `lines` are the ones for the receipt number.
    */
-  private async parseUpload(input: TUploadReceipt): Promise<{ body: ReturnType<typeof parseReceiptBody>; lines: string[] }> {
+  private async parseUpload(userId: string, input: TUploadReceipt): Promise<{ body: ReturnType<typeof parseReceiptBody>; lines: string[] }> {
     const addsUp = (b: ReturnType<typeof parseReceiptBody>) =>
       b.total !== undefined && b.lines.length > 0 && Math.abs(sum(b.lines.map((l) => l.lineTotal)) - b.total) <= TOTAL_TOLERANCE;
     const ocrPages = input.ocrPages ?? [input.ocrLines];
@@ -179,6 +190,14 @@ export class ReceiptsService {
       if (fromOcr) return fromOcr;
       // not a 422: nothing is wrong with the code or the photo
       throw new ServiceUnavailableException('Reading receipt photos is turned off');
+    }
+    if (!this.photoLimiter.allow(userId, Date.now(), photos.length)) {
+      this.logger.warn(`receipt photos: daily limit reached (${photos.length} asked)`);
+      if (fromOcr) return fromOcr;
+      throw new HttpException(
+        { message: 'No more receipt photos can be read today', code: ReceiptUploadErrorCodeEnum.PhotoReadsSpent },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
     let photoPages;
     try {
@@ -209,7 +228,7 @@ export class ReceiptsService {
     let parsed;
     let receiptNumber = qr.receiptNumber;
     if (receiptNumber === undefined) {
-      parsed = await this.parseUpload(input);
+      parsed = await this.parseUpload(userId, input);
       receiptNumber = printedReceiptNumber(parsed.lines, qr.counterTail);
       if (receiptNumber === undefined) {
         throw new UnprocessableEntityException({
@@ -249,7 +268,7 @@ export class ReceiptsService {
     // the app asks for. A draft replaces only an earlier draft; the saved
     // receipt stays until save() swaps them, so leaving the scan loses nothing
 
-    const { body } = parsed ?? (await this.parseUpload(input));
+    const { body } = parsed ?? (await this.parseUpload(userId, input));
 
     // the store and chain: from the fiscal device in the QR when we know it,
     // else the chain from the printed tax number and the store from the

@@ -28,7 +28,8 @@ export enum ReceiptScanStepEnum {
 }
 
 export type TReceiptScanState =
-  | { step: ReceiptScanStepEnum.Pick; error?: string }
+  // canReadHere: the photos were refused for today, the browser can still read them
+  | { step: ReceiptScanStepEnum.Pick; error?: string; canReadHere?: boolean }
   | { step: ReceiptScanStepEnum.Reading; stage: ReceiptOcrStageEnum; share: number }
   | { step: ReceiptScanStepEnum.CloseUp; error?: string }
   | { step: ReceiptScanStepEnum.Uploading; viaPhoto?: boolean }
@@ -46,5 +47,5 @@ export type TReceiptScanAction =
   | { type: 'uploaded'; receipt: IReceipt }
   | { type: 'loadFailed'; receipt: IReceipt }
   | { type: 'saved'; receiptId: string; addedCount: number }
-  | { type: 'failed'; error: string }
+  | { type: 'failed'; error: string; canReadHere?: boolean }
   | { type: 'reset' };

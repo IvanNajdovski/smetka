@@ -447,6 +447,7 @@
       "otherAccount": "This receipt was already added by another account.",
       "numberUnreadable": "We couldn’t read the receipt number beside the date. Take the photo again with the bottom of the receipt in it, flat and sharp.",
       "readingUnavailable": "The receipt can’t be read right now. Your photo is kept: try again in a minute.",
+      "photoReadsSpent": "Precise reading is used up for today. Your phone can read this receipt instead, a bit less accurately.",
       "photoNotAReceipt": "This doesn’t look like a receipt, so we didn’t send it. Take a photo of the printed items and prices."
     },
     "matching": "Matching the products…",
@@ -478,6 +479,7 @@
     "readingGemini": "Reading the receipt with Gemini…",
     "allowGemini": "For better product matching, allow Gemini AI to read the receipt. We don’t save the photo.",
     "tryGemini": "For a more precise reading, retake the photo and allow Gemini AI.",
+    "readOnPhone": "Read it on this phone",
     "modeLabel": "How many photos",
     "modeOne": "One photo",
     "modeLong": "Long receipt",
