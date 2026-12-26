@@ -50,7 +50,7 @@ const TownScreen = () => {
                 <ActionButton variant="secondary" label={t('Search.retry')} onPress={retry} />
               </View>
             ) : null}
-            {/* a saved GPS location too: it stays where it was taken until cleared */}
+            {/* "my location" too: clearing it also drops the position kept as its fallback */}
             {place ? (
               <Pressable
                 accessibilityRole="button"

@@ -15,8 +15,12 @@ const isInMacedonia = (lat: number, lng: number) => lat >= 40 && lat <= 43 && ln
 
 /** a fix can take long indoors (or never come); then the town picker takes over */
 const POSITION_TIMEOUT_MS = 15_000;
-/** a last known position this recent is good enough to pick nearby stores */
-const LAST_KNOWN_MAX_AGE_MS = 10 * 60 * 1000;
+/** without the user waiting for it, a shorter try */
+const QUIET_TIMEOUT_MS = 6_000;
+/** a last known position this recent is taken as where the phone is now */
+const LAST_KNOWN_MAX_AGE_MS = 60 * 1000;
+/** an older one only when no fresh fix comes */
+const LAST_KNOWN_FALLBACK_AGE_MS = 10 * 60 * 1000;
 
 const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
   Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
@@ -24,11 +28,21 @@ const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
 /** rounded to ~100 m before it leaves the phone, like the site */
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
-// the last fix if recent, else a fresh one within the timeout
-const readPosition = async (): Promise<TLocationResult> => {
+// a fresh fix within the timeout, else the last one known
+const freshPosition = async (timeoutMs: number) => {
+  try {
+    return await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), timeoutMs);
+  } catch (error) {
+    const known = await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_FALLBACK_AGE_MS });
+    if (known) return known;
+    throw error;
+  }
+};
+
+const readPosition = async (timeoutMs: number): Promise<TLocationResult> => {
   const position =
     (await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS })) ??
-    (await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), POSITION_TIMEOUT_MS));
+    (await freshPosition(timeoutMs));
   const { latitude, longitude } = position.coords;
   if (!isInMacedonia(latitude, longitude)) return { status: LocationResultEnum.Failed };
   return { status: LocationResultEnum.Ok, lat: round(latitude), lng: round(longitude) };
@@ -42,7 +56,7 @@ export class LocationServices {
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
       if (!permission.granted) return { status: LocationResultEnum.Denied };
-      return await readPosition();
+      return await readPosition(POSITION_TIMEOUT_MS);
     } catch {
       return { status: LocationResultEnum.Failed };
     }
@@ -53,7 +67,7 @@ export class LocationServices {
     try {
       const permission = await Location.getForegroundPermissionsAsync();
       if (!permission.granted) return { status: LocationResultEnum.Denied };
-      return await readPosition();
+      return await readPosition(QUIET_TIMEOUT_MS);
     } catch {
       return { status: LocationResultEnum.Failed };
     }

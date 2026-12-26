@@ -269,10 +269,16 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     only); chips change the filter. `localStores` (`home/home-place.ts`)
     takes exact pins within `NEARBY_KM` of the position, or of the middle
     of the picked town's stores, nearest first. The nearest ten are
-    numbered and set the first view, the rest are dots. With no pins,
+    numbered, the rest are dots; the map opens centred on the shopper, wide
+    enough for the nearest five (`viewportAround`). With no pins,
     `home/home-location` asks for a place.
-  - The place is the saved shopping place, else the phone's position only
-    if location was allowed before (`getPositionIfAllowed`, never asks).
+  - The place is the town picked (or a pin put on the site's map), else
+    where the phone is now, only if location was allowed before (never
+    asks). A saved place labelled `gps` means "my location": its coordinates
+    are only the fallback (`LivePlaceServices`, shared with Shopping). It is
+    read on every visit and when the app comes back; under 300 m changes
+    nothing. A trip keeps the place it was started from until it ends (6 h
+    at most), so its stores don't change on the way.
     There is one saved place, `shop.place`: a place picked on Home is
     saved with `shopPlacePatch` (`utils/helpers/shop-place.helpers.ts`),
     never as `town` alone, which a saved place would override.

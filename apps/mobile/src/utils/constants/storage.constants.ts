@@ -22,3 +22,5 @@ export const OFFLINE_CACHE_STORAGE_KEY = 'smetka.offline.cache';
 export const SHOPPING_LISTS_COPY_STORAGE_KEY = 'smetka.lists.copy';
 // receipt photos may go to Google's Gemini for reading (off when missing)
 export const GEMINI_CONSENT_STORAGE_KEY = 'smetka.receipts.gemini';
+/** where a trip under way was started (utils/services/live-place.services.ts) */
+export const SHOP_TRIP_PLACE_STORAGE_KEY = 'smetka.shop.tripPlace.v1';

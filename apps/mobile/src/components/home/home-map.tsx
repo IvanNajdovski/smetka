@@ -11,8 +11,10 @@ import { directions, type Point } from '@/components/maps/route.helpers';
 
 import type { HomeStore } from './home-place';
 
-/** the nearest stores are numbered and set the first view; the rest are dots */
+/** the nearest stores are numbered; the rest are dots */
 const NUMBERED = 10;
+/** the map opens on the shopper, wide enough for this many of the nearest stores */
+const IN_VIEW = 5;
 
 interface Props {
   /** nearest first */
@@ -53,10 +55,12 @@ export function HomeMap({ stores, start, chainId: openedOn, onClose }: Props) {
             />
           </View>
           <RouteMap
-            key={chainId ?? 'all'}
+            // it fits itself once: another market, or the shopper moved, is a new map
+            key={[chainId ?? 'all', start?.lat, start?.lng].join('|')}
             stops={shown.slice(0, NUMBERED)}
             nearby={shown.slice(NUMBERED)}
             start={start}
+            aroundStart={IN_VIEW}
             connect={false}
           />
           <FlatList

@@ -15,8 +15,15 @@ export const project = ({ lat, lng }: Point) => ({
   x: (lng + 180) / 360,
   y: (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2,
 });
-export const viewport = (points: Point[], width: number, height: number) => {
-  const xy = points.map(project);
+/** the shopper in the middle, zoomed out as far as the points need */
+export const viewportAround = (centre: Point, points: Point[], width: number, height: number) => {
+  const { x, y } = project(centre);
+  // each point's mirror image keeps the middle where the shopper is
+  const mirrored = points.map(project).flatMap((p) => [p, { x: 2 * x - p.x, y: 2 * y - p.y }]);
+  return fitted([{ x, y }, ...mirrored], width, height);
+};
+export const viewport = (points: Point[], width: number, height: number) => fitted(points.map(project), width, height);
+const fitted = (xy: { x: number; y: number }[], width: number, height: number) => {
   const xs = xy.map((p) => p.x),
     ys = xy.map((p) => p.y);
   const left = Math.min(...xs),
