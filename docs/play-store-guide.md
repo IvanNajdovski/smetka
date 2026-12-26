@@ -37,14 +37,19 @@ first bundle is uploaded). Android first; iOS is separate.
    challenge the app's requests, and the free plan can't exempt a path.
 4. **Sign-up must be open** (`AUTH_SIGNUP_ENABLED=true` on the NAS), or the
    app's "Create an account" is refused.
-5. **Gemini on a billed project.** On the unpaid quota Google may use the
-   photos to improve its products and reviewers may see them, and it asks
-   not to be sent personal data; on a project with an active billing account
-   it does neither and is a processor
-   ([terms](https://ai.google.dev/gemini-api/terms)). Turn billing on for
-   the project behind the NAS's `GEMINI_API_KEY`, with a budget alert, then
-   drop the "Google may keep it…" sentences from the privacy policy
-   (`Privacy`, the receipt photos line, three languages).
+5. **A paid Gemini project, for receipts only.** On the free tier Google may
+   use the photos and have people read them, asks not to be sent personal
+   data, and doesn't allow apps offered in the EU; on a paid project none of
+   that applies ([terms](https://ai.google.dev/gemini-api/terms)). In
+   [AI Studio](https://aistudio.google.com/projects): a new project, **Set up
+   billing** with its own new billing account (not the one behind
+   `GOOGLE_API_KEY`), buy the smallest credit (usually $5), leave auto-reload
+   off, and set **Monthly spend cap** on the
+   [Spend page](https://aistudio.google.com/spend). Save its key as the
+   GitHub secret `RECEIPT_GEMINI_API_KEY`, then deploy. Spent credit or a
+   reached cap only stops Gemini: receipts are then read on the phone.
+   Credit expires after 12 months. The nightly matching keeps the free
+   `GEMINI_API_KEY`.
 6. **Scan real receipts** with the preview APK, from several chains, with
    the Gemini switch on and off.
 
@@ -121,8 +126,8 @@ publish by law.
 
 Data is encrypted in transit: yes. Users can ask for deletion: yes, in the
 app and at `https://smetka.mk/en/privacy#delete-account`. Nothing is shared
-with third parties (Cloudflare, Expo, Firebase and, on a billed project,
-Gemini only process it for us).
+with third parties (Cloudflare, Expo, Firebase and, on
+the paid project, Gemini only process it for us).
 
 | Type | Collected | Required? | Purpose |
 |---|---|---|---|
@@ -138,7 +143,7 @@ Gemini only process it for us).
 Photos: Google counts data as collected once it leaves the phone, and the
 photo passes through our server's memory to Gemini. Without the Gemini
 switch, barcodes and receipts are read on the phone. "Not shared" is right
-only while Gemini runs on a billed project (step 1.5).
+only while Gemini runs on the paid project (step 1.5).
 
 Not collected: contacts, payment data, advertising ID, analytics, crash
 logs.

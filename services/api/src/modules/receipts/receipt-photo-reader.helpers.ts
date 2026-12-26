@@ -6,8 +6,10 @@
  * line and total right, where the model building the items itself got half
  * and in-browser Tesseract none (2026-12-03).
  *
- * Off unless RECEIPT_PHOTO_READ_ENABLED=true and GEMINI_API_KEY is set. The
- * photo is sent to Google and never stored here.
+ * Off unless RECEIPT_PHOTO_READ_ENABLED=true and RECEIPT_GEMINI_API_KEY is
+ * set: the key of a paid Gemini project. Never fall back to GEMINI_API_KEY,
+ * the free one: there Google may use the photos and have people read them.
+ * The photo is sent to Google and never stored here.
  */
 
 export const RECEIPT_PHOTO_PROMPT = `This is a photo of a fiscal receipt from North Macedonia (Cyrillic, Macedonian).
@@ -21,10 +23,9 @@ export const RECEIPT_PHOTO_TRIES = 2;
 /** Per call; the whole read stays under Cloudflare's 100 s request limit. */
 export const RECEIPT_PHOTO_TIMEOUT_MS = 25_000;
 /**
- * Photos read in 24 hours: one account's, and everyone's together (Gemini's
- * free quota was 600 requests a day, shared with the nightly matching).
- * Counted in memory, so a restart starts over; Google's own quota or
- * prepaid credit is the hard stop.
+ * Photos read in 24 hours: one account's, and everyone's together. Counted
+ * in memory, so a restart starts over; the Gemini project's monthly spend
+ * cap and prepaid credit are the hard stop (HTTP 402 or 429: read on the device).
  */
 export const RECEIPT_PHOTOS_PER_USER = 20;
 export const RECEIPT_PHOTOS_PER_SITE = 400;
@@ -34,7 +35,7 @@ const RETRY_STATUSES = new Set([429, 500, 502, 503, 504]);
 export class ReceiptPhotoReadError extends Error {}
 
 export const isReceiptPhotoReadEnabled = (env: NodeJS.ProcessEnv = process.env): boolean =>
-  env.RECEIPT_PHOTO_READ_ENABLED === 'true' && Boolean(env.GEMINI_API_KEY);
+  env.RECEIPT_PHOTO_READ_ENABLED === 'true' && Boolean(env.RECEIPT_GEMINI_API_KEY);
 
 export const receiptPhotoModels = (env: NodeJS.ProcessEnv = process.env): string[] => {
   const listed = (env.RECEIPT_PHOTO_MODELS ?? '').split(',').map((m) => m.trim()).filter(Boolean);
@@ -72,7 +73,7 @@ export const readReceiptPhoto = async (
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
           {
             method: 'POST',
-            headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY ?? '' },
+            headers: { 'content-type': 'application/json', 'x-goog-api-key': env.RECEIPT_GEMINI_API_KEY ?? '' },
             body: JSON.stringify({
               contents: [{ parts: [{ text: RECEIPT_PHOTO_PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: jpegBase64 } }] }],
               generationConfig: { temperature: 0, responseMimeType: 'application/json' },

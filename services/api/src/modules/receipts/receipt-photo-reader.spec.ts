@@ -12,13 +12,26 @@ const answer = (lines: string[]) =>
   new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ lines }) }] } }] }), {
     status: 200,
   });
-const env = { RECEIPT_PHOTO_READ_ENABLED: 'true', GEMINI_API_KEY: 'test-key' } as NodeJS.ProcessEnv;
+const env = { RECEIPT_PHOTO_READ_ENABLED: 'true', RECEIPT_GEMINI_API_KEY: 'test-key' } as NodeJS.ProcessEnv;
 
 describe('receipt photo reader', () => {
   it('is on only with the flag and a key', () => {
     expect(isReceiptPhotoReadEnabled(env)).toBe(true);
-    expect(isReceiptPhotoReadEnabled({ GEMINI_API_KEY: 'k' } as NodeJS.ProcessEnv)).toBe(false);
+    expect(isReceiptPhotoReadEnabled({ RECEIPT_GEMINI_API_KEY: 'k' } as NodeJS.ProcessEnv)).toBe(false);
     expect(isReceiptPhotoReadEnabled({ RECEIPT_PHOTO_READ_ENABLED: 'true' } as NodeJS.ProcessEnv)).toBe(false);
+  });
+
+  it('never uses the free key', () => {
+    const free = { RECEIPT_PHOTO_READ_ENABLED: 'true', GEMINI_API_KEY: 'free' } as NodeJS.ProcessEnv;
+    expect(isReceiptPhotoReadEnabled(free)).toBe(false);
+  });
+
+  it('fails when the prepaid credit is spent', async () => {
+    const fetchImpl = vi.fn(async () => new Response('', { status: 402 }));
+    await expect(readReceiptPhoto('x', { env, fetchImpl: fetchImpl as unknown as typeof fetch, retryDelayMs: 0 })).rejects.toThrow(
+      ReceiptPhotoReadError,
+    );
+    expect(fetchImpl).toHaveBeenCalledTimes(2); // once a model, no retry
   });
 
   it('takes models from RECEIPT_PHOTO_MODELS, else the defaults', () => {
