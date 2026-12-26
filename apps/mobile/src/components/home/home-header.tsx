@@ -5,9 +5,17 @@ import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppLogo } from '@/components/icons/app-logo/app-logo.component';
 import { AppIconEnum as Icon } from '@/components/icons/app-icon/app-icon.types';
 import { AccountButton } from '@/components/buttons/account-button/account-button.component';
+import { MapButton } from '@/components/buttons/map-button/map-button.component';
 import { ShopButton } from '@/components/buttons/shop-button/shop-button.component';
 
-export function HomeHeader({ town }: { town?: string }) {
+interface Props {
+  town?: string;
+  /** the map was tapped, still finding where the shopper is */
+  isMapLoading: boolean;
+  onMap: () => void;
+}
+
+export function HomeHeader({ town, isMapLoading, onMap }: Props) {
   const t = useTranslations();
   return (
     <View className="gap-3">
@@ -42,8 +50,9 @@ export function HomeHeader({ town }: { town?: string }) {
           className="flex-1 flex-row items-center gap-3 px-4 py-3.5"
         >
           <AppIcon name={Icon.Search} size={21} token="slate" />
-          <Text className="flex-1 text-base text-slate">{t('Search.label')}</Text>
+          <Text numberOfLines={1} className="flex-1 text-base text-slate">{t('Search.label')}</Text>
         </Pressable>
+        <MapButton isLoading={isMapLoading} onPress={onMap} />
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={t('Today.barcode')}

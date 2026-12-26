@@ -35,7 +35,7 @@ vi.mock('@/utils/services/location.services', () => ({
   LocationResultEnum: { Ok: 'ok', Denied: 'denied' },
   LocationServices: { getPositionIfAllowed: api.getPosition },
 }));
-vi.mock('@/components/buttons/browse-link-button/browse-link-button.component', () => ({ BrowseLinkButton: 'Row' }));
+vi.mock('@/components/buttons/map-button/map-button.component', () => ({ MapButton: 'Row' }));
 vi.mock('./nearby-map', () => ({ NearbyMap: 'NearbyMap' }));
 
 describe('MapLink', () => {

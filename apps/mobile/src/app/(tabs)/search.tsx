@@ -70,6 +70,7 @@ const SearchScreen = () => {
     <ScreenShell
       headerRight={
         <View className="flex-row items-center gap-4">
+          <MapLink />
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/scan')}>
             <Text className="font-medium text-teal">{t('Tabs.scan')}</Text>
           </Pressable>
@@ -214,7 +215,6 @@ const SearchScreen = () => {
             text={t('Browse.chainsText')}
             onPress={() => router.push('/chains')}
           />
-          <MapLink />
         </ScrollView>
       )}
     </ScreenShell>
