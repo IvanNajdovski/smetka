@@ -25,6 +25,13 @@ export const SettingsGroup = ({ title, rows }: ISettingsGroupProps) => {
                 {row.value}
               </Text>
             ) : null}
+            {row.badge ? (
+              <View className="h-6 min-w-6 items-center justify-center rounded-full bg-danger px-1.5">
+                <Text maxFontSizeMultiplier={1} className="text-xs font-semibold text-background">
+                  {row.badge > 99 ? '99+' : row.badge}
+                </Text>
+              </View>
+            ) : null}
             {row.onPress ? <Text className="text-base text-slate">›</Text> : null}
           </Pressable>
         ))}

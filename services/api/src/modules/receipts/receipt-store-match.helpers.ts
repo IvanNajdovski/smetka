@@ -19,6 +19,10 @@ const FILLER_WORDS_RE = /(^|\s)(УЛ|УЛИЦА|БР|БРОЈ|БУЛ|БУЛЕВ�
 // МАРКЕТ БР.24", "ПОД.СУПЕР ТИНЕКС ЕАСТ ГАТЕ"); above it is the company's seat
 const BRANCH_LINE_RE = /^(ПОДРУЖНИЦА|ПОД\.)/;
 
+// Ramstore prints its seat with no branch marker below it (receipt #0180,
+// Capital Mall): only the lines after it are the store's
+const RAMSTORE_SEAT = 'СВКИРИЛИМЕТОДИЈ13';
+
 /** Upper case, filler words dropped, then only letters and digits: "ХРИСТОТАТАРЧЕВ47В". */
 export function normalizeAddress(text: string): string {
   return text
@@ -41,12 +45,14 @@ const storeAddressKey = (address: string) => normalizeAddress(address.replace(/\
  * company's registered seat above them can be another store's address (Tinex
  * prints Васил Ѓоргов 16, its Zebra store, on an East Gate receipt). Two
  * stores at one address (Vero 9 and Џамбо 1) are told apart by a store name
- * with a number printed in the header ("СУПЕРМАРКЕТ ВЕРО 9").
+ * with a number printed in the header ("СУПЕРМАРКЕТ ВЕРО 9"). Ramstore's seat
+ * line is never tried, so an unknown address gives no store, not the seat's.
  */
 export function matchStoreByAddress(headerLines: string[], stores: IStoreAddress[]): string | undefined {
   if (stores.length === 1) return stores[0].id;
   const branchAt = headerLines.findIndex((line) => BRANCH_LINE_RE.test(line.trim().toUpperCase()));
-  const sections = branchAt > 0 ? [headerLines.slice(branchAt), headerLines] : [headerLines];
+  const seatAt = headerLines.findIndex((line) => normalizeAddress(line).startsWith(RAMSTORE_SEAT));
+  const sections = seatAt >= 0 ? [headerLines.slice(seatAt + 1)] : branchAt > 0 ? [headerLines.slice(branchAt), headerLines] : [headerLines];
   for (const lines of sections) {
     const header = normalizeAddress(lines.join(' '));
     let hits = stores.filter((store) => {

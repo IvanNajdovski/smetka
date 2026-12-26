@@ -37,6 +37,7 @@ export const ReceiptLineCard = ({ line, receiptId, canMatch, picking, selection 
           <Text className="text-sm text-slate">
             {formatQty(line.qty, locale)} × {formatDenars(line.unitPrice, locale)}
           </Text>
+          {line.packUnits ? <Text className="text-xs text-slate">{t('soldLoose', { count: line.packUnits })}</Text> : null}
           {canMatch ? (
             <Pressable
               accessibilityRole="button"

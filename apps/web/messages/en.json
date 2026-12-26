@@ -1564,6 +1564,8 @@
     "readingPhoto": "Reading the receipt with Gemini…",
     "readWithGemini": "Read just this receipt with Gemini",
     "readWithGeminiHint": "Only this receipt’s photos are sent to Google for reading; Сметка doesn’t keep them. Your next scans stay on your device.",
+    "photoReadsSpent": "Precise reading is used up for today. This device can read the receipt instead, a bit less accurately.",
+    "readHere": "Read it on this device",
     "takePhoto": "Take a photo",
     "choosePhoto": "Choose a photo",
     "longReceiptHint": "Take it in parts, from the top down, with the last few products of the previous photo in view again. We count the repeated ones once.",
@@ -1659,6 +1661,7 @@
     "changePhotos": "Back to the photos",
     "photosDone": "Done, scan the QR code",
     "productsCount": "Products ({count})",
+    "soldLoose": "Sold loose, from a pack of {count}",
     "otherCategory": "Other"
   },
   "ImagePreview": {

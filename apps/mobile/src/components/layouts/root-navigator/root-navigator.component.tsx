@@ -10,6 +10,7 @@ import { useAuth } from '@/context/auth/useAuth.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
 import { useTheme } from '@/context/theme/useTheme.hook';
+import { useNotificationSync } from '@/hooks/use-notification-sync/use-notification-sync.hook';
 
 const HEADER_TITLE = { fontFamily: 'Geist', fontWeight: '600', fontSize: 18 } as const;
 
@@ -23,6 +24,7 @@ export const RootNavigator = () => {
   const { accessToken, isAuthenticated, isHydrated, isUserLoading } = useAuth();
   const { theme } = useTheme();
   const t = useTranslations();
+  useNotificationSync();
   const background = useUnstableNativeVariable('--background');
   const foreground = useUnstableNativeVariable('--foreground');
   const line = useUnstableNativeVariable('--line');
@@ -69,7 +71,11 @@ export const RootNavigator = () => {
         <Stack.Screen name="settings/theme" options={{ headerShown: true, title: t('Me.theme') }} />
         <Stack.Screen name="settings/markets" options={{ headerShown: true, title: t('Today.favourites') }} />
         <Stack.Protected guard={isAuthenticated}>
-          <Stack.Screen name="settings/notifications" options={{ headerShown: true, title: t('Me.notifications') }} />
+          <Stack.Screen name="notifications" options={{ headerShown: true, title: t('Notifications.title') }} />
+          <Stack.Screen
+            name="settings/notifications"
+            options={{ headerShown: true, title: t('Me.notificationsDevice') }}
+          />
           <Stack.Screen
             name="delete-account"
             options={{ headerShown: true, title: t('AccountSettings.deleteTitle') }}

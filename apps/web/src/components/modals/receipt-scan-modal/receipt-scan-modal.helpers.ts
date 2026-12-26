@@ -32,7 +32,7 @@ export const receiptScanReducer = (state: TReceiptScanState, action: TReceiptSca
     case 'saved':
       return { step: ReceiptScanStepEnum.Saved, receiptId: action.receiptId, addedCount: action.addedCount };
     case 'failed':
-      return { step: ReceiptScanStepEnum.Pick, error: action.error };
+      return { step: ReceiptScanStepEnum.Pick, error: action.error, canReadHere: action.canReadHere };
     case 'reset':
       return { step: ReceiptScanStepEnum.Pick };
   }

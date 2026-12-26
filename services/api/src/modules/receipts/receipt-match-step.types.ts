@@ -7,6 +7,7 @@ export enum ReceiptMatchStepEnum {
   Prefix = 'prefix',
   Contained = 'contained',
   Abbreviation = 'abbreviation',
+  Latin = 'latin',
   Lookalike = 'lookalike',
   Fuzzy = 'fuzzy',
   /** a listing was found, but it isn't in the catalog (gold) yet */

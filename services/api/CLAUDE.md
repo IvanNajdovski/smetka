@@ -275,7 +275,11 @@ the printed lines (models `RECEIPT_PHOTO_MODELS`, default 3.5 then 3.1
 Flash-Lite, two tries each on 429/5xx) and `parseReceiptBody` does the rest;
 with both, the photo's parse wins unless only the OCR one adds up. Letting
 the model build the items itself was half as accurate (20-photo test,
-2026-12-03). Off or failing with no OCR lines: 503. A phone's camera loses
+2026-12-03). Off or failing with no OCR lines: 503. At most 20 photos
+in 24 hours per account and 400 for everyone (`RECEIPT_PHOTOS_PER_USER`,
+`RECEIPT_PHOTOS_PER_SITE`, in memory, a restart forgets them); past that the OCR
+lines count, or without them a 429 with `code: receipt_photo_reads_spent`,
+and the app and site offer to read the photos on the device. A phone's camera loses
 the code's receipt number (`parseQrPayload` leaves `receiptNumber` out): it
 is then read in print, beside ДАТУМ (`printedReceiptNumber`, which also
 undoes a slashed zero read as 8/6 where the code's surviving bytes show it);
@@ -308,7 +312,7 @@ carry the gold product's `productNameEn` and `productImageUrl`.
 
 - The phone sends raw OCR lines and QR text; all parsing is server-side in
   `receipt-parser.helpers.ts`, so it lives in one place. It's tested on
-  real receipts from Spar, Zegin, dm, KAM and Vero (`receipt-parser.spec.ts`).
+  real receipts from Spar, Zegin, dm, KAM, Vero and Ramstore (`receipt-*.spec.ts`).
 - The parser tolerates a Latin-only OCR: `normalizeMarkerText()` maps Latin
   look-alikes to Cyrillic on a copy of each line before matching
   `ВКУПЕН ПРОМЕТ`/`ДАТУМ`; `normalizeVatLetter()` maps VAT-letter
@@ -326,7 +330,10 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   have street addresses in `stores`; Zegin's branches are names (one is
   called "МОЈА АПТЕКА", printed on every Moja Apteka receipt, which is why
   addresses without a house number are ignored). Add a chain's tax number
-  from its first real receipt.
+  from its first real receipt (Ramstore: 0127). Ramstore prints its seat
+  above the store's address; the seat line is skipped.
+- **Ramstore cuts names at 20 characters, mid-word** ("ПОРТО" / "КАЛ"):
+  `joinNameLines` joins them without a space, for its tax number only.
 - Upload: dedup on `(deviceSerial, receiptNumber)`. An existing `ok`
   receipt is returned; the same user's non-`ok` receipt is replaced (a
   retake), by a draft only once it's saved; another user's is a 409. `RECEIPTS_ALLOW_RESCAN=true` (local
@@ -455,6 +462,26 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   `receipts-stats.spec.ts` runs both against Postgres (`SAVINGS_TEST_SOCKET`).
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,
   ISO timestamps). `spending` is declared before `:id`.
+- **Shifted names** (`receipt-shifted-names.helpers.ts`): the fallback
+  Gemini model can put every price of a wrapped name one line too high, so
+  each item starts with the end of the one above; a clearer prompt didn't
+  help. A name line left over after the last price gives it away and the
+  parser moves the lines back. Prices and the total are right either way,
+  so `parse_status` stays ok.
+- **Misread photos**: a brand off by a letter or two (`withKnownBrand`; the
+  font's Ф: "ПРООКСИМО") is corrected to one the chain lists before the
+  abbreviation step, and a date whose next anniversary was in the last 31
+  days is read as that year (2026 printed, 2025 read: no archived prices).
+- **Latin names and loose units** (`receipt-latin-match.helpers.ts`): Zegin
+  prints its Latin listings in Cyrillic, letter by letter, with the unit in
+  front ("ПАК-СЛЕЕПИ АЦУА ЦАРЕ БАБИ" = SLEEPY AQUA CARE BABY); the step
+  `latin` folds both to one spelling. A pharmacy also sells single sachets:
+  30,37 of a 911 den box of 30. When a pack's price over a whole count of 5
+  to 100 gives the printed price to the cent, `receipt_lines.pack_units`
+  (0126) holds that count and qty and prices stay per unit. Anything that
+  sets a line against a pack's price must use `PACKS_BOUGHT` (qty /
+  pack_units) or unitPrice x packUnits. A blister of 2 to 4 isn't guessed:
+  it looks like a discount.
 - **Match recording** (migration 0122): `receipt_lines.matched_by` is the
   automatic step that found the product (`ReceiptMatchStepEnum`; `none` = no
   listing, null = not tried or older), `hand_picked` that the user chose or

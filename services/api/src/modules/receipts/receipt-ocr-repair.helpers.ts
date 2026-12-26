@@ -199,12 +199,18 @@ export function closestTaxNumber(read: string, known: string[]): string | undefi
 // a date digit -> what it may really be (slashed zeros, and 2 read as 7)
 const DATE_DIGIT_SWAPS: Record<string, string[]> = { '0': ['2', '8'], '8': ['0'], '6': ['0'], '7': ['2'] };
 
+const ANNIVERSARY_DAYS = 31;
+
 /**
  * A printed date with misread digits -> a plausible one. Only the year's last
  * two digits count ("2826" and "0026" are 2026). A date that isn't a real
  * day, is before 2025 or lies in the future is retried with 8/6 read as 0,
  * 0 read as 2 or 8 and 7 read as 2 (KAM's "27-11-2026" came back as
  * "77. 11- 7006"), fewest swaps first. undefined when nothing fits.
+ *
+ * 2026 read as 2025 is a real day too (blurred print, 2026-12-25), and a wrong
+ * year finds no archived price. People scan what they just bought, so a date
+ * whose next anniversary was in the last ANNIVERSARY_DAYS is that one.
  */
 export function plausibleReceiptDate(
   parts: { dd: string; mm: string; yyyy: string },
@@ -232,7 +238,9 @@ export function plausibleReceiptDate(
     if (year < 2025 || month < 1 || month > 12 || day < 1) return undefined;
     const at = Date.UTC(year, month - 1, day);
     if (new Date(at).getUTCDate() !== day || at > latest) return undefined;
-    return { day, month, year };
+    const next = Date.UTC(year + 1, month - 1, day);
+    const isMisreadYear = next <= latest && now.getTime() - next <= ANNIVERSARY_DAYS * 24 * 3600 * 1000;
+    return { day, month, year: isMisreadYear ? year + 1 : year };
   };
   const yys = variants(parts.yyyy.slice(-2));
   const mms = variants(parts.mm);

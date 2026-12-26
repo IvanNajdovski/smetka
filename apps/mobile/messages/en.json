@@ -287,6 +287,7 @@
     "settingsError": "Could not sync settings. Please try again.",
     "townHint": "\"Where to buy\" looks for stores in this town.",
     "notifications": "Notifications",
+    "notificationsDevice": "Notifications on this device",
     "notificationsOn": "On",
     "notificationsOff": "Off",
     "notificationsHint": "At most one a day: your products that got cheaper or went on promotion, and list products on promotion where you shop.",
@@ -379,6 +380,7 @@
     "signedOutTitle": "Keep your receipts here",
     "signedOutText": "Sign in to scan receipts and see what you spend each month.",
     "productsCount": "Products ({count})",
+    "soldLoose": "Sold loose, from a pack of {count}",
     "otherCategory": "Other",
     "notMatched": "Not matched ({count})"
   },
@@ -445,6 +447,7 @@
       "otherAccount": "This receipt was already added by another account.",
       "numberUnreadable": "We couldn’t read the receipt number beside the date. Take the photo again with the bottom of the receipt in it, flat and sharp.",
       "readingUnavailable": "The receipt can’t be read right now. Your photo is kept: try again in a minute.",
+      "photoReadsSpent": "Precise reading is used up for today. Your phone can read this receipt instead, a bit less accurately.",
       "photoNotAReceipt": "This doesn’t look like a receipt, so we didn’t send it. Take a photo of the printed items and prices."
     },
     "matching": "Matching the products…",
@@ -476,6 +479,7 @@
     "readingGemini": "Reading the receipt with Gemini…",
     "allowGemini": "For better product matching, allow Gemini AI to read the receipt. We don’t save the photo.",
     "tryGemini": "For a more precise reading, retake the photo and allow Gemini AI.",
+    "readOnPhone": "Read it on this phone",
     "modeLabel": "How many photos",
     "modeOne": "One photo",
     "modeLong": "Long receipt",
@@ -959,5 +963,19 @@
     "label": "Show products",
     "byCategory": "By category",
     "all": "All"
+  },
+  "Notifications": {
+    "title": "Notifications",
+    "count": "Unread: {n}",
+    "unread": "Unread",
+    "markAll": "Mark all as read",
+    "empty": "No notifications yet",
+    "error": "Couldn’t update notifications. Try again.",
+    "retry": "Retry",
+    "available": "Availability",
+    "cheaper": "Price drops",
+    "promotion": "Promotions",
+    "weekly": "Weekly savings",
+    "emptyHint": "Price drops and promotions on the products you follow will show up here."
   }
 }

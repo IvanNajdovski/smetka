@@ -208,6 +208,21 @@ describe('retry', () => {
   });
 });
 
+describe('reading on the phone after the photos were refused', () => {
+  it('sends the text of every photo and no photo', () => {
+    const pages = [
+      { uri: 'a', ocrLines: ['one'], photoJpegBase64: 'A' },
+      { uri: 'b', ocrLines: ['two'], photoJpegBase64: 'B' },
+    ];
+    const next = captureReducer(
+      { step: CaptureStepEnum.SendFailed, qrPayloadBase64: 'qr', pages, error: CaptureErrorEnum.PhotoReadsSpent },
+      { type: 'upload-retried', onPhone: true },
+    );
+    expect(next.step).toBe(CaptureStepEnum.Uploading);
+    expect(toScanInput('pages' in next ? next.pages : [])).toEqual({ ocrPages: [['one'], ['two']] });
+  });
+});
+
 describe('uploadErrorToAction', () => {
   it.each([
     ['a bad code', new ApiError(422, { message: 'Unrecognized QR payload' }), 'qr-rejected', CaptureErrorEnum.QrRejected],
@@ -219,6 +234,13 @@ describe('uploadErrorToAction', () => {
     ],
     ["another account's receipt", new ApiError(409, {}), 'upload-failed', CaptureErrorEnum.OtherAccount],
     ['Gemini off or overloaded', new ApiError(503, {}), 'upload-failed', CaptureErrorEnum.ReadingUnavailable],
+    [
+      'no more photos read today',
+      new ApiError(429, { code: ReceiptUploadErrorCodeEnum.PhotoReadsSpent }),
+      'upload-failed',
+      CaptureErrorEnum.PhotoReadsSpent,
+    ],
+    ['too many requests', new ApiError(429, {}), 'upload-failed', CaptureErrorEnum.UploadFailed],
     ['no connection', new TypeError('Network request failed'), 'upload-failed', CaptureErrorEnum.UploadFailed],
   ])('%s', (_label, error, type, expected) => {
     expect(uploadErrorToAction(error)).toEqual({ type, error: expected });

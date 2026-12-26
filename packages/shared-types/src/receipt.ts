@@ -4,10 +4,12 @@ export enum ReceiptParseStatusEnum {
   Manual = 'manual',
 }
 
-/** `code` in POST /receipts' 422 body when the fault isn't the scanned code itself */
+/** `code` in the body of a refused POST /receipts, when the fault isn't the scanned code itself */
 export enum ReceiptUploadErrorCodeEnum {
   /** the code's receipt number was lost and the photo doesn't show the printed one: retake the photo */
   NumberUnreadable = 'receipt_number_unreadable',
+  /** 429: no more photos are read today for this account, or for anyone. The device's own text still works */
+  PhotoReadsSpent = 'receipt_photo_reads_spent',
 }
 
 /** VAT classes on a Macedonian fiscal receipt: A=18%, Б=5%, В=10%, Г=0% — see services/ingest CLAUDE.md / docs/receipt-format.md for the raw layout this is parsed from. */
@@ -46,6 +48,8 @@ export interface IReceiptLine {
   lineTotal: number;
   /** the chain's own price for this product around the purchase (matched lines); the printed unitPrice is kept as is, and a difference is shown as a mismatch */
   listedPrice?: number;
+  /** sold loose: qty and the prices are single units (sachets) of the product's pack, which has this many */
+  packUnits?: number;
   vatClass: VatClassEnum;
   /** resolved via chainSku/rawString against silver_products, then silver_products_gold_product — gold, not silver, so the same product bought at two chains counts once in a user's own stats. Personal history/inflation need no string matching at all once this is set. */
   goldProductId?: string;

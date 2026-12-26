@@ -287,6 +287,7 @@
     "settingsError": "Cilësimet nuk u sinkronizuan. Provoni përsëri.",
     "townHint": "„Ku të blej“ kërkon dyqane në këtë qytet.",
     "notifications": "Njoftimet",
+    "notificationsDevice": "Njoftimet në këtë pajisje",
     "notificationsOn": "Aktive",
     "notificationsOff": "Joaktive",
     "notificationsHint": "Më së shumti një në ditë: produktet tuaja që u lirësuan ose janë në ofertë, dhe produkte nga lista në ofertë aty ku blini.",
@@ -379,6 +380,7 @@
     "signedOutTitle": "Ruani faturat këtu",
     "signedOutText": "Hyni për të skanuar fatura dhe për të parë sa shpenzoni çdo muaj.",
     "productsCount": "Produktet ({count})",
+    "soldLoose": "Me copë, nga një paketë me {count}",
     "otherCategory": "Të tjera",
     "notMatched": "Të panjohura ({count})"
   },
@@ -445,6 +447,7 @@
       "otherAccount": "Kjo faturë është shtuar tashmë nga një llogari tjetër.",
       "numberUnreadable": "Nuk e lexuam numrin e faturës pranë datës. Bëni foto sërish, me pjesën e poshtme të faturës në foto, rrafsh dhe qartë.",
       "readingUnavailable": "Fatura nuk mund të lexohet tani. Fotografia juaj është ruajtur: provoni sërish pas një minute.",
+      "photoReadsSpent": "Leximi i saktë është shteruar për sot. Telefoni mund ta lexojë faturën, me pak më pak saktësi.",
       "photoNotAReceipt": "Kjo nuk duket si faturë fiskale, prandaj nuk e dërguam foton. Bëni foto të artikujve dhe çmimeve të shtypura."
     },
     "matching": "Po lidhim produktet…",
@@ -476,6 +479,7 @@
     "readingGemini": "Gemini po e lexon faturën…",
     "allowGemini": "Për përputhje më të mirë të produkteve, lejoni Gemini AI ta lexojë faturën. Ne nuk e ruajmë foton.",
     "tryGemini": "Për lexim më të saktë, bëni foton sërish dhe lejoni Gemini AI.",
+    "readOnPhone": "Lexoje në telefon",
     "modeLabel": "Sa foto",
     "modeOne": "Një foto",
     "modeLong": "Faturë e gjatë",
@@ -959,5 +963,19 @@
     "label": "Shfaq produktet",
     "byCategory": "Sipas kategorisë",
     "all": "Të gjitha"
+  },
+  "Notifications": {
+    "title": "Njoftimet",
+    "count": "Të palexuara: {n}",
+    "unread": "Të palexuara",
+    "markAll": "Shënoji të gjitha si të lexuara",
+    "empty": "Ende nuk ka njoftime",
+    "error": "Njoftimet nuk u përditësuan. Provo përsëri.",
+    "retry": "Provo përsëri",
+    "available": "Disponueshmëria",
+    "cheaper": "Ulje çmimesh",
+    "promotion": "Oferta",
+    "weekly": "Kursime javore",
+    "emptyHint": "Këtu do të shfaqen uljet dhe ofertat për produktet që ndjek."
   }
 }

@@ -19,7 +19,12 @@ it('an account that failed to load can be asked for again without signing in', a
     auth = useAuth();
     return null;
   };
-  const settle = () => act(() => new Promise<void>((resolve) => void setTimeout(resolve, 5)));
+  // asks again until it's so: a fixed pause was too short on a busy CI machine
+  const expectAuth = (expected: object) =>
+    vi.waitFor(async () => {
+      await act(() => new Promise<void>((resolve) => void setTimeout(resolve, 5)));
+      expect(auth).toMatchObject(expected);
+    });
   getMe.mockRejectedValueOnce(new Error('503'));
   await act(async () => {
     create(
@@ -30,16 +35,13 @@ it('an account that failed to load can be asked for again without signing in', a
       </QueryClientProvider>,
     );
   });
-  await settle();
-  expect(auth).toMatchObject({ isUserFailed: true, isUserLoading: false, isAuthenticated: false, accessToken: 'token' });
+  await expectAuth({ isUserFailed: true, isUserLoading: false, isAuthenticated: false, accessToken: 'token' });
 
   let answer = (_user: object) => undefined as void;
   getMe.mockReturnValueOnce(new Promise((resolve) => (answer = (user) => resolve(user))));
   await act(async () => auth.retryUser());
-  await settle();
   // not isUserLoading: that would take the app off its screen
-  expect(auth).toMatchObject({ isUserFailed: true, isUserRetrying: true, isUserLoading: false });
+  await expectAuth({ isUserFailed: true, isUserRetrying: true, isUserLoading: false });
   answer({ id: 'ana' });
-  await settle();
-  expect(auth).toMatchObject({ isUserFailed: false, isUserRetrying: false, isAuthenticated: true, user: { id: 'ana' } });
+  await expectAuth({ isUserFailed: false, isUserRetrying: false, isAuthenticated: true, user: { id: 'ana' } });
 });
