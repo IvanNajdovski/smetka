@@ -981,6 +981,10 @@
   "OpenDay": {
     "openUntil": "Open until {time}",
     "closedAt": "Closed at {time}",
+    "opensToday": "Closed · opens today at {time}",
+    "opensTomorrow": "Closed · opens tomorrow at {time}",
+    "opensOn": "Closed · opens {weekday, select, 1 {on Monday} 2 {on Tuesday} 3 {on Wednesday} 4 {on Thursday} 5 {on Friday} 6 {on Saturday} other {on Sunday}} at {time}",
+    "closedForNow": "Temporarily closed",
     "openSunday": "Usually open on Sundays",
     "openHoliday": "Public holiday: usually open, hours may differ",
     "closedToday": "Closed today",

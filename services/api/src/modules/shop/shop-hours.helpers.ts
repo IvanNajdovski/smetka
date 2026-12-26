@@ -58,6 +58,8 @@ export function isPublicHoliday(date: string): boolean {
   return weekdayOf(dayBefore) === SUNDAY && FIXED_HOLIDAYS.includes(dayBefore.slice(5));
 }
 
+const storeDay = (date: string): IStoreDay => ({ date, weekday: weekdayOf(date), isHoliday: isPublicHoliday(date) });
+
 /** The day in Skopje at `now`. */
 export function skopjeDay(now: Date): IStoreDay {
   const date = new Intl.DateTimeFormat('en-CA', {
@@ -66,7 +68,7 @@ export function skopjeDay(now: Date): IStoreDay {
     month: '2-digit',
     day: '2-digit',
   }).format(now);
-  return { date, weekday: weekdayOf(date), isHoliday: isPublicHoliday(date) };
+  return storeDay(date);
 }
 
 /** One weekday's hours from the first source that names it: undefined = unknown, no periods = closed. */
@@ -79,6 +81,8 @@ const hoursOn = (hours: IStoreDayHours[], weekday: number): { opens: string; clo
   }
   return undefined;
 };
+
+const firstOpen = (periods: { opens: string; closes: string }[]): string => periods.map((p) => p.opens).sort()[0];
 
 const lastClose = (periods: { opens: string; closes: string }[] | undefined): string | undefined =>
   periods?.length ? periods.reduce((a, b) => (b.opens > a.opens ? b : a)).closes : undefined;
@@ -103,10 +107,26 @@ export function storeOpenDay(
   const reason = day.weekday === SUNDAY ? ('sunday' as const) : undefined;
   if (known) {
     return known.length > 0
-      ? { date, state: 'open', closes: lastClose(known), reason, isUsual: false }
+      ? { date, state: 'open', opens: firstOpen(known), closes: lastClose(known), reason, isUsual: false }
       : { date, state: 'closed', reason, isUsual: false };
   }
   if (!reason) return undefined;
   if (store.inMall) return { date, state: 'open', reason, isUsual: true };
   return { date, state: OPEN_SUNDAY_TOWNS.has(store.town ?? '') ? 'check' : 'closed', reason, isUsual: true };
+}
+
+/** how far ahead a store's next opening is looked for: past a long weekend */
+const DAYS_AHEAD = 5;
+
+/** Today and the days after it until the store surely opens again (tomorrow
+ *  always: a phone keeps the answer past midnight). Days nothing is known
+ *  about are left out. */
+export function storeOpenDays(store: Parameters<typeof storeOpenDay>[0], today: IStoreDay): IStoreOpenDay[] {
+  const out: IStoreOpenDay[] = [];
+  for (let ahead = 0; ahead <= DAYS_AHEAD; ahead++) {
+    const day = storeOpenDay(store, storeDay(isoDay(Date.parse(`${today.date}T00:00:00Z`) + ahead * DAY_MS)));
+    if (day) out.push(day);
+    if (ahead > 0 && day?.state !== 'closed') break;
+  }
+  return out;
 }

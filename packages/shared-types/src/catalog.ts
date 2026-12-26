@@ -1,4 +1,5 @@
 import type { CompanyKindEnum } from './brand';
+import type { IStoreOpenDay } from './shop-plan';
 import type { IChainFlyer, ILandingBrandRef, ILandingDepartmentRef, ILandingChainRef, ILandingHighlight, ILandingOffer, ILandingSlide } from './landing';
 
 /** a manufacturer as the public brand and product pages show it */
@@ -285,6 +286,11 @@ export interface IChainStore {
   lng?: number;
   /** geocoded from a neighbourhood or town, not a street (geocode_confidence < 0.9) */
   approximate: boolean;
+  /** /landing/chains only: today and the days until it next opens (Skopje);
+   *  a day nothing is known about is left out */
+  openDays?: IStoreOpenDay[];
+  /** /landing/chains only: closed for a while (renovation), whatever its hours say */
+  isTemporarilyClosed?: boolean;
 }
 
 /** the public chain page: the chain, its home-hero highlights and flyers, and its stores */

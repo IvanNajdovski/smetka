@@ -274,7 +274,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     of the picked town's stores, nearest first. The nearest ten are
     numbered, the rest are dots; the map opens centred on the shopper, wide
     enough for the nearest five (`viewportAround`). With no pins,
-    `home/home-location` asks for a place.
+    `home/home-location` asks for a place. A store closed now is gray and
+    its row says when it opens (`storeOpenNow`, api-client, on the
+    directory's `openDays`); with nothing known it looks open, unsaid.
   - The place is the town picked (or a pin put on the site's map), else
     where the phone is now, only if location was allowed before (never
     asks). A saved place labelled `gps` means "my location": its coordinates

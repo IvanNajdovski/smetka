@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isPublicHoliday, skopjeDay, storeOpenDay, type IStoreDayHours } from './shop-hours.helpers.js';
+import { isPublicHoliday, skopjeDay, storeOpenDay, storeOpenDays, type IStoreDayHours } from './shop-hours.helpers.js';
 
 // the ministry's 2027 list, as published in November 2026
 const HOLIDAYS_2027 = [
@@ -60,7 +60,7 @@ describe('storeOpenDay on other days', () => {
 
   it('closes at the end of the last period', () => {
     const hours = [row(1, '17:00:00', '20:00:00'), row(1, '08:00:00', '12:00:00')];
-    expect(storeOpenDay(shop({ hours }), MONDAY)).toEqual({ date: '2026-12-28', state: 'open', closes: '20:00', isUsual: false });
+    expect(storeOpenDay(shop({ hours }), MONDAY)).toEqual({ date: '2026-12-28', state: 'open', opens: '08:00', closes: '20:00', isUsual: false });
   });
 
   it.each([
@@ -70,5 +70,28 @@ describe('storeOpenDay on other days', () => {
     ['a store in Struga may open', shop({ town: 'Струга' }), 'check'],
   ])('public holiday: %s', (_name, store, state) => {
     expect(storeOpenDay(store, NEW_YEAR)).toMatchObject({ state, reason: 'holiday', isUsual: true });
+  });
+});
+
+describe('storeOpenDays', () => {
+  const week = [1, 2, 3, 4, 5, 6].map((d) => row(d, '08:00:00', '21:00:00'));
+  const SATURDAY = { date: '2026-12-26', weekday: 6, isHoliday: false };
+
+  it('goes past a closed Sunday to the Monday it opens', () => {
+    const days = storeOpenDays(shop({ hours: [...week, row(7, null, null)] }), SATURDAY);
+    expect(days.map((d) => [d.date, d.state, d.opens])).toEqual([
+      ['2026-12-26', 'open', '08:00'],
+      ['2026-12-27', 'closed', undefined],
+      ['2026-12-28', 'open', '08:00'],
+    ]);
+  });
+
+  it('is today and tomorrow when it opens tomorrow', () => {
+    expect(storeOpenDays(shop({ hours: week }), MONDAY).map((d) => d.date)).toEqual(['2026-12-28', '2026-12-29']);
+  });
+
+  it('without hours: only the days the usual rule knows', () => {
+    expect(storeOpenDays(shop(), SATURDAY).map((d) => [d.date, d.state])).toEqual([['2026-12-27', 'closed']]);
+    expect(storeOpenDays(shop(), MONDAY)).toEqual([]);
   });
 });

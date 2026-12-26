@@ -6,13 +6,13 @@ import { useTranslations } from 'use-intl';
 import { useUnstableNativeVariable } from 'nativewind';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
 import { useTheme } from '@/context/theme/useTheme.hook';
-import { project, viewport, viewportAround, type Point } from './route.helpers';
+import { project, viewport, viewportAround, type Point, type StorePin } from './route.helpers';
 
 interface MapProps {
-  stops: Point[];
+  stops: StorePin[];
   start?: Point;
   path?: [number, number][];
-  nearby: Point[];
+  nearby: StorePin[];
   connect?: boolean;
   /** opens with `start` in the middle, wide enough for this many of the stops */
   aroundStart?: number;
@@ -90,7 +90,7 @@ function Canvas({
   }
   // only the ones in view: there can be hundreds, redrawn on every move
   const dots = nearby
-    .map(pixel)
+    .map((p) => ({ ...pixel(p), isOpen: p.isClosed === false }))
     .filter((pos) => pos.left > -6 && pos.left < width + 6 && pos.top > -6 && pos.top < height + 6);
   const points = line
     .map((p) => {
@@ -126,10 +126,10 @@ function Canvas({
             />
           </Svg>
         )}
-        {dots.map((pos, i) => (
+        {dots.map(({ isOpen, ...pos }, i) => (
           <View
             key={i}
-            className="bg-slate border-surface"
+            className={`${isOpen ? 'bg-teal' : 'bg-slate'} border-surface`}
             style={{
               position: 'absolute',
               ...pos,
@@ -169,7 +169,7 @@ function Canvas({
         {stops.map((p, i) => (
           <View
             key={i}
-            className="bg-teal border-surface"
+            className={`${p.isClosed ? 'bg-slate' : 'bg-teal'} border-surface`}
             style={{
               position: 'absolute',
               ...pixel(p),

@@ -1,3 +1,4 @@
+import { storeOpenNow } from '@smetka/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, FlatList, Linking, Modal, Pressable, Text, View } from 'react-native';
@@ -24,12 +25,18 @@ interface Props {
   chainId?: string;
   onClose: () => void;
 }
-// Home's map, full screen: the stores nearby, all of them or one market's
+// Home's map, full screen: the stores nearby, all of them or one market's;
+// gray ones are closed now
 export function HomeMap({ stores, start, chainId: openedOn, onClose }: Props) {
   const t = useTranslations();
   const [chainId, setChainId] = useState(openedOn);
   const chains = [...new Map(stores.map(({ chain }) => [chain.id, chain])).values()];
-  const shown = chainId ? stores.filter(({ chain }) => chain.id === chainId) : stores;
+  const to = useTranslations('OpenDay');
+  const now = new Date();
+  const shown = (chainId ? stores.filter(({ chain }) => chain.id === chainId) : stores).map((store) => {
+    const open = storeOpenNow(store, now);
+    return { ...store, open, isClosed: open.isClosed };
+  });
   const launch = (store: HomeStore) => {
     const url = directions([store]);
     if (url) void Linking.openURL(url).catch(() => Alert.alert(t('Today.mapError')));
@@ -77,11 +84,13 @@ export function HomeMap({ stores, start, chainId: openedOn, onClose }: Props) {
               >
                 <View className="w-7 items-center">
                   {index < NUMBERED ? (
-                    <View className="h-7 w-7 items-center justify-center rounded-full bg-teal">
+                    <View
+                      className={`h-7 w-7 items-center justify-center rounded-full ${item.isClosed ? 'bg-slate' : 'bg-teal'}`}
+                    >
                       <Text className="font-bold text-surface">{index + 1}</Text>
                     </View>
                   ) : (
-                    <View className="h-3 w-3 rounded-full bg-slate" />
+                    <View className={`h-3 w-3 rounded-full ${item.isClosed ? 'bg-slate' : 'bg-teal'}`} />
                   )}
                 </View>
                 <View className="flex-1">
@@ -95,6 +104,11 @@ export function HomeMap({ stores, start, chainId: openedOn, onClose }: Props) {
                       .filter(Boolean)
                       .join(' · ')}
                   </Text>
+                  {item.open.key ? (
+                    <Text className={`text-xs font-medium ${item.isClosed ? 'text-slate' : 'text-teal'}`}>
+                      {to(item.open.key, { time: item.open.time ?? '', weekday: String(item.open.weekday ?? '') })}
+                    </Text>
+                  ) : null}
                 </View>
                 <Text className="text-sm text-teal">{t('Today.directions')} ↗</Text>
               </Pressable>

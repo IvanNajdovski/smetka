@@ -1,6 +1,8 @@
 import type { IShopPlanStore } from '@smetka/shared-types';
 
 export type Point = { lat: number; lng: number };
+/** a store on the map: gray when closed now; left out where the map doesn't say */
+export type StorePin = Point & { isClosed?: boolean };
 export const pinned = (s: IShopPlanStore): s is IShopPlanStore & Point => s.lat != null && s.lng != null;
 export const directions = (stops: Point[]) => {
   const points = stops.map((p) => p.lat + ',' + p.lng);
