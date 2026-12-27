@@ -46,7 +46,12 @@ export function RouteMap(props: MapProps) {
   return (
     <View className="flex-1 overflow-hidden bg-teal-soft" onLayout={(e) => setSize(e.nativeEvent.layout)}>
       {size.width > 100 && size.height > 110 && (
-        <Canvas {...props} {...size} key={size.width + '-' + size.height + '-' + props.path?.length} />
+        // another size fits the stops again; while choosing a point the map stays where it was moved
+        <Canvas
+          {...props}
+          {...size}
+          key={props.pick ? 'pick' : size.width + '-' + size.height + '-' + props.path?.length}
+        />
       )}
     </View>
   );
