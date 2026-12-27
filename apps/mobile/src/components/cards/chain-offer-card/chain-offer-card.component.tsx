@@ -33,7 +33,7 @@ export const ChainOfferCard = ({
       <View className="flex-row items-center gap-3">
         <ChainLogo chain={offer.chain} size={26} />
         <View className="flex-1 gap-0.5">
-          <View className="flex-row items-center gap-2">
+          <View className="flex-row flex-wrap items-center gap-x-2">
             <Text className="text-base text-foreground">{offer.chain.name}</Text>
             {isCheapest ? (
               <View className="rounded-chip border border-teal bg-teal-soft px-1.5">
@@ -81,17 +81,19 @@ export const ChainOfferCard = ({
             </View>
           ) : null}
         </View>
-        <View className="items-end gap-0.5">
-          <Text className={`text-base font-semibold ${isPromo ? 'text-teal' : 'text-foreground'}`}>
+        {/* full-width lines in a column with room to spare: at its exact width
+            Android can cut the last word off ("1.790 ден / 1" without "кг") */}
+        <View className="min-w-24 gap-0.5">
+          <Text className={`text-right text-base font-semibold ${isPromo ? 'text-teal' : 'text-foreground'}`}>
             {formatDenars(offer.price, locale)}
           </Text>
           {unit ? (
-            <Text className="text-xs text-slate">
+            <Text className="text-right text-xs text-slate">
               {formatDenars(unit.price, locale)} / {formatSize({ value: 1, unit: unit.unit, packageSize: 1 }, locale)}
             </Text>
           ) : null}
           {isPromo && offer.regularPrice !== undefined ? (
-            <Text className="text-xs text-slate line-through">{formatDenars(offer.regularPrice, locale)}</Text>
+            <Text className="text-right text-xs text-slate line-through">{formatDenars(offer.regularPrice, locale)}</Text>
           ) : null}
         </View>
       </View>
