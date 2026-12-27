@@ -44,7 +44,8 @@ export const PlaceMap = ({ place, onConfirm, maxKm, disabled = false }: IPlaceMa
 
   return (
     <View className="flex-1">
-      <Text className="px-5 pb-3 text-sm text-slate">{t(centre && !pin ? 'mapCloser' : 'mapHelp')}</Text>
+      {/* room for two lines, so the map keeps its size as the hint changes */}
+      <Text className="mb-3 min-h-10 px-5 text-sm text-slate">{t(centre && !pin ? 'mapCloser' : 'mapHelp')}</Text>
       <RouteMap
         // it opens once: a place found later is a new map
         key={from.map((p) => `${p.lat},${p.lng}`).join('|')}
