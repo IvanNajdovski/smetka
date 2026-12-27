@@ -38,7 +38,7 @@ export const parseStoredItems = (value: unknown): IShoppingListItem[] =>
     : [];
 
 /** a list's name for display (apps/web's localizeListName): an untouched
- *  default name ("Листа за купување 2") in the app's language, any name the
+ *  default name ("Листа за пазарување 2") in the app's language, any name the
  *  user typed as it is */
 export const localizeListName = (
   name: string,

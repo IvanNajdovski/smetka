@@ -52,6 +52,9 @@ describe('localizeListName', () => {
   const show = (name: string) => localizeListName(name, 'Shopping list', (n) => `Shopping list ${n}`);
 
   it('shows default names in the app language and typed names as they are', () => {
+    expect(show('Листа за пазарување')).toBe('Shopping list');
+    expect(show('Листа за пазарување 2')).toBe('Shopping list 2');
+    // the default name before the wording changed
     expect(show('Листа за купување')).toBe('Shopping list');
     expect(show('Lista e blerjeve 3')).toBe('Shopping list 3');
     expect(show('Викенд')).toBe('Викенд');

@@ -49,7 +49,7 @@ const parseDepartment = (value: unknown): IShoppingListItem['department'] => {
   };
 };
 
-// a list's name for display: an untouched default name ("Листа за купување
+// a list's name for display: an untouched default name ("Листа за пазарување
 // 2") in the page's language, any name the user typed as it is
 export const localizeListName = (
   name: string,

@@ -12,9 +12,13 @@ export const SHOPPING_LIST_UNSAVED_STORAGE_PREFIX = 'smetka.list.unsaved.';
 /** the name a list is created with, per language: stored data, so never
  *  from the messages (a missing key would be saved as its path) */
 export const SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE: Record<string, string> = {
-  mk: 'Листа за купување',
+  mk: 'Листа за пазарување',
   en: 'Shopping list',
   sq: 'Lista e blerjeve',
 };
-/** every language's default name (apps/web's list), shown in the app's language */
-export const SHOPPING_LIST_DEFAULT_NAMES = Object.values(SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE);
+/** every language's default name (apps/web's list), shown in the app's
+ *  language; lists made before the wording changed still hold the old one */
+export const SHOPPING_LIST_DEFAULT_NAMES = [
+  ...Object.values(SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE),
+  'Листа за купување',
+];

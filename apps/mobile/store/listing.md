@@ -16,7 +16,7 @@ The Albanian was written by Claude: have a native speaker read it first.
 • Пребарајте производ и видете ја цената во секој маркет
 • Скенирајте баркод и споредете на лице место
 • Направете листа и дознајте каде излегува најевтино, во една или повеќе продавници близу вас
-• Прегледајте ги денешните промоции
+• Прегледајте ги денешните акции
 • Следете ги производите што ги купувате
 • Скенирајте ги фискалните сметки и видете колку трошите и што е поевтино на друго место
 
@@ -57,12 +57,12 @@ Smetka is independent and doesn't sell products. Prices come from the published 
 
 **Full:**
 
-Ku kushtojnë më pak sot gjërat që blini? Smetka krahason çmimet nga listat që marketet dhe farmacitë në Maqedoninë e Veriut publikojnë.
+Ku kushtojnë më pak sot gjërat që blini? Smetka krahason çmimet nga listat e çmimeve që publikojnë marketet dhe farmacitë në Maqedoninë e Veriut.
 
 • Kërkoni një produkt dhe shihni çmimin në çdo rrjet
 • Skanoni barkodin dhe krahasoni gjatë blerjes
 • Bëni një listë dhe shihni ku kushton më pak, në një ose disa dyqane pranë jush
-• Shikoni promocionet e sotme
+• Shikoni aksionet e sotme
 • Ndiqni produktet që blini
 • Skanoni faturat dhe shihni sa shpenzoni dhe çfarë kushton më pak diku tjetër
 
@@ -70,4 +70,4 @@ Pa llogari: kërkim, krahasim dhe një listë në telefon. Me llogari falas: dis
 
 Pa reklama. Vendndodhja është opsionale dhe përdoret vetëm për të gjetur dyqanet pranë jush.
 
-Smetka është e pavarur dhe nuk shet produkte. Çmimet vijnë nga listat e publikuara dhe në dyqan mund të ndryshojnë.
+Smetka është e pavarur dhe nuk shet produkte. Çmimet vijnë nga listat e publikuara të çmimeve dhe në dyqan mund të ndryshojnë.
