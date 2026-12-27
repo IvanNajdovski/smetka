@@ -19,7 +19,7 @@ import type { IShopRecommendationCardProps } from './shop-recommendation-card.ty
 // Shopping's first step ends here (apps/web's shop-recommendation-card): the
 // trip we'd suggest (the one answer of "Where to shop"), its total against
 // the budget, Start shopping and Other options. With no place saved yet, it
-// asks for the location first (a town when that can't be had).
+// asks for the location first (or a pin on the map; a town when it can't be had).
 export const ShopRecommendationCard = ({ shop, budget, total, onOptions, onPick }: IShopRecommendationCardProps) => {
   const t = useTranslations('Shop');
   const plan = useTranslations('Plan');
@@ -62,6 +62,7 @@ export const ShopRecommendationCard = ({ shop, budget, total, onOptions, onPick 
             locationError={locationError}
             onUseLocation={() => void locate()}
             onPickTown={(town) => shop.savePrefs({ place: { town: town.town } })}
+            onPickPin={(point) => shop.savePrefs({ place: point })}
           />
         </>
       ) : shop.isLoading ? (

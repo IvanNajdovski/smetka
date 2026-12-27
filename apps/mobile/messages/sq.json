@@ -828,6 +828,15 @@
     "clear": "Fshi vendndodhjen e ruajtur",
     "clearHint": "Kreu pastaj përdor vendndodhjen e telefonit, nëse e lejoni."
   },
+  "PlacePin": {
+    "open": "Vendos një pikë në hartë",
+    "move": "Zhvendos pikën",
+    "yours": "Pika juaj",
+    "title": "Nga ku niseni?",
+    "hint": "Lëvizni hartën derisa pika të jetë te vendi juaj, ose prekni vendin në hartë.",
+    "closer": "Afroni hartën për të vendosur pikën.",
+    "save": "Përdor këtë vend"
+  },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",
     "placeLineAny": "{place} · {markets, plural, one {# market} other {# markete}}",
@@ -836,7 +845,7 @@
     "sheetPlace": "Vendndodhja",
     "sheetMyLocation": "Përdor vendndodhjen time",
     "sheetLocating": "Duke ju gjetur…",
-    "sheetNoLocation": "Vendndodhja është e fikur. Zgjidhni një qytet.",
+    "sheetNoLocation": "Vendndodhja është e fikur. Zgjidhni një qytet ose vendosni një pikë në hartë.",
     "sheetDistance": "Sa larg",
     "sheetAny": "Çdo distancë",
     "sheetMarkets": "Marketet",

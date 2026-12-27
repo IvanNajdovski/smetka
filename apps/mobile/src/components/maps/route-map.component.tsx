@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image } from 'expo-image';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Polyline } from 'react-native-svg';
+import Svg, { Circle, Path, Polyline } from 'react-native-svg';
 import { useTranslations } from 'use-intl';
 import { useUnstableNativeVariable } from 'nativewind';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
 import { useTheme } from '@/context/theme/useTheme.hook';
-import { project, viewport, viewportAround, type Point, type StorePin } from './route.helpers';
+import { project, unproject, viewport, viewportAround, type Point, type StorePin } from './route.helpers';
 
 interface MapProps {
   stops: StorePin[];
@@ -18,7 +18,15 @@ interface MapProps {
   aroundStart?: number;
   /** a picture of the map: no dragging, no zoom buttons */
   still?: boolean;
+  /** a pin fixed in the middle to choose a point with: the map moves under
+   *  it, a tap brings that spot to it. Opens on `from`. */
+  pick?: { from: Point[]; onMove: (centre: Point, zoom: number) => void };
 }
+/** a finger that moved less than this tapped */
+const TAP_PX = 8;
+/** a tap while choosing a point goes this much closer, up to PICK_ZOOM */
+const PICK_ZOOM_STEP = 3;
+const PICK_ZOOM = 15;
 const tile = 256;
 // OSM requires app identification and tile reuse. React Native's Android
 // Image loader sends no-store by default, so keep this on expo-image.
@@ -52,6 +60,7 @@ function Canvas({
   connect = true,
   aroundStart,
   still = false,
+  pick,
 }: MapProps & { width: number; height: number }) {
   const t = useTranslations('Route');
   const { theme } = useTheme();
@@ -59,13 +68,17 @@ function Canvas({
   const teal = useUnstableNativeVariable('--teal') ?? (dark ? '#34c39a' : '#0c6b5a');
   const surface = useUnstableNativeVariable('--surface') ?? (dark ? '#1a201c' : '#ffffff');
   const line = path?.length ? path.map(([lng, lat]) => ({ lng, lat })) : [...(start ? [start] : []), ...stops];
-  const fit =
-    start && aroundStart
+  const fit = pick
+    ? viewport(pick.from, width, height)
+    : start && aroundStart
       ? viewportAround(start, stops.slice(0, aroundStart), width, height)
       : viewport([...line, ...stops, ...(start ? [start] : [])], width, height);
   const [view, setView] = useState(fit);
-  const [drag, setDrag] = useState<{ x: number; y: number }>();
+  const [drag, setDrag] = useState<{ x: number; y: number; pageX: number; pageY: number }>();
   const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    pick?.onMove(unproject(view), view.z);
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
   const scale = tile * 2 ** view.z;
   const left = view.x * scale - width / 2,
     top = view.y * scale - height / 2;
@@ -103,9 +116,19 @@ function Canvas({
       <View
         style={{ flex: 1 }}
         onStartShouldSetResponder={() => !still}
-        onResponderGrant={({ nativeEvent: e }) => setDrag({ x: view.x + e.pageX / scale, y: view.y + e.pageY / scale })}
+        onResponderGrant={({ nativeEvent: e }) =>
+          setDrag({ x: view.x + e.pageX / scale, y: view.y + e.pageY / scale, pageX: e.pageX, pageY: e.pageY })
+        }
         onResponderMove={({ nativeEvent: e }) => {
           if (drag) setView({ ...view, x: drag.x - e.pageX / scale, y: drag.y - e.pageY / scale });
+        }}
+        onResponderRelease={({ nativeEvent: e }) => {
+          if (!pick || !drag || Math.hypot(e.pageX - drag.pageX, e.pageY - drag.pageY) > TAP_PX) return;
+          setView({
+            x: (left + e.locationX) / scale,
+            y: (top + e.locationY) / scale,
+            z: view.z < PICK_ZOOM ? Math.min(PICK_ZOOM, view.z + PICK_ZOOM_STEP) : view.z,
+          });
         }}
       >
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, tileStyles[theme]]}>
@@ -186,6 +209,23 @@ function Canvas({
             <Text className="font-bold text-surface">{i + 1}</Text>
           </View>
         ))}
+        {pick ? (
+          // the tip, at the drawing's bottom, is the point
+          <View
+            pointerEvents="none"
+            style={{ position: 'absolute', left: width / 2 - 18, top: height / 2 - 44 }}
+          >
+            <Svg width={36} height={45} viewBox="0 0 36 45">
+              <Path
+                d="M18 44C18 44 34 28.5 34 17.5A16 16 0 1 0 2 17.5C2 28.5 18 44 18 44Z"
+                fill={teal}
+                stroke={surface}
+                strokeWidth={2}
+              />
+              <Circle cx={18} cy={17.5} r={6} fill={surface} />
+            </Svg>
+          </View>
+        ) : null}
       </View>
       {still ? null : (
         <View className="absolute right-3 top-3 overflow-hidden rounded-card border border-line bg-surface shadow-sm">

@@ -828,6 +828,15 @@
     "clear": "Clear saved location",
     "clearHint": "Home then uses your phone's location, if you allow it."
   },
+  "PlacePin": {
+    "open": "Put a pin on the map",
+    "move": "Move your pin",
+    "yours": "Your pin",
+    "title": "Where do you start from?",
+    "hint": "Move the map until the pin is on your place, or tap the map to go there.",
+    "closer": "Zoom in closer to place the pin.",
+    "save": "Use this place"
+  },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",
     "placeLineAny": "{place} · {markets, plural, one {# market} other {# markets}}",
@@ -836,7 +845,7 @@
     "sheetPlace": "Location",
     "sheetMyLocation": "Use my location",
     "sheetLocating": "Finding you…",
-    "sheetNoLocation": "Location is off. Pick a town.",
+    "sheetNoLocation": "Location is off. Pick a town or put a pin on the map.",
     "sheetDistance": "How far",
     "sheetAny": "Any",
     "sheetMarkets": "Markets",

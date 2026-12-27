@@ -9,7 +9,9 @@ import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { MultiSelect } from '@/components/inputs/multi-select/multi-select.component';
 import { Choice } from '@/components/lists/list-book/combine';
+import { PlacePinModal } from '@/components/modals/place-pin-modal/place-pin-modal.component';
 import { LivePlaceServices } from '@/utils/services/live-place.services';
+import { isPinPlace } from '@/utils/helpers/shop-place.helpers';
 import { LocationResultEnum } from '@/utils/services/location.services';
 
 import { SHOP_PREFS_KM, SHOP_PREFS_PREFERENCES } from './shop-prefs-sheet.constants';
@@ -18,13 +20,15 @@ import type { IShopPrefsSheetProps } from './shop-prefs-sheet.types';
 // Where and how the shopper shops, as one bottom sheet (docs/shopping-flow.md,
 // section 3; apps/web's shop-prefs-sheet): location, distance, markets,
 // shopping preference and, from Shopping, the trip's budget. Every change is
-// saved at once; Done closes. The app has no pin map, so a town list shows
-// only when the location can't be had.
+// saved at once; Done closes. The town list shows only when the location
+// can't be had or a town is saved.
 export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: IShopPrefsSheetProps) => {
   const t = useTranslations('ShopPrefs');
   const directory = useChainDirectoryQuery();
   const [budgetText, setBudgetText] = useState(budget ? String(budget) : '');
   const [locating, setLocating] = useState<'idle' | 'locating' | 'unavailable'>('idle');
+  const pinT = useTranslations('PlacePin');
+  const [isPinOpen, setIsPinOpen] = useState(false);
   const place = prefs.place;
   const isTown = !!place && 'town' in place;
   const towns = useShopTownsQuery(locating === 'unavailable' || isTown);
@@ -34,6 +38,7 @@ export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: I
   // the multiselect holds the markets picked; none picked = all
   const included = excluded.size ? chains.filter((c) => !excluded.has(c.id)).map((c) => c.id) : [];
   const nearby = !!place && 'lat' in place;
+  const isPin = isPinPlace(place);
 
   const locate = async () => {
     setLocating('locating');
@@ -62,9 +67,21 @@ export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: I
             <Text className="font-semibold text-foreground">{t('sheetPlace')}</Text>
             <Choice
               label={locating === 'locating' ? t('sheetLocating') : t('sheetMyLocation')}
-              active={nearby}
+              active={nearby && !isPin}
               press={() => void locate()}
             />
+            <Choice label={pinT(isPin ? 'yours' : 'open')} active={isPin} press={() => setIsPinOpen(true)} />
+            {isPinOpen ? (
+              <PlacePinModal
+                place={place}
+                onPin={(point) => {
+                  setIsPinOpen(false);
+                  setLocating('idle');
+                  onChange({ place: point });
+                }}
+                onClose={() => setIsPinOpen(false)}
+              />
+            ) : null}
             {locating === 'unavailable' || isTown ? (
               <>
                 {locating === 'unavailable' ? <Text className="text-sm text-amber">{t('sheetNoLocation')}</Text> : null}

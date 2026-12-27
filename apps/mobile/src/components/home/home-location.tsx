@@ -63,6 +63,10 @@ export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
                 if (ready) update(shopPlacePatch({ town }));
                 onChoose({ town });
               }}
+              onPickPin={(point) => {
+                if (ready) update(shopPlacePatch(point));
+                onChoose(point);
+              }}
             />
           </ScrollView>
         </SafeAreaView>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { directions, project, viewport, viewportAround } from './route.helpers';
+import { directions, project, unproject, viewport, viewportAround } from './route.helpers';
 
 const a = { lat: 41.99, lng: 21.42 };
 const b = { lat: 42.01, lng: 21.45 };
@@ -27,6 +27,11 @@ describe('shopping route', () => {
       }
     }
     expect(viewportAround(a, [], 320, 440).z).toBe(16);
+  });
+  it('turns a map position back into the same place', () => {
+    const { lat, lng } = unproject(project(a));
+    expect(lat).toBeCloseTo(a.lat, 6);
+    expect(lng).toBeCloseTo(a.lng, 6);
   });
   it('fits the whole path with padding in portrait', () => {
     const { x, y, z } = viewport([a, b, c], 320, 440);

@@ -278,7 +278,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     `home/home-location` asks for a place. A store closed now is gray and
     its row says when it opens (`storeOpenNow`, api-client, on the
     directory's `openDays`); with nothing known it looks open, unsaid.
-  - The place is the town picked (or a pin put on the site's map), else
+  - The place is the town picked (or a pin put on the map, here or on the site), else
     where the phone is now, only if location was allowed before (never
     asks). A saved place labelled `gps` means "my location": its coordinates
     are never used (`LivePlaceServices`, shared with Shopping): with no
@@ -417,9 +417,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   in one line and opens `lists/shop-prefs-sheet`: every change saves at
   once (Done closes): location, distance, markets (`inputs/multi-select`,
   "All markets" while none is picked; stored as the ones left out),
-  Balanced / Cheapest basket / Closest market, and the trip's budget. **No
-  pin map in the app, so the town list shows only when the location can't
-  be had** (denied, failed, timed out, outside North Macedonia); Profile's
+  Balanced / Cheapest basket / Closest market, and the trip's budget. A pin
+  goes on the map in `modals/place-pin-modal` (also from `/town` and
+  `shop-place-picker`); the town list shows only when the location can't
+  be had (denied, failed, timed out, outside North Macedonia); Profile's
   Town opens Home's picker (`/town`). The place and prefs are `useUserSettings`' `shop` (the
   account's, else `smetka.shop.prefs`); a town saved before prefs existed
   still counts. With none saved, Shopping plans from the quiet position
