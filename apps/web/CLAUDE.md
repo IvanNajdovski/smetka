@@ -140,9 +140,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   menu (off: /signup 404s and nothing links to it). `NEXT_PUBLIC_RECEIPTS_ENABLED=true` adds Scan receipt and the
   Receipts pages (off: nothing mentions receipts, Account settings' export
   and delete texts included (`*NoReceipts` keys); the public API has no
-  receipt routes anyway). Log in / Sign up's side panel pitches the account
-  on shopping lists first (several lists, shared), then saved products and
-  promotions. `NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED=true` adds
+  receipt routes anyway) and the receipt lines in Log in / Sign up
+  (`*SubtitleReceipts`, the side panel's first feature), the home page's
+  "How it works" and the app teaser (`appBody`). That side panel then pitches
+  shopping lists (several lists, shared), saved products and promotions. `NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED=true` adds
   Scan receipt's Gemini checkbox (`photoReadConsent`, the app's text; remembered
   in local storage) and, on a receipt that doesn't add up, "Read just this
   photo with Gemini" (one photo, never sets the checkbox): the photo (JPEG, 2000 px) goes to `POST /receipts`

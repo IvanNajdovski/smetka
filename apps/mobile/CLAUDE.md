@@ -139,8 +139,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   build time; `eas.json` sets it for `preview` and `production`). While off: the scanner (`/scan`) has no receipt option, the
   receipts / spending / capture routes don't exist (their `Stack.Protected` guard includes the flag), there is
   no Receipts tab (four buttons, so Scan is drawn like a tab, not raised), and Home shows none of their cards. The
-  account is pitched on lists: login and register show
-  `lists/account-benefit-list` (several lists, the same lists on smetka.mk
+  account is pitched on lists. Login and register show
+  `lists/account-benefit-list` (receipts first while the flag is on, with the
+  `*SubtitleReceipts` texts; several lists, the same lists on smetka.mk
   and shared from there, followed products), and Profile says it signed out.
 - **Tabs: Home · Search · [Scan] · List · Receipts** (`docs/tasks/mobile-app.md`).
   Receipts (`(tabs)/receipts`) is this month against the last (opens

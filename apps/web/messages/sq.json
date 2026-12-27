@@ -556,6 +556,10 @@
         "title": "Lista juaj, me çmime",
         "body": "Shtoni produkte në një listë blerjesh, pastaj shihni cili dyqan afër jush i ka më lirë, ose kombinimin më të lirë të dyqaneve. Nuk ju duhet llogari; me llogari mbani disa lista dhe i ndani."
       },
+      "receipts": {
+        "title": "Faturat tuaja, të lexuara për ju",
+        "body": "Fotografoni një faturë fiskale dhe shihni sa keni shpenzuar dhe ku janë më të lira sot të njëjtat produkte. Ju duhet një llogari falas."
+      },
       "stores": {
         "title": "Gjeni dyqanet",
         "body": "Dyqanet e çdo marketi në hartë, sipas qytetit, pranë asaj që shet dhe ku është nën tregun."
@@ -566,7 +570,7 @@
       }
     },
     "appTitle": "Së shpejti: aplikacioni",
-    "appBody": "Fotografoni kuponët fiskalë për të parë sa shpenzoni vërtet, inflacionin tuaj personal dhe aksionet për produktet që blini.",
+    "appBody": "Fotografoni faturat fiskale për të parë sa shpenzoni, me çmimet dhe aksionet e të gjithë marketeve në xhepin tuaj.",
     "notify": "Më njoftoni kur të dalë aplikacioni",
     "notifySubject": "Më njoftoni kur të dalë aplikacioni Сметка",
     "about": {
@@ -1223,8 +1227,10 @@
     "tabSignup": "Regjistrohu",
     "loginTitle": "Mirë se u kthyet",
     "loginSubtitle": "Hyni për të parë listat tuaja të blerjeve, produktet e ruajtura dhe ku kushtojnë më pak.",
+    "loginSubtitleReceipts": "Hyni për të parë faturat, shpenzimet dhe listat tuaja të blerjeve.",
     "signupTitle": "Krijoni llogarinë",
     "signupSubtitle": "Falas. Mbani disa lista blerjesh, ndajini ato dhe gjeni dyqanet më të lira për to.",
+    "signupSubtitleReceipts": "Falas. Skanoni faturat fiskale, shihni sa shpenzoni dhe mbani listat tuaja të blerjeve.",
     "email": "Email",
     "emailPlaceholder": "ju@shembull.com",
     "password": "Fjalëkalimi",
@@ -1247,6 +1253,10 @@
     "panelTitle": "Lista juaj e blerjeve, me çmime në çdo dyqan.",
     "panelFooter": "Çmime nga 15 markete dhe farmaci, çdo ditë",
     "feature": {
+      "receipts": {
+        "title": "Skanoni faturat fiskale",
+        "text": "Shihni sa shpenzoni dhe ku janë më të lira sot të njëjtat produkte."
+      },
       "lists": {
         "title": "Disa lista, për t’i ndarë",
         "text": "Një listë për çdo dyqan ose rast, në çdo pajisje. Ndajeni me familjen, me çmimet e sotme."

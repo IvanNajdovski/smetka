@@ -304,8 +304,10 @@
   "Auth": {
     "loginTitle": "Mirë se u kthyet",
     "loginSubtitle": "Hyni për të parë listat tuaja të blerjeve, produktet dhe ku kushtojnë më pak.",
+    "loginSubtitleReceipts": "Hyni për të parë faturat, shpenzimet dhe listat tuaja të blerjeve.",
     "signupTitle": "Krijoni llogarinë",
     "signupSubtitle": "Falas. Listat dhe produktet tuaja i shihni vetëm ju.",
+    "signupSubtitleReceipts": "Falas. Skanoni faturat fiskale, shihni sa shpenzoni dhe mbani listat tuaja të blerjeve.",
     "email": "Email",
     "password": "Fjalëkalimi",
     "passwordWithRule": "Fjalëkalimi (të paktën 8 karaktere)",
@@ -322,6 +324,10 @@
     "noAccount": "Nuk keni llogari? Krijoni një",
     "haveAccount": "Keni tashmë llogari? Hyni",
     "benefit": {
+      "receipts": {
+        "title": "Skanoni faturat fiskale",
+        "text": "Shihni sa shpenzoni dhe ku janë më të lira sot të njëjtat produkte."
+      },
       "lists": {
         "title": "Disa lista blerjesh",
         "text": "Një për çdo dyqan ose rast. Lista nga ky telefon kalon në llogarinë tuaj."

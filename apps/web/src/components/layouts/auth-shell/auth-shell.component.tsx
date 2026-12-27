@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { ArrowLeftIcon } from '@heroicons/react/20/solid';
-import { HeartIcon, QueueListIcon, TagIcon } from '@heroicons/react/24/outline';
+import { HeartIcon, QueueListIcon, ReceiptPercentIcon, TagIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 import { AppLogo } from '@smetka/ui';
 
@@ -10,13 +10,14 @@ import { Link } from '@/i18n/navigation';
 import { ThemeToggleButton } from '@/components/buttons/theme-toggle-button/theme-toggle-button.component';
 import { LanguageSwitcher } from '@/components/navigation/language-switcher/language-switcher.component';
 import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
-import { SIGNUP_ENABLED } from '@/utils/constants/features.constants';
+import { RECEIPTS_ENABLED, SIGNUP_ENABLED } from '@/utils/constants/features.constants';
 import { AnalyticsServices } from '@/utils/services/analytics.services';
 import { authHref } from '@/utils/helpers/return-to.helpers';
 
 import type { IAuthShellProps } from './auth-shell.types';
 
 const FEATURES = [
+  ...(RECEIPTS_ENABLED ? [{ key: 'receipts', Icon: ReceiptPercentIcon } as const] : []),
   { key: 'lists', Icon: QueueListIcon },
   { key: 'save', Icon: HeartIcon },
   { key: 'promo', Icon: TagIcon },
@@ -75,7 +76,7 @@ export const AuthShell = ({ mode, returnTo, children }: IAuthShellProps) => {
               <h1 className={`${showTabs ? 'mt-6' : ''} text-2xl font-semibold tracking-tight text-foreground`}>
                 {t(`${mode}Title`)}
               </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate">{t(`${mode}Subtitle`)}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate">{t(RECEIPTS_ENABLED && (mode === 'login' || mode === 'signup') ? `${mode}SubtitleReceipts` : `${mode}Subtitle`)}</p>
 
               <div className="mt-6">{children}</div>
             </div>

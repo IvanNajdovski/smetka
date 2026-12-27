@@ -37,7 +37,11 @@ first bundle is uploaded). Android first; iOS is separate.
    challenge the app's requests, and the free plan can't exempt a path.
 4. **Sign-up must be open** (`AUTH_SIGNUP_ENABLED=true` on the NAS), or the
    app's "Create an account" is refused.
-5. **A paid Gemini project, for receipts only.** On the free tier Google may
+5. **Gemini for receipts: the first release uses the free key** (user,
+   2026-12-27), so offer the app **only in North Macedonia**: Google's terms
+   require a paid project for users in the EEA, Switzerland and the UK. The
+   privacy page must keep saying that Google may use the photo and that its
+   reviewers may read it. **Later, a paid project:** on the free tier Google may
    use the photos and have people read them, asks not to be sent personal
    data, and doesn't allow apps offered in the EU; on a paid project none of
    that applies ([terms](https://ai.google.dev/gemini-api/terms)). In
@@ -114,7 +118,8 @@ account, all three languages, dark theme, no connection.
 6. **Data safety**: below.
 7. **Internal testing** > create release > upload the `.aab`, add testers by
    e-mail. The first upload must be by hand; later ones can use `eas submit`.
-8. Then production (closed testing first only if the Console asks for it).
+8. **Countries**: North Macedonia only (step 1.5).
+9. Then production (closed testing first only if the Console asks for it).
 
 **Tobacco and prescription medicines stay in the app** (user, 2026-12-23):
 Сметка only compares published prices and sells nothing. Play restricts apps
@@ -125,9 +130,10 @@ publish by law.
 ### Data safety answers
 
 Data is encrypted in transit: yes. Users can ask for deletion: yes, in the
-app and at `https://smetka.mk/en/privacy#delete-account`. Nothing is shared
-with third parties (Cloudflare, Expo, Firebase and, on
-the paid project, Gemini only process it for us).
+app and at `https://smetka.mk/en/privacy#delete-account`. Photos are
+shared with Google while Gemini runs on the free key (Google may use them for
+its own products); nothing else is shared (Cloudflare, Expo and Firebase, and
+Gemini on a paid project, only process it for us).
 
 | Type | Collected | Required? | Purpose |
 |---|---|---|---|
@@ -136,14 +142,14 @@ the paid project, Gemini only process it for us).
 | User IDs | yes, with an account | optional | App functionality, Account management |
 | Other user-generated content (lists, followed products) | yes, with an account | optional | App functionality |
 | Purchase history (receipts) | yes, with an account: lines, store, time and total | optional | App functionality |
-| Photos | yes, only receipts and only with the Gemini switch on (off at first); never stored by us | optional | App functionality |
+| Photos | yes, and shared (free key), only receipts and only with the Gemini switch on (off at first); never stored by us | optional | App functionality |
 | In-app search history | yes: the searched words are in request addresses, which server logs may keep up to 30 days | required | App functionality |
 | Device or other IDs (push token) | yes, with notifications on | optional | App functionality |
 
 Photos: Google counts data as collected once it leaves the phone, and the
 photo passes through our server's memory to Gemini. Without the Gemini
-switch, barcodes and receipts are read on the phone. "Not shared" is right
-only while Gemini runs on the paid project (step 1.5).
+switch, barcodes and receipts are read on the phone. Photos count as
+"not shared" only once Gemini runs on a paid project (step 1.5).
 
 Not collected: contacts, payment data, advertising ID, analytics, crash
 logs.

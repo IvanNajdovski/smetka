@@ -556,6 +556,10 @@
         "title": "Your list, priced",
         "body": "Add products to a shopping list, then see which store near you has them for the least, or the cheapest mix of stores. No account needed; with one, keep several lists and share them."
       },
+      "receipts": {
+        "title": "Your receipts, read for you",
+        "body": "Photograph a fiscal receipt and see what you spent, and where the same products cost less today. You need a free account."
+      },
       "stores": {
         "title": "Find the stores",
         "body": "Each chain's stores on a map, filtered by town, next to what it sells and where it's below the market."
@@ -566,7 +570,7 @@
       }
     },
     "appTitle": "Coming next: the app",
-    "appBody": "Photograph your fiscal receipts to see what you really spend, your personal inflation rate, and promotions on the products you actually buy.",
+    "appBody": "Photograph your fiscal receipts to see what you spend, with every chain's prices and promotions in your pocket.",
     "notify": "Notify me when the app launches",
     "notifySubject": "Notify me when the Сметка app launches",
     "about": {
@@ -1223,8 +1227,10 @@
     "tabSignup": "Sign up",
     "loginTitle": "Welcome back",
     "loginSubtitle": "Log in to see your shopping lists, saved products and where they cost least.",
+    "loginSubtitleReceipts": "Log in to see your receipts, your spending and your shopping lists.",
     "signupTitle": "Create your account",
     "signupSubtitle": "Free. Keep several shopping lists, share them, and find the cheapest stores for them.",
+    "signupSubtitleReceipts": "Free. Scan your receipts, see what you spend, and keep your shopping lists.",
     "email": "Email",
     "emailPlaceholder": "you@example.com",
     "password": "Password",
@@ -1247,6 +1253,10 @@
     "panelTitle": "Your shopping list, priced at every store.",
     "panelFooter": "Prices from 15 chains and pharmacies, updated every day",
     "feature": {
+      "receipts": {
+        "title": "Scan your receipts",
+        "text": "See what you spend, and where the same products cost less today."
+      },
       "lists": {
         "title": "Several lists, shared",
         "text": "A list for each shop or occasion, on any device. Share one with your family, with today’s prices."
