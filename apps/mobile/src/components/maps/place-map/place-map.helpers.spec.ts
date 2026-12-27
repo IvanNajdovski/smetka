@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { viewport } from '@/components/maps/route.helpers';
 
-import { COUNTRY, PIN_MIN_ZOOM, pinFrom } from './place-pin-modal.helpers';
+import { COUNTRY, PIN_MIN_ZOOM, pinFrom } from './place-map.helpers';
 
 describe('pinFrom', () => {
   it('rounds the middle of the map to ~100 m', () => {

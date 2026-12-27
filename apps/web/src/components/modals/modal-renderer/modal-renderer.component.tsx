@@ -28,9 +28,6 @@ const ConfirmModal = lazy(() =>
 const ImagePreviewModal = lazy(() =>
   import('@/components/modals/image-preview-modal/image-preview-modal.component').then((m) => ({ default: m.ImagePreviewModal })),
 );
-const ShopPinModal = lazy(() =>
-  import('@/components/modals/shop-pin-modal/shop-pin-modal.component').then((m) => ({ default: m.ShopPinModal })),
-);
 
 const ProductAlertsModal = lazy(() =>
   import('@/components/modals/product-alerts-modal/product-alerts-modal.component').then((m) => ({ default: m.ProductAlertsModal })),
@@ -60,8 +57,6 @@ export const ModalRenderer = () => {
         return <ConfirmModal config={current.config} onClose={onClose} />;
       case ModalTypeEnum.ImagePreview:
         return <ImagePreviewModal config={current.config} onClose={onClose} />;
-      case ModalTypeEnum.ShopPin:
-        return <ShopPinModal config={current.config} onClose={onClose} />;
       case ModalTypeEnum.ProductAlerts:
         return <ProductAlertsModal config={current.config} onClose={onClose} />;
     }

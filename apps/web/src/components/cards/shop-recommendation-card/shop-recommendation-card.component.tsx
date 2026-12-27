@@ -7,7 +7,7 @@ import { Skeleton } from '@smetka/ui';
 
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { FlipLogos } from '@/components/indicators/flip-logos/flip-logos.component';
-import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
+import { PlaceButton } from '@/components/buttons/place-button/place-button.component';
 import { formatLongDay } from '@/utils/helpers/date.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
@@ -27,11 +27,11 @@ export const ShopRecommendationCard = ({ shop, budget, onOptions }: IShopRecomme
   return (
     <section aria-label={t('recommendation')} className="rounded-card border border-teal/40 bg-teal-soft/40 p-4">
       <p className="text-xs font-medium tracking-wide text-teal uppercase">{t('recommendation')}</p>
-      {!shop.isNearby && shop.location.status !== 'locating' ? (
+      {!shop.isNearby && !shop.town && shop.location.status !== 'locating' ? (
         // no start yet: where from, right here
         <div className="mt-2 flex flex-col gap-2">
           <p className="text-sm text-ink-2">{t('needStart')}</p>
-          <ShopLocationBar shop={shop} />
+          <PlaceButton place={shop.prefs.place} onChange={(place) => shop.applyPrefs({ ...shop.prefs, place })} />
         </div>
       ) : !shop.result ? (
         <Skeleton className="mt-2 h-14 rounded-card" />

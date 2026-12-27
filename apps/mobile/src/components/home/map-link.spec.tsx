@@ -105,7 +105,7 @@ describe('MapLink', () => {
     await show();
     await tap();
     expect(map().nearby.start).toEqual({ lat: 42.005, lng: 21.39 });
-    expect(map().nearby.town).toBe('PlacePin.yours');
+    expect(map().nearby.town).toBe('YourLocation.chosen');
     expect(api.getPosition).not.toHaveBeenCalled();
   });
 

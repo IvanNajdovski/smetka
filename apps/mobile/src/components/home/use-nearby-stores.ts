@@ -55,6 +55,6 @@ export const useNearbyStores = (isEnabled = true) => {
   const directory = useChainDirectoryQuery();
   const local = useMemo(() => localStores(directory.data, place), [directory.data, place]);
   const start = place && 'lat' in place ? place : undefined;
-  const town = place && 'town' in place ? place.town : start ? t(isPinPlace(savedPlace) ? 'PlacePin.yours' : 'Route.you') : undefined;
+  const town = place && 'town' in place ? place.town : start ? t(isPinPlace(savedPlace) ? 'YourLocation.chosen' : 'Route.you') : undefined;
   return { place, setPlace, local, start, town, isPlaceChecked, isLoading: directory.isLoading };
 };

@@ -5,8 +5,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { AdjustmentsHorizontalIcon, MapPinIcon } from '@heroicons/react/20/solid';
 
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
-import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
-import { useModal } from '@/context/modal/useModal.hook';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { ShopPrefsSheet } from '@/components/modals/shop-prefs-sheet/shop-prefs-sheet.component';
@@ -18,12 +16,12 @@ import type { IShopLocationBarProps } from './shop-location-bar.types';
 // distance, markets, shopping preference and budget.
 export const ShopLocationBar = ({ shop, className = '', budget, onBudget }: IShopLocationBarProps) => {
   const t = useTranslations('ShopPrefs');
+  const tl = useTranslations('YourLocation');
   const ts = useTranslations('Shop');
   const locale = useLocale();
-  const { openModal } = useModal();
   const [open, setOpen] = useState(false);
   const directory = useChainDirectoryQuery();
-  const { location, isNearby, maxKm, start, town, prefs } = shop;
+  const { location, isNearby, maxKm, town, prefs } = shop;
   const total = directory.data?.chains.length ?? 0;
   const markets = Math.max(0, total - (prefs.excludedChainIds ?? []).filter((id) => directory.data?.chains.some((c) => c.chain.id === id)).length);
 
@@ -31,7 +29,7 @@ export const ShopLocationBar = ({ shop, className = '', budget, onBudget }: ISho
     location.status === 'locating'
       ? t('sheetLocating')
       : isNearby
-        ? (shop.result?.town ?? (location.status === 'found' && location.source === 'pin' ? t('placePin') : t('placeNear')))
+        ? (shop.result?.town ?? (location.status === 'found' && location.source === 'pin' ? tl('chosen') : t('placeNear')))
         : (town ?? t('placeNone'));
   const line = !isNearby && !town
     ? place
@@ -39,11 +37,6 @@ export const ShopLocationBar = ({ shop, className = '', budget, onBudget }: ISho
       ? t('placeLine', { place, km: String(maxKm), markets })
       : t('placeLineTown', { place, markets });
   const shown = budget ? `${line} · ${ts('budgetShort', { amount: formatDenars(budget, locale) })}` : line;
-
-  const openPin = () => {
-    setOpen(false);
-    openModal(ModalTypeEnum.ShopPin, { start, onPin: shop.placePin });
-  };
 
   return (
     <>
@@ -60,7 +53,6 @@ export const ShopLocationBar = ({ shop, className = '', budget, onBudget }: ISho
         <ShopPrefsSheet
           prefs={prefs}
           onApply={shop.applyPrefs}
-          onPin={openPin}
           onClose={() => setOpen(false)}
           budget={budget}
           onBudget={onBudget}

@@ -15,7 +15,7 @@ import type { IShopLocationBarProps } from './shop-location-bar.types';
 // Tapping it opens the prefs sheet, which saves each change at once.
 export const ShopLocationBar = ({ shop, budget, onBudget }: IShopLocationBarProps) => {
   const t = useTranslations('ShopPrefs');
-  const pinT = useTranslations('PlacePin');
+  const placeT = useTranslations('YourLocation');
   const shopT = useTranslations('Shop');
   const { locale } = useLocale();
   const directory = useChainDirectoryQuery();
@@ -27,9 +27,9 @@ export const ShopLocationBar = ({ shop, budget, onBudget }: IShopLocationBarProp
     0,
     chains.length - (prefs.excludedChainIds ?? []).filter((id) => chains.some((c) => c.chain.id === id)).length,
   );
-  const placeName = result?.town ?? (place && 'town' in place ? place.town : isPinPlace(place) ? pinT('yours') : t('placeNear'));
+  const placeName = result?.town ?? (place && 'town' in place ? place.town : isPinPlace(place) ? placeT('chosen') : t('placeNear'));
   const line = !place
-    ? t('sheetPlace')
+    ? placeT('title')
     : 'lat' in place && prefs.maxKm
       ? t('placeLine', { place: placeName, km: prefs.maxKm, markets })
       : t('placeLineAny', { place: placeName, markets });

@@ -38,7 +38,7 @@ const ProfileScreen = () => {
       ? t('Me.townNone')
       : 'town' in place
         ? place.town
-        : t(isPinPlace(place) ? 'PlacePin.yours' : 'Route.you');
+        : t(isPinPlace(place) ? 'YourLocation.chosen' : 'Route.you');
 
   // an account with nothing saved yet can take over what this phone has
   const canImport = isAuthenticated && loaded && !busy && !error && !place && !favourites.length;
@@ -95,7 +95,7 @@ const ProfileScreen = () => {
                 value: favourites.length ? String(favourites.length) : undefined,
                 onPress: () => router.push('/settings/markets'),
               },
-              { label: t('Me.town'), value: town, onPress: () => router.push('/town') },
+              { label: t('YourLocation.title'), value: town, onPress: () => router.push('/town') },
             ]}
           />
           {error ? (

@@ -399,10 +399,6 @@ export const useShopPlan = (
 
   const locateMe = () => locate();
 
-  // a pin placed on the map: saved over the browser's location
-  const placePin = (lat: number, lng: number) =>
-    applyPrefs({ ...prefs, place: { lat: roundCoordinate(lat), lng: roundCoordinate(lng) } });
-
   const pickTown = (name: string) => applyPrefs({ ...prefs, place: { town: name } });
 
   const toggleClosest = (chainId: string) =>
@@ -460,7 +456,7 @@ export const useShopPlan = (
     },
     location, isNearby, maxKm, start, town, prefs, preference, applyPrefs, pickTown, emptyFixes,
     distanceUnknown, budgetLine, primaryId: primary?.storeId,
-    locateMe, placePin, pickKm, isPin,
+    locateMe, pickKm, isPin,
     tabs, selectedTab, selectTab, canShopOnly, anchor, showOnly, toggleOnly, alternativeLine, reason,
     trip, plan, viewed, isMix, cheapest, covered, savedNote, tripSummary,
     stops, route, routeLine, offMapNote, planStoreOf, closestNote, closestChains, toggleClosest,

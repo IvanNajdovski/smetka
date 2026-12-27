@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isPinPlace, savedShopPlace, shopPlacePatch } from './shop-place.helpers';
+import { isPinPlace, PlaceKindEnum, placeKind, savedShopPlace, shopPlacePatch } from './shop-place.helpers';
 
 const gps = { lat: 42, lng: 21.4, label: 'gps' };
 
@@ -23,5 +23,12 @@ describe('shop place', () => {
     expect(isPinPlace(gps)).toBe(false);
     expect(isPinPlace({ town: 'Битола' })).toBe(false);
     expect(isPinPlace(undefined)).toBe(false);
+  });
+
+  it('the tab "Your location" opens on', () => {
+    expect(placeKind(gps)).toBe(PlaceKindEnum.Current);
+    expect(placeKind({ lat: 42, lng: 21.4 })).toBe(PlaceKindEnum.Map);
+    expect(placeKind({ town: 'Битола' })).toBe(PlaceKindEnum.Town);
+    expect(placeKind(undefined)).toBeUndefined();
   });
 });

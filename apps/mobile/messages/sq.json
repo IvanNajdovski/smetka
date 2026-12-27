@@ -180,7 +180,7 @@
     "noPins": "Nuk ka vendndodhje të sakta të dyqaneve këtu. Zgjidhni një zonë tjetër.",
     "map": "Harta",
     "nearby": "Dyqane afër",
-    "pick": "Zgjidh qytetin"
+    "pick": "Zgjidh vendndodhjen"
   },
   "Home": {
     "greeting": "Dini sa kushton vërtet pazari juaj.",
@@ -281,11 +281,9 @@
     "themeDark": "E errët",
     "signOut": "Dil",
     "followed": "Produktet e mia",
-    "town": "Qyteti",
-    "townNone": "I pacaktuar",
+    "townNone": "Zgjidh vendndodhjen",
     "importPhone": "Kopjo qytetin dhe marketet e preferuara nga telefoni në llogarinë time",
     "settingsError": "Cilësimet nuk u sinkronizuan. Provoni përsëri.",
-    "townHint": "„Ku të blej“ kërkon dyqane në këtë qytet.",
     "notifications": "Njoftimet",
     "notificationsDevice": "Njoftimet në këtë pajisje",
     "notificationsOn": "Aktive",
@@ -602,7 +600,7 @@
     "shop": "Bli sipas listës",
     "moreOptions": "Më shumë opsione",
     "needPlace": "Zgjidhni ku blini për të parë cilat markete janë më të lira për listën.",
-    "pickPlace": "Zgjidh qytetin"
+    "pickPlace": "Zgjidh vendndodhjen"
   },
   "Offline": {
     "pricesToday": "Nuk ka internet. Këto çmime janë të sotme, ora {time}.",
@@ -684,14 +682,6 @@
   },
   "Plan": {
     "title": "Ku të blej",
-    "intro": "Zgjidhni ku bëni pazar dhe e ndajmë listën në 1, 2 ose 3 dyqanet më të lira.",
-    "useLocation": "Përdor vendndodhjen time",
-    "locating": "Po ju gjejmë…",
-    "locationDenied": "Vendndodhja është e fikur për Сметка. Zgjidhni qytetin tuaj.",
-    "locationFailed": "Nuk e morëm vendndodhjen tuaj. Zgjidhni qytetin tuaj.",
-    "orTown": "Ose zgjidhni një qytet",
-    "townsLoadError": "Qytetet nuk u ngarkuan.",
-    "noTowns": "Ende pa qytete për të zgjedhur.",
     "storesInTown": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",
     "loadError": "Nuk arritëm të llogarisim ku të blini. Provoni sërish.",
     "tryAgain": "Provo sërish",
@@ -820,32 +810,34 @@
     "empty": "Përdorni menynë me tri pika te produkti për ta ruajtur ose për të ndryshuar njoftimet.",
     "loadError": "Produktet tuaja nuk u ngarkuan."
   },
-  "Town": {
-    "title": "Qyteti",
-    "loadError": "Qytetet nuk u ngarkuan.",
-    "settingsError": "Cilësimet tuaja nuk u ngarkuan, ndaj qyteti ende nuk mund të ruhet.",
-    "none": "Ende pa qytete për të zgjedhur.",
-    "clear": "Fshi vendndodhjen e ruajtur",
-    "clearHint": "Kreu pastaj përdor vendndodhjen e telefonit, nëse e lejoni."
-  },
-  "PlacePin": {
-    "open": "Vendos një pikë në hartë",
-    "move": "Zhvendos pikën",
-    "yours": "Pika juaj",
-    "title": "Nga ku niseni?",
-    "hint": "Lëvizni hartën derisa pika të jetë te vendi juaj, ose prekni vendin në hartë.",
-    "closer": "Afroni hartën për të vendosur pikën.",
-    "save": "Përdor këtë vend"
+  "YourLocation": {
+    "title": "Vendndodhja juaj",
+    "current": "Vendndodhja aktuale",
+    "locating": "Po ju gjejmë…",
+    "denied": "Vendndodhja është e fikur për Сметка. Lejojeni te cilësimet ose zgjidhni një mundësi tjetër.",
+    "failed": "Nuk e gjetëm vendndodhjen tuaj. Provoni sërish ose zgjidhni një mundësi tjetër.",
+    "chosen": "Vendi i zgjedhur",
+    "mapHelp": "Prekni vendin që dëshironi. Lëvizni hartën për ta përshtatur.",
+    "mapCloser": "Afroni hartën edhe pak për ta konfirmuar.",
+    "mapConfirm": "Konfirmo vendndodhjen",
+    "townsError": "Qytetet nuk u ngarkuan.",
+    "townsNone": "Ende nuk ka qytete për të zgjedhur.",
+    "settingsError": "Cilësimet tuaja nuk u ngarkuan, prandaj vendndodhja ende nuk mund të ruhet.",
+    "tabCurrent": "Afër meje",
+    "tabMap": "Në hartë",
+    "tabTown": "Qyteti",
+    "currentTitle": "Vendndodhja juaj aktuale",
+    "currentOn": "Ju tregojmë dyqanet më të afërta, kudo që të jeni.",
+    "currentText": "Shihni dyqanet që i keni më afër tani.",
+    "use": "Përdor vendndodhjen time",
+    "refresh": "Më gjej përsëri",
+    "none": "Zgjidh vendndodhjen"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",
     "placeLineAny": "{place} · {markets, plural, one {# market} other {# markete}}",
     "placeNear": "Pranë jush",
     "sheetTitle": "Ku dhe si blini",
-    "sheetPlace": "Vendndodhja",
-    "sheetMyLocation": "Përdor vendndodhjen time",
-    "sheetLocating": "Duke ju gjetur…",
-    "sheetNoLocation": "Vendndodhja është e fikur. Zgjidhni një qytet ose vendosni një pikë në hartë.",
     "sheetDistance": "Sa larg",
     "sheetAny": "Çdo distancë",
     "sheetMarkets": "Marketet",
