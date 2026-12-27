@@ -304,8 +304,10 @@
   "Auth": {
     "loginTitle": "Welcome back",
     "loginSubtitle": "Sign in to see your shopping lists, your products and where they cost least.",
+    "loginSubtitleReceipts": "Sign in to see your receipts, your spending and your shopping lists.",
     "signupTitle": "Create your account",
     "signupSubtitle": "Free. Your lists and products are only visible to you.",
+    "signupSubtitleReceipts": "Free. Scan your receipts, see what you spend, and keep your shopping lists.",
     "email": "Email",
     "password": "Password",
     "passwordWithRule": "Password (at least 8 characters)",
@@ -322,6 +324,10 @@
     "noAccount": "No account yet? Create one",
     "haveAccount": "Already have an account? Sign in",
     "benefit": {
+      "receipts": {
+        "title": "Scan your receipts",
+        "text": "See what you spend, and where the same products cost less today."
+      },
       "lists": {
         "title": "Several shopping lists",
         "text": "One for each shop or occasion. The list on this phone moves into your account."
@@ -477,7 +483,7 @@
     "viewReceipt": "View receipt",
     "scanAnother": "Scan another receipt",
     "readingGemini": "Reading the receipt with Gemini…",
-    "allowGemini": "For better product matching, allow Gemini AI to read the receipt. The photo is sent to Google; we don’t save it. Google may use it to improve its products, and people there may see it.",
+    "allowGemini": "For better product matching, allow Gemini AI to read the receipt. The photo is sent to Google; we don’t save it. Google may use your information.",
     "tryGemini": "For a more precise reading, retake the photo and allow Gemini AI.",
     "readOnPhone": "Read it on this phone",
     "modeLabel": "How many photos",

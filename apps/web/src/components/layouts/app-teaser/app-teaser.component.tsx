@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { PhoneMockup } from '@/components/icons/phone-mockup/phone-mockup.component';
+import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
 // the coming app on the fixed dark brand band, with a mail link to be told
 // when it launches (no accounts or forms in release 1); a drawn phone
@@ -16,9 +17,7 @@ export const AppTeaser = () => {
             <h2 id="app-heading" className="text-2xl font-semibold tracking-tight sm:text-3xl">
               {t('appTitle')}
             </h2>
-            {/* next phase (receipt scanning): put this line back and drop appBodyPrices
-            <p className="mt-3 text-paper/75">{t('appBody')}</p> */}
-            <p className="mt-3 text-paper/75">{t('appBodyPrices')}</p>
+            <p className="mt-3 text-paper/75">{t(RECEIPTS_ENABLED ? 'appBody' : 'appBodyPrices')}</p>
           </div>
           <a
             data-umami-event="app-notify"

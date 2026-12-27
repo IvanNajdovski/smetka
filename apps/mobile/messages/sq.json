@@ -304,8 +304,10 @@
   "Auth": {
     "loginTitle": "Mirë se u kthyet",
     "loginSubtitle": "Hyni për të parë listat tuaja të blerjeve, produktet dhe ku kushtojnë më pak.",
+    "loginSubtitleReceipts": "Hyni për të parë faturat, shpenzimet dhe listat tuaja të blerjeve.",
     "signupTitle": "Krijoni llogarinë",
     "signupSubtitle": "Falas. Listat dhe produktet tuaja i shihni vetëm ju.",
+    "signupSubtitleReceipts": "Falas. Skanoni faturat fiskale, shihni sa shpenzoni dhe mbani listat tuaja të blerjeve.",
     "email": "Email",
     "password": "Fjalëkalimi",
     "passwordWithRule": "Fjalëkalimi (të paktën 8 karaktere)",
@@ -322,6 +324,10 @@
     "noAccount": "Nuk keni llogari? Krijoni një",
     "haveAccount": "Keni tashmë llogari? Hyni",
     "benefit": {
+      "receipts": {
+        "title": "Skanoni faturat fiskale",
+        "text": "Shihni sa shpenzoni dhe ku janë më të lira sot të njëjtat produkte."
+      },
       "lists": {
         "title": "Disa lista blerjesh",
         "text": "Një për çdo dyqan ose rast. Lista nga ky telefon kalon në llogarinë tuaj."
@@ -477,7 +483,7 @@
     "viewReceipt": "Shiko faturën",
     "scanAnother": "Skano një faturë tjetër",
     "readingGemini": "Gemini po e lexon faturën…",
-    "allowGemini": "Për përputhje më të mirë të produkteve, lejoni Gemini AI ta lexojë faturën. Fotoja i dërgohet Google-it; ne nuk e ruajmë. Google mund ta përdorë për të përmirësuar produktet e veta dhe atje mund ta shohin njerëz.",
+    "allowGemini": "Për përputhje më të mirë të produkteve, lejoni Gemini AI ta lexojë faturën. Fotoja i dërgohet Google-it; ne nuk e ruajmë. Google mund t’i përdorë informacionet tuaja.",
     "tryGemini": "Për lexim më të saktë, bëni foton sërish dhe lejoni Gemini AI.",
     "readOnPhone": "Lexoje në telefon",
     "modeLabel": "Sa foto",

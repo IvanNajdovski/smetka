@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 import { LoginForm } from '@/components/forms/login-form/login-form.component';
 import { AccountBenefitList } from '@/components/lists/account-benefit-list/account-benefit-list.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
+import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
 const LoginScreen = () => {
   const t = useTranslations();
@@ -21,7 +22,7 @@ const LoginScreen = () => {
           <View className="gap-2">
             <Text className="text-sm font-medium uppercase tracking-wide text-teal">{t('Common.brand')}</Text>
             <Text className="text-3xl font-semibold text-foreground">{t('Auth.loginTitle')}</Text>
-            <Text className="text-base text-slate">{t('Auth.loginSubtitle')}</Text>
+            <Text className="text-base text-slate">{t(RECEIPTS_ENABLED ? 'Auth.loginSubtitleReceipts' : 'Auth.loginSubtitle')}</Text>
           </View>
           <AccountBenefitList />
           <LoginForm />
