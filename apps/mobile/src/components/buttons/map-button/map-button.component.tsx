@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { ActivityIndicator, Pressable } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
@@ -6,8 +6,8 @@ import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 
 import type { IMapButtonProps } from './map-button.types';
 
-// The way to the map of the stores nearby: in Home's search box and Search's
-// header, so it takes no row of its own. Named, since an icon alone was missed
+// The way to the map of the stores nearby: an icon in Home's search box and,
+// beside Scan, in every other page's header (layouts/header-actions)
 export const MapButton = ({ isLoading, onPress }: IMapButtonProps) => {
   const t = useTranslations();
   return (
@@ -15,16 +15,15 @@ export const MapButton = ({ isLoading, onPress }: IMapButtonProps) => {
       accessibilityRole="button"
       accessibilityLabel={`${t('Dashboard.map')}: ${t('Browse.mapText')}`}
       accessibilityState={{ busy: isLoading }}
-      hitSlop={8}
+      hitSlop={4}
       onPress={onPress}
-      className="flex-row items-center gap-1 active:opacity-60"
+      className="h-10 w-8 items-center justify-center active:opacity-60"
     >
       {isLoading ? (
-        <ActivityIndicator size={20} className="text-teal" />
+        <ActivityIndicator size={24} className="text-teal" />
       ) : (
-        <AppIcon name={AppIconEnum.Map} size={20} token="teal" />
+        <AppIcon name={AppIconEnum.Map} size={24} token="teal" />
       )}
-      <Text className="font-medium text-teal">{t('Dashboard.map')}</Text>
     </Pressable>
   );
 };

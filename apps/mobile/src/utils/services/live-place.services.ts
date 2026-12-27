@@ -26,11 +26,12 @@ export const isPhonePlace = (saved: TShopPlace | undefined): boolean =>
   !saved || ('lat' in saved && saved.label === 'gps');
 
 export class LivePlaceServices {
-  /** where the phone is now, without asking for permission; with no position,
+  /** where the phone is now, asking to allow it only the very first time; with no position,
    *  the last one read since the app opened. Never the coordinates saved with
    *  "my location": they may be days old and from another part of town, so
    *  with nothing read the screens ask for the place instead. */
   static async read(): Promise<IPoint | undefined> {
+    await LocationServices.askOnce();
     const position = await LocationServices.getPositionIfAllowed();
     if (position.status === LocationResultEnum.Denied) return undefined;
     if (position.status !== LocationResultEnum.Ok) return last;

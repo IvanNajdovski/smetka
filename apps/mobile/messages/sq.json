@@ -205,8 +205,7 @@
     "inflationPeriod": "krahasuar me {months} muaj më parë",
     "listTitle": "Filloni një listë blerjesh",
     "listTextPhone": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Lista ruhet në këtë telefon.",
-    "listTextAccount": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Listat ruhen në llogarinë tuaj dhe janë edhe në smetka.mk.",
-    "listSignIn": "Hyni për të mbajtur disa lista"
+    "listTextAccount": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Listat ruhen në llogarinë tuaj dhe janë edhe në smetka.mk."
   },
   "List": {
     "saving": "Duke ruajtur…",
@@ -234,7 +233,6 @@
     "defaultListName": "Lista e blerjeve",
     "newListName": "Lista e blerjeve {number}",
     "savedToAccount": "E ruajtur në llogarinë tuaj.",
-    "lists": "Listat",
     "loadError": "Listat nuk u ngarkuan.",
     "budgetNotSaved": "Buxheti nuk u ruajt, ndaj u kthye i fundit i ruajtur. Kontrolloni lidhjen dhe provoni sërish.",
     "retry": "Provo sërish",
@@ -281,7 +279,6 @@
     "themeDark": "E errët",
     "signOut": "Dil",
     "followed": "Produktet e mia",
-    "townNone": "Zgjidh vendndodhjen",
     "importPhone": "Kopjo qytetin dhe marketet e preferuara nga telefoni në llogarinë time",
     "settingsError": "Cilësimet nuk u sinkronizuan. Provoni përsëri.",
     "notifications": "Njoftimet",

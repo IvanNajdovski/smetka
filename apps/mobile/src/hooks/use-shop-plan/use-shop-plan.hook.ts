@@ -29,8 +29,8 @@ export const useShopPlan = (
   // the town saved before prefs existed counts as the place
   const savedPlace = current.place;
   const saved = useMemo(() => savedShopPlace({ place: savedPlace }, settings.town), [savedPlace, settings.town]);
-  // "My location", or none saved: where the phone is now if location was
-  // allowed before (never asks), as Home; read on every visit and never
+  // "My location", or none saved: where the phone is now (it asks to allow
+  // it the first time), as Home; read on every visit and never
   // saved by itself
   const [phone, setPhone] = useState<{ place?: TShopPlace }>();
   const resumes = useAppResumes();
@@ -44,7 +44,8 @@ export const useShopPlan = (
       void (async () => {
         const held = holdsTrip ? await LivePlaceServices.heldForTrip() : undefined;
         const place = held ?? (await LivePlaceServices.read());
-        if (active) setPhone({ place });
+        // labelled as "my location", or it would read as a place put on the map
+        if (active) setPhone({ place: place && { ...place, label: 'gps' } });
       })();
       return () => {
         active = false;

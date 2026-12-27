@@ -13,17 +13,20 @@ import { ShoppingListsModal } from '@/components/modals/shopping-lists-modal/sho
 export function ListBook() {
   const { lists, isSaved, currentListId, switchList } = useShoppingList();
   const { data } = useChainDirectoryQuery();
-  const [creating, setCreating] = useState(false);
+  // the lists sheet: every list (archived ones too) to open, change or delete, or a new one
+  const [sheet, setSheet] = useState<'browse' | 'create'>();
   const t = useTranslations('ListBook');
   const o = useTranslations('Organizer');
   if (!isSaved) return null;
   return (
     <View className="gap-2">
       <View className="flex-row items-center justify-between">
-        <Text className="font-semibold text-foreground">
-          {t('title')} · {lists.length}
-        </Text>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setCreating(true)}>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setSheet('browse')} className="active:opacity-60">
+          <Text className="font-semibold text-foreground">
+            {t('title')} · {lists.length} ›
+          </Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setSheet('create')}>
           <Text className="font-semibold text-teal">＋ {t('create')}</Text>
         </Pressable>
       </View>
@@ -66,7 +69,7 @@ export function ListBook() {
           </Text>
         </Pressable>
       </View>
-      {creating && <ShoppingListsModal isOpen startNew onClose={() => setCreating(false)} />}
+      {sheet ? <ShoppingListsModal isOpen startNew={sheet === 'create'} onClose={() => setSheet(undefined)} /> : null}
     </View>
   );
 }

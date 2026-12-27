@@ -6,12 +6,16 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
+import { HeaderActions } from '@/components/layouts/header-actions/header-actions.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
 import { useTheme } from '@/context/theme/useTheme.hook';
 import { useNotificationSync } from '@/hooks/use-notification-sync/use-notification-sync.hook';
 
+// the map and the scanner on every page people shop or browse from; not on the
+// scanner itself, the settings and the forms
+const PAGE_HEADER = { headerShown: true, headerRight: () => <HeaderActions /> } as const;
 const HEADER_TITLE = { fontFamily: 'Geist', fontWeight: '600', fontSize: 18 } as const;
 
 // The tabs are open to everyone (accounts are optional). Stack.Protected
@@ -55,23 +59,23 @@ export const RootNavigator = () => {
         screenOptions={{ headerShown: false, headerBackButtonDisplayMode: 'minimal', headerTitleStyle: HEADER_TITLE }}
       >
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="products/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="products/[id]" options={{ ...PAGE_HEADER, title: '' }} />
         <Stack.Screen name="scan" options={{ headerShown: true, title: t('Tabs.scan') }} />
-        <Stack.Screen name="shop" options={{ headerShown: true, title: t('Shop.title') }} />
-        <Stack.Screen name="deals" options={{ headerShown: true, title: t('Browse.deals') }} />
-        <Stack.Screen name="brands/index" options={{ headerShown: true, title: t('Browse.brands') }} />
-        <Stack.Screen name="brands/[id]" options={{ headerShown: true, title: '' }} />
-        <Stack.Screen name="chains/index" options={{ headerShown: true, title: t('Browse.chains') }} />
-        <Stack.Screen name="chains/[slug]" options={{ headerShown: true, title: '' }} />
-        <Stack.Screen name="collections/[slug]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="shop" options={{ ...PAGE_HEADER, title: t('Shop.title') }} />
+        <Stack.Screen name="deals" options={{ ...PAGE_HEADER, title: t('Browse.deals') }} />
+        <Stack.Screen name="brands/index" options={{ ...PAGE_HEADER, title: t('Browse.brands') }} />
+        <Stack.Screen name="brands/[id]" options={{ ...PAGE_HEADER, title: '' }} />
+        <Stack.Screen name="chains/index" options={{ ...PAGE_HEADER, title: t('Browse.chains') }} />
+        <Stack.Screen name="chains/[slug]" options={{ ...PAGE_HEADER, title: '' }} />
+        <Stack.Screen name="collections/[slug]" options={{ ...PAGE_HEADER, title: '' }} />
         <Stack.Screen name="town" options={{ headerShown: true, title: t('YourLocation.title') }} />
-        <Stack.Screen name="followed" options={{ headerShown: true, title: t('Followed.title') }} />
-        <Stack.Screen name="profile" options={{ headerShown: true, title: t('Me.title') }} />
+        <Stack.Screen name="followed" options={{ ...PAGE_HEADER, title: t('Followed.title') }} />
+        <Stack.Screen name="profile" options={{ ...PAGE_HEADER, title: t('Me.title') }} />
         <Stack.Screen name="settings/language" options={{ headerShown: true, title: t('Me.language') }} />
         <Stack.Screen name="settings/theme" options={{ headerShown: true, title: t('Me.theme') }} />
         <Stack.Screen name="settings/markets" options={{ headerShown: true, title: t('Today.favourites') }} />
         <Stack.Protected guard={isAuthenticated}>
-          <Stack.Screen name="notifications" options={{ headerShown: true, title: t('Notifications.title') }} />
+          <Stack.Screen name="notifications" options={{ ...PAGE_HEADER, title: t('Notifications.title') }} />
           <Stack.Screen
             name="settings/notifications"
             options={{ headerShown: true, title: t('Me.notificationsDevice') }}
@@ -83,8 +87,8 @@ export const RootNavigator = () => {
         </Stack.Protected>
         {/* while RECEIPTS_ENABLED is off these routes don't exist (nor does the Receipts tab) */}
         <Stack.Protected guard={isAuthenticated && RECEIPTS_ENABLED}>
-          <Stack.Screen name="receipts/[id]" options={{ headerShown: true, title: t('Receipts.detailTitle') }} />
-          <Stack.Screen name="spending" options={{ headerShown: true, title: t('Spending.title') }} />
+          <Stack.Screen name="receipts/[id]" options={{ ...PAGE_HEADER, title: t('Receipts.detailTitle') }} />
+          <Stack.Screen name="spending" options={{ ...PAGE_HEADER, title: t('Spending.title') }} />
           <Stack.Screen name="capture" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!isAuthenticated && !isAccountLoading}>

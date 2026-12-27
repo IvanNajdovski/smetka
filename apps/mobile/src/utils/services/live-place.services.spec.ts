@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const phone = vi.hoisted(() => ({ read: vi.fn(), ask: vi.fn(), stored: new Map<string, unknown>() }));
 vi.mock('./location.services', () => ({
   LocationResultEnum: { Ok: 'ok', Denied: 'denied', Failed: 'failed' },
-  LocationServices: { getPositionIfAllowed: phone.read, getCurrentPosition: phone.ask },
+  LocationServices: { getPositionIfAllowed: phone.read, getCurrentPosition: phone.ask, askOnce: async () => undefined },
 }));
 vi.mock('./storage.services', () => ({
   StorageServices: {
