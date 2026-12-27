@@ -52,10 +52,29 @@ const readPosition = async (timeoutMs: number, mayAsk: boolean): Promise<TLocati
   return { status: LocationResultEnum.Ok, lat: roundCoordinate(latitude), lng: roundCoordinate(longitude) };
 };
 
-// Asked only when the user taps "Use my location" (docs/tasks/mobile-app.md:
-// location is asked the first time it's needed, the town is the fallback).
+// The phone's position is the default place, so the phone asks to allow it the
+// first time a screen needs it (`askOnce`), and again only when the user taps
+// "Use my location"; a town or a pin is the fallback.
 // Foreground only; a position outside the country counts as failed.
 export class LocationServices {
+  private static asking: Promise<void> | undefined;
+
+  /** the phone's own "Allow location?", only if it was never answered: a no
+   *  is not asked about again. Screens that need it together share one question */
+  static askOnce(): Promise<void> {
+    this.asking ??= (async () => {
+      try {
+        const { status } = await Location.getForegroundPermissionsAsync();
+        if (status === Location.PermissionStatus.UNDETERMINED) await Location.requestForegroundPermissionsAsync();
+      } catch {
+        // no answer: the same as not allowed
+      } finally {
+        this.asking = undefined;
+      }
+    })();
+    return this.asking;
+  }
+
   static async getCurrentPosition(): Promise<TLocationResult> {
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
@@ -66,7 +85,7 @@ export class LocationServices {
     }
   }
 
-  /** the position only if location was allowed before: never asks (Home uses it quietly) */
+  /** the position only if location was allowed before: never asks */
   static async getPositionIfAllowed(): Promise<TLocationResult> {
     try {
       const permission = await Location.getForegroundPermissionsAsync();

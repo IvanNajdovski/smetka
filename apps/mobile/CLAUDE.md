@@ -239,15 +239,19 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   setting gets a row there and a screen under `settings/`. That phone switch is
   listed signed out too, and leads to Sign in; while the account doesn't load
   its row is gray and can't be opened.
-- **Home** (`(tabs)/index`) is kept short: town, search with
-  the map in its box (`buttons/map-button`: easy to find, no row of its own) and
+- **Home** (`(tabs)/index`) is kept short: search with
+  the map and the scanner as icons in its box (`buttons/map-button`, `scan-button`; no
+  location in the header, the user's wish: it's in Profile) and
   the way to Shopping (`buttons/shop-button`, the site header's cart with
   its count) and to the account (`buttons/account-button`, on every tab,
   to Profile), the trip under way (`continue-shopping`), the lists (`lists/home-lists`), one row
   of promotions, the collections in season (nothing out of season) and the
   markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
-  Deals, Brands and Chains are on Search, and the Map again in its
-  header (`home/map-link`).
+  Deals, Brands and Chains are on Search.
+  Every other page has the map and scanner icons in its header
+  (`layouts/header-actions`): the tabs with the account after them, the native
+  headers through `PAGE_HEADER` in `root-navigator` (not the scanner itself, the
+  settings and the forms).
   Every section's title is `layouts/section-header` (title, "View all →").
   The parts:
   - Never `flex-1` on a card in a sideways row: the phone gives it a zero
@@ -269,7 +273,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     user with very many promotions would see only those in the first 60.
     With none, today's promotions (`carousels/deals-carousel`) take the row.
   - `home/home-map`: the stores nearby, full screen, from the Map button on
-    Home and Search (all; Search reads the phone's position on the tap, not when Search opens) or a market in the row (`ChainRail`'s `onSelect`: that market's
+    Home and the page headers (all; a header reads the phone's position on the tap, not when the page opens) or a market in the row (`ChainRail`'s `onSelect`: that market's
     only); chips change the filter. `localStores` (`home/home-place.ts`)
     takes exact pins within `NEARBY_KM` of the position, or of the middle
     of the picked town's stores, nearest first. The nearest ten are
@@ -279,8 +283,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     its row says when it opens (`storeOpenNow`, api-client, on the
     directory's `openDays`); with nothing known it looks open, unsaid.
   - The place is the town picked (or a pin put on the map, here or on the site), else
-    where the phone is now, only if location was allowed before (never
-    asks). A saved place labelled `gps` means "my location": its coordinates
+    where the phone is now, the default: the phone asks to allow it
+    the first time a screen needs it (`LocationServices.askOnce`), and a no is not
+    asked about again. A saved place labelled `gps` means "my location": its coordinates
     are never used (`LivePlaceServices`, shared with Shopping): with no
     position the screens ask for the place. It is
     read on every visit and when the app comes back; under 300 m changes
@@ -370,8 +375,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   mode), the open list's lines (a fold per department, or one list with
   `view-mode-toggle`) and "Shop now" (`/shop?list=<id>`); lists have
   no budget (budgets are per trip). Signed out the List tab *is* Shopping:
-  guests have no lists. The List
-  tab's Lists button opens `modals/shopping-lists-modal` (open, rename,
+  guests have no lists. "My lists" on
+  the List tab (`ListBook`) opens `modals/shopping-lists-modal` (open, rename,
   delete with two taps, new empty or from My products). A list is created
   with a fixed per-language name (`SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE`),
   never a translated message: a key that isn't loaded yet would be saved as

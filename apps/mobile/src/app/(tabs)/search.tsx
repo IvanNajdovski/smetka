@@ -1,7 +1,6 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { ChainRail, PriceMoves } from '@/components/discovery/discovery';
-import { MapLink } from '@/components/home/map-link';
 import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
 import { SeasonCarousel } from '@/components/carousels/season-carousel/season-carousel.component';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
@@ -15,7 +14,6 @@ import {
   useProductCategoriesQuery,
   useProductsInfiniteQuery,
 } from '@/api/queries/landing/landing.queries';
-import { AccountButton } from '@/components/buttons/account-button/account-button.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { BrowseLinkButton } from '@/components/buttons/browse-link-button/browse-link-button.component';
 import { ResultCount } from '@/components/indicators/result-count/result-count.component';
@@ -23,6 +21,7 @@ import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.compo
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { FiltersError } from '@/components/indicators/filters-error/filters-error.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
+import { HeaderActions } from '@/components/layouts/header-actions/header-actions.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -68,15 +67,7 @@ const SearchScreen = () => {
 
   return (
     <ScreenShell
-      headerRight={
-        <View className="flex-row items-center gap-4">
-          <MapLink />
-          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/scan')}>
-            <Text className="font-medium text-teal">{t('Tabs.scan')}</Text>
-          </Pressable>
-          <AccountButton />
-        </View>
-      }
+      headerRight={<HeaderActions hasAccount />}
       title={t('Search.title')}
       edges={['top']}
     >

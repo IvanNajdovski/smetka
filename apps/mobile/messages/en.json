@@ -205,8 +205,7 @@
     "inflationPeriod": "vs {months} months ago",
     "listTitle": "Start a shopping list",
     "listTextPhone": "Add products from Search, then see which store near you has them for the least. Your list is saved on this phone.",
-    "listTextAccount": "Add products from Search, then see which store near you has them for the least. Your lists are saved to your account, and they are on smetka.mk too.",
-    "listSignIn": "Sign in to keep several lists"
+    "listTextAccount": "Add products from Search, then see which store near you has them for the least. Your lists are saved to your account, and they are on smetka.mk too."
   },
   "List": {
     "saving": "Saving…",
@@ -234,7 +233,6 @@
     "defaultListName": "Shopping list",
     "newListName": "Shopping list {number}",
     "savedToAccount": "Saved to your account.",
-    "lists": "Lists",
     "loadError": "Couldn't load your lists.",
     "budgetNotSaved": "The budget wasn't saved, so the last saved one is back. Check your connection and try again.",
     "retry": "Try again",
@@ -281,7 +279,6 @@
     "themeDark": "Dark",
     "signOut": "Sign out",
     "followed": "My products",
-    "townNone": "Set your location",
     "importPhone": "Copy this phone’s town and favorite markets to my account",
     "settingsError": "Could not sync settings. Please try again.",
     "notifications": "Notifications",

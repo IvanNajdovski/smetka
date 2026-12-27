@@ -11,7 +11,7 @@ interface Props {
   children?: (map: { isLoading: boolean; open: () => void }) => ReactNode;
 }
 
-// In Search's header and Profile: every store nearby on a full-screen map. The
+// In the pages' headers and Profile: every store nearby on a full-screen map. The
 // phone's position is looked up on the tap, not when the screen opens; a
 // spinner shows until then, so the place picker doesn't flash before the map
 export const MapLink = ({ children }: Props) => {

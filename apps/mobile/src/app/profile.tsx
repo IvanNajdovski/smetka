@@ -34,11 +34,10 @@ const ProfileScreen = () => {
   const place = savedShopPlace(shop, savedTown);
   const town = !loaded
     ? undefined
-    : !place
-      ? t('Me.townNone')
-      : 'town' in place
-        ? place.town
-        : t(isPinPlace(place) ? 'YourLocation.chosen' : 'Route.you');
+    : place && 'town' in place
+      ? place.town
+      : // nothing picked: the phone's position, the default
+        t(isPinPlace(place) ? 'YourLocation.chosen' : 'YourLocation.current');
 
   // an account with nothing saved yet can take over what this phone has
   const canImport = isAuthenticated && loaded && !busy && !error && !place && !favourites.length;

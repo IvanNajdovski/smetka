@@ -30,7 +30,7 @@ vi.mock('@/api/queries/user-settings/user-settings.queries', () => ({ useUserSet
 vi.mock('@/context/auth/useAuth.hook', () => ({ useAuth: () => ({ isUserFailed: api.isUserFailed }) }));
 vi.mock('@/utils/services/location.services', () => ({
   LocationResultEnum: { Ok: 'ok', Denied: 'denied' },
-  LocationServices: { getPositionIfAllowed: api.getPosition },
+  LocationServices: { getPositionIfAllowed: api.getPosition, askOnce: async () => undefined },
 }));
 vi.mock('@/components/buttons/map-button/map-button.component', () => ({ MapButton: 'Row' }));
 vi.mock('./nearby-map', () => ({ NearbyMap: 'NearbyMap' }));
@@ -105,7 +105,6 @@ describe('MapLink', () => {
     await show();
     await tap();
     expect(map().nearby.start).toEqual({ lat: 42.005, lng: 21.39 });
-    expect(map().nearby.town).toBe('YourLocation.chosen');
     expect(api.getPosition).not.toHaveBeenCalled();
   });
 

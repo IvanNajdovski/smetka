@@ -12,14 +12,13 @@ import { useTranslations } from 'use-intl';
 import { groupByDepartment, formatWeight, isWeighed, withByWeight } from '@smetka/api-client';
 
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
-import { AccountButton } from '@/components/buttons/account-button/account-button.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ListLineCard } from '@/components/cards/list-line-card/list-line-card.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { HeaderActions } from '@/components/layouts/header-actions/header-actions.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
-import { ShoppingListsModal } from '@/components/modals/shopping-lists-modal/shopping-lists-modal.component';
 import { ContinueShopping } from '@/components/lists/continue-shopping/continue-shopping.component';
 import { ShopScreen } from '@/components/layouts/shop-screen/shop-screen.component';
 import { AccordionButton } from '@/components/buttons/accordion-button/accordion-button.component';
@@ -38,7 +37,7 @@ type TRow =
   | { key: string; heading: string; total?: number; isOpen: boolean };
 
 // The List tab. Signed in: the account's lists (switch, rename, new, delete
-// in the Lists sheet), "Add products" by search, the lines in
+// from "My lists", `ListBook`), "Add products" by search, the lines in
 // a fold per department or as one list, today's lowest price per line and "Shop now", which
 // opens Shopping with this list. Signed out there are no lists: the tab is
 // Shopping itself (the phone's one session).
@@ -57,13 +56,11 @@ const ListScreen = () => {
     openSaveState,
   } = useShoppingList();
   const t = useTranslations('List');
-  const home = useTranslations('Home');
   const { isAuthenticated } = useAuth();
 
   const today = useTranslations('Today');
   const shopT = useTranslations('Shop');
   const { locale } = useLocale();
-  const [isListsOpen, setIsListsOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [view, setView] = useState(ProductViewModeEnum.Categories);
   // every fold is open at first
@@ -80,7 +77,7 @@ const ListScreen = () => {
   if (!isHydrated) return <ScreenLoader />;
   if (!isAuthenticated)
     return (
-      <ScreenShell title={shopT('title')} headerRight={<AccountButton />} edges={['top']} hasOwnNotice>
+      <ScreenShell title={shopT('title')} headerRight={<HeaderActions hasAccount />} edges={['top']} hasOwnNotice>
         <ShopScreen onLinkApplied={() => undefined} />
       </ScreenShell>
     );
@@ -115,30 +112,7 @@ const ListScreen = () => {
     <ScreenShell
       title={title}
       edges={['top']}
-      headerRight={
-        <View className="shrink-0 flex-row items-center gap-4">
-          {isSaved ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setIsListsOpen(true)}
-              hitSlop={8}
-              className="rounded-control border border-line px-3 py-1.5 active:bg-surface"
-            >
-              <Text className="text-sm font-medium text-foreground">{t('lists')}</Text>
-            </Pressable>
-          ) : !isAuthenticated ? (
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={home('listSignIn')}
-              onPress={() => router.push('/login')}
-              hitSlop={8}
-            >
-              <Text className="font-medium text-teal">＋ {t('lists')}</Text>
-            </Pressable>
-          ) : null}
-          <AccountButton />
-        </View>
-      }
+      headerRight={<HeaderActions hasAccount />}
     >
       {isLoadFailed ? (
         <View className="gap-2 px-5 pb-3">
@@ -286,7 +260,6 @@ const ListScreen = () => {
           )
         }
       />
-      {isSaved && isListsOpen ? <ShoppingListsModal isOpen onClose={() => setIsListsOpen(false)} /> : null}
     </ScreenShell>
   );
 };

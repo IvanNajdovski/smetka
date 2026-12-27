@@ -48,7 +48,7 @@ const HomeScreen = () => {
   return (
     <ScreenShell edges={['top']}>
       <ScrollView contentContainerClassName="gap-5 px-5 pb-8 pt-4">
-        <HomeHeader town={nearby.town} isMapLoading={!!map && !isMapReady} onMap={() => setMap({})} />
+        <HomeHeader isMapLoading={!!map && !isMapReady} onMap={() => setMap({})} />
         {trip?.items.length ? <ContinueShopping /> : null}
         <HomeLists />
         {isAuthenticated ? (
