@@ -1850,7 +1850,6 @@
     "sheetLocating": "Finding you…",
     "sheetTown": "Or a town",
     "sheetTownPick": "Pick a town",
-    "sheetDistance": "How far",
     "sheetMarkets": "Markets",
     "sheetAllMarkets": "All markets",
     "sheetPreference": "Shopping preference",
@@ -1893,7 +1892,9 @@
     "currentText": "See the stores closest to where you are right now.",
     "use": "Use my current location",
     "refresh": "Find me again",
-    "none": "Set your location"
+    "none": "Set your location",
+    "distance": "Show stores within",
+    "km": "{km} km"
   },
   "OnlineShop": {
     "title": "Order online",

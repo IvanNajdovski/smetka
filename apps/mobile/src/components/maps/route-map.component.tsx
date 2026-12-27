@@ -6,7 +6,7 @@ import { useTranslations } from 'use-intl';
 import { useUnstableNativeVariable } from 'nativewind';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
 import { useTheme } from '@/context/theme/useTheme.hook';
-import { project, unproject, viewport, viewportAround, type Point, type StorePin } from './route.helpers';
+import { circleEnds, project, unproject, viewport, viewportAround, type Point, type StorePin } from './route.helpers';
 
 interface MapProps {
   stops: StorePin[];
@@ -18,6 +18,8 @@ interface MapProps {
   aroundStart?: number;
   /** a picture of the map: no dragging, no zoom buttons */
   still?: boolean;
+  /** an area drawn around `start` (or the pin of `pick`), and kept in view */
+  radiusKm?: number;
   /** a pin fixed in the middle to choose a point with: the map moves under
    *  it, a tap brings that spot to it. Opens on `from`. */
   pick?: { from: Point[]; onMove: (centre: Point, zoom: number) => void };
@@ -26,7 +28,7 @@ interface MapProps {
 const TAP_PX = 8;
 /** a tap while choosing a point goes this much closer, up to PICK_ZOOM */
 const PICK_ZOOM_STEP = 3;
-const PICK_ZOOM = 15;
+const PICK_ZOOM = 10;
 const tile = 256;
 // OSM requires app identification and tile reuse. React Native's Android
 // Image loader sends no-store by default, so keep this on expo-image.
@@ -61,6 +63,7 @@ function Canvas({
   aroundStart,
   still = false,
   pick,
+  radiusKm,
 }: MapProps & { width: number; height: number }) {
   const t = useTranslations('Route');
   const { theme } = useTheme();
@@ -68,7 +71,10 @@ function Canvas({
   const teal = useUnstableNativeVariable('--teal') ?? (dark ? '#34c39a' : '#0c6b5a');
   const surface = useUnstableNativeVariable('--surface') ?? (dark ? '#1a201c' : '#ffffff');
   const line = path?.length ? path.map(([lng, lat]) => ({ lng, lat })) : [...(start ? [start] : []), ...stops];
-  const fit = pick
+  const middle = pick?.from.length === 1 ? pick.from[0] : pick ? undefined : start;
+  const fit = middle && radiusKm
+    ? viewportAround(middle, circleEnds(middle, radiusKm), width, height)
+    : pick
     ? viewport(pick.from, width, height)
     : start && aroundStart
       ? viewportAround(start, stops.slice(0, aroundStart), width, height)
@@ -76,6 +82,15 @@ function Canvas({
   const [view, setView] = useState(fit);
   const [drag, setDrag] = useState<{ x: number; y: number; pageX: number; pageY: number }>();
   const [failed, setFailed] = useState(false);
+  // another distance: the same middle, as near or far as the area needs
+  const [shownKm, setShownKm] = useState(radiusKm);
+  if (shownKm !== radiusKm) {
+    setShownKm(radiusKm);
+    const around = pick ? unproject(view) : start;
+    if (around && radiusKm && (!pick || view.z >= PICK_ZOOM))
+      setView(viewportAround(around, circleEnds(around, radiusKm), width, height));
+    else if (!pick) setView(fit);
+  }
   useEffect(() => {
     pick?.onMove(unproject(view), view.z);
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -86,6 +101,11 @@ function Canvas({
     const p = project(point);
     return { left: p.x * scale - left, top: p.y * scale - top };
   };
+  const areaAt = pick ? (view.z >= PICK_ZOOM ? unproject(view) : undefined) : start;
+  const area =
+    areaAt && radiusKm
+      ? { ...pixel(areaAt), r: pixel(areaAt).top - pixel(circleEnds(areaAt, radiusKm)[0]).top }
+      : undefined;
   const tiles = [];
   for (let x = Math.floor(left / tile); x * tile < left + width; x++) {
     for (let y = Math.floor(top / tile); y * tile < top + height; y++) {
@@ -135,6 +155,11 @@ function Canvas({
           {tiles}
         </View>
         <View pointerEvents="none" className="absolute inset-0 bg-teal-soft" style={{ opacity: dark ? 0.32 : 0.19 }} />
+        {area ? (
+          <Svg width={width} height={height} style={{ position: 'absolute' }} pointerEvents="none">
+            <Circle cx={area.left} cy={area.top} r={area.r} fill={teal} fillOpacity={0.1} stroke={teal} strokeWidth={2} />
+          </Svg>
+        ) : null}
         {connect && line.length > 1 && (
           <Svg width={width} height={height} style={{ position: 'absolute' }}>
             <Polyline points={points} fill="none" stroke={surface} strokeWidth={8} strokeLinejoin="round" />

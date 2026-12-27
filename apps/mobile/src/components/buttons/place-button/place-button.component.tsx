@@ -12,7 +12,7 @@ import type { IPlaceButtonProps } from './place-button.types';
 
 // The place in one row, inside Shopping: opens "Your location" full screen,
 // and a choice there comes back here
-export const PlaceButton = ({ place, onChange }: IPlaceButtonProps) => {
+export const PlaceButton = ({ place, onChange, maxKm, onMaxKm }: IPlaceButtonProps) => {
   const t = useTranslations('YourLocation');
   const common = useTranslations('Common');
   const [isOpen, setIsOpen] = useState(false);
@@ -32,6 +32,7 @@ export const PlaceButton = ({ place, onChange }: IPlaceButtonProps) => {
         <AppIcon name={AppIconEnum.Pin} token="teal" size={20} />
         <Text numberOfLines={1} className="flex-1 text-base font-medium text-foreground">
           {name}
+          {maxKm && place && 'lat' in place ? ` · ${t('km', { km: maxKm })}` : ''}
         </Text>
         <AppIcon name={AppIconEnum.ChevronRight} token="teal" size={20} />
       </Pressable>
@@ -49,6 +50,8 @@ export const PlaceButton = ({ place, onChange }: IPlaceButtonProps) => {
               </View>
               <PlaceTabs
                 place={place}
+                maxKm={maxKm}
+                onMaxKm={onMaxKm}
                 onChange={(next) => {
                   setIsOpen(false);
                   onChange(next);

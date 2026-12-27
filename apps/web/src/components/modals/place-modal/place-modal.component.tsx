@@ -6,7 +6,7 @@ import { MapPinIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@smetka/ui';
 
-import { GEOLOCATION_OPTIONS } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
+import { GEOLOCATION_OPTIONS, SHOP_MAX_KM_OPTIONS } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
 import { roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
 import { TownList } from '@/components/lists/town-list/town-list.component';
 
@@ -23,7 +23,7 @@ const CURRENT = 0;
 // map waits for Confirm, a town for a click. A choice is handed to the caller,
 // which saves it and closes. `manual`: arrow keys move between the tabs
 // without opening them (Near me would set the place).
-export const PlaceModal = ({ place, onChange, onClose }: IPlaceModalProps) => {
+export const PlaceModal = ({ place, onChange, maxKm, onMaxKm, onClose }: IPlaceModalProps) => {
   const t = useTranslations('YourLocation');
   const town = place && 'town' in place ? place.town : undefined;
   const isCurrent = !!place && 'lat' in place && place.label === 'gps';
@@ -50,7 +50,7 @@ export const PlaceModal = ({ place, onChange, onClose }: IPlaceModalProps) => {
     <Dialog open onClose={onClose} className="relative z-50">
       <DialogBackdrop className="fixed inset-0 bg-ink/50" />
       <div className="fixed inset-0 flex items-end justify-center p-0 sm:items-center sm:p-4">
-        <DialogPanel className="flex h-[36rem] max-h-[90dvh] w-full max-w-lg flex-col rounded-t-card border border-line bg-surface shadow-xl sm:rounded-card">
+        <DialogPanel className="flex h-[40rem] max-h-[90dvh] w-full max-w-lg flex-col rounded-t-card border border-line bg-surface shadow-xl sm:rounded-card">
           <div className="flex items-center justify-between gap-3 p-5 pb-3">
             <DialogTitle className="text-lg font-semibold tracking-tight">{t('title')}</DialogTitle>
             <button
@@ -73,6 +73,26 @@ export const PlaceModal = ({ place, onChange, onClose }: IPlaceModalProps) => {
                 </Tab>
               ))}
             </TabList>
+            {/* a town shows all its stores */}
+            {tab === 2 ? null : (
+              <div className="flex flex-wrap items-center gap-2 px-5 pt-4">
+                <span className="text-sm font-medium">{t('distance')}</span>
+                <div role="radiogroup" aria-label={t('distance')} className="flex gap-1.5">
+                  {SHOP_MAX_KM_OPTIONS.map((km) => (
+                    <button
+                      key={km}
+                      type="button"
+                      role="radio"
+                      aria-checked={km === maxKm}
+                      onClick={() => onMaxKm(km)}
+                      className={`rounded-control border px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-teal ${km === maxKm ? 'border-teal bg-teal-soft text-teal' : 'border-line text-foreground hover:bg-background'}`}
+                    >
+                      {t('km', { km: String(km) })}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <TabPanels className="min-h-0 flex-1 overflow-y-auto p-5">
               <TabPanel className="flex flex-col items-center gap-3 pt-6 text-center">
                 <MapPinIcon aria-hidden className="size-12 text-teal" />
@@ -96,6 +116,7 @@ export const PlaceModal = ({ place, onChange, onClose }: IPlaceModalProps) => {
                 <Suspense fallback={<Skeleton className="h-80 rounded-card" />}>
                   <PlaceMap
                     start={place && 'lat' in place ? { lat: place.lat, lng: place.lng } : undefined}
+                    maxKm={maxKm}
                     onConfirm={onChange}
                   />
                 </Suspense>

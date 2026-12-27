@@ -422,6 +422,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   sheet, the suggestion): `navigation/place-tabs`, three tabs: near me
   (finds the phone at once), on the map (`maps/place-map`, Confirm) or a
   town (`lists/town-list`), opened on the saved one's; a choice goes back.
+  The distance (`inputs/distance-chips`: 1, 3, 5, 10 km or any, `shop.maxKm`)
+  is set there and on Home's map, drawn as a circle, and is Shopping's too.
   Shopping opens it from `buttons/place-button`. Picking "near me" is how a
   town or pin is undone; there is no clear button. The place and prefs are `useUserSettings`' `shop` (the
   account's, else `smetka.shop.prefs`); a town saved before prefs existed

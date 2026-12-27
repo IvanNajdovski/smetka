@@ -36,7 +36,11 @@ export const ShopRecommendationCard = ({ shop, budget, total, onOptions, onPick 
       ) : !shop.place ? (
         <>
           <Text className="text-sm text-slate">{t('needStart')}</Text>
-          <PlaceButton onChange={(place) => shop.savePrefs({ place })} />
+          <PlaceButton
+            onChange={(place) => shop.savePrefs({ place })}
+            maxKm={shop.prefs.maxKm}
+            onMaxKm={(maxKm) => shop.savePrefs({ maxKm })}
+          />
         </>
       ) : shop.isLoading ? (
         <ActivityIndicator className="py-4 text-teal" />

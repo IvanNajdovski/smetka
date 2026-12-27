@@ -15,7 +15,7 @@ import type { IPlaceMapProps } from './place-map.types';
 // spot to it, or the map is moved under it. Opens on the pin or town saved,
 // else where the phone is (never asks for it), else on the whole country,
 // where a place can be confirmed once the map is close enough.
-export const PlaceMap = ({ place, onConfirm, disabled = false }: IPlaceMapProps) => {
+export const PlaceMap = ({ place, onConfirm, maxKm, disabled = false }: IPlaceMapProps) => {
   const t = useTranslations('YourLocation');
   const town = place && 'town' in place ? place.town : undefined;
   const towns = useShopTownsQuery(!!town);
@@ -50,6 +50,7 @@ export const PlaceMap = ({ place, onConfirm, disabled = false }: IPlaceMapProps)
         key={from.map((p) => `${p.lat},${p.lng}`).join('|')}
         stops={[]}
         nearby={[]}
+        radiusKm={maxKm}
         pick={{ from, onMove: (point, zoom) => setCentre({ point, zoom }) }}
       />
       <View className="p-4">

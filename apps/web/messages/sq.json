@@ -1850,7 +1850,6 @@
     "sheetLocating": "Duke ju gjetur…",
     "sheetTown": "Ose një qytet",
     "sheetTownPick": "Zgjidhni qytetin",
-    "sheetDistance": "Sa larg",
     "sheetMarkets": "Marketet",
     "sheetAllMarkets": "Të gjitha marketet",
     "sheetPreference": "Mënyra e blerjes",
@@ -1893,7 +1892,9 @@
     "currentText": "Shihni dyqanet që i keni më afër tani.",
     "use": "Përdor vendndodhjen time",
     "refresh": "Më gjej përsëri",
-    "none": "Zgjidh vendndodhjen"
+    "none": "Zgjidh vendndodhjen",
+    "distance": "Shfaq dyqanet brenda",
+    "km": "{km} km"
   },
   "OnlineShop": {
     "title": "Porosit online",

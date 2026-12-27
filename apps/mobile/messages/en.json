@@ -831,15 +831,17 @@
     "currentText": "See the stores closest to where you are right now.",
     "use": "Use my current location",
     "refresh": "Find me again",
-    "none": "Set your location"
+    "none": "Set your location",
+    "distance": "Show stores within",
+    "km": "{km} km",
+    "anyKm": "Any",
+    "noneWithin": "No stores within {km} km. Choose a bigger distance."
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",
     "placeLineAny": "{place} · {markets, plural, one {# market} other {# markets}}",
     "placeNear": "Near you",
     "sheetTitle": "Where and how you shop",
-    "sheetDistance": "How far",
-    "sheetAny": "Any",
     "sheetMarkets": "Markets",
     "sheetAllMarkets": "All markets",
     "sheetPreference": "Shopping preference",

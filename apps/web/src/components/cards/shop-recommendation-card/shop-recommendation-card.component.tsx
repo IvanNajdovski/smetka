@@ -31,7 +31,7 @@ export const ShopRecommendationCard = ({ shop, budget, onOptions }: IShopRecomme
         // no start yet: where from, right here
         <div className="mt-2 flex flex-col gap-2">
           <p className="text-sm text-ink-2">{t('needStart')}</p>
-          <PlaceButton place={shop.prefs.place} onChange={(place) => shop.applyPrefs({ ...shop.prefs, place })} />
+          <PlaceButton place={shop.prefs.place} onChange={(place) => shop.applyPrefs({ ...shop.prefs, place })} maxKm={shop.maxKm} onMaxKm={shop.pickKm} />
         </div>
       ) : !shop.result ? (
         <Skeleton className="mt-2 h-14 rounded-card" />

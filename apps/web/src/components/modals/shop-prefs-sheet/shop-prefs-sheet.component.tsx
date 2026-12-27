@@ -9,7 +9,7 @@ import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 import { MultiSelect } from '@/components/inputs/multi-select/multi-select.component';
 import { PlaceButton } from '@/components/buttons/place-button/place-button.component';
 
-import { SHOP_MAX_KM_OPTIONS } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
+import { SHOP_MAX_KM_DEFAULT } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
 
 import type { IShopPrefsSheetProps } from './shop-prefs-sheet.types';
 
@@ -18,9 +18,6 @@ const PREFERENCES = [
   { value: ShopPreferenceEnum.Cheapest, label: 'prefCheapest', hint: 'prefCheapestHint' },
   { value: ShopPreferenceEnum.Closest, label: 'prefClosest', hint: 'prefClosestHint' },
 ] as const;
-const CHIP =
-  'rounded-control border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-teal';
-const chip = (on: boolean) => `${CHIP} ${on ? 'border-teal bg-teal-soft text-teal' : 'border-line text-foreground hover:bg-background'}`;
 
 // Where and how the shopper shops, in one sheet (docs/shopping-flow.md,
 // section 3): location, distance, markets, shopping preference and, on
@@ -34,8 +31,6 @@ export const ShopPrefsSheet = ({ prefs, onApply, onClose, budget: savedBudget, o
   const directory = useChainDirectoryQuery();
   const chains = (directory.data?.chains ?? []).map((c) => c.chain);
   const excluded = new Set(draft.excludedChainIds ?? []);
-  const place = draft.place;
-  const nearby = !!place && 'lat' in place;
 
   // saved as it changes, never held back for a button
   const change = (next: IShopPrefs) => {
@@ -61,28 +56,13 @@ export const ShopPrefsSheet = ({ prefs, onApply, onClose, budget: savedBudget, o
           <div className="flex-1 space-y-6 overflow-y-auto p-4">
             <section className="space-y-2">
               <h3 className="text-sm font-semibold">{tl('title')}</h3>
-              <PlaceButton place={place} onChange={(next) => change({ ...draft, place: next })} />
+              <PlaceButton
+                place={draft.place}
+                onChange={(next) => change({ ...draft, place: next })}
+                maxKm={draft.maxKm ?? SHOP_MAX_KM_DEFAULT}
+                onMaxKm={(maxKm) => change({ ...draft, maxKm })}
+              />
             </section>
-
-            {nearby ? (
-              <section className="space-y-2">
-                <h3 className="text-sm font-semibold">{t('sheetDistance')}</h3>
-                <div role="radiogroup" aria-label={t('sheetDistance')} className="flex flex-wrap gap-2">
-                  {SHOP_MAX_KM_OPTIONS.map((km) => (
-                    <button
-                      key={km}
-                      type="button"
-                      role="radio"
-                      aria-checked={(draft.maxKm ?? 3) === km}
-                      onClick={() => change({ ...draft, maxKm: km })}
-                      className={chip((draft.maxKm ?? 3) === km)}
-                    >
-                      {km} km
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ) : null}
 
             <section className="space-y-2">
               <h3 className="text-sm font-semibold">{t('sheetMarkets')}</h3>

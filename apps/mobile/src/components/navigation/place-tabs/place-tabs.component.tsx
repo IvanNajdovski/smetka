@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
+import { DistanceChips } from '@/components/inputs/distance-chips/distance-chips.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { TownList } from '@/components/lists/town-list/town-list.component';
 import { PlaceMap } from '@/components/maps/place-map/place-map.component';
@@ -23,8 +24,9 @@ const TABS = [
 // "Your location" (apps/web's place-tabs): near me, on the map, or a town.
 // Opens on the tab of the place saved. Near me finds the phone at once (the
 // tap is what asks for permission); the map waits for Confirm, a town for a
-// tap. The caller saves the answer and goes back.
-export const PlaceTabs = ({ place, onChange, disabled = false }: IPlaceTabsProps) => {
+// tap. The caller saves the answer and goes back; the distance is saved as
+// it's tapped, and stays.
+export const PlaceTabs = ({ place, onChange, maxKm, onMaxKm, disabled = false }: IPlaceTabsProps) => {
   const t = useTranslations('YourLocation');
   const saved = placeKind(place);
   const [tab, setTab] = useState(saved ?? PlaceKindEnum.Current);
@@ -68,6 +70,8 @@ export const PlaceTabs = ({ place, onChange, disabled = false }: IPlaceTabsProps
           </Pressable>
         ))}
       </View>
+      {/* a town shows all its stores */}
+      {tab === PlaceKindEnum.Town ? null : <DistanceChips value={maxKm} onChange={onMaxKm} />}
       {tab === PlaceKindEnum.Current ? (
         <View className="items-center gap-4 px-5 pt-6">
           <AppIcon name={AppIconEnum.Pin} token="teal" size={48} />
@@ -89,7 +93,7 @@ export const PlaceTabs = ({ place, onChange, disabled = false }: IPlaceTabsProps
           </View>
         </View>
       ) : tab === PlaceKindEnum.Map ? (
-        <PlaceMap place={place} disabled={disabled} onConfirm={onChange} />
+        <PlaceMap place={place} maxKm={maxKm} disabled={disabled} onConfirm={onChange} />
       ) : (
         <TownList
           town={place && 'town' in place ? place.town : undefined}

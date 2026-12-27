@@ -1,8 +1,9 @@
 import type { Point } from '@/components/maps/route.helpers';
 import { isInMacedonia, roundCoordinate } from '@/utils/services/location.helpers';
 
-/** further out than this a pin would be a guess at the neighbourhood */
-export const PIN_MIN_ZOOM = 12;
+/** the zoom that fits 10 km around the pin on a phone; further out a pin would
+ *  be a guess at the part of town */
+export const PIN_MIN_ZOOM = 10;
 
 /** the country's corners: what the map shows when no place is known */
 export const COUNTRY: Point[] = [

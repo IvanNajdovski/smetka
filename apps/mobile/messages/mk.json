@@ -831,15 +831,17 @@
     "currentText": "Видете ги продавниците што ви се најблиску во моментов.",
     "use": "Користи ја мојата локација",
     "refresh": "Најди ме повторно",
-    "none": "Избери локација"
+    "none": "Избери локација",
+    "distance": "Прикажи продавници до",
+    "km": "{km} км",
+    "anyKm": "Сите",
+    "noneWithin": "Нема продавници до {km} км. Изберете поголемо растојание."
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} км · {markets, plural, one {# маркет} other {# маркети}}",
     "placeLineAny": "{place} · {markets, plural, one {# маркет} other {# маркети}}",
     "placeNear": "Близу вас",
     "sheetTitle": "Каде и како пазарувате",
-    "sheetDistance": "Колку далеку",
-    "sheetAny": "Било колку",
     "sheetMarkets": "Маркети",
     "sheetAllMarkets": "Сите маркети",
     "sheetPreference": "Начин на пазарување",

@@ -6,9 +6,12 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { DistanceChips } from '@/components/inputs/distance-chips/distance-chips.component';
 import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.component';
 import { RouteMap } from '@/components/maps/route-map.component';
 import { directions, type Point } from '@/components/maps/route.helpers';
+
+import { useShopPrefs } from '@/hooks/use-shop-prefs/use-shop-prefs.hook';
 
 import type { HomeStore } from './home-place';
 
@@ -30,10 +33,14 @@ interface Props {
 export function HomeMap({ stores, start, chainId: openedOn, onClose }: Props) {
   const t = useTranslations();
   const [chainId, setChainId] = useState(openedOn);
+  // the saved distance counts from a position; a town shows all its stores
+  const { current, savePrefs } = useShopPrefs();
+  const maxKm = start ? current.maxKm : undefined;
+  const inReach = maxKm ? stores.filter(({ distance }) => distance <= maxKm) : stores;
   const chains = [...new Map(stores.map(({ chain }) => [chain.id, chain])).values()];
   const to = useTranslations('OpenDay');
   const now = new Date();
-  const shown = (chainId ? stores.filter(({ chain }) => chain.id === chainId) : stores).map((store) => {
+  const shown = (chainId ? inReach.filter(({ chain }) => chain.id === chainId) : inReach).map((store) => {
     const open = storeOpenNow(store, now);
     return { ...store, open, isClosed: open.isClosed };
   });
@@ -61,6 +68,7 @@ export function HomeMap({ stores, start, chainId: openedOn, onClose }: Props) {
               onChange={setChainId}
             />
           </View>
+          {start ? <DistanceChips value={maxKm} onChange={(km) => savePrefs({ maxKm: km })} /> : null}
           <RouteMap
             // it fits itself once: another market, or the shopper moved, is a new map
             key={[chainId ?? 'all', start?.lat, start?.lng].join('|')}
@@ -68,11 +76,17 @@ export function HomeMap({ stores, start, chainId: openedOn, onClose }: Props) {
             nearby={shown.slice(NUMBERED)}
             start={start}
             aroundStart={IN_VIEW}
+            radiusKm={maxKm}
             connect={false}
           />
           <FlatList
             key={`list-${chainId ?? 'all'}`}
             data={shown}
+            ListEmptyComponent={
+              maxKm ? (
+                <Text className="py-4 text-base text-slate">{t('YourLocation.noneWithin', { km: maxKm })}</Text>
+              ) : null
+            }
             keyExtractor={({ id }) => id}
             style={{ maxHeight: '40%' }}
             contentContainerClassName="px-5"

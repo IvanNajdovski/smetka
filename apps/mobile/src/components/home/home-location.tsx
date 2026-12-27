@@ -1,4 +1,4 @@
-import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
+import { useShopPrefs } from '@/hooks/use-shop-prefs/use-shop-prefs.hook';
 import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
@@ -16,7 +16,8 @@ interface Props {
 export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
   const t = useTranslations();
   // saved as the one shopping place
-  const { update, ready, shop, town } = useUserSettings();
+  const { settings, current, savePrefs } = useShopPrefs();
+  const { update, ready, shop, town } = settings;
   const choose = (picked: TShopPlace) => {
     if (ready) update(shopPlacePatch(picked));
     onChoose('town' in picked ? { town: picked.town } : { lat: picked.lat, lng: picked.lng });
@@ -36,7 +37,7 @@ export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
           ) : (
             <>
               {place ? <Text className="px-5 pb-4 text-slate">{t('Dashboard.noPins')}</Text> : null}
-              <PlaceTabs place={savedShopPlace(shop, town)} onChange={choose} />
+              <PlaceTabs place={savedShopPlace(shop, town)} onChange={choose} maxKm={current.maxKm} onMaxKm={(maxKm) => savePrefs({ maxKm })} />
             </>
           )}
         </SafeAreaView>

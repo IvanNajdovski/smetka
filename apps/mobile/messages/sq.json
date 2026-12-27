@@ -831,15 +831,17 @@
     "currentText": "Shihni dyqanet që i keni më afër tani.",
     "use": "Përdor vendndodhjen time",
     "refresh": "Më gjej përsëri",
-    "none": "Zgjidh vendndodhjen"
+    "none": "Zgjidh vendndodhjen",
+    "distance": "Shfaq dyqanet brenda",
+    "km": "{km} km",
+    "anyKm": "Të gjitha",
+    "noneWithin": "Nuk ka dyqane brenda {km} km. Zgjidhni një distancë më të madhe."
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",
     "placeLineAny": "{place} · {markets, plural, one {# market} other {# markete}}",
     "placeNear": "Pranë jush",
     "sheetTitle": "Ku dhe si blini",
-    "sheetDistance": "Sa larg",
-    "sheetAny": "Çdo distancë",
     "sheetMarkets": "Marketet",
     "sheetAllMarkets": "Të gjitha marketet",
     "sheetPreference": "Mënyra e blerjes",

@@ -234,7 +234,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   on a phone; each change saves at once, Done closes):
   "Your location" (`buttons/place-button`, opening `modals/place-modal`: the app's three
   tabs, near me, on the map, a town, opened on the saved one's; also on
-  the suggestion while no place is saved), distance, markets (`inputs/multi-select`, "All
+  the suggestion while no place is saved) with the distance (1, 3, 5, 10 km), markets (`inputs/multi-select`, "All
   markets" when none picked; stored as the ones left out), Balanced /
   Cheapest basket / Closest market
   (`hooks/use-shop-prefs`: the account's when signed in, else

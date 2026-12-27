@@ -7,10 +7,9 @@ import { useTranslations } from 'use-intl';
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { MultiSelect } from '@/components/inputs/multi-select/multi-select.component';
-import { Choice } from '@/components/lists/list-book/combine';
 import { PlaceButton } from '@/components/buttons/place-button/place-button.component';
 
-import { SHOP_PREFS_KM, SHOP_PREFS_PREFERENCES } from './shop-prefs-sheet.constants';
+import { SHOP_PREFS_PREFERENCES } from './shop-prefs-sheet.constants';
 import type { IShopPrefsSheetProps } from './shop-prefs-sheet.types';
 
 // Where and how the shopper shops, as one bottom sheet (docs/shopping-flow.md,
@@ -28,7 +27,6 @@ export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: I
   const excluded = new Set(prefs.excludedChainIds ?? []);
   // the multiselect holds the markets picked; none picked = all
   const included = excluded.size ? chains.filter((c) => !excluded.has(c.id)).map((c) => c.id) : [];
-  const nearby = !!place && 'lat' in place;
 
   const pickMarkets = (ids: string[]) =>
     onChange({ excludedChainIds: ids.length ? chains.filter((c) => !ids.includes(c.id)).map((c) => c.id) : [] });
@@ -47,29 +45,13 @@ export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: I
         <ScrollView contentContainerClassName="gap-5 p-5" keyboardShouldPersistTaps="handled">
           <View className="gap-2">
             <Text className="font-semibold text-foreground">{placeT('title')}</Text>
-            <PlaceButton place={place} onChange={(next) => onChange({ place: next })} />
+            <PlaceButton
+              place={place}
+              onChange={(next) => onChange({ place: next })}
+              maxKm={prefs.maxKm}
+              onMaxKm={(maxKm) => onChange({ maxKm })}
+            />
           </View>
-
-          {nearby ? (
-            <View className="gap-2">
-              <Text className="font-semibold text-foreground">{t('sheetDistance')}</Text>
-              <View className="flex-row flex-wrap gap-2">
-                <Choice
-                  label={t('sheetAny')}
-                  active={prefs.maxKm === undefined}
-                  press={() => onChange({ maxKm: undefined })}
-                />
-                {SHOP_PREFS_KM.map((km) => (
-                  <Choice
-                    key={km}
-                    label={`${km} km`}
-                    active={prefs.maxKm === km}
-                    press={() => onChange({ maxKm: km })}
-                  />
-                ))}
-              </View>
-            </View>
-          ) : null}
 
           <MultiSelect
             label={t('sheetMarkets')}
