@@ -113,7 +113,7 @@ src/
     brands/, chains/   index (directory) and [id] / [slug] (one brand / chain)
     collections/[slug].tsx  one seasonal collection (no directory: Search shows them all)
     followed.tsx       My products: followed products, each with its bell; signed out, the phone's favourites (lists/guest-favourites)
-    town.tsx           Home's place picker (header, route map, Profile)
+    town.tsx           "Your location", three tabs (header, route map, Profile)
     login.tsx, register.tsx   modals, signed out only
     delete-account.tsx the account and all in it, password again; signed in only, from the end of Profile
     receipts/[id].tsx  one receipt, native header (the list is the tab)
@@ -278,7 +278,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     `home/home-location` asks for a place. A store closed now is gray and
     its row says when it opens (`storeOpenNow`, api-client, on the
     directory's `openDays`); with nothing known it looks open, unsaid.
-  - The place is the town picked (or a pin put on the site's map), else
+  - The place is the town picked (or a pin put on the map, here or on the site), else
     where the phone is now, only if location was allowed before (never
     asks). A saved place labelled `gps` means "my location": its coordinates
     are never used (`LivePlaceServices`, shared with Shopping): with no
@@ -417,10 +417,15 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   in one line and opens `lists/shop-prefs-sheet`: every change saves at
   once (Done closes): location, distance, markets (`inputs/multi-select`,
   "All markets" while none is picked; stored as the ones left out),
-  Balanced / Cheapest basket / Closest market, and the trip's budget. **No
-  pin map in the app, so the town list shows only when the location can't
-  be had** (denied, failed, timed out, outside North Macedonia); Profile's
-  Town opens Home's picker (`/town`). The place and prefs are `useUserSettings`' `shop` (the
+  Balanced / Cheapest basket / Closest market, and the trip's budget. The
+  location is picked the same way everywhere (`/town`, Home's map, the
+  sheet, the suggestion): `navigation/place-tabs`, three tabs: near me
+  (finds the phone at once), on the map (`maps/place-map`, Confirm) or a
+  town (`lists/town-list`), opened on the saved one's; a choice goes back.
+  The distance (`inputs/distance-chips`: 1, 3, 5, 10 km or any, `shop.maxKm`)
+  is set there and on Home's map, drawn as a circle, and is Shopping's too.
+  Shopping opens it from `buttons/place-button`. Picking "near me" is how a
+  town or pin is undone; there is no clear button. The place and prefs are `useUserSettings`' `shop` (the
   account's, else `smetka.shop.prefs`); a town saved before prefs existed
   still counts. With none saved, Shopping plans from the quiet position
   like Home, for that visit only. `useUserSettings().update({ shop })`

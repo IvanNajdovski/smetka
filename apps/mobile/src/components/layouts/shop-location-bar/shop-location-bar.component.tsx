@@ -6,6 +6,7 @@ import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 import { ShopPrefsSheet } from '@/components/lists/shop-prefs-sheet/shop-prefs-sheet.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
+import { isPinPlace } from '@/utils/helpers/shop-place.helpers';
 
 import type { IShopLocationBarProps } from './shop-location-bar.types';
 
@@ -14,6 +15,7 @@ import type { IShopLocationBarProps } from './shop-location-bar.types';
 // Tapping it opens the prefs sheet, which saves each change at once.
 export const ShopLocationBar = ({ shop, budget, onBudget }: IShopLocationBarProps) => {
   const t = useTranslations('ShopPrefs');
+  const placeT = useTranslations('YourLocation');
   const shopT = useTranslations('Shop');
   const { locale } = useLocale();
   const directory = useChainDirectoryQuery();
@@ -25,9 +27,9 @@ export const ShopLocationBar = ({ shop, budget, onBudget }: IShopLocationBarProp
     0,
     chains.length - (prefs.excludedChainIds ?? []).filter((id) => chains.some((c) => c.chain.id === id)).length,
   );
-  const placeName = result?.town ?? (place && 'town' in place ? place.town : t('placeNear'));
+  const placeName = result?.town ?? (place && 'town' in place ? place.town : isPinPlace(place) ? placeT('chosen') : t('placeNear'));
   const line = !place
-    ? t('sheetPlace')
+    ? placeT('title')
     : 'lat' in place && prefs.maxKm
       ? t('placeLine', { place: placeName, km: prefs.maxKm, markets })
       : t('placeLineAny', { place: placeName, markets });

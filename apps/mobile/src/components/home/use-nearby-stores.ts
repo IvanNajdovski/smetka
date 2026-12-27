@@ -6,7 +6,7 @@ import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useAppResumes } from '@/hooks/use-app-resumes/use-app-resumes.hook';
-import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
+import { isPinPlace, savedShopPlace } from '@/utils/helpers/shop-place.helpers';
 import { isPhonePlace, LivePlaceServices } from '@/utils/services/live-place.services';
 
 import { localStores, type Place } from './home-place';
@@ -55,6 +55,6 @@ export const useNearbyStores = (isEnabled = true) => {
   const directory = useChainDirectoryQuery();
   const local = useMemo(() => localStores(directory.data, place), [directory.data, place]);
   const start = place && 'lat' in place ? place : undefined;
-  const town = place && 'town' in place ? place.town : start ? t('Route.you') : undefined;
+  const town = place && 'town' in place ? place.town : start ? t(isPinPlace(savedPlace) ? 'YourLocation.chosen' : 'Route.you') : undefined;
   return { place, setPlace, local, start, town, isPlaceChecked, isLoading: directory.isLoading };
 };

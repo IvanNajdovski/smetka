@@ -17,7 +17,7 @@ import { usePush } from '@/context/push/usePush.hook';
 import { useThemeChoice } from '@/hooks/use-theme-choice/use-theme-choice.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 import { LANGUAGE_NAMES } from '@/utils/constants/settings.constants';
-import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
+import { isPinPlace, savedShopPlace } from '@/utils/helpers/shop-place.helpers';
 
 // Behind the header's account button, open to all: who is signed in (or how
 // to), what the app remembers about the shopper, the ways to browse, and
@@ -38,7 +38,7 @@ const ProfileScreen = () => {
       ? t('Me.townNone')
       : 'town' in place
         ? place.town
-        : t('Route.you');
+        : t(isPinPlace(place) ? 'YourLocation.chosen' : 'Route.you');
 
   // an account with nothing saved yet can take over what this phone has
   const canImport = isAuthenticated && loaded && !busy && !error && !place && !favourites.length;
@@ -95,7 +95,7 @@ const ProfileScreen = () => {
                 value: favourites.length ? String(favourites.length) : undefined,
                 onPress: () => router.push('/settings/markets'),
               },
-              { label: t('Me.town'), value: town, onPress: () => router.push('/town') },
+              { label: t('YourLocation.title'), value: town, onPress: () => router.push('/town') },
             ]}
           />
           {error ? (

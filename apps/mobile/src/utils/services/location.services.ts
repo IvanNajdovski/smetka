@@ -1,5 +1,7 @@
 import * as Location from 'expo-location';
 
+import { isInMacedonia, roundCoordinate } from './location.helpers';
+
 export enum LocationResultEnum {
   Ok = 'ok',
   Denied = 'denied',
@@ -9,9 +11,6 @@ export enum LocationResultEnum {
 export type TLocationResult =
   | { status: LocationResultEnum.Ok; lat: number; lng: number }
   | { status: LocationResultEnum.Denied | LocationResultEnum.Failed };
-
-// North Macedonia's box, as POST /shop/plan accepts it (validation/shop-plan.ts)
-const isInMacedonia = (lat: number, lng: number) => lat >= 40 && lat <= 43 && lng >= 20 && lng <= 23.5;
 
 /** a fix can take long indoors (or never come); then the town picker takes over */
 const POSITION_TIMEOUT_MS = 15_000;
@@ -24,9 +23,6 @@ const LAST_KNOWN_FALLBACK_AGE_MS = 30 * 60 * 1000;
 
 const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
   Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
-
-/** rounded to ~100 m before it leaves the phone, like the site */
-const round = (n: number) => Math.round(n * 1000) / 1000;
 
 // a fresh fix within the timeout, else the last one known. Balanced answers
 // from Wi-Fi and cells, and never does on a phone where only GPS is on, so
@@ -53,7 +49,7 @@ const readPosition = async (timeoutMs: number, mayAsk: boolean): Promise<TLocati
     (await freshPosition(timeoutMs, mayAsk));
   const { latitude, longitude } = position.coords;
   if (!isInMacedonia(latitude, longitude)) return { status: LocationResultEnum.Failed };
-  return { status: LocationResultEnum.Ok, lat: round(latitude), lng: round(longitude) };
+  return { status: LocationResultEnum.Ok, lat: roundCoordinate(latitude), lng: roundCoordinate(longitude) };
 };
 
 // Asked only when the user taps "Use my location" (docs/tasks/mobile-app.md:

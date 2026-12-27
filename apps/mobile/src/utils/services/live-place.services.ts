@@ -21,7 +21,7 @@ const kmBetween = (a: IPoint, b: IPoint) => Math.hypot((a.lat - b.lat) * 111, (a
 let last: IPoint | undefined;
 
 /** "Use my location" was picked, or nothing was: the place is wherever the
- *  phone is now. A town, or a pin put on the site's map, stays put. */
+ *  phone is now. A town, or a pin put on the map, stays put. */
 export const isPhonePlace = (saved: TShopPlace | undefined): boolean =>
   !saved || ('lat' in saved && saved.label === 'gps');
 

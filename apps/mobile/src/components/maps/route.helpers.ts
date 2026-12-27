@@ -17,6 +17,15 @@ export const project = ({ lat, lng }: Point) => ({
   x: (lng + 180) / 360,
   y: (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2,
 });
+export const unproject = ({ x, y }: { x: number; y: number }): Point => ({
+  lat: (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI,
+  lng: x * 360 - 180,
+});
+/** the ends of a circle around a point, to fit it or measure it */
+export const circleEnds = ({ lat, lng }: Point, km: number): Point[] => [
+  { lat: lat + km / 111, lng },
+  { lat, lng: lng + km / (111 * Math.cos((lat * Math.PI) / 180)) },
+];
 /** the shopper in the middle, zoomed out as far as the points need */
 export const viewportAround = (centre: Point, points: Point[], width: number, height: number) => {
   const { x, y } = project(centre);

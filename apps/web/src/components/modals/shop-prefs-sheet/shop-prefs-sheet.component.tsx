@@ -2,16 +2,14 @@
 
 import { useState } from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
-import { MapPinIcon } from '@heroicons/react/20/solid';
-import { ViewfinderCircleIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 import { ShopPreferenceEnum, type IShopPrefs } from '@smetka/shared-types';
 
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 import { MultiSelect } from '@/components/inputs/multi-select/multi-select.component';
+import { PlaceButton } from '@/components/buttons/place-button/place-button.component';
 
-import { GEOLOCATION_OPTIONS, SHOP_MAX_KM_OPTIONS } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
-import { roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
+import { SHOP_MAX_KM_DEFAULT } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
 
 import type { IShopPrefsSheetProps } from './shop-prefs-sheet.types';
 
@@ -20,26 +18,19 @@ const PREFERENCES = [
   { value: ShopPreferenceEnum.Cheapest, label: 'prefCheapest', hint: 'prefCheapestHint' },
   { value: ShopPreferenceEnum.Closest, label: 'prefClosest', hint: 'prefClosestHint' },
 ] as const;
-const CHIP =
-  'rounded-control border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-teal';
-const chip = (on: boolean) => `${CHIP} ${on ? 'border-teal bg-teal-soft text-teal' : 'border-line text-foreground hover:bg-background'}`;
 
 // Where and how the shopper shops, in one sheet (docs/shopping-flow.md,
 // section 3): location, distance, markets, shopping preference and, on
 // /shop, the trip's budget (`onBudget`). Each change is saved at once (the
-// user lost edits to the old Apply/Cancel draft); Done only closes. No town
-// picker: the location or a pin. A side panel on desktop, a bottom sheet on a phone.
-// "Drop a pin" leaves the sheet for the map (the pin is saved from there).
-export const ShopPrefsSheet = ({ prefs, onApply, onPin, onClose, budget: savedBudget, onBudget }: IShopPrefsSheetProps) => {
+// user lost edits to the old Apply/Cancel draft); Done only closes. A side panel on desktop, a bottom sheet on a phone.
+export const ShopPrefsSheet = ({ prefs, onApply, onClose, budget: savedBudget, onBudget }: IShopPrefsSheetProps) => {
   const t = useTranslations('ShopPrefs');
+  const tl = useTranslations('YourLocation');
   const [draft, setDraft] = useState<IShopPrefs>(prefs);
   const [budget, setBudget] = useState<string>(savedBudget ? String(savedBudget) : '');
-  const [locating, setLocating] = useState<'idle' | 'locating' | 'unavailable'>('idle');
   const directory = useChainDirectoryQuery();
   const chains = (directory.data?.chains ?? []).map((c) => c.chain);
   const excluded = new Set(draft.excludedChainIds ?? []);
-  const place = draft.place;
-  const nearby = !!place && 'lat' in place;
 
   // saved as it changes, never held back for a button
   const change = (next: IShopPrefs) => {
@@ -55,21 +46,6 @@ export const ShopPrefsSheet = ({ prefs, onApply, onPin, onClose, budget: savedBu
   // the markets field shows the ones included; none picked = all of them
   const pickMarkets = (ids: string[]) =>
     change({ ...draft, excludedChainIds: ids.length ? chains.filter((c) => !ids.includes(c.id)).map((c) => c.id) : [] });
-  const locate = () => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) return setLocating('unavailable');
-    setLocating('locating');
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        setLocating('idle');
-        change({
-          ...draft,
-          place: { lat: roundCoordinate(p.coords.latitude), lng: roundCoordinate(p.coords.longitude), label: 'gps' },
-        });
-      },
-      () => setLocating('unavailable'),
-      GEOLOCATION_OPTIONS,
-    );
-  };
 
   return (
     <Dialog open onClose={onClose} className="relative z-50">
@@ -79,39 +55,14 @@ export const ShopPrefsSheet = ({ prefs, onApply, onPin, onClose, budget: savedBu
           <DialogTitle className="border-b border-line p-4 text-lg font-semibold">{t('sheetTitle')}</DialogTitle>
           <div className="flex-1 space-y-6 overflow-y-auto p-4">
             <section className="space-y-2">
-              <h3 className="text-sm font-semibold">{t('sheetPlace')}</h3>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={locate} className={chip(place !== undefined && 'lat' in place && place.label === 'gps')}>
-                  <ViewfinderCircleIcon aria-hidden className="mr-1 inline size-4" />
-                  {locating === 'locating' ? t('sheetLocating') : t('sheetMyLocation')}
-                </button>
-                <button type="button" onClick={onPin} className={chip(nearby && place.label !== 'gps')}>
-                  <MapPinIcon aria-hidden className="mr-1 inline size-4" />
-                  {t('sheetPin')}
-                </button>
-              </div>
-              {locating === 'unavailable' ? <p className="text-sm text-amber">{t('sheetNoLocation')}</p> : null}
+              <h3 className="text-sm font-semibold">{tl('title')}</h3>
+              <PlaceButton
+                place={draft.place}
+                onChange={(next) => change({ ...draft, place: next })}
+                maxKm={draft.maxKm ?? SHOP_MAX_KM_DEFAULT}
+                onMaxKm={(maxKm) => change({ ...draft, maxKm })}
+              />
             </section>
-
-            {nearby ? (
-              <section className="space-y-2">
-                <h3 className="text-sm font-semibold">{t('sheetDistance')}</h3>
-                <div role="radiogroup" aria-label={t('sheetDistance')} className="flex flex-wrap gap-2">
-                  {SHOP_MAX_KM_OPTIONS.map((km) => (
-                    <button
-                      key={km}
-                      type="button"
-                      role="radio"
-                      aria-checked={(draft.maxKm ?? 3) === km}
-                      onClick={() => change({ ...draft, maxKm: km })}
-                      className={chip((draft.maxKm ?? 3) === km)}
-                    >
-                      {km} km
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ) : null}
 
             <section className="space-y-2">
               <h3 className="text-sm font-semibold">{t('sheetMarkets')}</h3>

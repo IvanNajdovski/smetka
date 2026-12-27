@@ -5,44 +5,29 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
-import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { MultiSelect } from '@/components/inputs/multi-select/multi-select.component';
-import { Choice } from '@/components/lists/list-book/combine';
-import { LivePlaceServices } from '@/utils/services/live-place.services';
-import { LocationResultEnum } from '@/utils/services/location.services';
+import { PlaceButton } from '@/components/buttons/place-button/place-button.component';
 
-import { SHOP_PREFS_KM, SHOP_PREFS_PREFERENCES } from './shop-prefs-sheet.constants';
+import { SHOP_PREFS_PREFERENCES } from './shop-prefs-sheet.constants';
 import type { IShopPrefsSheetProps } from './shop-prefs-sheet.types';
 
 // Where and how the shopper shops, as one bottom sheet (docs/shopping-flow.md,
 // section 3; apps/web's shop-prefs-sheet): location, distance, markets,
 // shopping preference and, from Shopping, the trip's budget. Every change is
-// saved at once; Done closes. The app has no pin map, so a town list shows
-// only when the location can't be had.
+// saved at once; Done closes.
 export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: IShopPrefsSheetProps) => {
   const t = useTranslations('ShopPrefs');
   const directory = useChainDirectoryQuery();
   const [budgetText, setBudgetText] = useState(budget ? String(budget) : '');
-  const [locating, setLocating] = useState<'idle' | 'locating' | 'unavailable'>('idle');
+  const placeT = useTranslations('YourLocation');
   const place = prefs.place;
-  const isTown = !!place && 'town' in place;
-  const towns = useShopTownsQuery(locating === 'unavailable' || isTown);
 
   const chains = (directory.data?.chains ?? []).map((c) => c.chain);
   const excluded = new Set(prefs.excludedChainIds ?? []);
   // the multiselect holds the markets picked; none picked = all
   const included = excluded.size ? chains.filter((c) => !excluded.has(c.id)).map((c) => c.id) : [];
-  const nearby = !!place && 'lat' in place;
 
-  const locate = async () => {
-    setLocating('locating');
-    const result = await LivePlaceServices.locate();
-    if (result.status === LocationResultEnum.Ok) {
-      setLocating('idle');
-      onChange({ place: { lat: result.lat, lng: result.lng, label: 'gps' } });
-    } else setLocating('unavailable');
-  };
   const pickMarkets = (ids: string[]) =>
     onChange({ excludedChainIds: ids.length ? chains.filter((c) => !ids.includes(c.id)).map((c) => c.id) : [] });
   const changeBudget = (text: string) => {
@@ -59,49 +44,14 @@ export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: I
         <Text className="border-b border-line px-5 py-4 text-lg font-semibold text-foreground">{t('sheetTitle')}</Text>
         <ScrollView contentContainerClassName="gap-5 p-5" keyboardShouldPersistTaps="handled">
           <View className="gap-2">
-            <Text className="font-semibold text-foreground">{t('sheetPlace')}</Text>
-            <Choice
-              label={locating === 'locating' ? t('sheetLocating') : t('sheetMyLocation')}
-              active={nearby}
-              press={() => void locate()}
+            <Text className="font-semibold text-foreground">{placeT('title')}</Text>
+            <PlaceButton
+              place={place}
+              onChange={(next) => onChange({ place: next })}
+              maxKm={prefs.maxKm}
+              onMaxKm={(maxKm) => onChange({ maxKm })}
             />
-            {locating === 'unavailable' || isTown ? (
-              <>
-                {locating === 'unavailable' ? <Text className="text-sm text-amber">{t('sheetNoLocation')}</Text> : null}
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
-                  {(towns.data ?? []).map((town) => (
-                    <Choice
-                      key={town.town}
-                      label={town.town}
-                      active={isTown && 'town' in place && place.town === town.town}
-                      press={() => onChange({ place: { town: town.town } })}
-                    />
-                  ))}
-                </ScrollView>
-              </>
-            ) : null}
           </View>
-
-          {nearby ? (
-            <View className="gap-2">
-              <Text className="font-semibold text-foreground">{t('sheetDistance')}</Text>
-              <View className="flex-row flex-wrap gap-2">
-                <Choice
-                  label={t('sheetAny')}
-                  active={prefs.maxKm === undefined}
-                  press={() => onChange({ maxKm: undefined })}
-                />
-                {SHOP_PREFS_KM.map((km) => (
-                  <Choice
-                    key={km}
-                    label={`${km} km`}
-                    active={prefs.maxKm === km}
-                    press={() => onChange({ maxKm: km })}
-                  />
-                ))}
-              </View>
-            </View>
-          ) : null}
 
           <MultiSelect
             label={t('sheetMarkets')}

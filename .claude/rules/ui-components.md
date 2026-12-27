@@ -35,6 +35,9 @@ kind-by-kind to what each app actually ends up needing):
   the + / ✓ beside the product menu, drawn by `product-actions` with
   `quickAdd`; `accordion-button` (web and mobile): the heading of a part
   that folds away, the caller renders the part;
+  `place-button` (web and mobile): where we shop, in one row, opening "Your
+  location" (web `modals/place-modal`, mobile `navigation/place-tabs`: near
+  me, on the map, a town);
   `list-link-button`: the header's way to `/list` with the count left; admin `image-upload-button`: the gold list's
   "+" that uploads the files clicked or dropped on it)
 - `components/inputs/` — form fields, banners, switches, and other small

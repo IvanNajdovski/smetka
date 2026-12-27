@@ -231,8 +231,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   Beside the title, `layouts/shop-location-bar` sums up where and how we
   shop in one line ("Скопје · 3 km · 16 markets · Budget 2,000 den") and
   opens `modals/shop-prefs-sheet` (a side panel on desktop, a bottom sheet
-  on a phone; each change saves at once, Done closes; no town picker):
-  place (location or pin), distance, markets (`inputs/multi-select`, "All
+  on a phone; each change saves at once, Done closes):
+  "Your location" (`buttons/place-button`, opening `modals/place-modal`: the app's three
+  tabs, near me, on the map, a town, opened on the saved one's; also on
+  the suggestion while no place is saved) with the distance (1, 3, 5, 10 km), markets (`inputs/multi-select`, "All
   markets" when none picked; stored as the ones left out), Balanced /
   Cheapest basket / Closest market
   (`hooks/use-shop-prefs`: the account's when signed in, else
@@ -273,7 +275,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `POST /shop/plan` for the lines (quantities debounced 600 ms; the plan
   covers ticked lines too, so ticking one never re-plans the rest); the
   start is the saved place: the browser's location (sent rounded to 3
-  decimals), a pin (`modals/shop-pin-modal`) or a town, with the saved
+  decimals), a pin (`maps/place-map`) or a town (`lists/town-list`), with the saved
   distance sent as `maxKm`; an empty answer offers "Show stores up to
   10 km" and "Include all markets". The answer is a row of store
   tabs (`navigation/shop-store-tabs`: the cheapest single store, every other

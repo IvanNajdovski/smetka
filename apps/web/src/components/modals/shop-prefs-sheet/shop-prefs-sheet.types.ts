@@ -5,8 +5,6 @@ export interface IShopPrefsSheetProps {
   prefs: IShopPrefs;
   /** Apply: save the draft whole */
   onApply: (prefs: IShopPrefs) => void;
-  /** leave for the pin map */
-  onPin: () => void;
   onClose: () => void;
   /** /shop: the trip's budget, edited here too (no field without onBudget) */
   budget?: number | null;

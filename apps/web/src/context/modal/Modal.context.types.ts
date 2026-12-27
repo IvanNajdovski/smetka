@@ -6,7 +6,6 @@ import type { IImagePreviewModalConfig } from '@/components/modals/image-preview
 import type { IConfirmModalConfig } from '@/components/modals/confirm-modal/confirm-modal.types';
 import type { IRenameListModalConfig } from '@/components/modals/rename-list-modal/rename-list-modal.types';
 import type { IShareListModalConfig } from '@/components/modals/share-list-modal/share-list-modal.types';
-import type { IShopPinModalConfig } from '@/components/modals/shop-pin-modal/shop-pin-modal.types';
 import type { IRequestChainModalConfig } from '@/components/modals/request-chain-modal/request-chain-modal.types';
 import type { IProductAlertsModalConfig } from '@/components/modals/product-alerts-modal/product-alerts-modal.types';
 
@@ -19,7 +18,6 @@ export enum ModalTypeEnum {
   ShareList = 'share_list',
   Confirm = 'confirm',
   ImagePreview = 'image_preview',
-  ShopPin = 'shop_pin',
   ProductAlerts = 'product_alerts',
 }
 
@@ -32,7 +30,6 @@ export interface IModalConfigByType {
   [ModalTypeEnum.ShareList]: IShareListModalConfig;
   [ModalTypeEnum.Confirm]: IConfirmModalConfig;
   [ModalTypeEnum.ImagePreview]: IImagePreviewModalConfig;
-  [ModalTypeEnum.ShopPin]: IShopPinModalConfig;
   [ModalTypeEnum.ProductAlerts]: IProductAlertsModalConfig;
 }
 

@@ -26,11 +26,8 @@ vi.mock('@/utils/services/storage.services', () => ({ StorageServices: {} }));
 vi.mock('expo-router', () => ({ useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) }));
 vi.mock('use-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/api/queries/landing/landing.queries', () => ({ useChainDirectoryQuery: () => ({}) }));
-vi.mock('@/api/queries/user-settings/user-settings.queries', () => ({ useUserSettings: () => api.settings }));
+vi.mock('@/api/queries/user-settings/user-settings.queries', () => ({ useUserSettings: () => ({ shop: {}, ...api.settings }) }));
 vi.mock('@/context/auth/useAuth.hook', () => ({ useAuth: () => ({ isUserFailed: api.isUserFailed }) }));
-vi.mock('@/utils/helpers/shop-place.helpers', () => ({
-  savedShopPlace: (shop?: { place?: unknown }, town?: string) => shop?.place ?? (town ? { town } : undefined),
-}));
 vi.mock('@/utils/services/location.services', () => ({
   LocationResultEnum: { Ok: 'ok', Denied: 'denied' },
   LocationServices: { getPositionIfAllowed: api.getPosition },
@@ -108,6 +105,7 @@ describe('MapLink', () => {
     await show();
     await tap();
     expect(map().nearby.start).toEqual({ lat: 42.005, lng: 21.39 });
+    expect(map().nearby.town).toBe('YourLocation.chosen');
     expect(api.getPosition).not.toHaveBeenCalled();
   });
 
