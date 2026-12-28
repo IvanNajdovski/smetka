@@ -66,7 +66,7 @@ export function CombineDialog({ close }: { close: () => void }) {
                   onClick={() => c.toggleSource(l.id)}
                 >
                   {c.ids.includes(l.id) ? '✓ ' : ''}
-                  {listIcon(l)} {l.name} · {l.items.filter((i) => !i.checked).length}
+                  {listIcon(l)} {l.name} · {l.items.length}
                 </button>
               ))}
             </fieldset>

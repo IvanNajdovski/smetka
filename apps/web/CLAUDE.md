@@ -171,11 +171,12 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   A list's page `/list/<id>` (`layouts/shopping-list`; `/list` goes to the
   open one, logged out and a trip's id go to `/shop`): "← My lists", the name,
   Share / Rename / Delete icons, `ListRail`, today's lowest estimate with
-  "Shop now" (`/shop?list=<id>`), `cards/weekly-savings-card`, "Add products"
+  "Shop now" (`/shop?list=<id>`), "Add products"
   (`lists/shop-product-search`), and the lines by department in `Disclosure`
   accordions, or as one list with `view-mode-toggle` (department from `GET /landing/products?ids=`, kept on the line;
   none known → "Other", last), each `cards/shopping-list-line` (photo, name
-  link, today's lowest, − qty +, tick; ticked lines sink). A product sold by
+  link, today's lowest, − qty +). Lists have no ticks: a list is only a
+  collection of products; only Shopping's third step passes `isTickable`. A product sold by
   weight (`byWeight`, `qty` in kg) shows its price per kg, "about" what the
   weight costs, and `inputs/weight-picker` between − and +; all quantity
   maths and labels are `@smetka/api-client`'s `quantity.ts`, and
@@ -214,10 +215,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
     `extras`, `excluded`, `budget`), so the phone picks it up. The context
     keeps trips off `lists` and exposes the newest unfinished one as
     `trip`; `editList` writes its lines. Its lists can change on step 1 (mode
-    `relist`; Start over deletes it and picks again); Finish (mode `finish`) ticks what was
-    bought on its lists ("Trip finished · Undo" for 8 s: mode `reopen`
-    unticks exactly those lines and brings the trip back), and when a list
-    changed meanwhile and that is refused, "End the trip anyway" deletes it.
+    `relist`; Start over deletes it and picks again); Finish (mode `finish`) archives
+    it and leaves its lists as they are (Undo for 8 s: mode `reopen`).
     A trip left 24 hours without an edit is finished on the next load
     (the API's `TRIP_EXPIRY_HOURS`). `lists/continue-shopping` ("Continue
     shopping · 7 of 17", home and `/lists`) opens `/shop`.
@@ -344,9 +343,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (`session.services.ts`). My products' cards with the bell on get
   "Alert" (`buttons/product-alerts-button` → `modals/product-alerts-modal`
   → `forms/product-alerts-form`: newly listed at a chain or chosen stores,
-  and the price condition). A saved list shows `cards/weekly-savings-card`
-  (priced on the latest price day against a week before, and the Monday
-  alert). Data through `api/queries/notifications` and `api/queries/savings`.
+  and the price condition). Data through `api/queries/notifications` and `api/queries/savings`.
   The privacy text names the browser makers' push services as recipients;
   keep it in step.
 - **Receipt scanning in the browser**: `modals/receipt-scan-modal` (header's

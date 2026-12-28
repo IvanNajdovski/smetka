@@ -387,7 +387,6 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
             priceOf={priceOf}
             isPriced={isPriced}
             isFinishFailed={isFinishFailed}
-            onCancel={() => void cancelTrip().catch(() => setError(t('cancelFailed')))}
           />
         )}
       </ScrollView>

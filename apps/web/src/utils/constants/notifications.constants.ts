@@ -1,11 +1,11 @@
 import { NotificationKindEnum } from '@smetka/shared-types';
 
-/** the inbox's groups, in the order they show */
+/** the inbox's groups and the settings' switches, in the order they show; no
+ *  `Weekly`: the site no longer offers a list's weekly comparison */
 export const NOTIFICATION_KINDS = [
   NotificationKindEnum.Available,
   NotificationKindEnum.Cheaper,
   NotificationKindEnum.Promotion,
-  NotificationKindEnum.Weekly,
 ] as const;
 
 /** each kind's name and one-line explanation in the Notifications messages */

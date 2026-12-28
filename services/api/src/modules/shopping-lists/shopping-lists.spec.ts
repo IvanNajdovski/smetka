@@ -44,20 +44,22 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)('finishes, undoes and expires a trip
         created_at timestamptz not null default now(), updated_at timestamptz not null default now());
       create function resolve_list_items(jsonb) returns jsonb language sql as 'select $1';`);
 
-    // finish: the ticked milk is bought on the list, the bread stays
+    // finish: the trip ends with its ticks, the list stays exactly as it was
     await reset('1 hour');
     let lists = await byId();
     await service.organize(U, { mode: 'finish', sources: [snapshot(lists.get(TRIP)!)] });
     lists = await byId();
     expect(lists.get(TRIP)!.archived).toBe(true);
-    expect(lists.get(LIST)!.items.map((i) => [i.id, i.checked])).toEqual([[MILK, true], [BREAD, false]]);
+    expect(lists.get(TRIP)!.items.map((i) => [i.id, i.checked])).toEqual([[MILK, true], [BREAD, false]]);
+    const week = lists.get(LIST)!;
+    expect(week.items).toEqual([line(MILK, false), line(BREAD, false)]);
 
-    // Undo: the trip is active again and the milk unticked on the list
+    // Undo: the trip is active again (an older app also sends `ticked`)
     await service.organize(U, { mode: 'reopen', sources: [snapshot(lists.get(TRIP)!)], ticked: { [LIST]: [MILK] } });
     lists = await byId();
     expect(lists.get(TRIP)!.archived).toBe(false);
     expect(lists.get(TRIP)!.items.find((i) => i.id === MILK)!.checked).toBe(true);
-    expect(lists.get(LIST)!.items.every((i) => !i.checked)).toBe(true);
+    expect(lists.get(LIST)).toEqual(week);
     // finishing twice is refused, so there is never a second history entry
     await service.organize(U, { mode: 'finish', sources: [snapshot(lists.get(TRIP)!)] });
     await expect(service.organize(U, { mode: 'finish', sources: [snapshot((await byId()).get(TRIP)!)] })).rejects.toThrow(
@@ -77,6 +79,7 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)('finishes, undoes and expires a trip
     });
     expect(weighed.items.map((i) => i.qty)).toEqual([0.3]);
 
+    // (the eggs' tick was saved before lists lost theirs: they shop like the rest)
     // relist: a trip under way drops a list (its share of a line only) and picks it back
     const OTHER = '66666666-6666-4666-8666-666666666666';
     const EGGS = '77777777-7777-4777-8777-777777777777';
@@ -84,7 +87,7 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)('finishes, undoes and expires a trip
     await pg.unsafe(`delete from shopping_lists;
       insert into shopping_lists(id,user_id,name,items) values
         ('${LIST}','${U}','Week','${JSON.stringify([line(MILK, false), line(BREAD, false)])}'),
-        ('${OTHER}','${U}','Party','${JSON.stringify([{ ...line(MILK, false), qty: 2 }, line(EGGS, false), line(SALT, true)])}');`);
+        ('${OTHER}','${U}','Party','${JSON.stringify([{ ...line(MILK, false), qty: 2 }, line(EGGS, true)])}');`);
     lists = await byId();
     const [started] = await service.organize(U, {
       mode: 'trip',
@@ -120,7 +123,7 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)('finishes, undoes and expires a trip
     lists = await byId();
     const trip = lists.get(TRIP)!;
     expect(trip.archived).toBe(true);
-    expect(lists.get(LIST)!.items.find((i) => i.id === MILK)!.checked).toBe(true);
+    expect(lists.get(LIST)!.items).toEqual([line(MILK, false), line(BREAD, false)]);
     const dated = new Date(trip.updatedAt).getTime();
     expect(before - dated).toBeGreaterThan(50 * 60 * 1000);
     expect(before - dated).toBeLessThan(70 * 60 * 1000);

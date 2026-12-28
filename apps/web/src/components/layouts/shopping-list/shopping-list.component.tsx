@@ -4,7 +4,7 @@ import { ListRail } from '@/components/lists/list-book/list-book';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
-import { ArrowLeftIcon, ArrowRightIcon, ShareIcon, CheckIcon, ChevronDownIcon, PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { ArrowLeftIcon, ArrowRightIcon, ShareIcon, ChevronDownIcon, PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
 import { ClipboardDocumentListIcon, ShoppingCartIcon } from '@heroicons/react/24/outline';
 import { withByWeight } from '@smetka/api-client';
 import { Skeleton } from '@smetka/ui';
@@ -27,22 +27,20 @@ import { ListStatus } from '@/components/indicators/list-status/list-status.comp
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
 import type { IShoppingListProps } from './shopping-list.types';
 import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
-import { WeeklySavingsCard } from '@/components/cards/weekly-savings-card/weekly-savings-card.component';
 
 // A signed-in user's saved list (/list/<id>; /list opens the current one):
 // its name as the title with Share, Rename and Delete, "Shop now" (/shop with
 // this list on its first step: where to buy and shopping live there), then
 // the lines by department in accordions (or as one list), each with today's lowest price and
-// − qty +, ticked lines sinking in their group, and "Add products". A section
+// − qty +, and "Add products". A section
 // or the whole list clears in two taps. Logged out there are no lists: /list
 // goes to /shop, and a trip's own id (it isn't a list) to /shop too.
 export const ShoppingList = ({ listId }: IShoppingListProps) => {
-  const ts = useTranslations('Savings');
   const t = useTranslations('ShoppingList');
   const tshop = useTranslations('Shop');
   const locale = useLocale();
   const localName = useLocalName();
-  const { items: lines, isHydrated, isSaved, isLoadFailed, retryLoad, lists, trip, currentListId, switchList, renameList, deleteList, repeatList, clearChecked, clear, removeMany, rememberDepartments } =
+  const { items: lines, isHydrated, isSaved, isLoadFailed, retryLoad, lists, trip, currentListId, switchList, renameList, deleteList, clear, removeMany, rememberDepartments } =
     useShoppingList();
   const router = useRouter();
   const { openModal } = useModal();
@@ -57,12 +55,10 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const current = lists.find((l) => l.id === currentListId);
   const isResolvingAuth = !isAuthHydrated || (Boolean(accessToken) && isUserLoading);
   const isSwitching = isSaved && !!listId && listExists && listId !== currentListId;
-  const left = items.filter((i) => !i.checked);
-  const checkedCount = items.length - left.length;
   const lowestOf = useMemo(() => new Map((prices.data?.items ?? []).map((p) => [p.goldProductId, p.price])), [prices.data]);
-  const { priced, subtotal: estimate } = estimatePrices(left, lowestOf);
+  const { priced, subtotal: estimate } = estimatePrices(items, lowestOf);
   // departments by name in the page's language, "Other" (none known) last;
-  // in each, to buy first (in the order added), ticked ones after
+  // in each, in the order added
   const groups = useMemo(() => {
     const byKey = new Map<string, { key: string; name: string; items: typeof items }>();
     for (const item of items) {
@@ -75,7 +71,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
       byKey.set(key, group);
     }
     for (const group of byKey.values()) {
-      group.items.sort((a, b) => Number(a.checked) - Number(b.checked) || a.addedAt - b.addedAt);
+      group.items.sort((a, b) => a.addedAt - b.addedAt);
     }
     return [...byKey.values()].sort(
       (a, b) => Number(a.key === 'other') - Number(b.key === 'other') || a.name.localeCompare(b.name, locale),
@@ -211,7 +207,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
         </div>
       ) : (
         <div className="mt-3 flex flex-col gap-3">
-          {/* today's lowest for what's left, how far along, and off to shop */}
+          {/* today's lowest for the list, and off to shop */}
           <div className="rounded-card border border-line bg-surface p-4">
             <div className="flex items-center gap-3">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-soft text-teal">
@@ -224,12 +220,12 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                 </p>
                 {prices.isError ? (
                   <p className="text-xs text-danger">{t('pricesUnavailable')}</p>
-                ) : priced < left.length && prices.isSuccess ? (
-                  <p className="text-xs text-slate">{t('partialPrices', { priced, total: left.length })}</p>
+                ) : priced < items.length && prices.isSuccess ? (
+                  <p className="text-xs text-slate">{t('partialPrices', { priced, total: items.length })}</p>
                 ) : null}
               </div>
               {/* archived lists aren't shopped from (Shopping leaves them out) */}
-              {left.length > 0 && current && !current.archived ? (
+              {items.length > 0 && current && !current.archived ? (
                 <Link
                   href={`/shop?list=${current.id}`}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-teal px-3 py-2 text-sm font-medium text-paper hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
@@ -239,26 +235,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                 </Link>
               ) : null}
             </div>
-            {checkedCount > 0 ? (
-              <div className="mt-3 flex items-center gap-3">
-                <div
-                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-background"
-                  role="progressbar"
-                  aria-valuemin={0}
-                  aria-valuemax={items.length}
-                  aria-valuenow={checkedCount}
-                  aria-label={t('progressDone', { done: checkedCount, total: items.length })}
-                >
-                  <div className="h-full rounded-full bg-teal transition-[width] duration-300" style={{ width: `${(checkedCount / Math.max(items.length, 1)) * 100}%` }} />
-                </div>
-                <span className="shrink-0 text-xs text-slate tabular-nums">{t('progressDone', { done: checkedCount, total: items.length })}</span>
-                <button type="button" onClick={repeatList} className="shrink-0 rounded-control px-2 py-1 text-xs font-medium text-teal hover:bg-teal-soft">
-                  {ts('repeat')}
-                </button>
-              </div>
-            ) : null}
           </div>
-          {currentListId && <WeeklySavingsCard key={currentListId} listId={currentListId} items={items} />}
           {isAdding ? (
             <div className="rounded-card border border-line bg-surface p-4">
               <ShopProductSearch onDone={() => setIsAdding(false)} />
@@ -285,7 +262,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
           {view === ProductViewModeEnum.All && groups.length > 1 ? (
             <ul className="divide-y divide-line rounded-card border border-line bg-surface">
               {[...items]
-                .sort((a, b) => Number(a.checked) - Number(b.checked) || a.addedAt - b.addedAt)
+                .sort((a, b) => a.addedAt - b.addedAt)
                 .map((item) => (
                   <li key={item.id}>
                     <ShoppingListLine item={item} price={lowestOf.get(item.id)} isPriceLoading={prices.isLoading} showUnavailable />
@@ -294,22 +271,12 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
             </ul>
           ) : (
           /* by department, each an accordion (open at first) */
-          groups.map((group) => {
-            const groupLeft = group.items.filter((i) => !i.checked).length;
-            return (
+          groups.map((group) => (
               <Disclosure key={group.key} as="section" defaultOpen className="rounded-card border border-line bg-surface">
                 <div className="flex items-center gap-1 pr-1">
                   <DisclosureButton className="group flex min-w-0 flex-1 items-center gap-2 rounded-card px-3 py-3 text-left hover:bg-background focus-visible:outline-2 focus-visible:outline-teal sm:px-4">
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{group.name}</span>
-                    {groupLeft === 0 ? (
-                      <CheckIcon aria-label={t('groupDone')} className="size-4 text-teal" />
-                    ) : (
-                      <span className="text-xs text-slate tabular-nums">
-                        {groupLeft === group.items.length
-                          ? group.items.length
-                          : t('groupLeft', { left: String(groupLeft), total: String(group.items.length) })}
-                      </span>
-                    )}
+                    <span className="text-xs text-slate tabular-nums">{group.items.length}</span>
                     <ChevronDownIcon aria-hidden className="size-5 shrink-0 text-slate transition-transform group-data-open:rotate-180" />
                   </DisclosureButton>
                   <ConfirmButton
@@ -328,21 +295,11 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                   ))}
                 </DisclosurePanel>
               </Disclosure>
-            );
-          })
+          ))
           )}
 
           {items.length > 0 ? (
             <div className="flex flex-wrap items-center justify-end gap-1 text-sm">
-              {checkedCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={clearChecked}
-                  className="rounded-control px-2 py-1 font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
-                >
-                  {t('clearTicked', { count: checkedCount })}
-                </button>
-              ) : null}
               <ConfirmButton onConfirm={clear} confirmLabel={t('clearAllConfirm', { count: items.length })}>
                 {t('clearAll')}
               </ConfirmButton>

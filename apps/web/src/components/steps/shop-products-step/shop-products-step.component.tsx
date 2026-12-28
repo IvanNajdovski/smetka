@@ -86,7 +86,6 @@ export const ShopProductsStep = ({
         isPriceLoading={isPriceLoading}
         showUnavailable
         actions={actions}
-        isTickHidden
       />
     </li>
   );

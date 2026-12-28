@@ -70,7 +70,7 @@ function Editor({ close }: { close: () => void }) {
           {c.available.map((l) => (
             <Choice
               key={l.id}
-              label={listIcon(l) + ' ' + l.name + ' · ' + (c.split ? l.count : l.remaining)}
+              label={listIcon(l) + ' ' + l.name + ' · ' + l.count}
               active={c.ids.includes(l.id)}
               press={() => c.toggleSource(l.id)}
             />

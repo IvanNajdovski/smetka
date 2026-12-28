@@ -14,12 +14,13 @@ import { localName } from '@/utils/helpers/locale-name.helpers';
 
 import type { IListLineCardProps } from './list-line-card.types';
 
-// One shopping list line: tick when bought, photo, name (opens the
+// One line of a list or of Shopping (only there, `isTickable`: tick when bought): photo, name (opens the
 // product), today's lowest price, − qty +, remove
-export const ListLineCard = ({ item, price, isUnpriced, actions, isTickHidden }: IListLineCardProps) => {
+export const ListLineCard = ({ item, price, isUnpriced, actions, isTickable = false }: IListLineCardProps) => {
   const { locale } = useLocale();
   const list = useShoppingList();
   const { setQty, toggleChecked, remove } = actions ?? list;
+  const isTicked = isTickable && item.checked;
   const t = useTranslations('List');
 
   const [isWeightOpen, setIsWeightOpen] = useState(false);
@@ -30,7 +31,7 @@ export const ListLineCard = ({ item, price, isUnpriced, actions, isTickHidden }:
   const swipe = PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 22 && Math.abs(g.dx) > 2 * Math.abs(g.dy),
     onPanResponderRelease: (_, g) => {
-      if (!isTickHidden && Math.abs(g.dx) > 72 && Math.abs(g.dx) > 2 * Math.abs(g.dy)) toggleChecked(item.id);
+      if (isTickable && Math.abs(g.dx) > 72 && Math.abs(g.dx) > 2 * Math.abs(g.dy)) toggleChecked(item.id);
     },
   });
   const name = localName(locale, { mk: item.name, en: item.nameEn });
@@ -38,18 +39,18 @@ export const ListLineCard = ({ item, price, isUnpriced, actions, isTickHidden }:
   return (
     <View
       {...swipe.panHandlers}
-      className={`flex-row items-center gap-3 border-b border-line py-3 ${item.checked ? 'opacity-50' : ''}`}
+      className={`flex-row items-center gap-3 border-b border-line py-3 ${isTicked ? 'opacity-50' : ''}`}
     >
-      {isTickHidden ? null : (
+      {!isTickable ? null : (
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityLabel={item.checked ? t('uncheck') : t('check')}
-          accessibilityState={{ checked: item.checked }}
+          accessibilityLabel={isTicked ? t('uncheck') : t('check')}
+          accessibilityState={{ checked: isTicked }}
           onPress={() => toggleChecked(item.id)}
           hitSlop={8}
-          className={`h-8 w-8 items-center justify-center rounded-control border ${item.checked ? 'border-teal bg-teal-soft' : 'border-ink-2'}`}
+          className={`h-8 w-8 items-center justify-center rounded-control border ${isTicked ? 'border-teal bg-teal-soft' : 'border-ink-2'}`}
         >
-          {item.checked ? <Text className="text-sm text-teal">✓</Text> : null}
+          {isTicked ? <Text className="text-sm text-teal">✓</Text> : null}
         </Pressable>
       )}
       <ProductPhotoButton imageUrl={item.imageUrl} name={name} productId={item.id} size={52} />
@@ -59,7 +60,7 @@ export const ListLineCard = ({ item, price, isUnpriced, actions, isTickHidden }:
           onPress={() => router.push({ pathname: '/products/[id]', params: { id: item.id } })}
           hitSlop={4}
         >
-          <Text numberOfLines={2} className={`text-base text-foreground ${item.checked ? 'line-through' : ''}`}>
+          <Text numberOfLines={2} className={`text-base text-foreground ${isTicked ? 'line-through' : ''}`}>
             {name}
           </Text>
         </Pressable>

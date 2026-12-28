@@ -84,7 +84,7 @@ export const organizeListsSchema = z.object({
   extras: z.array(shoppingListLineSchema).max(SHOPPING_LIST_MAX_LINES).optional(),
   excluded: z.array(z.string().uuid()).max(SHOPPING_LIST_MAX_LINES).optional(),
   budget: z.number().int().min(1).max(9999999).nullable().optional(),
-  // reopen (a finish's Undo): per source list, the lines that finish ticked
+  // sent on reopen by apps from when a finish ticked its lists; ignored
   ticked: z.record(z.string().uuid(), z.array(z.string().uuid()).max(SHOPPING_LIST_MAX_LINES)).optional(),
   // relist (a trip under way shops from other lists): every list it's for now
   listIds: z.array(z.string().uuid()).max(SHOPPING_LISTS_MAX).optional(),

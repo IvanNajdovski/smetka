@@ -346,7 +346,6 @@ export const ShopPage = () => {
           priceOf={priceOf}
           isPriceLoading={prices.isLoading}
           onFinished={onFinished}
-          onCancel={() => void cancelTrip().catch(() => setError(t('cancelFailed')))}
         />
       )}
     </section>

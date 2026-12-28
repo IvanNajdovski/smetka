@@ -33,11 +33,8 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
   const locale = useLocale();
   const localName = useLocalName();
   const photos = list.items.filter((i) => i.imageUrl);
-  const left = list.items.filter((i) => !i.checked);
-  const { priced, subtotal: estimate } = estimatePrices(left, priceOf);
+  const { priced, subtotal: estimate } = estimatePrices(list.items, priceOf);
   const updated = formatDay(new Date(list.updatedAt).toLocaleDateString('sv-SE', { timeZone: 'Europe/Skopje' }), locale);
-
-  const done = list.items.length - left.length;
 
   return (
     <article style={{borderTopColor:listAccent(list),borderTopWidth:4}}
@@ -69,9 +66,7 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
                 {list.archived ? <span>{to('archived')}</span> : null}
                 {list.items.length > 0 ? (
                   <span className="text-ink-2">
-                    {done === 0
-                      ? t('listCount', { count: list.items.length })
-                      : t('listCountLeft', { left: left.length, count: list.items.length })}
+                    {t('listCount', { count: list.items.length })}
                   </span>
                 ) : null}
                 <span>{t('listUpdated', { date: updated })}</span>
@@ -130,7 +125,7 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
                   href={`/list/${list.id}`}
                   tabIndex={-1}
                   title={localName({ mk: item.name, en: item.nameEn })}
-                  className={`flex size-16 items-center justify-center rounded-control border border-line bg-photo p-1.5 ${item.checked ? 'opacity-40' : ''}`}
+                  className="flex size-16 items-center justify-center rounded-control border border-line bg-photo p-1.5"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={resolveThumbUrl(item.imageUrl ?? '')} alt="" className="max-h-full max-w-full object-contain" />
@@ -139,22 +134,17 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
             ))}
           </ScrollRow>
         ) : null}
-        {done > 0 ? (
-          <div className="mt-auto h-1.5 overflow-hidden rounded-full bg-background" aria-hidden>
-            <div className="h-full rounded-full bg-teal" style={{ width: `${(done / list.items.length) * 100}%` }} />
-          </div>
-        ) : null}
       </div>
-      {left.length > 0 ? (
+      {list.items.length > 0 ? (
       <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5">
         <span className="min-w-0 text-sm">
           {pricesReady && estimate > 0 ? (
             <>
               <span className="text-base font-semibold text-foreground tabular-nums">{formatDenars(estimate, locale)}</span>
-              {priced === left.length && <span className="block text-xs text-slate">{t('listEstimate')}</span>}
+              {priced === list.items.length && <span className="block text-xs text-slate">{t('listEstimate')}</span>}
             </>
           ) : null}
-          {pricesReady && priced < left.length && <span className="block text-xs text-slate">{tl('partialPrices', {priced, total:left.length})}</span>}
+          {pricesReady && priced < list.items.length && <span className="block text-xs text-slate">{tl('partialPrices', {priced, total:list.items.length})}</span>}
         </span>
         {/* archived lists aren't shopped from (Shopping leaves them out) */}
         {!list.archived ? (

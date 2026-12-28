@@ -18,11 +18,13 @@ but off the path.
 Built, on web and mobile; this plan reorganises it rather than replacing it.
 
 - **Lists**: "Add to list" on every product; signed out, one list in the
-  browser; signed in, named lists with rename, delete and sharing.
+  browser; signed in, named lists with rename, delete and sharing. A list is
+  only a collection of products: nothing is ticked on it, and shopping never
+  changes it. Ticks belong to a trip.
 - **Combine** (`list-book/combine`, `prepareTrip` in `@smetka/api-client`):
   builds a trip list from several lists, summing equal products, with
   quantities editable (or the highest taken). Source lists stay unchanged;
-  finishing a trip ticks the bought lines on them and archives the trip.
+  finishing a trip archives it and leaves them as they are.
   Also merge, copy and move modes.
 - **Where to buy** (the list's second tab, `/shop/plan`): 1-, 2- and 3-store
   plans as store tabs, ranked by how many products they cover, then price,
@@ -157,20 +159,19 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
 
 - Offer **Finish shopping** at any stop, even with unticked items. Keep it
   secondary while another stop remains and primary at the last stop.
-  Show how many items will stay on the lists beside the action.
+  Say beside the action that the lists stay as they are.
 - Finish immediately without a confirmation dialog. Count only ticked lines
-  as bought, leave unticked items on their source lists and remove the trip
-  from Continue shopping. Show **Done · estimated 1,240 den** for collected
+  as bought, leave the source lists untouched and remove the trip from
+  Continue shopping. Show **Done · estimated 1,240 den** for collected
   items and offer **Scan receipt** with the receipt total shown separately.
 - A mis-tap must be recoverable without a dialog: show **Trip finished ·
   Undo** for a few seconds. Undo restores the trip exactly as it was (ticks,
-  current stop, Continue shopping) and un-ticks the lines the finish ticked
-  on the source lists. Write the finish only when the toast closes, or
+  current stop, Continue shopping). Write the finish only when the toast closes, or
   reverse it on Undo; either way history ends with no entry for an undone
   finish.
 - **Cancel** sits at the top of every step, in the ⋯ menu with Save as list (the owner's ask on
   2026-12-22). It asks **End this shopping?** in place, as the banner's ✕
-  does; then the trip or draft goes, with nothing ticked on its lists. A
+  does; then the trip or draft goes and its lists stay as they are. A
   guest keeps their one list and only loses the ticks.
 - Leaving without finishing keeps the trip available for 24 hours of
   inactivity. Then apply the same completion rules. Manual completion and
@@ -236,8 +237,8 @@ picker.
 6. Tick 5 of 17 lines, close the app, reopen: **Continue shopping · 5 of
    17**, the same stops, the ticks kept.
 7. Two-stop trip: an unticked line the first store lacks appears at the
-   second without a prompt; finishing ticks the bought lines on the source
-   lists and adds one trip to history.
+   second without a prompt; finishing leaves the source lists as they
+   were and adds one trip to history.
 8. Compare a single store at 1,850 den and 0.5 km with an identical split
    basket at 1,650 den and 8 km. Keep the single store selected and show
    the 200 den saving and 7.5 km extra distance. At 1.5 km total for the
@@ -245,7 +246,7 @@ picker.
 9. Start with 17 products from two lists. Verify the plan header, then tick
    eight items at the first of two stops. The header shows the current
    stop and 8 of 17 collected. Moving to the next stop keeps that count.
-10. Finish with 8 of 17 collected. The nine unchecked items remain on their
+10. Finish with 8 of 17 collected. All 17 items are still on their
     lists. Continue shopping disappears immediately and exactly one history
     entry exists on the next load after 24 hours. In a separate trip, finish and
     tap Undo: the trip is back with its ticks and stop, the source lists

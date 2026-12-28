@@ -135,7 +135,7 @@ export const ShoppingListsModal = ({ isOpen, onClose, startNew }: IShoppingLists
                           {store?.name ?? t('ListBook.any')}
                         </Text>
                         <Text className="font-medium text-teal">
-                          {t('ListBook.left', { count: l.remaining })} · {t('List.listCount', { count: l.count })}
+                          {t('List.listCount', { count: l.count })}
                         </Text>
                       </Pressable>
                       {selected && (

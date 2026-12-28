@@ -54,7 +54,7 @@ export function ListBook() {
                   {chain && <ChainLogo chain={chain} size={16} />}
                 </View>
                 <Text numberOfLines={1} className="text-xs text-slate">
-                  {chain?.name ?? t('any')} · {t('left', { count: list.remaining })}
+                  {chain?.name ?? t('any')} · {t('productCount', { count: list.count })}
                 </Text>
               </Pressable>
             );

@@ -649,7 +649,8 @@ push services are accepted as endpoints (`browserPushEndpointSchema`).
 page, `before`, `kind`, `unread=1`), `PATCH read` (`{id}` or
 `{through}`), `GET`/`PATCH preferences`, `POST subscribe`, `status`,
 `unsubscribe`. Weekly savings (Mondays) go to both the inbox and, with
-`PUSH_ENABLED`, the app's daily push.
+`PUSH_ENABLED`, the app's daily push; neither the website nor the app
+offers the switch since 2026-12-28, so no list has it on.
 
 ### Shopping lists (`shopping-lists`, signed in)
 
@@ -668,11 +669,11 @@ A line's `qty` is whole pieces, or kilograms (0.01-99, to the gram:
 sets it on every write and read, and one sent by a client is dropped.
 Trips (`trip_sources`, the website's /shop): `POST
 /shopping-lists/organize` mode `trip` makes a list row holding the picked
-lists' lines to buy (summed per product, `quantities` applied) minus
+lists' lines (summed per product, `quantities` applied) minus
 `excluded`, plus `extras` (products no list has; a trip may have no lists
 at all), with its `budget` and a snapshot of every source line (so left-out
 products can be put back); finishing, Undo and expiry are below (a trip
-with no lists finishes too: nothing to tick). Only unfinished trips count
+with no lists finishes too). Only unfinished trips count
 toward the 20-trip limit. The website
 and the app show only the newest unfinished trip and never list trips.
 Read-only sharing (migration 0095, `share_token`): `POST /:id/share` turns
@@ -684,18 +685,16 @@ lines and `updatedAt` (`ISharedShoppingList`), never the owner; a malformed
 or unknown code is a 404.
 
 Trips (`trip_sources` set) are finished through `POST /shopping-lists/organize`
-(docs/shopping-flow.md section 5): `finish` ticks the trip's ticked lines on
-the lists they came from (409 when such a line changed there since) and
-archives the trip (history); `reopen` is its
-Undo, with `ticked` (per list, the lines the finish ticked:
-`finishTicks()` in `@smetka/api-client`, worked out before finishing),
-which unticks only those and makes the trip active again. `relist` changes the
+(docs/shopping-flow.md section 5): `finish` archives the trip (history) and
+never touches the lists it came from; `reopen` is its Undo. Only a trip's
+lines are ticked: on an ordinary list `checked` is always returned false
+(`toLines`), whatever an older app sent or an old row holds, and `reopen`
+still accepts its `ticked` but ignores it. `relist` changes the
 lists of a trip under way (`listIds`: all of them after the change): a dropped
-list takes its share of each line, a picked one adds its lines to buy, products
+list takes its share of each line, a picked one adds its lines, products
 added by hand and other lines' ticks stay. A trip left 24 h
 (`TRIP_EXPIRY_HOURS`) is finished the same way when the user's lists next
-load (`expireTrips`, no sweep), dated 24 h after its last edit; a source
-line changed since the trip began is left as it is instead of refusing.
+load (`expireTrips`, no sweep), dated 24 h after its last edit.
 Rows are locked and re-read first, so another device's edit or finish wins.
 Guests can't start trips, so there is no device-side expiry.
 `shopping-lists.spec.ts` runs this against Postgres (`SAVINGS_TEST_SOCKET`).

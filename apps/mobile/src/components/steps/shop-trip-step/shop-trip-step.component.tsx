@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ListLineCard } from '@/components/cards/list-line-card/list-line-card.component';
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -15,7 +14,7 @@ import type { IShopTripStepProps } from './shop-trip-step.types';
 // products by stop (one section per store of the trip, with its subtotal;
 // what no stop has last), ticked off as they go in the basket. Finish is
 // the screen's action bar; a refused one shows here with "End the trip anyway".
-export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed, onCancel }: IShopTripStepProps) => {
+export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed }: IShopTripStepProps) => {
   const t = useTranslations('Shop');
   const today = useTranslations('Today');
   const { locale } = useLocale();
@@ -96,6 +95,7 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed,
                     price={priceFor(item.id)}
                     isUnpriced={isPriced && priceFor(item.id) === undefined}
                     actions={actions}
+                    isTickable
                   />
                 ))}
               </View>
@@ -105,17 +105,10 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed,
       })}
 
       {isFinishFailed ? (
-        <View className="gap-2 rounded-control bg-danger-soft p-3">
+        <View className="rounded-control bg-danger-soft p-3">
           <Text accessibilityRole="alert" className="text-sm text-foreground">
-            {t(session.mode === 'trip' ? 'finishFailedTrip' : 'finishFailed')}
+            {t('finishFailed')}
           </Text>
-          {session.mode === 'trip' ? (
-            <ConfirmButton
-              label={t('endAnyway')}
-              confirmLabel={t('endAnywayConfirm')}
-              onConfirm={onCancel}
-            />
-          ) : null}
         </View>
       ) : null}
     </View>

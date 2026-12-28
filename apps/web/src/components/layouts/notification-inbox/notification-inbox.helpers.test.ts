@@ -7,15 +7,11 @@ import type { IWebNotification } from '@smetka/shared-types';
 import { inboxColumns } from './notification-inbox.helpers';
 
 const row = (id: string, kind: NotificationKindEnum) => ({ id, kind }) as IWebNotification;
-const { Available, Cheaper, Promotion, Weekly } = NotificationKindEnum;
-const kinds = (rows: IWebNotification[]) => inboxColumns(rows).map((column) => column.map((group) => group.kind));
+const { Available, Cheaper, Promotion } = NotificationKindEnum;
+const kinds = (rows: IWebNotification[]) => inboxColumns(rows).map((group) => group.kind);
 
-test('each kind has its column, a fourth goes under the third', () => {
+test('each kind that has entries gets its column, in a fixed order', () => {
   assert.deepEqual(kinds([]), []);
-  assert.deepEqual(kinds([row('1', Weekly), row('2', Promotion), row('3', Promotion)]), [[Promotion], [Weekly]]);
-  assert.deepEqual(kinds([row('1', Weekly), row('2', Promotion), row('3', Cheaper), row('4', Available)]), [
-    [Available],
-    [Cheaper],
-    [Promotion, Weekly],
-  ]);
+  assert.deepEqual(kinds([row('1', Promotion), row('2', Promotion)]), [Promotion]);
+  assert.deepEqual(kinds([row('1', Promotion), row('2', Cheaper), row('3', Available)]), [Available, Cheaper, Promotion]);
 });
