@@ -80,6 +80,9 @@ CHAINS = {
     # KAM's pins come from its own roster ('feed'), so this script never
     # re-pins it; store_hours.py uses the entry to find its places
     "kam": ("КАМ маркет", r"\bkam\b"),
+    # map-only branches of the nationally priced chains; for store_hours.py too
+    "dm_mk": ("dm дрогерија", r"\bdm\b"),
+    "eurofarm": ("Аптека Еурофарм", r"e[uv]rofarm"),
 }
 # search radius around the current pin, by how good that pin is
 RADIUS_M = {0.9: 2000, 0.6: 4000, 0.3: 12000}

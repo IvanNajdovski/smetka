@@ -10,6 +10,11 @@ Chain sources (add one per chain as its site is checked):
   - ramstore: /marketi/, each store's "Работно време" ("пон-саб 08:00 – 22:00
     недела: 10:00 – 20:00"); a day it doesn't name stays unknown (29 of 36
     stores name no Sunday, 2026-12-11), so Google's word decides it.
+  - zegin: the two pharmacy pages, "Понеделник-Петок: 07:00 - 21:00", Сабота,
+    Недела ("/" = closed), matched on the price list's number. The same time
+    twice ("07:00 - 07:00") is round the clock. Its holiday hours stay in raw.
+  - dm_mk: dm's store service, by its store ids; a day it leaves out is closed.
+  - spar: none, its site's work_hours are empty (2026-12-28); Google only.
 
 Google: a store with stores.google_place_id gets one Place Details request;
 any other is found by google_store_locations.py's search and matching rules
@@ -36,6 +41,7 @@ import json
 import os
 import re
 import time
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -194,7 +200,64 @@ def kam_site() -> dict[str, tuple[dict[int, TDay | None], str]]:
     return out
 
 
-SITE_SOURCES = {"kam": kam_site, "ramstore": ramstore_site}
+def zegin_week(text: str) -> dict[int, TDay | None]:
+    """'Понеделник-Петок: 07:00 - 21:00 Сабота: 08:00 - 21:00 Недела: / Празници: /'"""
+    week: dict[int, TDay | None] = {}
+    text = text.split("Празници")[0]
+    for m in re.finditer(r"([А-Яа-яЃѓЌќЏџЉљЊњЈјЅѕ]+(?:-[А-Яа-яЈј]+)?):\s*(/|[\d:.\s–-]+)", text):
+        hours = m.group(2).strip()
+        times = re.findall(r"\d{1,2}:\d{2}", hours)
+        if hours == "/":
+            day: TDay | None = ()
+        elif len(times) == 2 and times[0] == times[1]:
+            day = (Period("00:00", "24:00"),)
+        else:
+            day = parse_day(hours)
+        first, _, last = m.group(1).partition("-")
+        for d in range(_day_no(first), _day_no(last or first) + 1):
+            week[d] = day
+    return week
+
+
+def zegin_site() -> dict[str, tuple[dict[int, TDay | None], str]]:
+    """external_id (the price list's number) -> ({weekday: hours}, raw text)."""
+    from bs4 import BeautifulSoup
+    from site_store_pins import ZEGIN_PAGES, ZEGIN_PDF
+    out = {}
+    with httpx.Client(timeout=60, headers={"User-Agent": "Mozilla/5.0"}, follow_redirects=True) as client:
+        for url in ZEGIN_PAGES:
+            resp = client.get(url)
+            resp.raise_for_status()
+            for block in BeautifulSoup(resp.text, "lxml").find_all(attrs={"role": "article"}):
+                pdf = block.find("a", href=ZEGIN_PDF)
+                text = " ".join(block.get_text(" ").split())
+                h = re.search(r"Работно време:\s*(.*?)\s*(?:Договор|Ценовник|Прикажи|$)", text)
+                if pdf and h and h.group(1):
+                    out[ZEGIN_PDF.search(pdf["href"]).group(1)] = (zegin_week(h.group(1)), h.group(1))
+    return out
+
+
+DM_STORES_URL = "https://store-data-service.services.dmtech.com/stores/bbox/42.4,20.4,40.8,23.1"
+
+
+def dm_week(hours: list[dict]) -> dict[int, TDay | None]:
+    """dm lists the days it opens; one it leaves out is closed."""
+    week: dict[int, TDay | None] = {d: () for d in range(1, 8)}
+    for h in hours:
+        week[h["weekDay"]] = tuple(Period(r["opening"], "24:00" if r["closing"] == "00:00" else r["closing"])
+                                   for r in h["timeRanges"])
+    return week
+
+
+def dm_site() -> dict[str, tuple[dict[int, TDay | None], str]]:
+    """external_id (dm's store id, "M005") -> ({weekday: hours}, raw text)."""
+    resp = httpx.get(DM_STORES_URL, timeout=60, headers={"User-Agent": "Mozilla/5.0"})
+    resp.raise_for_status()
+    return {s["storeId"]: (dm_week(s["openingHours"]), json.dumps(s["openingHours"]))
+            for s in resp.json()["stores"] if s["countryCode"] == "MK" and s.get("openingHours")}
+
+
+SITE_SOURCES = {"kam": kam_site, "ramstore": ramstore_site, "zegin": zegin_site, "dm_mk": dm_site}
 
 
 # --- Google -----------------------------------------------------------------
@@ -206,23 +269,28 @@ class PlacesHours:
             raise SystemExit("GOOGLE_API_KEY is not set in services/ingest/.env")
         self.client = httpx.Client(headers={"X-Goog-Api-Key": key}, timeout=30)
         self.sent = 0
-        self.out_of_quota = False
+        # each method has its own daily quota: a spent search leaves the details
+        self.spent: set[str] = set()
 
     def _cached(self, key: str, send) -> dict | None:
+        method = key.partition(":")[0]
         path = CACHE_DIR / (hashlib.sha256(key.encode()).hexdigest()[:24] + ".json")
         if path.exists():
             return json.loads(path.read_text())
-        if self.out_of_quota:
+        if method in self.spent:
             return None
         time.sleep(0.2)
         r = send()
         self.sent += 1
         if r.status_code == 429:
-            print(f"Google's quota is spent after {self.sent - 1} new request(s); the rest waits for a rerun")
-            self.out_of_quota = True
+            print(f"Google's {method} quota is spent after {self.sent - 1} new request(s); the rest waits for a rerun")
+            self.spent.add(method)
             return None
         if r.status_code == 403:
             raise SystemExit(f"Google answered 403: {r.text[:200]}")
+        if method == "details" and r.status_code in (400, 404):
+            print(f"Google knows no place {key} (damaged or retired id)")
+            return {}
         r.raise_for_status()
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         path.write_text(r.text)
@@ -247,7 +315,11 @@ def google_for(places: PlacesHours, s: dict, stores: list[dict]) -> tuple[dict |
     """(place, how) for one store: its saved place id, else an unambiguous search hit."""
     if s["place_id"]:
         d = places.details(s["place_id"])
-        return (d, "place_id") if d else (None, "not_sent")
+        if d is None:
+            return None, "not_sent"
+        if d:
+            return d, "place_id"
+        # an id Google doesn't know: search as if there were none
     q = query_for(s["chain"], s["name"], s["address"], s["city"])
     if not q:
         return None, "no_query"
@@ -272,6 +344,26 @@ def compare(site: dict[int, TDay | None] | None, google: dict[int, TDay] | None)
     return ("differ" if diff else "agree"), diff
 
 
+NOT_A_STORE_RE = re.compile(r"рециклир|recycl|банкомат|\batm\b|паркинг|parking", re.I)
+
+
+def hold_doubtful(out: list[dict]) -> None:
+    """Drops Google's answer, in place, where the place isn't surely that
+    store: a machine inside it (Tinex Лиса was linked to a recycling machine),
+    or one place claimed by several of our stores (at least one is wrong)."""
+    claims = Counter(e["g_place_id"] for e in out if e.get("g_place_id"))
+    for e in out:
+        if not e.get("g_place_id"):
+            continue
+        if NOT_A_STORE_RE.search(e.get("g_name") or ""):
+            e["g_how"] = "not_a_store"
+        elif claims[e["g_place_id"]] > 1:
+            e["g_how"] = "shared_place"
+        else:
+            continue
+        e["g_place_id"] = e["g_status"] = e["g_week"] = None
+
+
 def run(chain: str, apply: bool, use_google: bool, limit: int | None) -> None:
     if chain not in SITE_SOURCES and not use_google:
         raise SystemExit(f"no site source for {chain} yet; run with Google")
@@ -280,7 +372,12 @@ def run(chain: str, apply: bool, use_google: bool, limit: int | None) -> None:
         """select s.id, c.slug, s.external_id, s.name, s.address, s.city, s.lat, s.lng, s.geocode_confidence,
                   s.google_place_id
            from stores s join chains c on c.id = s.chain_id
-           where c.slug = %s and not s.locator_only order by s.name""",
+           where c.slug = %s and not s.excluded_from_comparison
+             and coalesce(s.business_status, '') <> 'CLOSED_PERMANENTLY'
+             -- the stores the site shows: a nationally priced chain's map-only branches
+             and (s.locator_only or not exists (
+               select 1 from stores l where l.chain_id = s.chain_id and l.locator_only))
+           order by s.name""",
         (chain,),
     ).fetchall()
     stores = [{"id": str(r[0]), "chain": r[1], "external_id": r[2], "name": r[3], "address": r[4], "city": r[5],
@@ -302,8 +399,10 @@ def run(chain: str, apply: bool, use_google: bool, limit: int | None) -> None:
                       "g_address": place.get("formattedAddress"), "g_status": place.get("businessStatus"),
                       "g_week": google_week(place.get("regularOpeningHours")),
                       "g_raw": "; ".join((place.get("regularOpeningHours") or {}).get("weekdayDescriptions", []))}
-        e["verdict"], e["diff_days"] = compare(e["site"], e.get("g_week"))
         out.append(e)
+    hold_doubtful(out)
+    for e in out:
+        e["verdict"], e["diff_days"] = compare(e["site"], e.get("g_week"))
 
     if apply:
         for e in out:
@@ -321,10 +420,13 @@ def run(chain: str, apply: bool, use_google: bool, limit: int | None) -> None:
                             (e["id"], source, d, i, p.opens if p else None, p.closes if p else None, raw),
                         )
             if e.get("g_place_id"):
-                # a status a person set on the admin's chain page stays
+                # a status a person set on the admin's chain page stays, and a
+                # store with a price list this week isn't "closed permanently"
                 conn.execute(
                     """update stores set google_place_id = coalesce(google_place_id, %(pid)s),
-                              business_status = case when business_status_manual then business_status else %(st)s end,
+                              business_status = case when business_status_manual or (%(st)s = 'CLOSED_PERMANENTLY' and exists (
+                                  select 1 from store_days d where d.store_no = stores.store_no and d.day > current_date - 7))
+                                  then business_status else %(st)s end,
                               business_status_checked_at = case when business_status_manual
                                   then business_status_checked_at else now() end
                        where id = %(id)s""",

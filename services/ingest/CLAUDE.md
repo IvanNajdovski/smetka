@@ -453,11 +453,17 @@ admin's chain page). A `manual` pin and its street are kept by
 - `store_hours.py --chain X` (dry run, `--apply`, `--no-google`): opening
   hours into `store_opening_hours` (migration 0100), the chain's own
   (`site`, a reader per chain in `SITE_SOURCES`: KAM's roster
-  WorkingHours = Mon-Sat, SundayWorkingHours = Sunday) beside Google's
+  WorkingHours = Mon-Sat, SundayWorkingHours = Sunday; Ramstore's store
+  pages; Zegin's two pharmacy pages, "07:00 - 07:00" = round the clock; dm's
+  store service. Spar's site has the field, empty) beside Google's
   (`regularOpeningHours`: Place Details for stores with a place id, else
   google_store_locations' search and matching; cached in
   `data/cache/google_places_hours/`, a pricier Places field, so ask before
-  a chain's first run). Report `data/logs/store_hours_<chain>_<ts>.md`:
+  a chain's first run; searches and details each have a small daily quota,
+  a rerun continues from the cache). A store with a price list in the last 7
+  days is never set CLOSED_PERMANENTLY from Google; a place that is a machine
+  in the store, or claimed by two of our stores, is held (`hold_doubtful`) (two Tinex stores,
+  2026-12-28). Report `data/logs/store_hours_<chain>_<ts>.md`:
   agree / differ (which days) / one source. A person's week (`manual`, from
   the admin) wins on the site, day by day: a day one source doesn't name
   comes from the next (Ramstore names no Sunday on 29 stores; Google's

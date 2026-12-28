@@ -1,7 +1,7 @@
 """store_hours.py: chains' opening-hours text and Google's periods (real values)."""
 import pytest
 
-from store_hours import Period, compare, google_week, parse_day, parse_week_text
+from store_hours import Period, compare, dm_week, google_week, hold_doubtful, parse_day, parse_week_text, zegin_week
 
 
 @pytest.mark.parametrize("text, want", [
@@ -75,3 +75,25 @@ _8_22 = (Period("08:00", "22:00"),)
 ])
 def test_parse_week_text(text, want):
     assert parse_week_text(text) == want
+
+
+def test_zegin_week():
+    assert zegin_week("Понеделник-Петок: 07:00 - 21:00 Сабота: 08:00 -22:00 Недела: / Празници: 08:00 - 16:00") == {
+        **{d: (Period("07:00", "21:00"),) for d in range(1, 6)}, 6: (Period("08:00", "22:00"),), 7: ()}
+    # the same time twice: round the clock
+    assert zegin_week("Понеделник-Петок: 07:00 - 07:00 Сабота: 07:00 - 07:00 Недела: 08:00 – 21:00 Празници: /") == {
+        **{d: (Period("00:00", "24:00"),) for d in range(1, 7)}, 7: (Period("08:00", "21:00"),)}
+
+
+def test_dm_week_closed_on_the_day_it_leaves_out():
+    week = dm_week([{"weekDay": d, "timeRanges": [{"opening": "10:00", "closing": "22:00"}]} for d in range(1, 7)])
+    assert week[1] == (Period("10:00", "22:00"),) and week[7] == ()
+
+
+def test_hold_doubtful():
+    week = {1: (Period("08:00", "21:00"),)}
+    rows = [{"g_place_id": pid, "g_name": name, "g_status": "OPERATIONAL", "g_week": week} for pid, name in (
+        ("a", "Веро 2"), ("a", "Веро 2"), ("b", "Пакомак машина за рециклирање Т.Ц. Тинекс Лиса"), ("c", "Тинекс"))]
+    hold_doubtful(rows)
+    assert [r["g_week"] for r in rows] == [None, None, None, week]
+    assert [r.get("g_how") for r in rows] == ["shared_place", "shared_place", "not_a_store", None]
