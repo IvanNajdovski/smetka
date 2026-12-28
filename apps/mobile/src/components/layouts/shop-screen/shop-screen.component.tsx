@@ -226,7 +226,10 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
     void StorageServices.get<IDatedChoice>(SHOP_CHOICE_STORAGE_KEY).then((saved) => {
       // before 2026-12-28 it was the choice alone, without its day: dropped
       if (typeof saved?.choice?.id === 'string')
-        setPickedOn({ day: saved.day, choice: { id: saved.choice.id, only: saved.choice.only === true } });
+        setPickedOn({
+          day: saved.day,
+          choice: { id: saved.choice.id, only: saved.choice.only === true, closest: saved.choice.closest },
+        });
     });
   }, []);
 

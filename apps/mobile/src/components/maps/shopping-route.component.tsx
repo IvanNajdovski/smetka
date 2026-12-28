@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 import { useShopRouteQuery } from '@/api/queries/shop/shop.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { PlanStopCard } from '@/components/cards/plan-stop-card/plan-stop-card.component';
+import type { IStopClosest } from '@/components/cards/plan-stop-card/plan-stop-card.types';
 import { useShownByDefault } from '@/hooks/use-shown-by-default/use-shown-by-default.hook';
 import { SHOP_ROUTE_HIDDEN_STORAGE_KEY } from '@/utils/constants/storage.constants';
 import { formatDenars } from '@/utils/helpers/format.helpers';
@@ -19,8 +20,10 @@ interface Props {
   total: number;
   savings?: number;
   locale: string;
+  /** a stop's "Closest store" switch, by its chain */
+  closestOf?: (chainId: string) => IStopClosest | undefined;
 }
-export function ShoppingRoute({ start, stores, alternatives, total, savings, locale }: Props) {
+export function ShoppingRoute({ start, stores, alternatives, total, savings, locale, closestOf }: Props) {
   const [open, setOpen] = useState(false);
   const { isShown, toggle } = useShownByDefault(SHOP_ROUTE_HIDDEN_STORAGE_KEY);
   const t = useTranslations('Route');
@@ -132,7 +135,12 @@ export function ShoppingRoute({ start, stores, alternatives, total, savings, loc
         </Modal>
       )}
       {[...ordered, ...missing].map((store, i) => (
-        <PlanStopCard key={store.storeId} store={store} stop={stores.length > 1 ? i + 1 : undefined} />
+        <PlanStopCard
+          key={store.storeId}
+          store={store}
+          stop={stores.length > 1 ? i + 1 : undefined}
+          closest={closestOf?.(store.chain.id)}
+        />
       ))}
     </>
   );

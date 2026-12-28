@@ -1,6 +1,6 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { ShopPlanAreaEnum } from '@smetka/shared-types';
-import { shopOptions, shareOut } from '@smetka/api-client';
+import { atClosestStores, shopOptions, shareOut } from '@smetka/api-client';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -11,6 +11,8 @@ import { useShownByDefault } from '@/hooks/use-shown-by-default/use-shown-by-def
 import { SHOP_OPTIONS_HIDDEN_STORAGE_KEY } from '@/utils/constants/storage.constants';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
+
+import type { IStopClosest } from '@/components/cards/plan-stop-card/plan-stop-card.types';
 
 import { alternativeChoice, alternativeText } from './shop-plan-result.helpers';
 import type { IShopPlanResultProps } from './shop-plan-result.types';
@@ -37,6 +39,8 @@ export const ShopPlanResult = ({
   // the option picked before (kept on the phone), else the one answer
   const [selected, setSelected] = useState<string | undefined>(picked?.id);
   const [only, setOnly] = useState<boolean | undefined>(picked?.only);
+  // chains switched to their nearest store, for the shown option only
+  const [closest, setClosest] = useState<string[]>(picked?.closest ?? []);
   const { isShown: showOptions, toggle: toggleOptions } = useShownByDefault(SHOP_OPTIONS_HIDDEN_STORAGE_KEY);
   const opts = useMemo(() => shopOptions(result, preference), [result, preference]);
   const { mix, mixStore, primary, stores, options, addsProducts, mixRecommended, distanceUnknown } = opts;
@@ -59,7 +63,8 @@ export const ShopPlanResult = ({
   const isDefault = selected === undefined;
   const choice = choices.find((c) => c.id === selected) ?? choices.find((c) => c.id === defaultId);
   const limited = (only ?? (isDefault && choice?.id !== 'mix')) && choice?.canLimit;
-  const plan = limited && choice ? shareOut([choice.store], result.products) : choice?.trip;
+  const usual = limited && choice ? shareOut([choice.store], result.products) : choice?.trip;
+  const plan = usual && atClosestStores(usual, result.products, closest);
   if (!plan || plan.stores.length === 0)
     return (
       <View className="gap-3">
@@ -84,10 +89,26 @@ export const ShopPlanResult = ({
   // the one line under the answer, while it is the recommended one
   const altText = isDefault && !preferred ? alternativeText(opts, total, locale, t) : undefined;
   // a pick is the trip the Shopping step groups by
-  const pick = (id: string, isOnly: boolean) => {
+  const pick = (id: string, isOnly: boolean, atClosest: string[] = []) => {
     setSelected(id);
     setOnly(isOnly);
-    onPick?.({ id, only: isOnly });
+    setClosest(atClosest);
+    onPick?.({ id, only: isOnly, closest: atClosest });
+  };
+  // each stop's "Closest store" switch, and what flipping it changes in the total
+  const closestOf = (chainId: string): IStopClosest | undefined => {
+    const stop = usual?.stores.find((s) => s.chain.id === chainId);
+    if (!choice || !usual || !stop?.closest) return undefined;
+    const isOn = closest.includes(chainId);
+    const flipped = isOn ? closest.filter((c) => c !== chainId) : [...closest, chainId];
+    const other = atClosestStores(usual, result.products, flipped);
+    return {
+      isOn,
+      usual: stop,
+      nearest: stop.closest,
+      extra: Math.round((isOn ? plan.total - other.total : other.total - plan.total) * 100) / 100,
+      onToggle: () => pick(choice.id, Boolean(limited), flipped),
+    };
   };
   const pickAlternative = () => {
     const next = alternativeChoice(opts);
@@ -210,6 +231,7 @@ export const ShopPlanResult = ({
         locale={locale}
         total={plan.total}
         savings={savings}
+        closestOf={closestOf}
       />
       {plan.missing.length > 0 ? (
         <View className="gap-1 rounded-card border border-amber p-4">

@@ -1,6 +1,6 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
-import { Alert, Linking, Pressable, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, Switch, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { openDayNote, quantityLabel } from '@smetka/api-client';
 
@@ -12,7 +12,7 @@ import { localName } from '@/utils/helpers/locale-name.helpers';
 import type { IPlanStopCardProps } from './plan-stop-card.types';
 
 // One store of a "where to buy" plan: chain, address, distance, what to buy there
-export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
+export const PlanStopCard = ({ store, stop, closest }: IPlanStopCardProps) => {
   const { items, toggleChecked } = useShoppingList();
   const today = useTranslations('Today');
   const checked = new Set(items.filter((i) => i.checked).map((i) => i.id));
@@ -20,6 +20,20 @@ export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
   const t = useTranslations('Plan');
   const to = useTranslations('OpenDay');
   const openNote = openDayNote(store.openDay, new Date());
+  // the switch's line: which store it is about, how far, what it costs
+  const closestLine = closest
+    ? [
+        closest.isOn ? t('insteadOf', { store: closest.usual.name }) : closest.nearest.name,
+        !closest.isOn && closest.nearest.distanceKm !== undefined
+          ? t('away', { km: closest.nearest.distanceKm.toFixed(1) })
+          : undefined,
+        closest.extra === 0
+          ? t('closestSame')
+          : t(closest.extra > 0 ? 'closestMore' : 'closestLess', { amount: formatDenars(Math.abs(closest.extra), locale) }),
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : undefined;
 
   return (
     <View className="gap-2 rounded-card border border-line p-4">
@@ -51,6 +65,21 @@ export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
           <Text className="text-base font-semibold text-foreground">{formatDenars(store.subtotal, locale)}</Text>
         ) : null}
       </View>
+      {closest ? (
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="flex-1">
+            <Text className="text-sm font-medium text-foreground">{t('closestStore')}</Text>
+            <Text className="text-xs text-slate">{closestLine}</Text>
+          </View>
+          <Switch
+            accessibilityLabel={`${t('closestStore')}: ${closestLine}`}
+            value={closest.isOn}
+            onValueChange={closest.onToggle}
+          />
+        </View>
+      ) : store.distanceKm !== undefined ? (
+        <Text className="text-xs text-slate">{t('alreadyClosest', { chain: store.chain.name })}</Text>
+      ) : null}
       {store.lat != null && store.lng != null ? (
         <Pressable
           accessibilityRole="link"

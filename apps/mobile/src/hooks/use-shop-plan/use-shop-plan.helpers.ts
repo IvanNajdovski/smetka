@@ -1,4 +1,4 @@
-import { localDay, shareOut, shopOptions } from '@smetka/api-client';
+import { atClosestStores, localDay, shareOut, shopOptions } from '@smetka/api-client';
 import type { TShopPlanInput } from '@smetka/validation';
 import type { QueryKey } from '@tanstack/react-query';
 import type { IShopPlan, IShopPlanResult, ShopPreferenceEnum } from '@smetka/shared-types';
@@ -75,11 +75,22 @@ export const recommendedPlan = (
 export interface IShopChoice {
   id: string;
   only?: boolean;
+  /** chains whose stop is moved to their nearest store (chain ids) */
+  closest?: string[];
 }
 
 /** the trip a picked option gives on this answer (ShopPlanResult's rules);
  *  undefined when the store isn't in it any more */
 export const planForChoice = (
+  result: IShopPlanResult,
+  preference: ShopPreferenceEnum | undefined,
+  choice: IShopChoice,
+): TShopTrip | undefined => {
+  const trip = pickedTrip(result, preference, choice);
+  return trip && atClosestStores(trip, result.products, choice.closest ?? []);
+};
+
+const pickedTrip = (
   result: IShopPlanResult,
   preference: ShopPreferenceEnum | undefined,
   choice: IShopChoice,

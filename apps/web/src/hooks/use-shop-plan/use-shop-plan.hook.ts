@@ -20,7 +20,7 @@ import {
   PLAN_DEBOUNCE_MS,
   SHOP_MAX_KM_DEFAULT,
 } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
-import { compareTrips, localDay, shareOut, shopOptions, shopReason } from '@smetka/api-client';
+import { atClosestStores, compareTrips, localDay, shareOut, shopOptions, shopReason } from '@smetka/api-client';
 import { roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
 import type { IShopTripSummary, TShopLocation, TShopMaxKm } from '@/components/layouts/shop-plan-panel/shop-plan-panel.types';
 
@@ -106,16 +106,7 @@ export const useShopPlan = (
 
   const products = result?.products ?? [];
   // the cards' Closest toggles applied to an API plan
-  const withClosest = (p: IShopPlan | undefined) =>
-    !p || !p.stores.some((s) => s.closest && closestChains.includes(s.chain.id))
-      ? p
-      : {
-          ...p,
-          ...shareOut(
-            p.stores.map((s) => (s.closest && closestChains.includes(s.chain.id) ? s.closest : s)),
-            products,
-          ),
-        };
+  const withClosest = (p: IShopPlan | undefined) => p && atClosestStores(p, products, closestChains);
   const { cheapest, others, options, primary, mix, addsProducts, mixRecommended, alternative, single, distanceUnknown, mixStore } =
     shopOptions(result, preference, plannedAt);
   for (const [id, choice] of options) {
@@ -182,10 +173,7 @@ export const useShopPlan = (
     if (!planStore.closest || !plan || !trip) return undefined;
     const isOn = closestChains.includes(planStore.chain.id);
     const chains = isOn ? closestChains.filter((c) => c !== planStore.chain.id) : [...closestChains, planStore.chain.id];
-    const flipped = shareOut(
-      plan.stores.map((s) => (s.closest && chains.includes(s.chain.id) ? s.closest : s)),
-      products,
-    );
+    const flipped = atClosestStores(plan, products, chains);
     const diff = Math.round(((isOn ? trip.total : flipped.total) - (isOn ? flipped.total : trip.total)) * 100) / 100;
     return diff > 0
       ? t('closestMore', { amount: formatDenars(diff, locale) })
