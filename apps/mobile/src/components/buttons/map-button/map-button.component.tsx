@@ -1,29 +1,23 @@
-import { ActivityIndicator, Pressable } from 'react-native';
+import { ActivityIndicator, Pressable, Text } from 'react-native';
 import { useTranslations } from 'use-intl';
-
-import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
-import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 
 import type { IMapButtonProps } from './map-button.types';
 
-// The way to the map of the stores nearby: an icon in Home's search box and,
-// beside Scan, in every other page's header (layouts/header-actions)
-export const MapButton = ({ isLoading, onPress }: IMapButtonProps) => {
-  const t = useTranslations();
+// "See on the map →" with the markets: a text link, as "View all →" in a
+// section's header (layouts/section-header)
+export const MapButton = ({ isLoading, chainName, onPress }: IMapButtonProps) => {
+  const t = useTranslations('Dashboard');
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${t('Dashboard.map')}: ${t('Browse.mapText')}`}
+      accessibilityLabel={chainName ? `${t('onMap')}: ${chainName}` : t('onMap')}
       accessibilityState={{ busy: isLoading }}
-      hitSlop={4}
+      hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
       onPress={onPress}
-      className="h-10 w-8 items-center justify-center active:opacity-60"
+      className="flex-row items-center gap-2 self-start active:opacity-60"
     >
-      {isLoading ? (
-        <ActivityIndicator size={24} className="text-teal" />
-      ) : (
-        <AppIcon name={AppIconEnum.Map} size={24} token="teal" />
-      )}
+      <Text className="text-sm font-medium text-teal">{t('onMap')} →</Text>
+      {isLoading ? <ActivityIndicator size={16} className="text-teal" /> : null}
     </Pressable>
   );
 };

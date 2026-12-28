@@ -48,7 +48,7 @@ const HomeScreen = () => {
   return (
     <ScreenShell edges={['top']}>
       <ScrollView contentContainerClassName="gap-5 px-5 pb-8 pt-4">
-        <HomeHeader isMapLoading={!!map && !isMapReady} onMap={() => setMap({})} />
+        <HomeHeader />
         {trip?.items.length ? <ContinueShopping /> : null}
         <HomeLists />
         {isAuthenticated ? (
@@ -59,6 +59,7 @@ const HomeScreen = () => {
         <SeasonCarousel />
         <ChainRail
           local={nearby.local.map((s) => s.chain.id)}
+          map={{ isLoading: !!map && !isMapReady, open: () => setMap({}) }}
           onSelect={nearby.local.length ? (chainId) => setMap({ chainId }) : undefined}
         />
         {hasReceipts ? <Restock products={spendingQuery.data?.topProducts ?? []} /> : null}

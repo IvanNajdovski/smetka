@@ -10,11 +10,12 @@ import { isPhonePlace, LivePlaceServices } from '@/utils/services/live-place.ser
 
 import { localStores, type Place } from './home-place';
 
-// Where the shopper is (Home and the header's map): the town they picked, else
+// Where the shopper is (Home, and the maps opened with home/map-link): the town they picked, else
 // where the phone is now (the first time, the phone asks to allow it), read again on
 // every visit and when the app comes back, and the stores near it.
-// The position is read only while isEnabled (the header's map: once it's opened)
-export const useNearbyStores = (isEnabled = true) => {
+// The position is read only while isEnabled (map-link: once it's opened).
+// With a chain, `local` is all of its stores, however far
+export const useNearbyStores = (isEnabled = true, chainId?: string) => {
   const { town: savedTown, busy, shop } = useUserSettings();
   const { isUserFailed } = useAuth();
   // an account that didn't load has no settings to wait for
@@ -55,7 +56,7 @@ export const useNearbyStores = (isEnabled = true) => {
   useEffect(() => {
     if (resumes > 0 && directory.isStale) void directory.refetch();
   }, [resumes]); // eslint-disable-line react-hooks/exhaustive-deps
-  const local = useMemo(() => localStores(directory.data, place), [directory.data, place]);
+  const local = useMemo(() => localStores(directory.data, place, chainId), [directory.data, place, chainId]);
   const start = place && 'lat' in place ? place : undefined;
   return { place, setPlace, local, start, isPlaceChecked, isLoading: directory.isLoading };
 };

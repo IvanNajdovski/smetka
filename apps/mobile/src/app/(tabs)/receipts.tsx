@@ -5,6 +5,7 @@ import { ActivityIndicator, RefreshControl, SectionList, Text, View } from 'reac
 import { useTranslations } from 'use-intl';
 
 import { useReceiptsInfiniteQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
+import { AccountButton } from '@/components/buttons/account-button/account-button.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { MonthCompareCard } from '@/components/cards/month-compare-card/month-compare-card.component';
 import { ReceiptCard } from '@/components/cards/receipt-card/receipt-card.component';
@@ -13,7 +14,6 @@ import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loade
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
-import { HeaderActions } from '@/components/layouts/header-actions/header-actions.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -144,7 +144,7 @@ const ReceiptsScreen = () => {
   const t = useTranslations();
 
   return (
-    <ScreenShell title={t('Receipts.title')} headerRight={<HeaderActions hasAccount />} edges={['top']}>
+    <ScreenShell title={t('Receipts.title')} headerRight={<AccountButton />} edges={['top']}>
       {isAuthenticated ? (
         <AccountReceipts />
       ) : isUserFailed ? (

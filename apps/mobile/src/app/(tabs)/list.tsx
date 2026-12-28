@@ -12,12 +12,12 @@ import { useTranslations } from 'use-intl';
 import { groupByDepartment, formatWeight, isWeighed, withByWeight } from '@smetka/api-client';
 
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
+import { AccountButton } from '@/components/buttons/account-button/account-button.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ListLineCard } from '@/components/cards/list-line-card/list-line-card.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
-import { HeaderActions } from '@/components/layouts/header-actions/header-actions.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { ContinueShopping } from '@/components/lists/continue-shopping/continue-shopping.component';
 import { ShopScreen } from '@/components/layouts/shop-screen/shop-screen.component';
@@ -77,7 +77,7 @@ const ListScreen = () => {
   if (!isHydrated) return <ScreenLoader />;
   if (!isAuthenticated)
     return (
-      <ScreenShell title={shopT('title')} headerRight={<HeaderActions hasAccount />} edges={['top']} hasOwnNotice>
+      <ScreenShell title={shopT('title')} headerRight={<AccountButton />} edges={['top']} hasOwnNotice>
         <ShopScreen onLinkApplied={() => undefined} />
       </ScreenShell>
     );
@@ -112,7 +112,7 @@ const ListScreen = () => {
     <ScreenShell
       title={title}
       edges={['top']}
-      headerRight={<HeaderActions hasAccount />}
+      headerRight={<AccountButton />}
     >
       {isLoadFailed ? (
         <View className="gap-2 px-5 pb-3">

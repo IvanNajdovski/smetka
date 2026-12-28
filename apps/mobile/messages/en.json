@@ -179,6 +179,7 @@
     "km": "{km} km",
     "noPins": "No exact store locations here. Choose another area.",
     "map": "Map",
+    "onMap": "See on the map",
     "nearby": "Nearby stores",
     "pick": "Set your location"
   },
@@ -794,8 +795,7 @@
     "brands": "Brands",
     "brandsText": "Every brand, most products first",
     "chains": "Chains",
-    "chainsText": "Markets and pharmacies, their stores and prices",
-    "mapText": "Stores near you"
+    "chainsText": "Markets and pharmacies, their stores and prices"
   },
   "Follow": {
     "follow": "Follow",

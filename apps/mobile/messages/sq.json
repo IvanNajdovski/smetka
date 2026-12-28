@@ -179,6 +179,7 @@
     "km": "{km} km",
     "noPins": "Nuk ka vendndodhje të sakta të dyqaneve këtu. Zgjidhni një zonë tjetër.",
     "map": "Harta",
+    "onMap": "Shih në hartë",
     "nearby": "Dyqane afër",
     "pick": "Zgjidh vendndodhjen"
   },
@@ -794,8 +795,7 @@
     "brands": "Brendet",
     "brandsText": "Të gjitha brendet, së pari ato me më shumë produkte",
     "chains": "Marketet",
-    "chainsText": "Markete dhe barnatore, dyqanet dhe çmimet e tyre",
-    "mapText": "Dyqane pranë jush"
+    "chainsText": "Markete dhe barnatore, dyqanet dhe çmimet e tyre"
   },
   "Follow": {
     "follow": "Ndiq",

@@ -14,6 +14,7 @@ import {
   useProductCategoriesQuery,
   useProductsInfiniteQuery,
 } from '@/api/queries/landing/landing.queries';
+import { AccountButton } from '@/components/buttons/account-button/account-button.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { BrowseLinkButton } from '@/components/buttons/browse-link-button/browse-link-button.component';
 import { ResultCount } from '@/components/indicators/result-count/result-count.component';
@@ -21,7 +22,6 @@ import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.compo
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { FiltersError } from '@/components/indicators/filters-error/filters-error.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
-import { HeaderActions } from '@/components/layouts/header-actions/header-actions.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -31,8 +31,7 @@ import { localName } from '@/utils/helpers/locale-name.helpers';
 
 // Product search across every chain, narrowed by department and then
 // subcategory chips (apps/web's /products). A department alone lists its
-// products; with nothing typed or picked, the ways to browse: promotions,
-// brands, chains and the map of stores nearby.
+// products; with nothing typed or picked, the ways to browse.
 const SearchScreen = () => {
   const { locale } = useLocale();
   const t = useTranslations();
@@ -67,7 +66,7 @@ const SearchScreen = () => {
 
   return (
     <ScreenShell
-      headerRight={<HeaderActions hasAccount />}
+      headerRight={<AccountButton />}
       title={t('Search.title')}
       edges={['top']}
     >

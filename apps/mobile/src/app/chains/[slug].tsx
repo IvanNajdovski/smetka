@@ -6,6 +6,8 @@ import { useTranslations } from 'use-intl';
 
 import { useChainPageQuery, useProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { MapButton } from '@/components/buttons/map-button/map-button.component';
+import { MapLink } from '@/components/home/map-link';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
@@ -13,7 +15,7 @@ import { ChainStoreList } from '@/components/lists/chain-store-list/chain-store-
 import { ProductList } from '@/components/lists/product-list/product-list.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
-// A chain: logo, stores (opened on demand, by town), and everything it
+// A chain: logo, its stores on the map or as a list (opened on demand, by town), and everything it
 // prices today, promotions first
 const ChainScreen = () => {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -73,15 +75,24 @@ const ChainScreen = () => {
               </View>
             </View>
             {page.stores.length > 0 ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: isStoresOpen }}
-                onPress={() => setIsStoresOpen((open) => !open)}
-                hitSlop={6}
-                className="self-start px-5"
-              >
-                <Text className="text-sm font-medium text-teal">{isStoresOpen ? t('hideStores') : t('showStores')}</Text>
-              </Pressable>
+              <View className="flex-row flex-wrap items-center gap-x-6 gap-y-3 px-5">
+                {/* the map takes exact pins only */}
+                {page.stores.some((s) => !s.approximate && s.lat != null && s.lng != null) ? (
+                  <MapLink chainId={chain.id}>
+                    {({ isLoading, open }) => <MapButton isLoading={isLoading} chainName={chain.name} onPress={open} />}
+                  </MapLink>
+                ) : null}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: isStoresOpen }}
+                  onPress={() => setIsStoresOpen((open) => !open)}
+                  hitSlop={6}
+                >
+                  <Text className="text-sm font-medium text-teal">
+                    {isStoresOpen ? t('hideStores') : t('showStores')}
+                  </Text>
+                </Pressable>
+              </View>
             ) : null}
             {isStoresOpen ? <ChainStoreList chainName={chain.name} stores={page.stores} cities={page.cities} /> : null}
             <Text accessibilityRole="header" className="px-5 pt-2 text-lg font-semibold text-foreground">
