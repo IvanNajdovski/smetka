@@ -531,7 +531,7 @@ def test_runner_skips_checks_on_empty_tables_and_never_writes(conn, seed):
     conn.commit()
     conn.read_only = True
     results = qc.run_checks(conn)
-    assert len(results) == 37
+    assert len(results) == 39
     assert results["b09_unused_brands"]["skipped"] == "no rows in brands"
     assert results["c01_category_tree"]["count"] is None
     assert results["s17_unbranded_names"]["count"] == 1
@@ -578,3 +578,13 @@ def test_g34_price_per_unit_outlier(conn, seed):
     res = qc.g34_price_per_unit_outlier(conn)
     assert ids(res) == {wrong}
     assert res["examples"][0]["ratio"] > 40
+
+
+def test_g35_g36_english_names(conn, seed):
+    for i in range(8):
+        seed.gold(f"Алпска Салама {i}", canonical_name_en=f"Alpine Salami {i}")
+    word = seed.gold("Алпска Паштета", canonical_name_en="Alpska Pate")
+    size = seed.gold("Кал Од Алги 500г", canonical_name_en="Algae Mud")
+    seed.gold("Ладна Кал 500г", canonical_name_en=None)  # empty names are fill-english's
+    assert ids(qc.g35_untranslated_english(conn)) == {word}
+    assert ids(qc.g36_english_size(conn)) == {size}

@@ -367,7 +367,8 @@ _STAR_RATING_RE = re.compile(r"(?<=\d)\*(?=\s)")
 _BRANDY_RE = re.compile(r"(?<!\w)(?:МЕТАКСА|METAXA|БРЕНДИ|BRANDY|КОЊАК|KONJAK)(?!\w)", re.IGNORECASE)
 _N_IN_ONE_RE = re.compile(r"(?<![\d.,/])([23])\s?/\s?1(?![\d.,/])")
 _N_IN_ONE_GOODS_RE = re.compile(r"(?<!\w)(?:ШАМПОН\w*|[SŠ]AMPON\w*|МИЦЕЛАР\w*|MICELAR\w*)", re.IGNORECASE)
-_NEEDLE_RE = re.compile(r"(?<!\w)(?:ИГЛ[АИ]|IGL[AI])(?!\w)", re.IGNORECASE)
+_NEEDLE_RE = re.compile(  # and cannulas: "I.V KANILA 18G (ASTR)" is one 18-gauge cannula, not 18 g
+    r"(?<!\w)(?:ИГЛ[АИ]|IGL[AI]|КАНИЛ[АИ]|KANIL[AI]|CANNULAS?)(?!\w)", re.IGNORECASE)
 _GAUGE_RE = re.compile(r"(?<![\w.,])\d{2}\s?[GГ](?!\w)", re.IGNORECASE)
 # a pack written after the size: "0,5Л Х 2", "100ГР*3"
 _PACK_AFTER_RE = re.compile(
@@ -480,6 +481,14 @@ def bag_litres(raw_string: str) -> float | None:
         return None
     m = re.search(_BAG_LITRES + r"(?!\w)", raw_string, re.IGNORECASE)
     return float(re.match(r"[\d.,]+", m.group(0)).group(0).replace(",", ".")) if m else None
+
+
+def needle_gauge(raw_string: str) -> int | None:
+    """A needle's or cannula's gauge ("22G", "18 G"), None for anything else.
+    It isn't a size, but a 20G and a 22G box of 100 are different products,
+    so gold's size guard adds it (build_gold_products._size_key)."""
+    m = _GAUGE_RE.search(raw_string) if _NEEDLE_RE.search(raw_string) else None
+    return int(m.group(0)[:2]) if m else None
 
 
 # Olives: "161-180" is the calibre (olives per kg), never a size, and the
