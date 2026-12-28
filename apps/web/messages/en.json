@@ -1913,6 +1913,7 @@
   "OpenDay": {
     "openUntil": "Open until {time}",
     "closedAt": "Closed at {time}",
+    "openUsually": "Usually open today",
     "openSunday": "Usually open on Sundays",
     "openHoliday": "Public holiday: usually open, hours may differ",
     "closedToday": "Closed today",

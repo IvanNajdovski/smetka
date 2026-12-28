@@ -1913,6 +1913,7 @@
   "OpenDay": {
     "openUntil": "Hapur deri në {time}",
     "closedAt": "Mbyllur që nga ora {time}",
+    "openUsually": "Zakonisht hapur sot",
     "openSunday": "Zakonisht hapur të dielave",
     "openHoliday": "Festë: zakonisht hapur, orari mund të ndryshojë",
     "closedToday": "Mbyllur sot",

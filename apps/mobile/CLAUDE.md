@@ -281,7 +281,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     enough for the nearest five (`viewportAround`). With no pins,
     `home/home-location` asks for a place. A store closed now is gray and
     its row says when it opens (`storeOpenNow`, api-client, on the
-    directory's `openDays`); with nothing known it looks open, unsaid.
+    directory's `openDays`); without hours an ordinary day says "Usually
+    open today". The directory is asked for again when the app comes back.
   - The place is the town picked (or a pin put on the map, here or on the site), else
     where the phone is now, the default: the phone asks to allow it
     the first time a screen needs it (`LocationServices.askOnce`), and a no is not
@@ -402,7 +403,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   phone's button, the header arrow) goes a step back before leaving:
   `BackHandler` plus `beforeRemove`, only while the screen is focused (the
   List tab hosts it for guests). The store picked on "Where to shop" is kept
-  as `{id, only}` (`smetka.shop.choice`, cleared on Finish) and the trip is
+  as `{day, choice: {id, only}}` (`smetka.shop.choice`, for that day only, cleared on Finish) and the trip is
   re-derived from each answer (`planForChoice`), so a refreshed plan keeps
   it; a store gone from the answer falls back to the suggestion. Everything it shops for is `hooks/use-shop-session`
   (`useShopSession`, apps/web's):

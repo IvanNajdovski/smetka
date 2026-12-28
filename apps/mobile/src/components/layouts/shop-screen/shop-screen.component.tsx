@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
-import { withByWeight } from '@smetka/api-client';
+import { localDay, withByWeight } from '@smetka/api-client';
 
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
@@ -32,7 +32,7 @@ import { formatDenars } from '@/utils/helpers/format.helpers';
 import { StorageServices } from '@/utils/services/storage.services';
 
 import { SHOP_CHOICE_STORAGE_KEY, SHOP_UNDO_MS } from './shop-screen.constants';
-import { ShopStepEnum, type IShopScreenProps } from './shop-screen.types';
+import { ShopStepEnum, type IDatedChoice, type IShopScreenProps } from './shop-screen.types';
 
 // Shopping (apps/web's /shop): one trip in three steps. 1 Products: what to
 // buy (lists, added products, left-out ones) and the trip we'd suggest.
@@ -68,6 +68,7 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
     session.isReady && session.items.length > 0,
     preferredChainIds,
     true,
+    session.mode === 'trip',
   );
 
   const scroll = useRef<ScrollView>(null);
@@ -81,8 +82,10 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
   const [isSaveOpen, setIsSaveOpen] = useState(false);
   const [isFinishFailed, setIsFinishFailed] = useState(false);
   // the store picked on "Where to shop", kept on the phone: a refreshed
-  // answer gives the same store's trip, never falls back to the suggestion
-  const [picked, setPicked] = useState<IShopChoice>();
+  // answer gives the same store's trip, never falls back to the suggestion.
+  // Only for its day: the next day's plan has other stores open
+  const [pickedOn, setPickedOn] = useState<IDatedChoice>();
+  const picked = pickedOn?.day === localDay(new Date()) ? pickedOn.choice : undefined;
 
   const lowest = useMemo(
     () => new Map((prices.data?.items ?? []).map((p) => [p.goldProductId, p.price])),
@@ -130,8 +133,9 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
           };
 
   const pick = (choice: IShopChoice | undefined) => {
-    setPicked(choice);
-    if (choice) void StorageServices.set(SHOP_CHOICE_STORAGE_KEY, choice);
+    const dated = choice && { choice, day: localDay(new Date()) };
+    setPickedOn(dated);
+    if (dated) void StorageServices.set(SHOP_CHOICE_STORAGE_KEY, dated);
     else void StorageServices.delete(SHOP_CHOICE_STORAGE_KEY);
   };
   const go = (next: ShopStepEnum) => {
@@ -219,8 +223,10 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
 
   // the store picked before, read once
   useEffect(() => {
-    void StorageServices.get<IShopChoice>(SHOP_CHOICE_STORAGE_KEY).then((saved) => {
-      if (saved && typeof saved.id === 'string') setPicked({ id: saved.id, only: saved.only === true });
+    void StorageServices.get<IDatedChoice>(SHOP_CHOICE_STORAGE_KEY).then((saved) => {
+      // before 2026-12-28 it was the choice alone, without its day: dropped
+      if (typeof saved?.choice?.id === 'string')
+        setPickedOn({ day: saved.day, choice: { id: saved.choice.id, only: saved.choice.only === true } });
     });
   }, []);
 

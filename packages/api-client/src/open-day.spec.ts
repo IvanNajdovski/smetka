@@ -16,6 +16,7 @@ describe('openDayNote', () => {
     ['closed by its own hours', day({ state: 'closed', reason: 'sunday' }), at(12), { key: 'closedToday' }],
     ['closed by the usual rule', day({ state: 'closed', reason: 'sunday', isUsual: true }), at(12), { key: 'closedSunday' }],
     ['closed on a holiday', day({ state: 'closed', reason: 'holiday', isUsual: true }), at(12), { key: 'closedHoliday' }],
+    ['an ordinary day without hours', day({}), at(12), { key: 'openUsually' }],
     ['hours unknown', day({ state: 'check', reason: 'sunday', isUsual: true }), at(12), { key: 'check' }],
   ])('%s', (_name, openDay, now, expected) => {
     expect(openDayNote(openDay, now)).toMatchObject(expected);
@@ -45,6 +46,7 @@ describe('storeOpenNow', () => {
       { isClosed: true, key: 'opensOn', time: '07:30', weekday: 2 },
     ],
     ['closed by the usual rule', { openDays: [day({ state: 'closed', reason: 'sunday', isUsual: true })] }, at(12), { isClosed: true, key: 'closedSunday' }],
+    ['usually open', { openDays: [day({})] }, at(12), { isClosed: false, key: 'openUsually' }],
     ['may be open', { openDays: [day({ state: 'check', reason: 'sunday', isUsual: true })] }, at(12), { isClosed: false, key: 'check' }],
     ['closed for a while, whatever its hours', { openDays: [openToday], isTemporarilyClosed: true }, at(12), { isClosed: true, key: 'closedForNow' }],
     ['an old answer', { openDays: [day({ date: '2026-12-20', state: 'closed' })] }, at(12), { isClosed: false }],

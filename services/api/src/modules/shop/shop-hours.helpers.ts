@@ -4,8 +4,8 @@ import type { IStoreOpenDay } from '@smetka/shared-types';
  * Whether a store opens on a day. Its own hours decide (a person's, else the
  * chain's, else Google's, day by day); where they don't say, the owner's rule
  * does: stores in malls open on Sundays and public holidays, the others work
- * Monday to Saturday and close on public holidays. Days that are a holiday
- * for one community only are ordinary days.
+ * Monday to Saturday (sent as open without times) and close on public
+ * holidays. Days that are a holiday for one community only are ordinary days.
  */
 
 export interface IStoreDayHours {
@@ -136,7 +136,9 @@ export function storeOpenDay(
       ? { date, state: 'open', opens: firstOpen(known), closes: lastClose(known), reason, isUsual: false }
       : { date, state: 'closed', reason, isUsual: false };
   }
-  if (!reason) return undefined;
+  // open without times: "usually open today". isUsual stays false, since app
+  // versions before 2026-12-28 read it as "usually open on Sundays"
+  if (!reason) return { date, state: 'open', isUsual: false };
   if (store.inMall) return { date, state: 'open', reason, isUsual: true };
   return { date, state: OPEN_SUNDAY_TOWNS.has(store.town ?? '') ? 'check' : 'closed', reason, isUsual: true };
 }

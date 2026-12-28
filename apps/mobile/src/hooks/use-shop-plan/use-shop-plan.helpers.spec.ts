@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isKeptOffline, pickKept } from '@/utils/helpers/offline-cache.helpers';
 
-import { basketSpent, lastPlanFor, type TShopTrip } from './use-shop-plan.helpers';
+import { basketSpent, isPlanOld, lastPlanFor, type TShopTrip } from './use-shop-plan.helpers';
 
 describe('basketSpent', () => {
   const items = [
@@ -66,5 +66,18 @@ describe('lastPlanFor', () => {
     const cache = after.getQueryCache().findAll({ queryKey: ['shop', 'plan'] });
     expect(cache).toHaveLength(2);
     expect(lastPlanFor(cache, { ...skopje, lat: 41.998 })?.at).toBe(now);
+  });
+});
+
+describe('isPlanOld', () => {
+  const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes);
+
+  it.each([
+    ['five minutes later', at(28, 12, 5), false, false],
+    ['a quarter of an hour later', at(28, 12, 15), false, true],
+    ['the same day, a trip under way', at(28, 18), true, false],
+    ['the next day, a trip under way', at(29, 9), true, true],
+  ])('%s', (_name, now, isShopping, expected) => {
+    expect(isPlanOld(at(28, 12).getTime(), now, isShopping)).toBe(expected);
   });
 });

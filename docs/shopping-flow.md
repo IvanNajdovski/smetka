@@ -285,7 +285,8 @@ The answer leaves out stores closed on the day it is made (Skopje time;
 - A store's own hours decide, day by day: a person's, else the chain's, else
   Google's. Where they don't say, stores in malls (`stores.in_mall`, set on the
   admin's chain page) open on Sundays and public holidays; the others work
-  Monday to Saturday. Without hours, a store in Ohrid or Struga is "check":
+  Monday to Saturday, said as "Usually open today" (open without times,
+  `openUsually`). Without hours, a store in Ohrid or Struga is "check":
   stores there open on Sundays outside malls too.
 - Public holidays are the days off for all citizens; days for one community
   are ordinary days. Fixed dates and Easter Monday are computed; **add Рамазан
@@ -305,3 +306,7 @@ The answer leaves out stores closed on the day it is made (Skopje time;
   stay as they are. Before opening time nothing moves.
 - `openDayNote` (`packages/api-client`) picks each store's line; an answer kept
   from another day shows none.
+- The plan and the picked store are a day's answer. The app asks for a new plan
+  when it comes back to the front the next day, or after ten minutes with no
+  trip under way (`isPlanOld`); the site refetches on focus. A store picked on
+  an earlier day isn't picked again; products and ticks stay.

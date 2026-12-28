@@ -20,7 +20,7 @@ import {
   PLAN_DEBOUNCE_MS,
   SHOP_MAX_KM_DEFAULT,
 } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
-import { compareTrips, shareOut, shopOptions, shopReason } from '@smetka/api-client';
+import { compareTrips, localDay, shareOut, shopOptions, shopReason } from '@smetka/api-client';
 import { roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
 import type { IShopTripSummary, TShopLocation, TShopMaxKm } from '@/components/layouts/shop-plan-panel/shop-plan-panel.types';
 
@@ -63,7 +63,10 @@ export const useShopPlan = (
   const excluded = prefs.excludedChainIds ?? [];
   const preference = prefs.preference ?? ShopPreferenceEnum.Balanced;
   // null follows the recommended trip until the shopper picks a tab.
-  const [tabId, setTabId] = useState<string | null>(null);
+  // A pick lasts for its day: the next day's plan has other stores open
+  const [picked, setPicked] = useState<{ id: string; day: string } | null>(null);
+  const tabId = picked && picked.day === localDay(new Date()) ? picked.id : null;
+  const setTabId = (id: string | null) => setPicked(id === null ? null : { id, day: localDay(new Date()) });
   const [onlyStore, setOnlyStore] = useState(false);
   // chains switched to their nearest store (the cards' Closest toggle)
   const [closestChains, setClosestChains] = useState<string[]>([]);
