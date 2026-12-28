@@ -234,24 +234,22 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   their current value (`layouts/settings-group`): Notifications (the inbox,
   signed in, with the unread count), My products, favourite
   markets and town; Browse (Promotions, Brands, Chains and the Map, the
-  user's wish; also on Search); notifications on this phone, language and theme; the site's privacy
+  user's wish); notifications on this phone, language and theme; the site's privacy
   policy and terms (`layouts/legal-links`); sign out and delete. A new
   setting gets a row there and a screen under `settings/`. That phone switch is
   listed signed out too, and leads to Sign in; while the account doesn't load
   its row is gray and can't be opened.
-- **Home** (`(tabs)/index`) is kept short: search with
-  the map and the scanner as icons in its box (`buttons/map-button`, `scan-button`; no
-  location in the header, the user's wish: it's in Profile) and
+- **Home** (`(tabs)/index`) is kept short: search
+  (no location, map or scanner in the header or the search box, the
+  user's wish: the map is with the markets and in Profile, Scan is in the tab bar),
   the way to Shopping (`buttons/shop-button`, the site header's cart with
   its count) and to the account (`buttons/account-button`, on every tab,
   to Profile), the trip under way (`continue-shopping`), the lists (`lists/home-lists`), one row
   of promotions, the collections in season (nothing out of season) and the
   markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
   Deals, Brands and Chains are on Search.
-  Every other page has the map and scanner icons in its header
-  (`layouts/header-actions`): the tabs with the account after them, the native
-  headers through `PAGE_HEADER` in `root-navigator` (not the scanner itself, the
-  settings and the forms).
+  The other tabs' headers end with the account button; the native headers
+  have only the arrow and the title.
   Every section's title is `layouts/section-header` (title, "View all →").
   The parts:
   - Never `flex-1` on a card in a sideways row: the phone gives it a zero
@@ -272,8 +270,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     summaries carry `chainName`, not an id. It needs no server route; a
     user with very many promotions would see only those in the first 60.
     With none, today's promotions (`carousels/deals-carousel`) take the row.
-  - `home/home-map`: the stores nearby, full screen, from the Map button on
-    Home and the page headers (all; a header reads the phone's position on the tap, not when the page opens) or a market in the row (`ChainRail`'s `onSelect`: that market's
+  - `home/home-map`: the stores nearby, full screen, from the "See on the map" link
+    (`buttons/map-button`) under Home's markets, or through `home/map-link` (it reads the phone's position on the tap, not when the page opens): Profile's row, the
+    same link on top of `/chains` and on a chain's page (all of that chain's stores, past `NEARBY_KM` too); or a market in Home's row (`ChainRail`'s `onSelect`: that market's
     only); chips change the filter. `localStores` (`home/home-place.ts`)
     takes exact pins within `NEARBY_KM` of the position, or of the middle
     of the picked town's stores, nearest first. The nearest ten are

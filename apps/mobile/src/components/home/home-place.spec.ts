@@ -39,6 +39,17 @@ describe('home store selection', () => {
     expect(localStores(wide, { lat: 42, lng: 21.4 }).map((s) => s.name)).toEqual(['In town', 'Next town']);
     expect(localStores(wide, { town: 'Охрид' })).toEqual([]);
   });
+  it("a chain's own map: all of its stores however far, and no other chain's", () => {
+    const two = {
+      chains: [...directory.chains, { chain: { id: 'b' }, stores: [{ name: 'B', city: 'Битола', lat: 41.03, lng: 21.34 }] }],
+    } as IChainDirectory;
+    const names = (chainId: string, place: Parameters<typeof localStores>[1]) =>
+      localStores(two, place, chainId).map((s) => s.name);
+    expect(names('a', { lat: 42, lng: 21.4 })).toEqual(['First', 'Third', 'Other town']);
+    // none in the picked town: measured from the town all the same
+    expect(names('b', { town: 'Скопје' })).toEqual(['B']);
+    expect(names('b', undefined)).toEqual([]);
+  });
   it('ranks nearby pins by distance and excludes distant branches', () => {
     expect(localStores(directory, { lat: 42, lng: 21.4 }).map((s) => s.name)).toEqual(['First', 'Third']);
   });

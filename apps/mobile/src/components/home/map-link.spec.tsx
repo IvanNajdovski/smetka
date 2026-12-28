@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { createElement, useEffect } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -32,12 +32,16 @@ vi.mock('@/utils/services/location.services', () => ({
   LocationResultEnum: { Ok: 'ok', Denied: 'denied' },
   LocationServices: { getPositionIfAllowed: api.getPosition, askOnce: async () => undefined },
 }));
-vi.mock('@/components/buttons/map-button/map-button.component', () => ({ MapButton: 'Row' }));
 vi.mock('./nearby-map', () => ({ NearbyMap: 'NearbyMap' }));
+
+// Profile's row
+const link = (
+  <MapLink>{({ isLoading, open }) => createElement('Row', { isLoading, onPress: open } as object)}</MapLink>
+);
 
 describe('MapLink', () => {
   let tree: ReactTestRenderer;
-  const show = () => act(async () => void (tree = create(<MapLink />)));
+  const show = () => act(async () => void (tree = create(link)));
   const row = () => tree.root.findByType('Row' as never).props;
   const map = () => tree.root.findByType('NearbyMap' as never).props;
   const tap = () => act(async () => row().onPress());
@@ -143,7 +147,7 @@ describe('MapLink', () => {
     await act(async () => map().nearby.setPlace({ town: 'Битола' }));
     expect(map().map).toEqual({});
     api.settings = { busy: false, town: 'Битола' };
-    await act(async () => tree.update(<MapLink />));
+    await act(async () => tree.update(link));
     expect(map().map).toEqual({});
     expect(map().nearby.place).toEqual({ town: 'Битола' });
   });

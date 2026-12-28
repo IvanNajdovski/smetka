@@ -1,4 +1,5 @@
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
+import { MapButton } from '@/components/buttons/map-button/map-button.component';
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import type { ITopProductSpending } from '@smetka/shared-types';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
@@ -24,8 +25,10 @@ interface IChainRailProps {
   local?: string[];
   /** what a tap does; left out: the chain's page */
   onSelect?: (chainId: string) => void;
+  /** a link under the row to the map of every store nearby */
+  map?: { isLoading: boolean; open: () => void };
 }
-export const ChainRail = ({ local = [], onSelect }: IChainRailProps) => {
+export const ChainRail = ({ local = [], onSelect, map }: IChainRailProps) => {
   const t = useTranslations();
   const { data } = useChainDirectoryQuery();
   const { favourites } = useUserSettings();
@@ -73,6 +76,7 @@ export const ChainRail = ({ local = [], onSelect }: IChainRailProps) => {
           );
         })}
       </ScrollView>
+      {map ? <MapButton isLoading={map.isLoading} onPress={map.open} /> : null}
     </View>
   );
 };

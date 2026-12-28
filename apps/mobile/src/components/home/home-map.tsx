@@ -28,7 +28,7 @@ interface Props {
   chainId?: string;
   onClose: () => void;
 }
-// Home's map, full screen: the stores nearby, all of them or one market's;
+// The map, full screen: the stores nearby, all of them or one market's;
 // gray ones are closed now
 export function HomeMap({ stores, start, chainId: openedOn, onClose }: Props) {
   const t = useTranslations();
@@ -54,20 +54,22 @@ export function HomeMap({ stores, start, chainId: openedOn, onClose }: Props) {
         <SafeAreaView className="flex-1 bg-background">
           <View className="flex-row items-center justify-between px-5 py-4">
             <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
-              {t('Dashboard.nearby')}
+              {chains.length === 1 ? chains[0].name : t('Dashboard.nearby')}
             </Text>
             <Pressable accessibilityRole="button" hitSlop={10} onPress={onClose}>
               <Text className="text-teal">{t('Common.close')}</Text>
             </Pressable>
           </View>
-          <View className="pb-3">
-            <FilterChips
-              label={t('Browse.chains')}
-              options={[{ label: t('Search.all') }, ...chains.map(({ id, name }) => ({ value: id, label: name }))]}
-              value={chainId}
-              onChange={setChainId}
-            />
-          </View>
+          {chains.length > 1 ? (
+            <View className="pb-3">
+              <FilterChips
+                label={t('Browse.chains')}
+                options={[{ label: t('Search.all') }, ...chains.map(({ id, name }) => ({ value: id, label: name }))]}
+                value={chainId}
+                onChange={setChainId}
+              />
+            </View>
+          ) : null}
           {start ? <DistanceChips value={maxKm} onChange={(km) => savePrefs({ maxKm: km })} /> : null}
           <RouteMap
             // it fits itself once: another market, or the shopper moved, is a new map
