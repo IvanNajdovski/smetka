@@ -16,7 +16,14 @@ import { NotificationPreferences } from '@/components/layouts/notification-prefe
 import { Link } from '@/i18n/navigation';
 import { NOTIFICATION_KINDS, NOTIFICATION_KIND_KEYS } from '@/utils/constants/notifications.constants';
 
-import { INBOX_BUTTON_CLASS, NOTIFICATION_KIND_ACCENTS, NOTIFICATION_KIND_ICONS } from './notification-inbox.constants';
+import {
+  INBOX_BUTTON_CLASS,
+  INBOX_GRID_CLASS,
+  INBOX_SINGLE_KIND_CLASS,
+  NOTIFICATION_KIND_ACCENTS,
+  NOTIFICATION_KIND_ICONS,
+} from './notification-inbox.constants';
+import { inboxColumns } from './notification-inbox.helpers';
 
 export const NotificationInbox = () => {
   const t = useTranslations('Notifications');
@@ -30,6 +37,7 @@ export const NotificationInbox = () => {
   const unread = all.data?.pages[0]?.unread ?? 0;
   const latest = all.data?.pages[0]?.items[0]?.id;
   const rows = feed.data?.pages.flatMap((page) => page.items) ?? [];
+  const columns = inboxColumns(rows);
 
   const markAllButton =
     unread > 0 && latest ? (
@@ -138,40 +146,39 @@ export const NotificationInbox = () => {
                 )}
               </div>
             ) : null}
-            <div className="grid items-start gap-4 sm:grid-cols-2">
-              {NOTIFICATION_KINDS.map((category) => {
-                const items = rows.filter((row) => row.kind === category);
-                if (!items.length) return null;
-                const Icon = NOTIFICATION_KIND_ICONS[category];
-                const label = t(NOTIFICATION_KIND_KEYS[category].label);
-                const isWide = rows.every((row) => row.kind === category);
-                return (
-                  <section
-                    key={category}
-                    aria-label={label}
-                    className={`min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-sm ${isWide ? 'sm:col-span-2' : ''}`}
-                  >
-                    <h2 className="flex items-center gap-2.5 border-b border-line px-4 py-3 text-sm font-semibold">
-                      <span
-                        className={`grid size-8 place-items-center rounded-card ${NOTIFICATION_KIND_ACCENTS[category]}`}
+            <div className={`grid items-start gap-4 ${INBOX_GRID_CLASS[columns.length] ?? ''}`}>
+              {columns.map((column) => (
+                <div key={column[0].kind} className="grid min-w-0 gap-4">
+                  {column.map(({ kind, items }) => {
+                    const Icon = NOTIFICATION_KIND_ICONS[kind];
+                    const label = t(NOTIFICATION_KIND_KEYS[kind].label);
+                    return (
+                      <section
+                        key={kind}
+                        aria-label={label}
+                        className="min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-sm"
                       >
-                        <Icon aria-hidden className="size-5" />
-                      </span>
-                      {label}
-                    </h2>
-                    <ul className="divide-y divide-line">
-                      {items.map((item) => (
-                        <NotificationCard
-                          key={item.id}
-                          notification={item}
-                          isPending={mark.isPending}
-                          onRead={() => mark.mutate({ id: item.id })}
-                        />
-                      ))}
-                    </ul>
-                  </section>
-                );
-              })}
+                        <h2 className="flex items-center gap-2.5 border-b border-line px-4 py-3 text-sm font-semibold">
+                          <span className={`grid size-8 place-items-center rounded-card ${NOTIFICATION_KIND_ACCENTS[kind]}`}>
+                            <Icon aria-hidden className="size-5" />
+                          </span>
+                          {label}
+                        </h2>
+                        <ul className={`divide-y divide-line ${columns.length === 1 ? INBOX_SINGLE_KIND_CLASS : ''}`}>
+                          {items.map((item) => (
+                            <NotificationCard
+                              key={item.id}
+                              notification={item}
+                              isPending={mark.isPending}
+                              onRead={() => mark.mutate({ id: item.id })}
+                            />
+                          ))}
+                        </ul>
+                      </section>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
             {feed.hasNextPage ? (
               <button

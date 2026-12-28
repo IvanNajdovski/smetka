@@ -601,7 +601,8 @@ nothing on a first price day):
 
 Only news since the day before counts, so a running promotion isn't sent
 twice. Each user gets one notification a day (`push.helpers.ts`, tested):
-- the best item is named and the rest counted, in the user's language;
+- the best item is named with its price (a promotion also with its −%) and the
+  rest counted, in the user's language;
 - a tap opens the product, `/list` or `/followed`.
 
 Every notification is a `push_notifications` row: title, body, items,
@@ -1179,8 +1180,10 @@ product's lowest today.
 `GET /landing/products/:id/stores` lists, per chain (cheapest first), the
 stores listing the product that day with their price, read from
 `price_stores` for that one product (same listing rules as
-`gold_chain_prices`, second-class produce left out); store coordinates come
-with `approximate` (confidence under 0.9).
+`gold_chain_prices`): `chains` for the regular price, `asides` for the
+second-class, short-dated and reduced rows (clients pick with api-client's
+`offerStores`); store coordinates come with `approximate` (confidence under
+0.9).
 
 **Price spread and produce grade** (migration 0082, both precomputed by
 `chain_stats.py`, read as columns): offers carry `priceRange: {low, high,

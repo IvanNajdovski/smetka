@@ -451,7 +451,17 @@ export interface IProductChainStores {
  *  every chain listing it today, cheapest first */
 export interface IProductStoreAvailability {
   day?: string;
+  /** each chain's regular price only */
   chains: IProductChainStores[];
+  /** the stores of the rows shown apart (second-class, short-dated, reduced) */
+  asides?: IProductAsideStores[];
+}
+
+/** one offer row shown apart, by the same marks as its `ILandingOffer` */
+export interface IProductAsideStores extends IProductChainStores {
+  secondClass: boolean;
+  shortDated: boolean;
+  reduced: boolean;
 }
 
 /** a produce listing's grade, from the chain's own text (raw_products.produce_grade) */

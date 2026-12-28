@@ -52,7 +52,7 @@ export const StoreAvailability = ({ availability, stores: storesFor, withLabel =
           className={`z-50 flex max-h-(--anchor-max-height) flex-col rounded-card border border-line bg-surface px-3 py-2 shadow-lg ${storesFor ? 'w-80 max-w-[calc(100vw-2rem)]' : 'max-w-64'}`}
         >
           <p className="text-xs font-medium text-foreground">{label}</p>
-          {storesFor ? <StoreAvailabilityStores goldProductId={storesFor.goldProductId} chain={storesFor.chain} /> : null}
+          {storesFor ? <StoreAvailabilityStores goldProductId={storesFor.goldProductId} offer={storesFor.offer} /> : null}
         </PopoverPanel>
       ) : null}
     </Popover>
