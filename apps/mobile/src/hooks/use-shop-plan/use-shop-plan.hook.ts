@@ -2,7 +2,7 @@ import { shopReason } from '@smetka/api-client';
 import { ShopPreferenceEnum, type IShopPrefs, type TShopPlace } from '@smetka/shared-types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { SHOP_PLAN_QUERY_KEY, useShopPlanQuery } from '@/api/queries/shop/shop.queries';
 import { useConnection } from '@/context/connection/useConnection.hook';
@@ -12,7 +12,7 @@ import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
 import { isPhonePlace, LivePlaceServices } from '@/utils/services/live-place.services';
 
-import { lastPlanFor, recommendedPlan } from './use-shop-plan.helpers';
+import { isPlanOld, lastPlanFor, recommendedPlan } from './use-shop-plan.helpers';
 
 // "Where to buy" for the Shopping screen (apps/web's useShopPlan): the saved
 // place and prefs (the account's when signed in, else the phone's), and
@@ -24,6 +24,8 @@ export const useShopPlan = (
   preferredChainIds: readonly string[],
   /** Shopping: a trip under way is planned from where it was started */
   holdsTrip = false,
+  /** a trip is under way */
+  isShopping = false,
 ) => {
   const { settings, current, savePrefs: save } = useShopPrefs();
   // the town saved before prefs existed counts as the place
@@ -99,6 +101,10 @@ export const useShopPlan = (
         : undefined,
     [client, needsKept, input],
   );
+  // the app came back to the front: a plan left open since then may be old
+  useEffect(() => {
+    if (resumes > 0 && !isOffline && query.data && isPlanOld(query.dataUpdatedAt, new Date(), isShopping)) void query.refetch();
+  }, [resumes]); // eslint-disable-line react-hooks/exhaustive-deps
   const result = query.data ?? kept?.result;
   const recommended = useMemo(
     () => (result ? recommendedPlan(result, preference, preferredChainIds) : undefined),

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { withByWeight } from '@smetka/api-client';
+import { localDay, withByWeight } from '@smetka/api-client';
 import { Skeleton } from '@smetka/ui';
 
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
@@ -93,11 +93,11 @@ export const ShopPage = () => {
   // signed in, starting makes the account's trip: it needs the connection
   const isStartDisabled =
     session.isBusy || session.isSaving || session.items.length === 0 || (session.mode === 'draft' && !isOnline);
-  // picking a store tab is remembered, so a reload in the store keeps it
+  // picking a store tab is remembered for the day, so a reload in the store keeps it
   const shop = {
     ...plan,
     selectTab: (id: string) => {
-      LocalStorageService.set(SHOP_TAB_STORAGE_KEY, id);
+      LocalStorageService.set(SHOP_TAB_STORAGE_KEY, `${localDay(new Date())} ${id}`);
       plan.selectTab(id);
     },
   };
@@ -215,11 +215,13 @@ export const ShopPage = () => {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [session.isReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the store tab picked before a reload, once the options are back
+  // the store tab picked today before a reload, once the options are back
   useEffect(() => {
     if (restoredTab.current || plan.tabs.length === 0) return;
     restoredTab.current = true;
-    const saved = LocalStorageService.get(SHOP_TAB_STORAGE_KEY);
+    // "<day> <id>"; one from another day (or from before days were kept) is dropped
+    const [day, saved] = (LocalStorageService.get(SHOP_TAB_STORAGE_KEY) ?? '').split(' ');
+    if (day !== localDay(new Date())) return;
     if (saved && saved !== plan.selectedTab && plan.tabs.some((tab) => tab.id === saved)) plan.selectTab(saved);
   }, [plan.tabs, plan.selectedTab, plan]);
 

@@ -1,3 +1,5 @@
+import type { IShopChoice } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
+
 export enum ShopStepEnum {
   Products = 0,
   Where = 1,
@@ -11,4 +13,10 @@ export interface IShopScreenProps {
   opensWhere?: boolean;
   /** called once `listId` and `opensWhere` have been applied */
   onLinkApplied: () => void;
+}
+
+/** the picked store and the day it was picked (YYYY-MM-DD) */
+export interface IDatedChoice {
+  day: string;
+  choice: IShopChoice;
 }

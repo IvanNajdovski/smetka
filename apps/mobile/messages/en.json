@@ -992,6 +992,7 @@
     "opensTomorrow": "Closed · opens tomorrow at {time}",
     "opensOn": "Closed · opens {weekday, select, 1 {on Monday} 2 {on Tuesday} 3 {on Wednesday} 4 {on Thursday} 5 {on Friday} 6 {on Saturday} other {on Sunday}} at {time}",
     "closedForNow": "Temporarily closed",
+    "openUsually": "Usually open today",
     "openSunday": "Usually open on Sundays",
     "openHoliday": "Public holiday: usually open, hours may differ",
     "closedToday": "Closed today",

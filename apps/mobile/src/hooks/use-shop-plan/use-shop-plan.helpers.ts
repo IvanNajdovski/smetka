@@ -1,4 +1,4 @@
-import { shareOut, shopOptions } from '@smetka/api-client';
+import { localDay, shareOut, shopOptions } from '@smetka/api-client';
 import type { TShopPlanInput } from '@smetka/validation';
 import type { QueryKey } from '@tanstack/react-query';
 import type { IShopPlan, IShopPlanResult, ShopPreferenceEnum } from '@smetka/shared-types';
@@ -20,6 +20,7 @@ export interface IKeptPlan {
 
 /** the phone's position is never twice the same: this close is the same place */
 const SAME_PLACE_KM = 1;
+const PLAN_FRESH_MS = 10 * 60 * 1000;
 
 const isSamePlace = (a: TShopPlanInput, b: TShopPlanInput) => {
   if (a.lat === undefined || a.lng === undefined || b.lat === undefined || b.lng === undefined)
@@ -93,6 +94,12 @@ export const planForChoice = (
   if (!store || !trip) return undefined;
   return choice.only && trip.stores.length > 1 ? shareOut([store], result.products) : trip;
 };
+
+/** an open screen's plan is asked for again when the app comes back: always
+ *  the next day (other stores are open), else after ten minutes, but not under
+ *  a shopper with a trip under way, whose stores mustn't change in the store */
+export const isPlanOld = (answeredAt: number, now: Date, isShopping: boolean): boolean =>
+  localDay(new Date(answeredAt)) !== localDay(now) || (!isShopping && now.getTime() - answeredAt > PLAN_FRESH_MS);
 
 /** the products by the trip's stops, in visiting order, and what no stop has
  *  last; with no trip yet, one group of everything (apps/web's groupByStop) */

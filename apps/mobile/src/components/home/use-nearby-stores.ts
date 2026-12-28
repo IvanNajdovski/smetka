@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
@@ -51,6 +51,10 @@ export const useNearbyStores = (isEnabled = true) => {
     }, [loadingSettings, savedPlaceKey, isEnabled, resumes]), // eslint-disable-line react-hooks/exhaustive-deps
   );
   const directory = useChainDirectoryQuery();
+  // which stores are open is a day's answer: an old one is asked for again
+  useEffect(() => {
+    if (resumes > 0 && directory.isStale) void directory.refetch();
+  }, [resumes]); // eslint-disable-line react-hooks/exhaustive-deps
   const local = useMemo(() => localStores(directory.data, place), [directory.data, place]);
   const start = place && 'lat' in place ? place : undefined;
   return { place, setPlace, local, start, isPlaceChecked, isLoading: directory.isLoading };

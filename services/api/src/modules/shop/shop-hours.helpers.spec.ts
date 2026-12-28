@@ -54,8 +54,8 @@ describe('storeOpenDay on a Sunday', () => {
 });
 
 describe('storeOpenDay on other days', () => {
-  it('says nothing on an ordinary day without hours', () => {
-    expect(storeOpenDay(shop(), MONDAY)).toBeUndefined();
+  it('is open without times on an ordinary day without hours', () => {
+    expect(storeOpenDay(shop(), MONDAY)).toEqual({ date: '2026-12-28', state: 'open', isUsual: false });
   });
 
   it('closes at the end of the last period', () => {
@@ -91,8 +91,13 @@ describe('storeOpenDays', () => {
   });
 
   it('without hours: only the days the usual rule knows', () => {
-    expect(storeOpenDays(shop(), SATURDAY).map((d) => [d.date, d.state])).toEqual([['2026-12-27', 'closed']]);
-    expect(storeOpenDays(shop(), MONDAY)).toEqual([]);
+    expect(storeOpenDays(shop(), SATURDAY).map((d) => [d.date, d.state])).toEqual([
+      ['2026-12-26', 'open'],
+      ['2026-12-27', 'closed'],
+      ['2026-12-28', 'open'],
+    ]);
+    // open without times; isUsual would read "usually open on Sundays" in older apps
+    expect(storeOpenDays(shop(), MONDAY)[0]).toEqual({ date: '2026-12-28', state: 'open', isUsual: false });
   });
 });
 

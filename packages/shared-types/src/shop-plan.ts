@@ -33,7 +33,8 @@ export interface IStoreOpenDay {
   state: 'open' | 'closed' | 'check';
   /** HH:MM, when its hours are known (never on a holiday: no source has those) */
   opens?: string;
-  /** HH:MM, when its hours are known; "00:00" is midnight */
+  /** HH:MM, when its hours are known; "00:00" is midnight. An open ordinary day
+   *  without it: hours unknown, usually open */
   closes?: string;
   /** what makes the day special */
   reason?: 'sunday' | 'holiday';

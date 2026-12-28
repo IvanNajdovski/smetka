@@ -4,6 +4,7 @@ import type { IStoreOpenDay } from '@smetka/shared-types';
 export type TOpenDayKey =
   | 'openUntil'
   | 'closedAt'
+  | 'openUsually'
   | 'openSunday'
   | 'openHoliday'
   | 'closedToday'
@@ -20,10 +21,13 @@ export interface IOpenDayNote {
 
 const two = (n: number) => String(n).padStart(2, '0');
 
-/** the line a store shows about today, by the device's clock; none on an
- *  ordinary day without hours, or when the answer is from another day */
+/** YYYY-MM-DD by the device's clock */
+export const localDay = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+
+/** the line a store shows about today, by the device's clock; none when
+ *  nothing is known, or when the answer is from another day */
 export const openDayNote = (openDay: IStoreOpenDay | undefined, now: Date): IOpenDayNote | undefined => {
-  if (!openDay || openDay.date !== `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`) return undefined;
+  if (!openDay || openDay.date !== localDay(now)) return undefined;
   const { state, closes, reason, isUsual } = openDay;
   if (state === 'check') return { key: 'check', tone: 'warning' };
   if (state === 'closed') {
@@ -32,7 +36,7 @@ export const openDayNote = (openDay: IStoreOpenDay | undefined, now: Date): IOpe
   }
   if (reason === 'holiday') return { key: 'openHoliday', tone: 'warning' };
   if (isUsual) return { key: 'openSunday', tone: 'plain' };
-  if (!closes) return undefined;
+  if (!closes) return { key: 'openUsually', tone: 'plain' };
   // 00:00 to 05:00 is after midnight: still open all evening
   const isPast = closes > '05:00' && closes <= `${two(now.getHours())}:${two(now.getMinutes())}`;
   return isPast ? { key: 'closedAt', time: closes, tone: 'warning' } : { key: 'openUntil', time: closes, tone: 'plain' };
@@ -52,13 +56,11 @@ export interface IOpenNow {
   weekday?: number;
 }
 
-const dateOf = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
-
 /** the next day it surely opens after today; a day nothing is known about ends the search */
 const nextOpening = (openDays: IStoreOpenDay[], now: Date): IOpenNow | undefined => {
   for (let ahead = 1; ahead <= 6; ahead++) {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead);
-    const day = openDays.find((d) => d.date === dateOf(date));
+    const day = openDays.find((d) => d.date === localDay(date));
     if (day?.state === 'closed') continue;
     if (day?.state !== 'open' || !day.opens) return undefined;
     return ahead === 1
@@ -75,7 +77,7 @@ export const storeOpenNow = (
 ): IOpenNow => {
   if (store.isTemporarilyClosed) return { isClosed: true, key: 'closedForNow' };
   const openDays = store.openDays ?? [];
-  const today = openDays.find((d) => d.date === dateOf(now));
+  const today = openDays.find((d) => d.date === localDay(now));
   const note = openDayNote(today, now);
   if (!today || !note) return { isClosed: false };
   if (today.state === 'open') {
