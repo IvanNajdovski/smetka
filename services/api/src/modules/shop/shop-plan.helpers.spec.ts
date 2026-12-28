@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bestPlan, distanceKm, pickRadius, shortlistPerChain } from './shop-plan.helpers.js';
+import { bestPlan, distanceKm, nearerStore, pickRadius, shortlistPerChain } from './shop-plan.helpers.js';
 import type { IShopCandidate, TStorePrices } from './shop-plan.helpers.js';
 
 const prices = (rows: Record<string, Record<string, number>>): TStorePrices =>
@@ -112,6 +112,25 @@ describe('shortlistPerChain', () => {
       2,
     );
     expect(list.map((s) => s.id)).toEqual(['k2', 'k1']);
+  });
+});
+
+describe('nearerStore', () => {
+  // KAM Михаил Чаков (2.4 km, more of the list) was called the closest while
+  // Христо Татарчев was 1.3 km away
+  const cakov = { id: 'cakov', chainId: 'kam', distanceKm: 2.4 };
+  const tatarcev = { id: 'tatarcev', chainId: 'kam', distanceKm: 1.3 };
+  const all = [cakov, tatarcev, { id: 'empty', chainId: 'kam', distanceKm: 0.5 }, { id: 'vero', chainId: 'vero', distanceKm: 1 }, { id: 'unpinned', chainId: 'kam' }];
+  const p = prices({ cakov: { a: 1, b: 1 }, tatarcev: { a: 1 }, empty: {}, vero: { a: 1 }, unpinned: { a: 1 } });
+
+  it("is the chain's nearest store with any of the products", () => {
+    expect(nearerStore(cakov, all, p)?.id).toBe('tatarcev');
+    expect(nearerStore({ id: 'unpinned', chainId: 'kam' }, all, p)?.id).toBe('tatarcev');
+  });
+
+  it('is none for the nearest one itself, or without distances', () => {
+    expect(nearerStore(tatarcev, all, p)).toBeUndefined();
+    expect(nearerStore({ id: 'x', chainId: 'kam' }, [{ id: 'unpinned', chainId: 'kam' }], p)).toBeUndefined();
   });
 });
 
