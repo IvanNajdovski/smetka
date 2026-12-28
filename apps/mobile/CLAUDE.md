@@ -433,7 +433,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   The distance (`inputs/distance-chips`: 1, 3, 5, 10 km or any, `shop.maxKm`)
   is set there and on Home's map, drawn as a circle, and is Shopping's too.
   Shopping opens it from `buttons/place-button`. Picking "near me" is how a
-  town or pin is undone; there is no clear button. The place and prefs are `useUserSettings`' `shop` (the
+  town or pin is undone; there is no clear button. It also moves a trip under
+  way to where the phone is (`LivePlaceServices.locate`), from any screen. A trip holds the place it
+  started from; every way of closing it (Finish, Cancel, Clear, Start over, the
+  banner's ✕) must end that (`LivePlaceServices.endTrip`). The place and prefs are `useUserSettings`' `shop` (the
   account's, else `smetka.shop.prefs`); a town saved before prefs existed
   still counts. With none saved, Shopping plans from the quiet position
   like Home, for that visit only. `useUserSettings().update({ shop })`

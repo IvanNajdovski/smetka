@@ -58,8 +58,9 @@ export const useShopPlan = (
   const needsPhone = isSettled && followsPhone && !phone;
   const place = followsPhone ? phone?.place : saved;
   /** the trip starts: its place stays until it ends, wherever the shopper drives */
-  const holdPlace = () => {
-    if (followsPhone && place && 'lat' in place) void LivePlaceServices.holdForTrip(place);
+  const holdPlace = async () => {
+    if (followsPhone && place && 'lat' in place) await LivePlaceServices.holdForTrip(place);
+    else await LivePlaceServices.endTrip();
   };
   const releasePlace = () => void LivePlaceServices.endTrip().then(() => setReads((n) => n + 1));
   const savePrefs = (change: IShopPrefs) => {

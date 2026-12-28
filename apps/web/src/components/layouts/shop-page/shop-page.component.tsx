@@ -66,6 +66,7 @@ export const ShopPage = () => {
     session.isReady && session.items.length > 0,
     chains.ids.length ? chains.ids : listChains,
     session.budget,
+    session.mode === 'trip' || (session.mode === 'guest' && session.items.some((i) => i.checked)),
   );
 
   const restoredTab = useRef(false);

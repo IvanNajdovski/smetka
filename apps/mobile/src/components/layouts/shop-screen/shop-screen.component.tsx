@@ -67,7 +67,8 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
     session.items.map((i) => ({ id: i.id, qty: i.qty })),
     session.isReady && session.items.length > 0,
     preferredChainIds,
-    true,
+    // a draft has no trip: one ended on the website mustn't leave its place behind
+    session.mode !== 'draft',
     session.mode === 'trip',
   );
 
@@ -145,10 +146,10 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
   };
   const startShopping = async () => {
     setNotice(undefined);
-    if (await session.start()) {
-      if (!isUnderWay) shop.holdPlace();
-      go(ShopStepEnum.Shopping);
-    } else setError(t('startFailed'));
+    // before it starts: the trip reads its place at once, never an earlier trip's
+    if (!isUnderWay) await shop.holdPlace();
+    if (await session.start()) go(ShopStepEnum.Shopping);
+    else setError(t('startFailed'));
   };
   const saveAsList = async (name: string) => {
     try {
@@ -232,6 +233,19 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
         });
     });
   }, []);
+
+  // the shopping was closed, however (Clear, Start over, on the website): the
+  // next one starts from the suggestion and from where the phone is then
+  const hasShopping = session.mode !== 'draft' && session.items.length > 0;
+  const hadShopping = useRef(false);
+  useEffect(() => {
+    if (!session.isReady) return;
+    if (hadShopping.current && !hasShopping) {
+      pick(undefined);
+      shop.releasePlace();
+    }
+    hadShopping.current = hasShopping;
+  }, [session.isReady, hasShopping]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Undo stays a few seconds, then the finish is final
   useEffect(() => {
