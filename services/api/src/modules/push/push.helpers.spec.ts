@@ -43,7 +43,7 @@ describe('composePush', () => {
   it('names one product and opens it', () => {
     expect(composePush([candidate({})], 'mk')).toMatchObject({
       title: 'Поевтино денес за вас',
-      body: 'Краставица −18% во Kipper',
+      body: 'Краставица 65 ден (−18%) во Kipper',
       url: '/products/g1',
     });
   });
@@ -70,7 +70,7 @@ describe('composePush', () => {
       ],
       'sq',
     );
-    expect(push).toMatchObject({ body: 'Cucumber −18% te Kipper dhe 1 tjetër', url: '/list' });
+    expect(push).toMatchObject({ body: 'Cucumber 65 den (−18%) te Kipper dhe 1 tjetër', url: '/list' });
   });
 });
 

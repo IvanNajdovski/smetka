@@ -18,6 +18,7 @@ import type {
   ILandingHero,
   ILandingHeroChains,
   ILandingOffer,
+  IProductAsideStores,
   IProductChainStores,
   IProductStoreAvailability,
   ILandingProduct,
@@ -2184,13 +2185,18 @@ export class LandingService implements OnApplicationBootstrap {
   /** the stores listing a product on the price day, per chain, cheapest
    *  chain first: the same listings gold_chain_prices counts (silver
    *  legacy/checked, compared stores, price > 0.2), read from price_stores for
-   *  this one product (about 0.5 s for the most widely sold); second-class
-   *  produce left out, so the counts match the regular offers'. A chain with
-   *  one national list gets no store list */
+   *  this one product (about 0.5 s for the most widely sold). `chains` is the
+   *  regular price's; second-class, short-dated and reduced stock, offer rows
+   *  of their own, are in `asides`, so each list matches its row's count. A
+   *  chain with one national list gets no store list */
   async productStores(id: string): Promise<IProductStoreAvailability> {
     const day = await this.priceDay();
-    if (!day) return { day, chains: [] };
+    if (!day) return { day, chains: [], asides: [] };
     const rows = await this.db.execute<{
+      /** second-class produce */
+      sc: boolean;
+      short_dated: boolean;
+      reduced: boolean;
       chain_id: string;
       slug: string;
       chain_name: string;
@@ -2208,6 +2214,7 @@ export class LandingService implements OnApplicationBootstrap {
     }>(sql`
       select ch.id as chain_id, ch.slug, ch.name as chain_name, ch.logo_url, cds.stores as of,
              st.id, st.name, st.address, st.town, st.lat::text as lat, st.lng::text as lng, st.geocode_confidence::text as geocode_confidence,
+             (r.second_class and coalesce(d.name_en = 'Fruit & Vegetables', false)) as sc, r.short_dated, r.reduced,
              min(p.price)::float as price,
              max(p.regular_price) filter (where p.is_promo and p.regular_price > p.price
                                           and (p.promo_end is null or p.promo_end::date >= ${day}::date))::float as regular
@@ -2223,14 +2230,12 @@ export class LandingService implements OnApplicationBootstrap {
       left join categories d on d.id = coalesce(c.parent_id, c.id)
       left join chain_day_stores cds on cds.day = ${day}::date and cds.chain_id = ch.id
       where g.id = ${id}::uuid and g.status = 'released'
-        -- second-class produce, short-dated and reduced stock are their own offer rows: the stores here match the regular one
-        and not r.short_dated and not r.reduced
-        and not (r.second_class and coalesce(d.name_en = 'Fruit & Vegetables', false))
-      group by ch.id, cds.stores, st.id
+      group by ch.id, cds.stores, st.id, sc, r.short_dated, r.reduced
       order by st.town nulls last, st.name`);
-    const chains = new Map<string, IProductChainStores>();
+    const lists = new Map<string, IProductAsideStores>();
     for (const r of rows) {
-      let c = chains.get(r.chain_id);
+      const key = [r.chain_id, r.sc, r.short_dated, r.reduced].join();
+      let c = lists.get(key);
       if (!c) {
         const of = r.of ?? 0;
         c = {
@@ -2238,8 +2243,11 @@ export class LandingService implements OnApplicationBootstrap {
           of,
           oneList: of <= 1,
           stores: [],
+          secondClass: r.sc,
+          shortDated: r.short_dated,
+          reduced: r.reduced,
         };
-        chains.set(r.chain_id, c);
+        lists.set(key, c);
       }
       c.stores.push({
         id: r.id,
@@ -2254,9 +2262,18 @@ export class LandingService implements OnApplicationBootstrap {
       });
     }
     const cheapest = (c: IProductChainStores) => Math.min(...c.stores.map((st) => st.price));
-    const list = [...chains.values()].sort((a, b) => cheapest(a) - cheapest(b) || a.chain.name.localeCompare(b.chain.name));
-    // a national list's one "store" isn't a store to show
-    return { day, chains: list.map((c) => (c.oneList ? { ...c, stores: [] } : c)) };
+    const list = [...lists.values()]
+      .sort((a, b) => cheapest(a) - cheapest(b) || a.chain.name.localeCompare(b.chain.name))
+      // a national list's one "store" isn't a store to show
+      .map((c) => (c.oneList ? { ...c, stores: [] } : c));
+    const isAside = (c: IProductAsideStores) => c.secondClass || c.shortDated || c.reduced;
+    return {
+      day,
+      chains: list
+        .filter((c) => !isAside(c))
+        .map(({ chain, of, oneList, stores }) => ({ chain, of, oneList, stores })),
+      asides: list.filter(isAside),
+    };
   }
 
   /** "Is this a good price?" on the product page */

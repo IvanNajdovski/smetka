@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowTopRightOnSquareIcon } from '@heroicons/react/16/solid';
+import { offerStores } from '@smetka/api-client';
 import { Skeleton } from '@smetka/ui';
 
 import { useProductStoresQuery } from '@/api/queries/landing/landing.queries';
@@ -14,11 +15,11 @@ import type { IStoreAvailabilityStoresProps } from './store-availability.types';
 // the product page's availability popover body: the chain's stores that hold
 // the product today, by town, each with its price and a directions link.
 // Mounted only while the popover is open, so the stores load on first hover
-export const StoreAvailabilityStores = ({ goldProductId, chain }: IStoreAvailabilityStoresProps) => {
+export const StoreAvailabilityStores = ({ goldProductId, offer }: IStoreAvailabilityStoresProps) => {
   const t = useTranslations('Availability');
   const locale = useLocale();
   const { data, isLoading, isError } = useProductStoresQuery(goldProductId);
-  const stores = data?.chains.find((c) => c.chain.id === chain.id)?.stores ?? [];
+  const stores = offerStores(data, offer)?.stores ?? [];
 
   if (isLoading) {
     return (
@@ -45,7 +46,7 @@ export const StoreAvailabilityStores = ({ goldProductId, chain }: IStoreAvailabi
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-sm text-ink-2">{s.name}</span>
                   <a
-                    href={directionsUrl({ ...s, chainName: chain.name })}
+                    href={directionsUrl({ ...s, chainName: offer.chain.name })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-teal"

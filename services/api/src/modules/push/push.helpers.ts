@@ -56,9 +56,11 @@ export const pickPushItems = (candidates: IPushCandidate[]): IPushCandidate[] =>
   return [...byProduct.values()].sort((a, b) => weight(b) - weight(a));
 };
 
+const priceText = (amount: number, locale: TPushLocale) =>
+  `${amount.toLocaleString(locale, { maximumFractionDigits: 2 })} ${PUSH_TEXTS[locale].currency}`;
+
 function availabilityCopy(item: IPushCandidate, locale: TPushLocale) {
-  const price = (amount: number) =>
-    amount.toLocaleString(locale, { maximumFractionDigits: 2 }) + ' ' + PUSH_TEXTS[locale].currency;
+  const price = (amount: number) => priceText(amount, locale);
   const status = { mk: 'Достапно', en: 'Available', sq: 'Në dispozicion' }[locale];
   const branches = item.branches ?? [];
   const different = branches.some((b) => b.price !== item.price);
@@ -93,7 +95,7 @@ export const composePush = (picked: IPushCandidate[], locale: TPushLocale): ICom
     ? available.body
     : first.kind === PushItemKindEnum.Cheaper
       ? `${name} ${text.now} ${Math.round(first.price)} ${text.currency} ${text.at} ${first.chainName}`
-      : `${name} −${discountPct(first)}% ${text.at} ${first.chainName}`;
+      : `${name} ${priceText(first.price, locale)} (−${discountPct(first)}%) ${text.at} ${first.chainName}`;
   const url =
     picked.length === 1
       ? `/products/${first.goldProductId}`

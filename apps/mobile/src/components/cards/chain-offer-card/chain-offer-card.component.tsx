@@ -97,8 +97,7 @@ export const ChainOfferCard = ({
           ) : null}
         </View>
       </View>
-      {/* no stores for an aside: the API lists the regular, confirmed price's */}
-      {offer.availability && !isAside ? (
+      {offer.availability && !offer.unconfirmed ? (
         <Pressable accessibilityRole="button" onPress={onToggleStores} hitSlop={6} className="self-start">
           <Text className="text-sm font-medium text-teal">
             {isStoresOpen ? t('Product.hideStores') : t('Product.stores')}

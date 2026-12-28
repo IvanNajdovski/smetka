@@ -272,8 +272,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                         {o.availability && !o.unconfirmed ? (
                           <StoreAvailability
                             availability={o.availability}
-                            // the API lists the regular product's stores: not this row's
-                            stores={o.secondClass || o.shortDated || o.reduced ? undefined : { goldProductId: data.goldProductId, chain: o.chain }}
+                            stores={{ goldProductId: data.goldProductId, offer: o }}
                             withLabel
                             className="mt-0.5"
                           />

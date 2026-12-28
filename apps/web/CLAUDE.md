@@ -334,8 +334,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   user asked to drop it, 2026-12-17); the user menu's avatar carries the
   unread count and links `/notifications` (`layouts/notifications-page`,
   out of robots and analytics), which draws `layouts/notification-inbox` (All /
-  Unread, a type filter, entries grouped by kind as
-  `cards/notification-card`, "Mark all as read", and Settings:
+  Unread, a type filter, entries grouped by kind, up to three columns from
+  `lg` and stacked below it, as `cards/notification-card`, "Mark all as read", and Settings:
   `layouts/notification-preferences`, which turns this browser's push on
   or off and mutes kinds in the inbox or the pop-up only). Browser push
   is `utils/services/browser-push.services.ts` (`BrowserPushServices`) and

@@ -1,7 +1,7 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { OfflineNotice } from '@/components/indicators/offline-notice/offline-notice.component';
 import { PriceCheckCard } from '@/components/cards/price-check-card/price-check-card.component';
-import { isCheckOf } from '@smetka/api-client';
+import { isCheckOf, offerStores } from '@smetka/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -185,7 +185,7 @@ export const ProductDetails = ({ goldProductId: id, listed, onMerged, photoHeigh
                   isStoresOpen={isOpen}
                   isStoresLoading={isOpen && storesQuery.isLoading}
                   hasStoresError={isOpen && storesQuery.isError}
-                  stores={storesQuery.data?.chains.find((c) => c.chain.id === offer.chain.id)}
+                  stores={offerStores(storesQuery.data, offer)}
                   onToggleStores={() => setOpenChainId(isOpen ? undefined : key)}
                 />
               );
