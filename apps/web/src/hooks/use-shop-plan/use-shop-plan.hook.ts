@@ -21,7 +21,7 @@ import {
   SHOP_MAX_KM_DEFAULT,
 } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
 import { atClosestStores, compareTrips, localDay, shareOut, shopOptions, shopReason } from '@smetka/api-client';
-import { roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
+import { hasMoved, roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
 import type { IShopTripSummary, TShopLocation, TShopMaxKm } from '@/components/layouts/shop-plan-panel/shop-plan-panel.types';
 
 // The shopping list's "Where to buy", shared by the store tabs at the top of
@@ -37,6 +37,8 @@ export const useShopPlan = (
   enabled: boolean,
   preferredChains?: string | readonly string[] | null,
   budget?: number | null,
+  /** a trip is under way: its stores mustn't change on the way to them */
+  isShopping = false,
 ) => {
   const preferredChainIds: readonly string[] = preferredChains == null ? [] : typeof preferredChains === 'string' ? [preferredChains] : preferredChains;
   const locale = useLocale();
@@ -406,6 +408,42 @@ export const useShopPlan = (
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!prefs.place) locate();
   }, [enabled, prefsReady]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // "near me" is where the shopper is now, not where they tapped it: read
+  // again when the page opens and when they come back to it, only where the
+  // browser already allows it, and never under a trip
+  const latest = useRef({ prefs, applyPrefs });
+  useEffect(() => {
+    latest.current = { prefs, applyPrefs };
+  });
+  const followsBrowser = enabled && prefsReady && !isShopping && !!place && 'lat' in place && place.label === 'gps';
+  useEffect(() => {
+    if (!followsBrowser || !navigator.geolocation) return;
+    let active = true;
+    const follow = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const permission = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => undefined);
+      if (!active || (permission && permission.state !== 'granted')) return;
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          const now = { lat: roundCoordinate(coords.latitude), lng: roundCoordinate(coords.longitude) };
+          const { prefs: saved, applyPrefs: apply } = latest.current;
+          // another place may have been picked while the browser was looking
+          if (!active || !saved.place || !('lat' in saved.place) || saved.place.label !== 'gps') return;
+          if (hasMoved(saved.place, now)) apply({ ...saved, place: { ...now, label: 'gps' } });
+        },
+        () => undefined,
+        GEOLOCATION_OPTIONS,
+      );
+    };
+    const onVisible = () => void follow();
+    onVisible();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [followsBrowser]);
 
   // counted once per answer, without products or place
   const answeredKey = result ? `${result.area}|${result.day}|${productCount}` : undefined;

@@ -58,6 +58,17 @@ describe('LivePlaceServices', () => {
     expect(await service.LivePlaceServices.read()).toEqual({ lat: 41.03, lng: 21.33 });
   });
 
+  it('"Use my location" during a trip leaves the place it started from; a failed try keeps it', async () => {
+    const { LivePlaceServices } = service;
+    await LivePlaceServices.holdForTrip(karpos);
+    phone.ask.mockResolvedValueOnce({ status: 'failed' });
+    await LivePlaceServices.locate();
+    expect(await LivePlaceServices.heldForTrip()).toEqual({ lat: 42.005, lng: 21.39 });
+    phone.ask.mockResolvedValueOnce(ok(41.96, 21.45));
+    await LivePlaceServices.locate();
+    expect(await LivePlaceServices.heldForTrip()).toBeUndefined();
+  });
+
   it('a trip keeps its place until it ends, or for six hours', async () => {
     const { LivePlaceServices } = service;
     await LivePlaceServices.holdForTrip(karpos);

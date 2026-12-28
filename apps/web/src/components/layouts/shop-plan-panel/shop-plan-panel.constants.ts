@@ -10,8 +10,8 @@ export const SHOP_MAX_KM_STORAGE_KEY = 'smetka.shopKm';
 // with a location: how far the stores may be (km); 10 is the empty answer's fix
 export const SHOP_MAX_KM_OPTIONS = [1, 3, 5, 10] as const;
 export const SHOP_MAX_KM_DEFAULT = 3;
-// a position up to 10 minutes old is fine; give up after 10 seconds
-export const GEOLOCATION_OPTIONS: PositionOptions = { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 };
+// where the shopper is now: an older answer may be from before they moved
+export const GEOLOCATION_OPTIONS: PositionOptions = { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 };
 // quantity taps settle before a new plan is asked for
 export const PLAN_DEBOUNCE_MS = 600;
 

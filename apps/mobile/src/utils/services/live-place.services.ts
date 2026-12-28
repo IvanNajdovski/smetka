@@ -41,10 +41,14 @@ export class LivePlaceServices {
   }
 
   /** "Use my location" was tapped: asks for permission, and the answer counts
-   *  as the last position read */
+   *  as the last position read. A trip under way moves here too, wherever it
+   *  was tapped (Home, "Your location", Shopping) */
   static async locate(): Promise<TLocationResult> {
     const position = await LocationServices.getCurrentPosition();
-    if (position.status === LocationResultEnum.Ok) last = { lat: position.lat, lng: position.lng };
+    if (position.status === LocationResultEnum.Ok) {
+      last = { lat: position.lat, lng: position.lng };
+      await LivePlaceServices.endTrip();
+    }
     return position;
   }
 

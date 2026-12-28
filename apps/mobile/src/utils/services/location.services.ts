@@ -20,6 +20,8 @@ const QUIET_TIMEOUT_MS = 10_000;
 const LAST_KNOWN_MAX_AGE_MS = 60 * 1000;
 /** an older one only when no fresh fix comes */
 const LAST_KNOWN_FALLBACK_AGE_MS = 30 * 60 * 1000;
+/** and when the user asked where they are now, hardly older: else it says it couldn't find them */
+const ASKED_FALLBACK_AGE_MS = 5 * 60 * 1000;
 
 const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
   Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
@@ -37,7 +39,9 @@ const freshPosition = async (timeoutMs: number, mayAsk: boolean) => {
       timeoutMs,
     );
   } catch (error) {
-    const known = await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_FALLBACK_AGE_MS });
+    const known = await Location.getLastKnownPositionAsync({
+      maxAge: mayAsk ? ASKED_FALLBACK_AGE_MS : LAST_KNOWN_FALLBACK_AGE_MS,
+    });
     if (known) return known;
     throw error;
   }

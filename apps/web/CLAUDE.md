@@ -239,7 +239,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   Cheapest basket / Closest market
   (`hooks/use-shop-prefs`: the account's when signed in, else
   `smetka.shopPrefs`; the location is asked for only while no place is
-  saved) and, from `/shop`, the trip's budget (`onBudget`, full width).
+  saved; a saved "near me" is read again when the page opens or is come back
+  to, where the browser already allows it, except during a trip) and, from `/shop`, the trip's budget (`onBudget`, full width).
   The account's favourite chains (`hooks/use-shop-chains`, Account
   settings, which has no town) are preferred in the suggestion. **1 Products****1 Products**
   (`steps/shop-products-step`): signed in, list chips (several; a product on
