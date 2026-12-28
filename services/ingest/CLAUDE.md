@@ -870,7 +870,9 @@ and `build_catalog.build_canonical_name()`.
   eggs L/M/XL is the size class, never litres. `_not_sizes()` strips text
   that only looks like a size before parsing: a brandy's stars ("METAXA 5*"),
   "2/1"/"3/1" on shampoos and micellar water (2-in-1, not a pack), and a
-  needle's gauge ("23G" beside ИГЛА is not 23 g). `_pack_after()` reads
+  needle's or cannula's gauge ("23G" beside ИГЛА, "18G" beside KANILA, is
+  not grams; gold's size key adds it, `normalize.needle_gauge()`, so a 20G
+  and a 22G box of 100 stay apart). `_pack_after()` reads
   "SIZE x N" as a pack of N for grams and ml only ("15ml x 10"; "капсули x 30"
   stays a count). Buns, flatbreads, doughnuts, muffins, eclairs, kifli and
   croissants print the pack total too (`_TOTAL_WEIGHT_GOODS_RE`), so do PEZ
@@ -1197,7 +1199,7 @@ butter with its cocoa spread). Against that day's hand fixes, the pre-fix
 snapshot flagged 40 of 70 products a listing was moved out of; the misses
 were mostly one-listing Osogovski and Neutrogena fragments.
 
-**`quality_checks.py`**: the daily read-only report (36 checks: `c` categories,
+**`quality_checks.py`**: the daily read-only report (39 checks: `c` categories,
 `b` brands, `s` silver, `g` gold, `p` price links). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.
@@ -1207,6 +1209,11 @@ placeholder prices (up to 0.11 ден: Zegin's 0.01 gifts, Zito's 0.10
 vouchers), which `parse.fix_zero_price()` turns into the regular price or
 drops. Real prices that low exist: Viola's per-ml/gram chemicals ("AQUA
 DESTILATA 1ml" 0.02, kept), Montenegro's 0.43 cup. Don't use "under 1 ден".
+g35 and g36 (`english_name_checks.py`) read gold's English names: g35 flags
+a Macedonian word left in Latin letters when most other names translate it
+("Alpska Salami"), g36 a size the Macedonian name prints and the English one
+lacks or prints differently. Words we keep on purpose go in
+`data/english_kept_words.txt`, one a line, after reading the names.
 
 ## Product data (Open Food Facts)
 
@@ -1420,5 +1427,5 @@ bug. `xfail(strict=True)` marks code that disagrees with this file.
   `matchStoreByAddress`), so these chains' receipts get a chain but no
   store. Exact pins from Google cover 55 stores so far (above);
   the rest of Google's matches wait on its daily cap.
-- No price-outlier, brand-consistency or English-name audit exists for the
+- No price-outlier or brand-consistency audit exists for the
   silver/gold tables (the old `products`-table versions were removed).

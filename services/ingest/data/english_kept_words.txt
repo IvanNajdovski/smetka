@@ -1,0 +1,41 @@
+# Macedonian words an English product name may keep as they are (checked by a person; quality check g35)
+# local foods and drinks
+баничка
+кекс
+кифла
+кифли
+макало
+маџун
+пекмез
+перек
+печеница
+погача
+погачици
+пршут
+таан
+чајна
+ѓувеч
+# the same word in English
+бамбус
+паста
+пита
+мате
+пура
+# brand and line names printed inside other brands' or brandless names
+бебилове
+вкус
+деви
+дива
+дилест
+дупло
+калинка
+кенди
+китка
+кооп
+метро
+мики
+неутрогена
+пафлак
+пикник
+фигаро
+фраер

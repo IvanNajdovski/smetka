@@ -43,7 +43,7 @@ from brand_logos import cyrillic_to_latin
 from categorize import out_of_scope_main_ids
 from gold_images import move_gold_images
 from grower_names import strip_grower
-from normalize import bag_litres
+from normalize import bag_litres, needle_gauge
 from sets import giftish, plain, set_conflict, set_kind
 from llm_match import (
     OPENROUTER_MIN_INTERVAL_SEC,
@@ -932,7 +932,10 @@ def _size_key(item: SilverItem) -> tuple:
     key = (item.unit_type, item.package_size, size, (item.size_unit or "").lower() or None)
     # a bag's size is its count; its litres tell a 20 l from a 35 l pack of 30
     litres = bag_litres(item.raw_string) if item.size_unit == "count" else None
-    return key + (litres,) if litres is not None else key
+    if litres is not None:
+        return key + (litres,)
+    gauge = needle_gauge(item.raw_string)
+    return key + (f"{gauge}G",) if gauge is not None else key
 
 
 def _size_keys(items: list[SilverItem]) -> list[tuple]:

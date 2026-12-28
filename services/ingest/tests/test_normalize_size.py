@@ -533,6 +533,7 @@ def test_one_of_pack_count_is_not_a_size(raw, expected):
     ("ИПЕК ШАМПОН КОЛОР 2/1 600МЛ", (600.0, "ml", None)),     # 2-in-1
     ("EUCERIN 63997 Micelarna voda 3/1 200ml", (200.0, "ml", None)),
     ("IGLA 22G (1 1/2'') x 0,70x40mm /100", (100.0, "count", None)),  # gauge
+    ("I.V. KANILA 18G, (with wings) /50", (50.0, "count", None)),
     ("ЏЕК ДАНИЕЛС 0,5Л Х 2 ТВИН БОКС", (500.0, "ml", 2)),     # pack after the size
     ("ПАЛОМИТАС ПУКАНКИ ЗА МИКРОБРА. СОЛЕНИ 100ГР*3", (100.0, "g", 3)),
     ("ЖИТО ЛУКС ЗЕМИЧКИ ЗА БУРГЕР 4/1 320Г", (80.0, "g", 4)),  # buns print the total
@@ -834,3 +835,8 @@ def test_viola_single_piece(raw):
 def test_x1_that_is_not_a_single_piece(raw, value, unit):
     r = parse_size(raw)
     assert r is None or (r.value, r.unit) != (1.0, "count")
+
+
+@pytest.mark.parametrize("raw", ["I.V KANILA 16G (ASTR)", "IV KANILA 18 G (FARC)", "KANILA intravenska 24G zolta"])
+def test_cannula_gauge_is_not_grams(raw):
+    assert parse_size(raw) is None  # was stored as 16, 18 and 24 g (2026-12-28)

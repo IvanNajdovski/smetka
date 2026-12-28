@@ -36,6 +36,7 @@ from audit_silver_products import is_grounded
 from brand_rules import brand_name_key, is_alias_spelling, is_blocked_brand_name
 from build_gold_products import _same_listing
 from categorize import out_of_scope_main_ids
+from english_name_checks import size_problem, untranslated_words
 from find_cross_department import cross_department_pairs
 from find_line_splits import line_splits
 from normalize import parse_size
@@ -771,6 +772,33 @@ def g34_price_per_unit_outlier(conn):
 # Listings (raw_products) link to silver by (chain, raw_string): parse.py
 # sets the link as it loads, build_silver_products.py when it creates a row.
 # Chains with no silver yet are left out.
+
+def _gold_names(conn) -> list[dict]:
+    return _rows(conn, """
+        select g.id, g.canonical_name, g.canonical_name_en, b.canonical_name as brand, b.canonical_name_en as brand_en
+        from gold_products g left join brands b on b.id = g.brand_id
+        where g.canonical_name_en is not null
+        order by g.canonical_name, g.id
+    """)
+
+
+@check("g35_untranslated_english", "gold", "English name keeps a Macedonian word other names translate")
+def g35_untranslated_english(conn):
+    rows = _gold_names(conn)
+    found = untranslated_words([(r["id"], r["canonical_name"], r["canonical_name_en"], r["brand"], r["brand_en"]) for r in rows])
+    return _result([{**r, "words": found[r["id"]]} for r in rows if r["id"] in found])
+
+
+@check("g36_english_size", "gold", "English name lacks the Macedonian name's size, or prints another")
+def g36_english_size(conn):
+    out = []
+    for r in _gold_names(conn):
+        problem = size_problem(r["canonical_name"], r["canonical_name_en"])
+        if problem:
+            out.append({**r, "problem": problem})
+    out.sort(key=lambda r: r["problem"])  # "differs" first
+    return _result(out)
+
 
 @check("p28_unlinked_prices", "prices", "listings with no silver link although the silver row exists",
        needs=("raw_products", "silver_products"))
