@@ -660,7 +660,6 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         forKids: list.forKids,
         preferredChainId: list.preferredChainId,
         count: list.items.length,
-        remaining: list.items.filter((line) => !line.checked).length,
         shareToken: list.shareToken,
       }),
     [defaultName, t],

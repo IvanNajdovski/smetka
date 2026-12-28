@@ -7,7 +7,7 @@ import { listEstimate, restockInterval, unitCost } from './shopping.helpers';
 const line = (goldProductId: string, qty: number) =>
   ({ goldProductId, qty, rawString: goldProductId }) as IReceiptLineWithProduct;
 const milk = { id: 'milk', name: 'milk', addedAt: 10, qty: 2, checked: true };
-test('cart estimates count quantities and expose gaps', () => {
+test('list estimates count quantities and expose gaps', () => {
   expect(
     listEstimate(
       [milk, { ...milk, id: 'tea', checked: false }, { ...milk, id: 'coffee' }],
@@ -16,7 +16,7 @@ test('cart estimates count quantities and expose gaps', () => {
         ['tea', 30],
       ]),
     ),
-  ).toEqual({ done: 2, basket: 100, total: 160, missing: 1 });
+  ).toEqual({ total: 160, missing: 1 });
 });
 test('buy again combines whole quantities and preserves current list entries', () => {
   const additions = receiptAdditions(

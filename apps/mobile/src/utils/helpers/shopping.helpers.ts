@@ -10,21 +10,17 @@ export const unitCost = (price: number, size?: { value: number; unit: string; pa
 };
 
 export const listEstimate = (items: IShoppingListItem[], prices: Map<string, number>) => {
-  let basket = 0,
-    total = 0,
-    missing = 0,
-    done = 0;
+  let total = 0,
+    missing = 0;
   for (const item of items) {
-    if (item.checked) done++;
     const price = prices.get(item.id);
     if (price === undefined) {
       missing++;
       continue;
     }
     total += price * item.qty;
-    if (item.checked) basket += price * item.qty;
   }
-  return { basket, total, missing, done };
+  return { total, missing };
 };
 
 // Only suggest regular purchases, and stop suggesting after two missed cycles.

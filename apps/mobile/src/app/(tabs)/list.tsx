@@ -83,14 +83,12 @@ const ListScreen = () => {
     );
 
   const isPriced = pricesQuery.isSuccess && !pricesQuery.isPlaceholderData;
-  const { done, total, basket, missing } = listEstimate(items, priceById);
+  const { total, missing } = listEstimate(items, priceById);
   const currentList = isSaved ? lists.find((list) => list.id === currentListId) : undefined;
   const title = currentList?.name || t('title');
 
   const departmentName = (d: ILandingDepartmentRef) => localName(locale, { mk: d.name, en: d.nameEn, sq: d.nameSq });
-  // ticked lines sink, in their fold or in the one list
-  const sorted = [...items].sort((a, b) => Number(a.checked) - Number(b.checked));
-  const groups = groupByDepartment(sorted, pricesQuery.data?.items, (id) => priceById.get(id), departmentName);
+  const groups = groupByDepartment(items, pricesQuery.data?.items, (id) => priceById.get(id), departmentName);
   const toRow = (item: IShoppingListItem): TRow => ({ key: item.id, item });
   const rows: TRow[] =
     view === ProductViewModeEnum.Categories && groups.length > 1
@@ -102,7 +100,7 @@ const ListScreen = () => {
             ...(isOpen ? group.items.map(toRow) : []),
           ];
         })
-      : sorted.map(toRow);
+      : items.map(toRow);
   const toggleGroup = (rowKey: string) => {
     const key = rowKey.slice('group-'.length);
     setClosedGroups((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]));
@@ -174,9 +172,8 @@ const ListScreen = () => {
                   <View className="gap-3 rounded-2xl bg-surface p-4">
                     <View className="flex-row items-center justify-between">
                       <Text className="text-lg font-semibold text-foreground">
-                        {today('progress', { done, total: items.length })}
+                        {t('count', { count: items.length })}
                       </Text>
-                      {done < items.length ? (
                         <Pressable
                           accessibilityRole="button"
                           hitSlop={8}
@@ -185,7 +182,6 @@ const ListScreen = () => {
                               message: [
                                 title,
                                 ...items
-                                  .filter((i) => !i.checked)
                                   .map(
                                     (i) =>
                                       (isWeighed(i) ? formatWeight(i.qty, locale) : i.qty + ' ×') +
@@ -198,16 +194,12 @@ const ListScreen = () => {
                         >
                           <Text className="font-medium text-teal">{today('share')}</Text>
                         </Pressable>
-                      ) : null}
-                    </View>
-                    <View className="h-2 overflow-hidden rounded-full bg-line">
-                      <View className="h-2 bg-teal" style={{ width: `${(100 * done) / items.length}%` }} />
                     </View>
                     {isPriced ? (
                       <>
-                        <Text className="text-sm text-slate">{today('basket')}</Text>
+                        <Text className="text-sm text-slate">{shopT('estimateLabel')}</Text>
                         <Text className="text-2xl font-semibold text-foreground">
-                          {formatDenars(basket, locale)} / {formatDenars(total, locale)}
+                          {formatDenars(total, locale)}
                         </Text>
                         {missing ? (
                           <Text className="text-sm text-amber">{today('excluded', { count: missing })}</Text>
@@ -216,7 +208,7 @@ const ListScreen = () => {
                     ) : null}
                   </View>
                   {/* archived lists aren't shopped from (Shopping leaves them out) */}
-                  {done < items.length && !currentList?.archived ? (
+                  {!currentList?.archived ? (
                     <ActionButton
                       label={shopT('shopNow')}
                       onPress={() =>
@@ -226,12 +218,7 @@ const ListScreen = () => {
                   ) : null}
                   <View className="flex-row items-center justify-between gap-3">
                     <Text className="flex-1 text-sm text-slate">
-                      {[
-                        t('count', { count: items.length }),
-                        !isSaved ? t('savedOnPhone') : SAVE_STATE_TEXT[openSaveState] && t(SAVE_STATE_TEXT[openSaveState]),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
+                      {!isSaved ? t('savedOnPhone') : SAVE_STATE_TEXT[openSaveState] && t(SAVE_STATE_TEXT[openSaveState])}
                     </Text>
                     <ConfirmButton label={t('clear')} confirmLabel={t('clearConfirm')} onConfirm={clear} />
                     {groups.length > 1 ? <ViewModeToggle value={view} onChange={setView} /> : null}

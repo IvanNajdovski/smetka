@@ -74,7 +74,6 @@ export const ShopProductsStep = ({
       price={priceOf(item.id)}
       isUnpriced={isPriced && priceOf(item.id) === undefined}
       actions={actions}
-      isTickHidden
     />
   );
 

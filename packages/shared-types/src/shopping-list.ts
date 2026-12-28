@@ -9,6 +9,7 @@ export interface IShoppingListLine {
   qty: number;
   /** the product is sold by weight; set by the server, ignored when sent */
   byWeight?: boolean;
+  /** in the basket: a trip's lines only, always false on a list */
   checked: boolean;
   name: string;
   nameEn?: string;

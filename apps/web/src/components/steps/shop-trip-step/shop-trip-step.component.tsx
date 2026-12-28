@@ -6,7 +6,6 @@ import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react
 import { CheckIcon, ChevronDownIcon, NoSymbolIcon } from '@heroicons/react/20/solid';
 import { ShoppingCartIcon } from '@heroicons/react/24/outline';
 
-import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
 import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
@@ -19,8 +18,8 @@ import type { IShopTripStepProps } from './shop-trip-step.types';
 // /shop's third step, in the store: the products by chain (one section per
 // stop of the picked trip, with its store and subtotal; what no stop has
 // last), ticked off as they go in the basket (a ticked one sinks and greys).
-// Finish: signed in, what was bought is ticked on the lists it came from.
-export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinished, onCancel }: IShopTripStepProps) => {
+// Finish ends the trip; the lists it came from stay as they are.
+export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinished }: IShopTripStepProps) => {
   const t = useTranslations('Shop');
   const tl = useTranslations('ShoppingList');
   const locale = useLocale();
@@ -123,6 +122,7 @@ export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinishe
                     isPriceLoading={isPriceLoading}
                     showUnavailable
                     actions={actions}
+                    isTickable
                   />
                 </li>
               ))}
@@ -132,14 +132,9 @@ export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinishe
       })}
 
       {failed ? (
-        <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-control bg-danger-soft px-3 py-2 text-sm text-foreground">
-          <span className="min-w-0 flex-1">{t(session.mode === 'trip' ? 'finishFailedTrip' : 'finishFailed')}</span>
-          {session.mode === 'trip' ? (
-            <ConfirmButton className="text-xs" onConfirm={onCancel} confirmLabel={t('endAnywayConfirm')}>
-              {t('endAnyway')}
-            </ConfirmButton>
-          ) : null}
-        </div>
+        <p role="alert" className="mt-2 rounded-control bg-danger-soft px-3 py-2 text-sm text-foreground">
+          {t('finishFailed')}
+        </p>
       ) : null}
       <ShopActionBar
         summary={`${t('basketCount', { done, total: session.items.length })} · ${formatDenars(spent, locale)}`}

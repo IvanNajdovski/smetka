@@ -44,9 +44,8 @@ export const HomeLists = () => {
   const cards = (
     isSaved
       ? lists.filter((l) => !l.archived).map((l) => ({ id: l.id, name: l.name, items: l.items }))
-      : [{ id: undefined, name: t('myList'), items }]
+      : [{ id: undefined, name: t('myList'), items: items.filter((i) => !i.checked) }]
   )
-    .map((l) => ({ ...l, items: l.items.filter((i) => !i.checked) }))
     .filter((l) => l.items.length > 0);
 
   if (cards.length === 0)

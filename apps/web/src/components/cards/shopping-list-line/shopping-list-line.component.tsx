@@ -20,7 +20,7 @@ import type { IShoppingListLineProps } from './shopping-list-line.types';
 const STEP_BUTTON =
   'flex size-7 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-teal-soft hover:text-teal disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-teal sm:size-8';
 
-// one line of the shopping list: tick when it's in the basket, the photo
+// one line of a list or of Shopping (only there, `isTickable`: tick when it's in the basket), the photo
 // opens at full size and the name links to the product, the price at the picked store (else today's lowest, "from"), − qty + (− at 1 takes it off); a ticked
 // line greys out and offers only removing it; `isReadOnly` (a shared list)
 // keeps only the photo, name, price and quantity
@@ -33,7 +33,7 @@ export const ShoppingListLine = ({
   showUnavailable = false,
   isReadOnly = false,
   actions,
-  isTickHidden = false,
+  isTickable = false,
 }: IShoppingListLineProps) => {
   const t = useTranslations('ShoppingList');
   const locale = useLocale();
@@ -41,6 +41,7 @@ export const ShoppingListLine = ({
   const list = useShoppingList();
   // /shop passes its own: the line is the trip's, not the open list's
   const { setQty, toggleChecked, remove } = actions ?? list;
+  const isTicked = isTickable && item.checked;
   const name = localName({ mk: item.name, en: item.nameEn });
   // a product sold by weight counts in kilograms and its price is per kg
   const isWeight = isWeighed(item);
@@ -49,22 +50,22 @@ export const ShoppingListLine = ({
   const isUnavailable = isNoPrice && showUnavailable;
 
   return (
-    <div className={`flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 ${item.checked ? 'bg-background' : ''}`}>
-      {isReadOnly || isTickHidden ? null : (
+    <div className={`flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 ${isTicked ? 'bg-background' : ''}`}>
+      {!isTickable ? null : (
       <button
         type="button"
         role="checkbox"
-        aria-checked={item.checked}
-        aria-label={t(item.checked ? 'untick' : 'tick', { name })}
+        aria-checked={isTicked}
+        aria-label={t(isTicked ? 'untick' : 'tick', { name })}
         onClick={() => toggleChecked(item.id)}
         className={`flex size-6 shrink-0 items-center justify-center rounded-control border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
-          item.checked ? 'border-teal bg-teal text-paper' : 'border-line hover:border-teal'
+          isTicked ? 'border-teal bg-teal text-paper' : 'border-line hover:border-teal'
         }`}
       >
-        {item.checked ? <CheckIcon aria-hidden className="size-4" /> : null}
+        {isTicked ? <CheckIcon aria-hidden className="size-4" /> : null}
       </button>
       )}
-      <div className={`flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 ${item.checked ? 'opacity-50' : ''}`}>
+      <div className={`flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 ${isTicked ? 'opacity-50' : ''}`}>
         <ProductPhotoButton
           imageUrl={item.imageUrl}
           name={name}
@@ -76,7 +77,7 @@ export const ShoppingListLine = ({
           {price === undefined ? <span className="line-clamp-2 text-sm text-foreground">{name}</span> : (
             <Link
               href={`/products/${item.id}`}
-              className={`line-clamp-2 rounded-control text-sm text-foreground hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${item.checked ? 'line-through' : ''}`}
+              className={`line-clamp-2 rounded-control text-sm text-foreground hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${isTicked ? 'line-through' : ''}`}
             >
               {name}
             </Link>
@@ -118,7 +119,7 @@ export const ShoppingListLine = ({
       <ProductActions details={item} goldProductId={item.id} name={name} />
       {isReadOnly ? (
         <span className="shrink-0 text-sm font-semibold text-ink-2 tabular-nums">{isWeight ? formatWeight(item.qty, locale) : t('qtyTimes', { qty: item.qty })}</span>
-      ) : item.checked ? (
+      ) : isTicked ? (
         <button
           type="button"
           onClick={() => remove(item.id)}

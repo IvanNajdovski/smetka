@@ -81,7 +81,7 @@ export function ListRail() {
                 </span>
                 <ListLabel list={list} />
                 <span className="text-xs text-slate">
-                  {t('left', { count: list.items.filter((i) => !i.checked).length })}
+                  {t('productCount', { count: list.items.length })}
                 </span>
               </Link>
             </li>

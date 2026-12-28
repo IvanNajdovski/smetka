@@ -9,6 +9,4 @@ export interface IShopTripStepProps {
   isPriceLoading: boolean;
   /** the trip was finished: back to the first step */
   onFinished: () => void;
-  /** signed in: end the trip without ticking anything on the lists */
-  onCancel: () => void;
 }

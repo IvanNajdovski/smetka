@@ -8,7 +8,3 @@ export const getAlertStores = (chainId: string) => apiClient.getAlertStores(chai
 
 export const updateProductAlertRule = (goldProductId: string, input: TProductAlertRuleInput) =>
   apiClient.updateProductAlertRule(goldProductId, input);
-
-export const getWeeklySavings = (listId: string) => apiClient.getWeeklySavings(listId);
-
-export const setWeeklySavings = (listId: string, weekly: boolean) => apiClient.setWeeklySavings(listId, weekly);

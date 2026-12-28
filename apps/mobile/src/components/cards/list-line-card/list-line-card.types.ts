@@ -8,6 +8,6 @@ export interface IListLineCardProps {
   isUnpriced: boolean;
   /** the line's edits; default the open list's (Shopping passes its session's) */
   actions?: { setQty: (id: string, qty: number) => void; toggleChecked: (id: string) => void; remove: (id: string) => void };
-  /** no tick (Shopping's first step: lines are ticked in the store) */
-  isTickHidden?: boolean;
+  /** a tick box: Shopping's in-store step only, never a list */
+  isTickable?: boolean;
 }

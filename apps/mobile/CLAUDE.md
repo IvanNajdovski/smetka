@@ -416,9 +416,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     added, quantities, budget), by default the open list;
   - signed in, shopping: the account's trip (`organize` mode `trip`), so the
     website picks it up. Its lists can still be dropped or picked on step 1
-    (mode `relist`). Finish (mode `finish`) ticks what was bought on its
-    lists, "Trip finished · Undo" for 8 s (mode `reopen`); a refused finish
-    offers "End the trip anyway". `lists/continue-shopping` (Home, List
+    (mode `relist`). Finish (mode `finish`) archives it and leaves its
+    lists as they are, with Undo for 8 s (mode `reopen`). `lists/continue-shopping` (Home, List
     tab) opens Shopping.
   Under the title, `layouts/shop-location-bar` sums up where and how we shop
   in one line and opens `lists/shop-prefs-sheet`: every change saves at
@@ -452,7 +451,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`buttons/shop-menu`), on every step. **1 Products**
   (`steps/shop-products-step`): list chips (signed in), "Add products"
   (`lists/shop-product-search`, + / ✓), the lines (`cards/list-line-card`
-  with the session's `actions`, no tick) in a fold per department
+  with the session's `actions`; a tick only with `isTickable`, step 3) in a fold per department
   (`groupByDepartment`) or as one list (`view-mode-toggle`), Clear
   (`session.clear`: every list unpicked, every product off, a trip deleted,
   the lists unchanged), "Left out" to put back, then `cards/shop-recommendation-card`

@@ -1,4 +1,4 @@
-import { clampQty, combineLines, finishTicks, snapshot } from '@smetka/api-client';
+import { clampQty, combineLines, snapshot } from '@smetka/api-client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -36,7 +36,7 @@ export const useShopSession = (): IShopSession => {
   const [draft, setDraft] = useState<IShopDraft>(EMPTY_SHOP_DRAFT);
   const [draftOwner, setDraftOwner] = useState<string>();
   // the trip just finished, kept for Undo
-  const [finished, setFinished] = useState<{ trip: IShoppingListSummary; ticked: Record<string, string[]> }>();
+  const [finished, setFinished] = useState<IShoppingListSummary>();
   // a guest's products taken off this session, to put back (this visit only)
   const [guestRemoved, setGuestRemoved] = useState<IShoppingListItem[]>([]);
   const [guestBudget, setGuestBudget] = useState<number | null>(null);
@@ -91,7 +91,7 @@ export const useShopSession = (): IShopSession => {
       ...plainLists.map((l) => ({
         id: l.id,
         name: l.name,
-        count: onTrip.find((s) => s.id === l.id)?.lines.length ?? l.items.filter((i) => !i.checked).length,
+        count: onTrip.find((s) => s.id === l.id)?.lines.length ?? l.items.length,
         isPicked: mode === 'trip' ? onTrip.some((s) => s.id === l.id) : draft.listIds.includes(l.id),
       })),
       ...gone.map((s) => ({
@@ -211,7 +211,7 @@ export const useShopSession = (): IShopSession => {
     setIsBusy(true);
     try {
       const picked = plainLists.filter((l) => draft.listIds.includes(l.id));
-      const onLists = new Set(picked.flatMap((l) => l.items.filter((i) => !i.checked).map((i) => i.id)));
+      const onLists = new Set(picked.flatMap((l) => l.items.map((i) => i.id)));
       await organize({
         mode: 'trip',
         name: t('tripName'),
@@ -239,7 +239,8 @@ export const useShopSession = (): IShopSession => {
     }
   };
 
-  // what was bought: ticked on its lists (signed in), off the session (guest)
+  // signed in: the trip ends and its lists stay as they are; a guest's one
+  // session loses what was bought
   const finish = async () => {
     if (mode === 'guest') {
       list.clearChecked();
@@ -252,10 +253,8 @@ export const useShopSession = (): IShopSession => {
     if (mode !== 'trip') return true;
     setIsBusy(true);
     try {
-      // what finish ticks on the lists, so Undo can untick exactly that
-      const ticked = finishTicks(trip!, lists);
       await organize({ mode: 'finish', sources: [snapshot(trip!)] });
-      setFinished({ trip: trip!, ticked });
+      setFinished(trip!);
       return true;
     } catch {
       return false;
@@ -265,12 +264,12 @@ export const useShopSession = (): IShopSession => {
   };
 
   // a finish's Undo (docs/shopping-flow.md section 5): the trip is back as it
-  // was and the lines finish ticked on its lists are unticked
+  // was, ticks and all
   const undoFinish = async () => {
     if (!finished) return false;
     setIsBusy(true);
     try {
-      await organize({ mode: 'reopen', sources: [snapshot(finished.trip)], ticked: finished.ticked });
+      await organize({ mode: 'reopen', sources: [snapshot(finished)] });
       setFinished(undefined);
       return true;
     } catch {
@@ -317,8 +316,7 @@ export const useShopSession = (): IShopSession => {
     }
   };
 
-  // ends a trip whose lists changed since it started (Finish refuses then):
-  // nothing is ticked on them
+  // ends the trip with no history entry; its lists stay as they are
   const discard = async () => {
     if (mode !== 'trip') return;
     setIsBusy(true);

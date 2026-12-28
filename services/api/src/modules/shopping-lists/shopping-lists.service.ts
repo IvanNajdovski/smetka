@@ -23,6 +23,13 @@ const listColumns = {
   items: sql<IShoppingListLine[]>`resolve_list_items(${shoppingLists.items})`.as('items'),
 };
 
+// Only a trip's lines are ticked (docs/shopping-flow.md). A tick an older app
+// sent, or one saved before lists lost theirs, never leaves the server.
+const toLines = (row: TListRow): IShoppingListLine[] => {
+  const items = (row.items as IShoppingListLine[]) ?? [];
+  return row.tripSources ? items : items.map((i) => (i.checked ? { ...i, checked: false } : i));
+};
+
 const toList = (row: TListRow): ISavedShoppingList => ({
   id: row.id,
   name: row.name,
@@ -34,17 +41,17 @@ const toList = (row: TListRow): ISavedShoppingList => ({
   tripSources: row.tripSources ?? undefined,
   forKids: row.forKids,
   preferredChainId: row.preferredChainId,
-  items: (row.items as IShoppingListLine[]) ?? [],
+  items: toLines(row),
   updatedAt: row.updatedAt.toISOString(),
   ...(row.shareToken ? { shareToken: row.shareToken } : {}),
 });
 
 /** A signed-in user's saved shopping lists. The web writes a list's lines
- *  whole (it owns their order and ticks); a new list can start from the
+ *  whole (it owns their order); a new list can start from the
  *  user's favourites (followed or bought products, see WatchlistService). */
 // a trip left this long without an edit is finished on the next load
 export const TRIP_EXPIRY_HOURS = 24;
-// read with the trip's updated_at still the last activity: before finishTrip's save
+// read with the trip's updated_at still the last activity: before it is archived
 const expiredTrip = () =>
   sql`${shoppingLists.tripSources} is not null and not ${shoppingLists.archived}
     and ${shoppingLists.updatedAt} < now() - make_interval(hours => ${TRIP_EXPIRY_HOURS})`;
@@ -66,39 +73,15 @@ const saver =
     changes.push(toList(row));
   };
 
-// a trip's finish: its ticked lines ticked on the source lists they came
-// from (a line changed there since: Conflict when the shopper finishes,
-// left alone when the trip expires), then the trip archived
-const finishTrip = async (trip: ISavedShoppingList, lists: ISavedShoppingList[], save: TSave, strict: boolean) => {
-  const bought = new Set(trip.items.filter((i) => i.checked).map((i) => i.id));
-  for (const source of trip.tripSources ?? []) {
-    const list = lists.find((l) => l.id === source.id);
-    if (!list) continue;
-    let changed = false;
-    const items = list.items.map((item) => {
-      const original = source.lines.find((l) => l.id === item.id);
-      if (!original || !bought.has(item.id) || item.checked) return item;
-      if (original.addedAt !== item.addedAt || original.qty !== item.qty) {
-        if (strict) throw new ConflictException('Source changed');
-        return item;
-      }
-      changed = true;
-      return { ...item, checked: true };
-    });
-    if (changed) await save(list, { items });
-  }
-  await save(trip, { archived: true });
-};
-
 const toTripSource = (list: ISavedShoppingList): ITripSource => ({
   id: list.id,
   name: list.name,
-  lines: list.items.filter((i) => !i.checked).map(({ id, qty, addedAt }) => ({ id, qty, addedAt })),
+  lines: list.items.map(({ id, qty, addedAt }) => ({ id, qty, addedAt })),
 });
 
 // a trip under way with other lists: a dropped list takes its own share of
 // each line (the line goes when no list left has it), a picked one brings its
-// lines to buy. Products added by hand, and what stays, keep their ticks.
+// lines. Products added by hand, and what stays, keep their ticks.
 const relistTrip = (trip: ISavedShoppingList, listIds: string[], get: (id: string) => ISavedShoppingList) => {
   const current = trip.tripSources ?? [];
   const kept = current.filter((s) => listIds.includes(s.id));
@@ -121,7 +104,6 @@ const relistTrip = (trip: ISavedShoppingList, listIds: string[], get: (id: strin
   if (picked.some((l) => l.tripSources)) throw new BadRequestException('Use original lists');
   for (const list of picked)
     for (const item of list.items) {
-      if (item.checked) continue;
       const previous = items.get(item.id);
       // more of it to buy: not in the basket yet
       items.set(item.id, { ...item, ...previous, qty: roundQty(item.qty + (previous?.qty ?? 0)), checked: false });
@@ -210,7 +192,7 @@ export class ShoppingListsService {
   }
 
   // Lock this account's lists in a stable order. A stale preview must never
-  // move a product or mark a newer quantity as bought.
+  // move a product.
   async organize(userId: string, input: TOrganizeListsInput): Promise<ISavedShoppingList[]> {
     return this.db.transaction(async (tx) => {
       const rows = await tx
@@ -233,7 +215,11 @@ export class ShoppingListsService {
             (item) =>
               !lines.some(
                 (l) =>
-                  l.id === item.id && l.addedAt === item.addedAt && l.qty === item.qty && l.checked === item.checked,
+                  l.id === item.id &&
+                  l.addedAt === item.addedAt &&
+                  l.qty === item.qty &&
+                  // an older app may still tick a list's lines
+                  (!list.tripSources || l.checked === item.checked),
               ),
           )
         )
@@ -246,21 +232,14 @@ export class ShoppingListsService {
       if (input.mode === 'finish') {
         // a trip started from searched products alone has no sources
         if (!first?.tripSources || first.archived) throw new BadRequestException('Not an active trip');
-        await finishTrip(first, lists, save, true);
+        // the lists it came from stay as they are
+        await save(first, { archived: true });
         return changes.reverse();
       }
       if (input.mode === 'reopen') {
-        // a finish's Undo: the trip is active again and the lines that finish
-        // ticked are unticked, so history keeps no entry for it
+        // a finish's Undo: the trip is active again, so history keeps no entry
+        // for it (`ticked` from older apps is accepted and ignored)
         if (!first?.tripSources || !first.archived) throw new BadRequestException('Not a finished trip');
-        for (const [listId, ids] of Object.entries(input.ticked ?? {})) {
-          if (!first.tripSources.some((s) => s.id === listId)) continue;
-          const list = lists.find((l) => l.id === listId);
-          if (!list) continue;
-          const undo = new Set(ids);
-          if (!list.items.some((i) => i.checked && undo.has(i.id))) continue;
-          await save(list, { items: list.items.map((i) => (i.checked && undo.has(i.id) ? { ...i, checked: false } : i)) });
-        }
         await save(first, { archived: false });
         return changes.reverse();
       }
@@ -277,10 +256,9 @@ export class ShoppingListsService {
       const items = new Map<string, IShoppingListLine>((target?.items ?? []).map((i) => [i.id, i]));
       for (const list of sources) {
         for (const item of list.items) {
-          if (split ? !chosen.has(item.id) : item.checked) continue;
+          if (split && !chosen.has(item.id)) continue;
           if (input.mode === 'trip' && input.excluded?.includes(item.id)) continue;
           const previous = items.get(item.id);
-          if (previous?.checked) throw new ConflictException('Destination already has a completed line');
           items.set(item.id, { ...item, qty: roundQty(item.qty + (previous?.qty ?? 0)), checked: false });
         }
       }
@@ -327,11 +305,10 @@ export class ShoppingListsService {
 
   /**
    * Trips left for 24 hours (TRIP_EXPIRY_HOURS) are finished as a shopper's
-   * finish would (docs/shopping-flow.md, section 5): ticked lines bought on
-   * their lists, the rest left, the trip archived (history) and dated 24 h
+   * finish would (docs/shopping-flow.md, section 5): archived (history), their
+   * lists untouched, and dated 24 h
    * after its last edit. Checked when lists load, never swept; rows are
    * locked and re-read, so an edit or finish from another device wins.
-   * A source list changed since the trip began keeps its own lines.
    */
   private async expireTrips(userId: string): Promise<void> {
     const [due] = await this.db
@@ -353,7 +330,7 @@ export class ShoppingListsService {
       for (const id of ids ?? []) {
         const trip = lists.find((l) => l.id === id);
         if (!trip?.tripSources || trip.archived) continue;
-        await finishTrip(trip, lists, save, false);
+        await save(trip, { archived: true });
         // dated when it expired: 24 h after the last activity, not now
         await tx
           .update(shoppingLists)
@@ -394,7 +371,7 @@ export class ShoppingListsService {
     if (!SHOPPING_LIST_SHARE_TOKEN_PATTERN.test(token)) throw new NotFoundException('List not found');
     const [row] = await this.db.select(listColumns).from(shoppingLists).where(eq(shoppingLists.shareToken, token));
     if (!row) throw new NotFoundException('List not found');
-    return { name: row.name, items: (row.items as IShoppingListLine[]) ?? [], updatedAt: row.updatedAt.toISOString() };
+    return { name: row.name, items: toLines(row), updatedAt: row.updatedAt.toISOString() };
   }
 
   /** the user's followed products (released gold only) as list lines,

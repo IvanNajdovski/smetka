@@ -21,6 +21,6 @@ export interface IShoppingListLineProps {
     toggleChecked: (id: string) => void;
     remove: (id: string) => void;
   };
-  /** no tick box (choosing products, not shopping yet) */
-  isTickHidden?: boolean;
+  /** a tick box: Shopping's in-store step only, never a list */
+  isTickable?: boolean;
 }

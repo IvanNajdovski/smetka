@@ -17,7 +17,7 @@ import type { TLocale } from '@/i18n/routing';
 import { BrowserPushStateEnum, NOTIFICATION_KINDS, NOTIFICATION_KIND_KEYS } from '@/utils/constants/notifications.constants';
 
 // the inbox's settings: this browser's push on or off, each kind in the
-// inbox (and, with push on, as a pop-up too), links to the product and list settings
+// inbox (and, with push on, as a pop-up too), links to the product settings
 export const NotificationPreferences = () => {
   const t = useTranslations('Notifications');
   const locale = useLocale() as TLocale;
@@ -122,17 +122,14 @@ export const NotificationPreferences = () => {
           })}
         </div>
       </section>
-      <nav aria-label={t('manage')} className="divide-y divide-line rounded-card border border-line bg-surface px-4">
-        {(['/my-products', '/lists'] as const).map((path) => (
-          <Link
-            key={path}
-            href={path}
-            className="flex items-center justify-between gap-2 py-4 text-sm font-medium text-teal hover:underline"
-          >
-            {t(path === '/lists' ? 'listSettings' : 'productSettings')}
-            <ArrowRightIcon aria-hidden className="size-4 shrink-0" />
-          </Link>
-        ))}
+      <nav aria-label={t('manage')} className="rounded-card border border-line bg-surface px-4">
+        <Link
+          href="/my-products"
+          className="flex items-center justify-between gap-2 py-4 text-sm font-medium text-teal hover:underline"
+        >
+          {t('productSettings')}
+          <ArrowRightIcon aria-hidden className="size-4 shrink-0" />
+        </Link>
       </nav>
     </div>
   );

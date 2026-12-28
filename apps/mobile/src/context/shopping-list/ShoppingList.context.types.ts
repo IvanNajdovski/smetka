@@ -28,7 +28,6 @@ export interface IShoppingListSummary extends IListPreferences {
   tripSources?: import('@smetka/shared-types').ITripSource[];
   count: number;
   items: IShoppingListItem[];
-  remaining: number;
   shareToken?: string;
 }
 
