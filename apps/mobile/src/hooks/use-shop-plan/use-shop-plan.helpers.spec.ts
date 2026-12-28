@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isKeptOffline, pickKept } from '@/utils/helpers/offline-cache.helpers';
 
-import { basketSpent, isPlanOld, lastPlanFor, type TShopTrip } from './use-shop-plan.helpers';
+import { basketSpent, isPlanOld, lastPlanFor, planForChoice, type TShopTrip } from './use-shop-plan.helpers';
 
 describe('basketSpent', () => {
   const items = [
@@ -79,5 +79,29 @@ describe('isPlanOld', () => {
     ['the next day, a trip under way', at(29, 9), true, true],
   ])('%s', (_name, now, isShopping, expected) => {
     expect(isPlanOld(at(28, 12).getTime(), now, isShopping)).toBe(expected);
+  });
+});
+
+describe('planForChoice', () => {
+  // KAM Михаил Чаков has more of the list, Христо Татарчев is nearer
+  const kam = (storeId: string, distanceKm: number, prices: Record<string, number>, closest?: unknown) => ({
+    storeId, name: storeId, distanceKm, closest, chain: { id: 'kam', slug: 'kam', name: 'KAM' },
+    items: Object.keys(prices).map((id) => ({ goldProductId: id, name: id, price: prices[id] })),
+    subtotal: 0, foundCount: Object.keys(prices).length,
+    offers: Object.entries(prices).map(([goldProductId, price]) => ({ goldProductId, price })),
+  });
+  const cakov = kam('cakov', 2.4, { milk: 60, bread: 40 }, kam('tatarcev', 1.3, { milk: 65 }));
+  const products = ['milk', 'bread'].map((id) => ({ goldProductId: id, name: id }));
+  const result = {
+    area: 'nearby', products, others: [],
+    plans: [{ maxStores: 1, stores: [{ ...cakov, subtotal: 100 }], missing: [], total: 100 }],
+  } as unknown as IShopPlanResult;
+
+  it("moves a stop to its chain's nearest store, and back", () => {
+    const near = planForChoice(result, undefined, { id: 'cakov', closest: ['kam'] });
+    expect(near?.stores.map((s) => s.storeId)).toEqual(['tatarcev']);
+    expect(near?.total).toBe(65);
+    expect(near?.missing.map((m) => m.goldProductId)).toEqual(['bread']);
+    expect(planForChoice(result, undefined, { id: 'cakov' })?.stores[0].storeId).toBe('cakov');
   });
 });

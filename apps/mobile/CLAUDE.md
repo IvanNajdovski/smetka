@@ -403,9 +403,11 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   phone's button, the header arrow) goes a step back before leaving:
   `BackHandler` plus `beforeRemove`, only while the screen is focused (the
   List tab hosts it for guests). The store picked on "Where to shop" is kept
-  as `{day, choice: {id, only}}` (`smetka.shop.choice`, for that day only, cleared on Finish) and the trip is
+  as `{day, choice: {id, only, closest}}` (`smetka.shop.choice`, for that day only, cleared on Finish) and the trip is
   re-derived from each answer (`planForChoice`), so a refreshed plan keeps
-  it; a store gone from the answer falls back to the suggestion. Everything it shops for is `hooks/use-shop-session`
+  it; a store gone from the answer falls back to the suggestion.
+  Each stop's "Closest store" switch (`closest`: chain ids, as on the site;
+  api-client's `atClosestStores`) moves it to its chain's nearest store. Everything it shops for is `hooks/use-shop-session`
   (`useShopSession`, apps/web's):
   - signed out: the phone's one session (`smetka.list.v1`), with the
     guest's favourites kept on the phone (`hooks/use-guest-favourites`,

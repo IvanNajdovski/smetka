@@ -46,6 +46,20 @@ export const shareOut = (
   return { stores: shared, missing, total: Math.round(shared.reduce((t, s) => t + s.subtotal, 0) * 100) / 100 };
 };
 
+// a trip with the given chains' stops at their nearest store instead (the
+// cards' "Closest store" switch), the products shared out again
+export const atClosestStores = <T extends { stores: IShopPlanStore[] }>(
+  trip: T,
+  products: IShopPlanItem[],
+  chainIds: readonly string[],
+) => {
+  if (!trip.stores.some((s) => s.closest && chainIds.includes(s.chain.id))) return trip;
+  const stores = trip.stores.map((s) => (s.closest && chainIds.includes(s.chain.id) ? s.closest : s));
+  // two stops of one chain can share their nearest store
+  const seen = new Set<string>();
+  return { ...trip, ...shareOut(stores.filter((s) => !seen.has(s.storeId) && seen.add(s.storeId)), products) };
+};
+
 // Each tab keeps its chain's prices for shared items. Extra stops only
 // contribute items sold by that chain alone among the available options.
 export const chainPlans = (stores: IShopPlanStore[], products: IShopPlanItem[]) => {
