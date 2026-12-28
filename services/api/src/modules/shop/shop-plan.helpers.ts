@@ -60,6 +60,20 @@ export function shortlistPerChain(
   return out;
 }
 
+/** The chain's nearest store with any of the products, when it's nearer than this one. */
+export function nearerStore(
+  store: IShopCandidate,
+  candidates: IShopCandidate[],
+  prices: TStorePrices,
+): IShopCandidate | undefined {
+  const km = (c: IShopCandidate) => c.distanceKm ?? Infinity;
+  let near = store;
+  for (const c of candidates) {
+    if (c.chainId === store.chainId && prices.get(c.id)?.size && km(c) < km(near)) near = c;
+  }
+  return near.id === store.id ? undefined : near;
+}
+
 /** a combination's plan: each product at its cheapest store in it (the nearer one on a tie) */
 function evaluate(
   combo: IShopCandidate[],

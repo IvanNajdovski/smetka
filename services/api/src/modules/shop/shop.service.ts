@@ -12,7 +12,7 @@ import { goldProducts } from '../database/schema.js';
 import { EXACT_GEOCODE_CONFIDENCE } from '../landing/landing.helpers.js';
 import { skopjeDay, storeOpenDay, skopjeTime, withoutShutBranches } from './shop-hours.helpers.js';
 import type { IStoreDayHours } from './shop-hours.helpers.js';
-import { bestPlan, distanceKm, pickRadius, shortlistPerChain } from './shop-plan.helpers.js';
+import { bestPlan, distanceKm, nearerStore, pickRadius, shortlistPerChain } from './shop-plan.helpers.js';
 import type { IShopCandidate, TStorePrices } from './shop-plan.helpers.js';
 import { straightTripKm } from './shop-trip.helpers.js';
 import type { IRoutePoint } from './shop-route.helpers.js';
@@ -294,6 +294,14 @@ export class ShopService {
         })),
       };
     };
+    // with the chain's nearest store when it's another one, for the "Closest"
+    // toggle; without it the card says this is already the nearest
+    const withNearer = (id: string, golds: string[]): IShopPlanStore => {
+      const near = nearerStore(allCandidates.get(id)!, candidates, prices);
+      const stop = toPlanStore(id, golds);
+      if (near) stop.closest = toPlanStore(near.id, golds.filter((g) => prices.get(near.id)?.has(g)));
+      return stop;
+    };
     const plans: IShopPlan[] = [];
     for (let k = 1; k <= SHOP_MAX_STORES; k++) {
       const picked = bestPlan(shortlist, prices, goldIds, k, qty);
@@ -329,21 +337,7 @@ export class ShopService {
         total += best.cost - cost;
         return { id: best.id, golds };
       });
-      const planStores: IShopPlanStore[] = stops.map(({ id, golds }) => {
-        const stop = toPlanStore(id, golds);
-        // the chain's nearest store, for the "Closest" toggle
-        const chainId = allCandidates.get(id)!.chainId;
-        let near: IShopCandidate | undefined;
-        for (const c of candidates) {
-          if (c.chainId !== chainId || c.distanceKm === undefined || !prices.get(c.id)?.size) continue;
-          if (!near || (c.distanceKm as number) < (near.distanceKm as number)) near = c;
-        }
-        const here = allCandidates.get(id)!.distanceKm;
-        if (near && near.id !== id && (here === undefined || (near.distanceKm as number) < here)) {
-          stop.closest = toPlanStore(near.id, golds.filter((g) => prices.get(near.id)?.has(g)));
-        }
-        return stop;
-      });
+      const planStores: IShopPlanStore[] = stops.map(({ id, golds }) => withNearer(id, golds));
       planStores.sort((a, b) => b.items.length - a.items.length || a.subtotal - b.subtotal);
       plans.push({
         maxStores: k,
@@ -373,7 +367,7 @@ export class ShopService {
     for (const c of shortlist) {
       if (seenChains.has(c.chainId) || c.chainId === oneStoreChain) continue;
       seenChains.add(c.chainId);
-      others.push(toPlanStore(c.id, goldIds.filter((g) => prices.get(c.id)?.has(g))));
+      others.push(withNearer(c.id, goldIds.filter((g) => prices.get(c.id)?.has(g))));
     }
 
     await this.measureTrips(plans, others, nearby ? { lat: input.lat as number, lng: input.lng as number } : undefined);
