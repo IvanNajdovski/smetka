@@ -63,3 +63,14 @@ Run `python ten.py` in the ingest environment for a trial. Only `--apply` persis
 - [Gloss universal wipes](https://www.alkaloid.mk/product/gloss-wet-wipes-universal) need a household variant match. The antibacterial code 5310001210236 is already assigned elsewhere.
 - Winston Blue and Davidoff Gold Slim include Style or Superslims wording in linked listings. No exact Macedonian pack code was verified.
 - Perutnina frozen chicken trays include approximate weights. Boneless pork and potatoes mix packaged and loose listings. The other ten produce records lack evidence for one specific retail pack.
+
+## Nine-chain review
+
+[Review of all 44 gaps](nine-review.tsv) records proposals and reasons for holding the remaining records. The codes examined include rejected matches and conflicting assignments. Never import this table directly. The group includes two pending products.
+
+Run `python nine.py` with the ingest environment for a rolled-back trial. The explicit `--apply` option writes the seven reviewed changes together. The script uses helpers from ten.py and eleven.py without running those batches. The 28 December snapshot went from 356/400 to 363/400 in the trial.
+
+- Four local matches cover ordinary Barilla Penne Rigate, Gorska still water in PET, Rexona Cotton Dry and Frosch Baby Sensitive. Gorska uses the EAN-13 representation of the GS1 Macedonia trade item number.
+- The Montenegro Sprite 5+1 offer matches six 330 ml cans. The code belongs to the multipack.
+- Colgate Natural Extracts and Rexona Advanced Cobalt each take their own code from a similar record that retains a separate barcode. The trial leaves unrelated sightings and existing rejections intact.
+- [Gloss Flower](https://paket.mk/product/gloss-flower-vlazhni-maramchinja-za-chistenje-1001) and Lemon should be reviewed separately. The Max White Purple assignment needs a local check of the [Advanced White alternative](https://products.dm.de/product/products/detail/rs/dan/3068833).

@@ -15,6 +15,7 @@ class Match:
     url: str
     label: str
     previous: bool = False
+    kind: str = 'retailer_page'
 
 
 MATCHES = (
@@ -52,7 +53,7 @@ def review(cur, item):
     expected = [(item.product, item.source, item.url, 'lead', item.label)] if item.previous else []
     if cur.fetchall() != expected:
         raise RuntimeError('Review changed evidence for ' + item.code)
-    sightings.record(cur, item.code, 'retailer_page', item.source, source_url=item.url,
+    sightings.record(cur, item.code, item.kind, item.source, source_url=item.url,
                      product_text=item.label, gold_product_id=item.product, confidence=0.95)
     cur.execute('select * from (' + sightings.CANDIDATES + ') c where gtin14=%s', (key,))
     columns = [c.name for c in cur.description]
@@ -64,7 +65,7 @@ def review(cur, item):
         raise RuntimeError(item.name + ' ' + reason)
     cur.execute("""insert into gold_product_barcodes
                    (gold_product_id,barcode,source,matched_from,confidence)
-                   values (%s,%s,'retailer',%s,0.95)""", (item.product, item.code, item.url))
+                   values (%s,%s,%s::barcode_source,%s,0.95)""", (item.product, item.code, sightings.PROMOTED_SOURCE[item.kind], item.url))
     cur.execute("""update barcode_sightings set status='confirmed'
                    where gold_product_id=%s and barcode=%s and status='lead'""",
                 (item.product, item.code))
