@@ -42,7 +42,10 @@ export const PersonalInflationCard = ({ points, picks, onSeeAll }: IPersonalInfl
             <Text accessibilityRole="header" className="text-base font-semibold text-foreground">
               {tInflation('onlyAt')}
             </Text>
-            <Text className="text-xs text-slate">{tInflation('periodAgo', { months: picks[0].period.months })}</Text>
+            {/* one period only: the figure above already says it */}
+            {points.length > 1 ? (
+              <Text className="text-xs text-slate">{tInflation('periodAgo', { months: picks[0].period.months })}</Text>
+            ) : null}
           </View>
           {picks.map(({ chain, period, reason }) => (
             <ChainInflationRow key={chain.chainId} chain={chain} period={period} reason={reason} />
