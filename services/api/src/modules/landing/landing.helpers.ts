@@ -356,6 +356,10 @@ export interface ICompareOfferRow {
   lo?: number | null;
   hi?: number | null;
   grade?: number | null;
+  /** the promotion's named old price wasn't the usual one (migration 0132) */
+  claimed?: number | null;
+  usual?: number | null;
+  usual_until?: string | null;
 }
 
 /** "the price varies by store": 1 bar under 5% between the 10th and 90th
@@ -391,6 +395,30 @@ export const toOffer = (chain: ILandingChainRef, price: number, regular?: number
   };
 };
 
+/** a promotion set against what the chain charged before it (discount_check.py) */
+export const withDiscountCheck = (
+  offer: ILandingOffer,
+  row: { claimed?: number | null; usual?: number | null; usual_until?: string | null },
+): ILandingOffer => {
+  const claimedPrice = Number(row.claimed ?? 0);
+  if (claimedPrice > offer.price && row.usual && row.usual_until) {
+    offer.discountCheck = {
+      claimedPrice,
+      claimedPct: Math.round(100 * (1 - offer.price / claimedPrice)),
+      usualPrice: Number(row.usual),
+      usualUntil: row.usual_until,
+    };
+  }
+  return offer;
+};
+
+/** a store's own old price, by the chain's check: the usual price where the
+ *  named one wasn't really charged, none when that is no cheaper */
+export const checkedRegular = (price: number, regular: number | null, usual?: number | null): number | undefined => {
+  const old = regular !== null && usual ? Math.min(regular, usual) : regular;
+  return old !== null && old > price ? old : undefined;
+};
+
 /**
  * A compare-list row as a card: every chain's price (cheapest first, as the
  * row has them, unconfirmed, second-class, short-dated and reduced prices last and marked; unknown chains dropped), the top line from the cheapest
@@ -412,6 +440,7 @@ export const compareProduct = (
     if (o.stores !== null && o.stores !== undefined) {
       offer.unconfirmed = { stores: Number(o.stores), stores30d: Number(o.stores_30d ?? o.stores) };
     }
+    withDiscountCheck(offer, o);
     if (o.second_class) offer.secondClass = true;
     if (o.short_dated) offer.shortDated = o.best_before ? { until: o.best_before.slice(0, 7) } : {};
     if (o.reduced) offer.reduced = true;

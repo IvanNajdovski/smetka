@@ -18,6 +18,8 @@ import {
   pickHighlights,
   productsFor,
   productsKey,
+  checkedRegular,
+  withDiscountCheck,
   toOffer,
   matchesSearch,
   newProductLists,
@@ -336,6 +338,36 @@ describe('toOffer', () => {
     const chain = { id: 'kam', slug: 'kam', name: 'KAM' };
     expect(toOffer(chain, 50, 50).discountPct).toBeUndefined();
     expect(toOffer(chain, 75, 100)).toMatchObject({ regularPrice: 100, discountPct: 25 });
+  });
+});
+
+// prices from 29 December 2026
+describe('withDiscountCheck', () => {
+  const chain = { id: 'ramstore', slug: 'ramstore', name: 'Ramstore' };
+  it('keeps what the shop named and what it charged before, no promotion when that is no more', () => {
+    const offer = withDiscountCheck(toOffer(chain, 59, null), { claimed: 67, usual: 57, usual_until: '2026-12-02' });
+    expect(offer.regularPrice).toBeUndefined();
+    expect(offer.discountPct).toBeUndefined();
+    expect(offer.discountCheck).toEqual({ claimedPrice: 67, claimedPct: 12, usualPrice: 57, usualUntil: '2026-12-02' });
+  });
+  it('a smaller discount: the real one on the offer, the named one beside it', () => {
+    const offer = withDiscountCheck(toOffer(chain, 259, 295), { claimed: 399, usual: 295, usual_until: '2026-12-10' });
+    expect(offer).toMatchObject({ regularPrice: 295, discountPct: 12, discountCheck: { claimedPct: 35, claimedPrice: 399 } });
+  });
+  it('leaves every other offer alone', () => {
+    expect(withDiscountCheck(toOffer(chain, 75, 100), { claimed: null, usual: null, usual_until: null }).discountCheck).toBeUndefined();
+  });
+});
+
+describe('checkedRegular', () => {
+  it.each([
+    [59, 67, null, 67],
+    [259, 399, 295, 295],
+    [59, 67, 57, undefined],
+    [59, null, null, undefined],
+    [59, 59, null, undefined],
+  ])('price %s, named %s, usual %s: %s', (price, regular, usual, expected) => {
+    expect(checkedRegular(price, regular, usual)).toBe(expected);
   });
 });
 

@@ -607,6 +607,10 @@
     "badgePromoTitle": "Ofertë: {pct}% zbritje nga çmimi i rregullt",
     "badgeSaverTitle": "{pct}% nën çmimin mesatar në markete"
   },
+  "DiscountCheck": {
+    "label": "Zbritje joreale",
+    "why": "Çmimi i vjetër është rritur. Para promocionit këtu zakonisht kushtonte {usual}, jo {claimed}."
+  },
   "ProductPage": {
     "loadError": "Ky produkt nuk u ngarkua. Kontrolloni lidhjen dhe provoni sërish.",
     "retry": "Provo përsëri",

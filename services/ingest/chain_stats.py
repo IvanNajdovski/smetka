@@ -21,7 +21,8 @@ them with the store counts.
 
 Gold chain prices, into gold_chain_prices in the same transaction: each
 chain's median price per gold product that day (and the median regular price
-of its live promotions), split by second-class produce. The site's product,
+of its live promotions, or the usual price where that old price wasn't really
+charged: discount_check.py), split by second-class produce. The site's product,
 deal and chain pages read this table instead of price_stores, so it must
 match the API's old per-request query (landing.service.ts). A week is kept.
 Each row also counts the chain's stores listing it, and chain_day_stores how
@@ -37,6 +38,7 @@ import argparse
 import datetime as dt
 
 import db
+import discount_check
 from categorize import out_of_scope_main_ids
 
 MIN_OVERLAP = 30
@@ -201,15 +203,18 @@ def fill_gold_chain_prices(cur, day: dt.date) -> tuple[int, dict]:
     older than a week; a chain not parsed that day keeps its latest earlier
     rows (`carry_forward`). Returns how many gold_chain_prices rows, and the
     carried chains (chain id -> the day their rows came from)."""
+    # read first: it takes half a minute, and the delete locks the day's rows
+    usual = discount_check.find(cur, day)
     cur.execute('delete from gold_chain_prices where day = %s or day < %s::date - %s',
                 (day, day, GOLD_CHAIN_PRICES_KEEP_DAYS))
     cur.execute(GOLD_CHAIN_PRICES_SQL, {'day': day})
     n = cur.rowcount
+    print(f'{day}: {discount_check.apply(cur, day, usual)} promotion(s) set against the usual price')
     cur.execute(CARRY_FROM_SQL, {'day': day, 'carry': CARRY_DAYS})
     carried = dict(cur.fetchall())
     carry_forward(cur, day, carried, 'gold_chain_prices',
                   'gold_product_id, second_class, short_dated, best_before, reduced, price, regular, stores, '
-                  'price_low, price_high, grade')
+                  'price_low, price_high, grade, claimed_regular, usual, usual_until')
     if carried:
         cur.execute('select count(*) from gold_chain_prices where day = %s and chain_id = any(%s)',
                     (day, list(carried)))

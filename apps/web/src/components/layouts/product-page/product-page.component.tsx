@@ -18,6 +18,7 @@ import { ReportProblemButton } from '@/components/buttons/report-problem-button/
 import { PriceRange } from '@/components/indicators/price-range/price-range.component';
 import { PriceVerdict } from '@/components/indicators/price-verdict/price-verdict.component';
 import { ProduceGrade } from '@/components/indicators/produce-grade/produce-grade.component';
+import { DiscountCheck } from '@/components/indicators/discount-check/discount-check.component';
 import { ReducedChip } from '@/components/indicators/reduced-chip/reduced-chip.component';
 import { ShortDatedChip } from '@/components/indicators/short-dated-chip/short-dated-chip.component';
 import { StoreAvailability } from '@/components/indicators/store-availability/store-availability.component';
@@ -163,10 +164,12 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
           {best ? (
             <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
               <p className="text-3xl font-semibold text-foreground">{formatDenars(best.price, locale)}</p>
-              {best.regularPrice ? (
-                <p className="pb-1 text-sm text-slate line-through">{formatDenars(best.regularPrice, locale)}</p>
+              {best.discountCheck || best.regularPrice ? (
+                <p className="pb-1 text-sm text-slate line-through">
+                  {formatDenars(best.discountCheck?.claimedPrice ?? best.regularPrice ?? 0, locale)}
+                </p>
               ) : null}
-              {best.discountPct ? (
+              {best.discountPct && !best.discountCheck ? (
                 <span className="mb-1 rounded-chip bg-amber px-2 py-0.5 text-xs font-semibold text-ink">−{best.discountPct}%</span>
               ) : null}
               <PriceVerdict asBadge productId={data.goldProductId} price={best.price} />
@@ -206,6 +209,8 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
               <ul className="mt-4 flex flex-col">
                 {data.offers.map((o, i) => {
                   const aside = isAsideOffer(o);
+                  // the old price the shop names; DiscountCheck says what it really was
+                  const oldPrice = o.discountCheck?.claimedPrice ?? o.regularPrice;
                   const top = i === 0 && !aside;
                   const more = best && !top && !aside && o.price > best.price ? o.price - best.price : 0;
                   return (
@@ -243,6 +248,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                         >
                           {o.chain.name}
                         </Link>
+                        <DiscountCheck offer={o} />
                         {o.unconfirmed ? (
                           <span className="text-xs text-slate">
                             {t('unconfirmed', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
@@ -290,13 +296,13 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                         >
                           {formatDenars(o.price, locale)}
                         </span>
-                        {o.discountPct || o.regularPrice || more || (o.priceRange && !o.unconfirmed) ? (
+                        {o.discountPct || oldPrice || more || (o.priceRange && !o.unconfirmed) ? (
                           <span className="flex items-center gap-2">
-                            {o.discountPct ? (
+                            {o.discountPct && !o.discountCheck ? (
                               <span className="rounded-chip bg-amber px-1.5 py-0.5 text-xs font-semibold text-ink">−{o.discountPct}%</span>
                             ) : null}
-                            {o.regularPrice ? (
-                              <span className="text-xs text-slate tabular-nums line-through">{formatDenars(o.regularPrice, locale)}</span>
+                            {oldPrice ? (
+                              <span className="text-xs text-slate tabular-nums line-through">{formatDenars(oldPrice, locale)}</span>
                             ) : null}
                             {more ? <span className="text-xs text-slate tabular-nums">+{formatDenars(more, locale)}</span> : null}
                             {o.priceRange && !o.unconfirmed ? <PriceRange priceRange={o.priceRange} /> : null}

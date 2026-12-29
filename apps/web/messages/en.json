@@ -607,6 +607,10 @@
     "badgePromoTitle": "Promotion: {pct}% off the regular price",
     "badgeSaverTitle": "{pct}% under the average price across chains"
   },
+  "DiscountCheck": {
+    "label": "Not a real discount",
+    "why": "The original price is inflated. Before the promotion it usually cost {usual} here, not {claimed}."
+  },
   "ProductPage": {
     "loadError": "Couldn't load this product. Check your connection and try again.",
     "retry": "Try again",

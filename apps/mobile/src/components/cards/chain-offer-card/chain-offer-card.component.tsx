@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
+import { DiscountCheck } from '@/components/indicators/discount-check/discount-check.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { unitCost } from '@/utils/helpers/shopping.helpers';
 import { formatDenars, formatMonthNumber, formatSize } from '@/utils/helpers/format.helpers';
@@ -26,6 +27,8 @@ export const ChainOfferCard = ({
 
   const unit = unitCost(offer.price, size);
   const isPromo = offer.regularPrice !== undefined && offer.regularPrice > offer.price;
+  // the old price the shop names; DiscountCheck says what it really was
+  const oldPrice = offer.discountCheck?.claimedPrice ?? (isPromo ? offer.regularPrice : undefined);
   const isAside = isAsideOffer(offer);
 
   return (
@@ -41,6 +44,7 @@ export const ChainOfferCard = ({
               </View>
             ) : null}
           </View>
+          <DiscountCheck offer={offer} />
           {offer.availability ? (
             <Text className="text-xs text-slate">
               {t('Product.atStores', { stores: offer.availability.stores, of: offer.availability.of })}
@@ -92,8 +96,8 @@ export const ChainOfferCard = ({
               {formatDenars(unit.price, locale)} / {formatSize({ value: 1, unit: unit.unit, packageSize: 1 }, locale)}
             </Text>
           ) : null}
-          {isPromo && offer.regularPrice !== undefined ? (
-            <Text className="text-right text-xs text-slate line-through">{formatDenars(offer.regularPrice, locale)}</Text>
+          {oldPrice !== undefined ? (
+            <Text className="text-right text-xs text-slate line-through">{formatDenars(oldPrice, locale)}</Text>
           ) : null}
         </View>
       </View>
