@@ -36,3 +36,30 @@ Run `python eleven.py` in the same ingest environment for a rolled-back trial. T
 The script keeps 8720181284427 on Advanced, matching Montenegro and [dm Serbia](https://www.dm.rs/p/d/2705034/dove-men-care-advanced-extra-fresh-anti-perspirant-dezodorans-u-spreju). It leaves 8720181570452 unassigned because [Paket.mk](https://www.paket.mk/product/dove-men-care-extra-fresh-deodorant-za-mazhi-150ml) says Extra Fresh while the [photo](https://storage.googleapis.com/paket.mk/assets/KOL11416.jpg) shows Fresh.
 
 Seven produce records remain open. Pineapple, cucumber, ginger, mandarins and bananas include loose or weight-based listings. Orange and red grapefruit mix loose and netted listings. No single retail pack was established for any of these records.
+
+## Follow-up on seven produce records
+
+Across 114 linked raw listings for the seven products, no feed supplied a barcode. [Selected listings](produce-listings.tsv) preserves 16 chain-specific SKUs as text and two additional packed listings. Keep leading zeros. These IDs only identify items inside their own chain.
+
+[Same-store comparisons](pack-prices.tsv) use the December 28, 2026 UTC snapshot, positive in-stock prices in MKD and distinct stores within each chain that offered both forms. Prices differed in all 92 comparisons. Review the grouping before considering any future pack-specific code.
+
+- Ramstore lists oranges under 27010436 and netted oranges under 27010516. The [Ramstore price list](https://ramstore.com.mk/marketi/ramstore-park/) distinguishes the net. Dim also lists packed oranges separately.
+- [Stokomak](https://stokomak.proverkanaceni.mk/?org=5&page=2&perPage=100&search=) lists red grapefruit loose and in a 1 kg net marked 75–84.
+- No grouping changes are included.
+
+## Products priced by exactly ten chains on 28 December
+
+Run `python ten.py` in the ingest environment for a trial. Only `--apply` persists these three assignments. The trial raised coverage from 219 to 222 of 239.
+
+| Product | EAN | Evidence |
+| --- | --- | --- |
+| Colgate Propolis 75 ml | 6920354836039 | [Bomago item 009626](https://img1.wsimg.com/blobby/go/504e20f5-7835-4bd6-8ad3-298d1f3b9126/CENOVNIK%20NA%20ARTIKLI%2008.05.2025.pdf#page=24) and [dm Slovenia](https://www.dm.si/p/d/2275302/colgate-zobna-pasta-propolis). Excludes Whitening 6920354836091 and the twin pack. |
+| Kraš Animal Kingdom 5 × 15 g | 3850102010721 | [Paket.mk multipack](https://www.paket.mk/product/krash-zhivotinsko-carstvo-set-5x15gr) |
+| Bravo Premium 200 g | 5319990088482 | [Paket.mk](https://www.paket.mk/product/bravo-premium-kafe-200gr) and [Bomago item 001975](https://img1.wsimg.com/blobby/go/504e20f5-7835-4bd6-8ad3-298d1f3b9126/CENOVNIK%20NA%20ARTIKLI%2008.05.2025.pdf#page=9) |
+
+### Held for review
+
+- Cedevita forest fruit candies 18 g have two leads. [dm Bosnia](https://products.dm.de/product/products/detail/ba/dan/2559474) lists 38506246, also visible in a search excerpt of [Joki item 3087](https://jokikompani.mk/Cenovnik.pdf#page=100). The Joki PDF could not be reopened. [Bomago item 004554](https://img1.wsimg.com/blobby/go/504e20f5-7835-4bd6-8ad3-298d1f3b9126/cenovnik%2030.3.26.pdf#page=14) lists 3850322005507. Verify the current local wrapper.
+- [Gloss universal wipes](https://www.alkaloid.mk/product/gloss-wet-wipes-universal) need a household variant match. The antibacterial code 5310001210236 is already assigned elsewhere.
+- Winston Blue and Davidoff Gold Slim include Style or Superslims wording in linked listings. No exact Macedonian pack code was verified.
+- Perutnina frozen chicken trays include approximate weights. Boneless pork and potatoes mix packaged and loose listings. The other ten produce records lack evidence for one specific retail pack.
