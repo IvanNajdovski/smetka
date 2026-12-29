@@ -2249,6 +2249,13 @@ export const goldChainPrices = pgTable(
     reduced: boolean('reduced').notNull().default(false),
     price: doublePrecision('price').notNull(),
     regular: doublePrecision('regular'),
+    /** set when the promotion's own old price isn't what the chain charged
+     *  before (discount_check.py, 0132): that named price, the usual one
+     *  (`regular` is it too, or null when the promotion is no cheaper) and
+     *  the last day it was charged */
+    claimedRegular: doublePrecision('claimed_regular'),
+    usual: doublePrecision('usual'),
+    usualUntil: date('usual_until', { mode: 'string' }),
     /** the chain's compared stores listing it that day (null on rows filled before 0081) */
     stores: integer('stores'),
     /** 10th and 90th percentile of its store prices (migration 0082) */

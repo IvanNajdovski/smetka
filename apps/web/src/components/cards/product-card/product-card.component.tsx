@@ -22,6 +22,7 @@ import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 import { PriceRange } from '@/components/indicators/price-range/price-range.component';
 import { PriceVerdict } from '@/components/indicators/price-verdict/price-verdict.component';
 import { ProduceGrade } from '@/components/indicators/produce-grade/produce-grade.component';
+import { DiscountCheck } from '@/components/indicators/discount-check/discount-check.component';
 import { ReducedChip } from '@/components/indicators/reduced-chip/reduced-chip.component';
 import { ShortDatedChip } from '@/components/indicators/short-dated-chip/short-dated-chip.component';
 import { StoreAvailability } from '@/components/indicators/store-availability/store-availability.component';
@@ -68,7 +69,7 @@ export const ProductCard = ({ product, offers, currentCategoryId, footer }: IPro
   // one chain's row: logo, name, flags, then the price (old price and the
   // store-availability pie beside it when the row has room, under it when not)
   const offerRow = (o: (typeof rows)[number], i: number) => (
-      <li key={offerKey(o)} className="flex min-w-0 items-center gap-2 py-1.5 first:pt-0">
+      <li key={offerKey(o)} className="flex min-w-0 flex-wrap items-center gap-x-2 py-1.5 first:pt-0">
         {o.chain.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
           <img
@@ -80,7 +81,7 @@ export const ProductCard = ({ product, offers, currentCategoryId, footer }: IPro
         ) : (
           <span aria-hidden className="size-5 shrink-0" />
         )}
-        <span className={`truncate text-xs ${i === 0 && !isAsideOffer(o) ? 'font-medium text-ink-2' : 'text-slate'}`}>{o.chain.name}</span>
+        <span className={`min-w-0 flex-1 truncate text-xs ${i === 0 && !isAsideOffer(o) ? 'font-medium text-ink-2' : 'text-slate'}`}>{o.chain.name}</span>
         {o.unconfirmed ? (
           <span
             className="shrink-0 text-[11px] text-slate"
@@ -99,8 +100,10 @@ export const ProductCard = ({ product, offers, currentCategoryId, footer }: IPro
             on one line when the row has room */}
         <span className="ml-auto flex shrink-0 flex-col items-end gap-0.5 @[13rem]:flex-row-reverse @[13rem]:items-center @[13rem]:gap-2">
           <span className="flex flex-col-reverse items-end leading-tight @[13rem]:flex-row @[13rem]:items-baseline @[13rem]:gap-1.5">
-            {o.regularPrice ? (
-              <span className="text-[11px] text-slate line-through">{formatDenars(o.regularPrice, locale)}</span>
+            {o.discountCheck || o.regularPrice ? (
+              <span className="text-[11px] text-slate line-through">
+                {formatDenars(o.discountCheck?.claimedPrice ?? o.regularPrice ?? 0, locale)}
+              </span>
             ) : null}
             <span
               className={
@@ -121,6 +124,8 @@ export const ProductCard = ({ product, offers, currentCategoryId, footer }: IPro
             </span>
           ) : null}
         </span>
+        {/* its own line under the chain's name: a narrow card has no room beside it */}
+        <DiscountCheck offer={o} className="basis-full pl-7" />
       </li>
   );
 

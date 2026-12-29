@@ -200,6 +200,12 @@ export interface ILandingOffer {
   /** on promotion: the median regular price */
   regularPrice?: number;
   discountPct?: number;
+  /** the promotion names an old price the chain didn't really charge before
+   *  it: what it names (`claimedPrice`, `claimedPct`), its usual price just
+   *  before and the last day it charged that. `regularPrice` and
+   *  `discountPct` are already against the usual price, and absent when the
+   *  promotion is no cheaper */
+  discountCheck?: { claimedPrice: number; claimedPct: number; usualPrice: number; usualUntil: string };
   /** a price the comparisons don't trust (far under the other chains, not a
    *  promotion, listed at far fewer of the chain's stores than in the last 30
    *  days): shown last, never "cheapest" */

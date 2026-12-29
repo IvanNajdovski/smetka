@@ -1229,6 +1229,16 @@ percentage on a drink is its strength, not this) is one more such split:
 x.reduced` wherever a query says `not x.short_dated`. A promotion with a
 regular price is a normal offer, not this.
 
+**Discounts checked against the usual price** (migration 0132, written by
+`services/ingest`'s `discount_check.py`): where a promotion names an old
+price the chain didn't really charge before it, `gold_chain_prices.regular`
+already holds the usual price (null when the promotion is no cheaper), so
+every `regular > price` query, ranking and notification is right as it is.
+Offers add `discountCheck` (`withDiscountCheck()`: the named price and
+percentage, the usual price and its last day). A query that reads
+`prices.regular_price` for display must pass it through `checkedRegular()`
+with the chain's `usual` (product stores, shop plan).
+
 Every landing product carries `imageUrls` (`gold_product_images` by
 position, `attachImages()`) and its `brand` (name, English name, logo;
 `attachBrands()`), or, only without a brand, its subcategory with its

@@ -558,6 +558,11 @@
     "sulphites": "Sulfite",
     "lupin": "Lupinë"
   },
+  "DiscountCheck": {
+    "label": "Zbritje joreale",
+    "why": "Çmimi i vjetër është rritur. Para promocionit këtu zakonisht kushtonte {usual}, jo {claimed}.",
+    "close": "Mbyll"
+  },
   "ProductPage": {
     "pricesTitle": "Çmimet sipas marketit",
     "pricesSubtitle": "Fillimisht më të lirët. Çdo çmim është mediana në dyqanet e marketit.",

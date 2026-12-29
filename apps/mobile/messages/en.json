@@ -558,6 +558,11 @@
     "sulphites": "Sulphites",
     "lupin": "Lupin"
   },
+  "DiscountCheck": {
+    "label": "Not a real discount",
+    "why": "The original price is inflated. Before the promotion it usually cost {usual} here, not {claimed}.",
+    "close": "Close"
+  },
   "ProductPage": {
     "pricesTitle": "Prices by chain",
     "pricesSubtitle": "Cheapest first. Each price is the median across the chain's stores.",

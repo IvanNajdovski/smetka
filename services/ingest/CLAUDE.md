@@ -340,6 +340,15 @@ live before assuming it matches anything here.
   last prices, which the site dates once they are over 3 days old),
   so the site never shows it priceless. The next refresh after its list
   lands replaces them (`tests/test_chain_stats_carry.py`).
+- **`discount_check.py`** (run inside `chain_stats.py`, ~30 s) sets every
+  promotion against the ordinary price the same stores charged for the same
+  listing in the 30 days before it. Where the old price a shop names wasn't
+  really charged, `gold_chain_prices.regular` becomes the usual price (null
+  when the promotion is no cheaper) and `claimed_regular`, `usual`,
+  `usual_until` keep the rest. Left out: dm (doesn't mark its sales
+  reliably), fresh produce, short-dated/reduced stock, and an old price the
+  shop did charge for 15+ of the last 120 days. Run it alone for a
+  read-only list.
 - **`price_history.py`** (nightly, after `chain_stats.py`) keeps
   `gold_price_history` (migration 0131): each chain's median per gold product
   as runs of days at one price, for the site's "lowest / highest in N months".

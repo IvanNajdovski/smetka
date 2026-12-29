@@ -9,7 +9,7 @@ import type { TShopPlanInput } from '@smetka/validation';
 import { loadOldListDates } from '../../common/chain-lists/chain-list-dates.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldProducts } from '../database/schema.js';
-import { EXACT_GEOCODE_CONFIDENCE } from '../landing/landing.helpers.js';
+import { checkedRegular, EXACT_GEOCODE_CONFIDENCE } from '../landing/landing.helpers.js';
 import { skopjeDay, storeOpenDay, skopjeTime, withoutShutBranches } from './shop-hours.helpers.js';
 import type { IStoreDayHours } from './shop-hours.helpers.js';
 import { bestPlan, distanceKm, nearerStore, pickRadius, shortlistPerChain } from './shop-plan.helpers.js';
@@ -185,7 +185,7 @@ export class ShopService {
       priceStoreIds.add(oneListChains.has(c.chainId) ? (listStoreOf.get(c.chainId) ?? c.id) : c.id);
     }
     const listDatesPending = loadOldListDates(this.db);
-    const priceRows = await this.db.execute<{ store_id: string; gold_id: string; price: number; regular: number | null; day: string }>(sql`
+    const priceRows = await this.db.execute<{ store_id: string; gold_id: string; price: number; regular: number | null; usual: number | null; day: string }>(sql`
       with last_day as (
         select st.chain_id, max(sd.day) as day
         from store_days sd join stores st on st.store_no = sd.store_no
@@ -194,6 +194,8 @@ export class ShopService {
       select st.id as store_id, l.gold_product_id as gold_id, min(p.price)::float as price,
              max(p.regular_price) filter (where p.is_promo and p.regular_price > p.price
                                           and (p.promo_end is null or p.promo_end::date >= ld.day))::float as regular,
+             -- the old price it names wasn't really charged (discount_check.py)
+             max(gcp.usual) as usual,
              ld.day::text as day
       from silver_products_gold_product l
       join silver_products s on s.id = l.silver_product_id and s.check_status in ('legacy', 'checked')
@@ -202,6 +204,8 @@ export class ShopService {
       join price_stores ps on ps.price_id = p.id
       join stores st on st.store_no = ps.store_no
       join last_day ld on ld.chain_id = st.chain_id and ps.first_seen <= ld.day and ps.last_seen >= ld.day
+      left join gold_chain_prices gcp on gcp.day = ld.day and gcp.chain_id = st.chain_id and gcp.gold_product_id = l.gold_product_id
+        and not gcp.second_class and not gcp.short_dated and not gcp.reduced
       where l.gold_product_id in (${sql.join(goldIds.map((g) => sql`${g}::uuid`), sql`, `)})
         and st.id in (${sql.join([...priceStoreIds].map((id) => sql`${id}::uuid`), sql`, `)})
       group by st.id, l.gold_product_id, ld.day`);
@@ -213,7 +217,8 @@ export class ShopService {
       const m = listPrices.get(r.store_id) ?? new Map<string, number>();
       m.set(r.gold_id, Number(r.price));
       listPrices.set(r.store_id, m);
-      if (r.regular !== null && Number(r.regular) > Number(r.price)) regulars.set(`${r.store_id}|${r.gold_id}`, Number(r.regular));
+      const regular = checkedRegular(Number(r.price), r.regular === null ? null : Number(r.regular), r.usual);
+      if (regular) regulars.set(`${r.store_id}|${r.gold_id}`, regular);
       if (!day || r.day > day) day = r.day;
     }
     const priceSourceOf = (c: IShopCandidate) =>
