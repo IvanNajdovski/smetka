@@ -1,4 +1,4 @@
-import { LandingHighlightKindEnum, PriceVerdictEnum, ProduceGradeEnum } from '@smetka/shared-types';
+import { LandingHighlightKindEnum, PriceRecordEnum, PriceVerdictEnum, ProduceGradeEnum } from '@smetka/shared-types';
 
 import { searchSkeleton, searchWords } from '../../common/search/search-skeleton.helpers.js';
 import type {
@@ -12,6 +12,7 @@ import type {
   ILandingPriceLevel,
   ILandingPriceMoves,
   ILandingProduct,
+  IPriceRecord,
   IProductPriceCheck,
   TLandingDeal,
   TPosno,
@@ -29,8 +30,10 @@ import {
   PRODUCTS_PER_HIGHLIGHT,
   PRICE_RANGE_LEVELS,
   PRICE_CHECK_DAYS,
-  PRICE_CHECK_MIN_DAYS,
+  PRICE_CHECK_MIN_COVERAGE,
   PRICE_CHECK_MIN_SHARE,
+  PRICE_HISTORY_START,
+  PRICE_RECORD_MONTHS,
 } from './landing.constants.js';
 
 export interface IDepartmentStatRow {
@@ -625,34 +628,103 @@ export const priceMovesByChain = (rows: IPriceMoveRow[], minCompared: number): M
   return out;
 };
 
-/**
- * Today's lowest price against the days before it. `today`: the page's
- * offers that can be the cheapest; `history`: each chain's median on each
- * earlier day. Chains without enough days are left out, and when the
- * cheapest today is one of them there's no answer.
- */
-export function priceCheckOf(
-  day: string,
-  today: { chainId: string; price: number }[],
-  history: { chainId: string; day: string; price: number }[],
-): IProductPriceCheck | undefined {
-  if (today.length === 0) return undefined;
-  const daysOf = new Map<string, number>();
-  for (const h of history) daysOf.set(h.chainId, (daysOf.get(h.chainId) ?? 0) + 1);
-  const isKnown = (chainId: string) => (daysOf.get(chainId) ?? 0) + 1 >= PRICE_CHECK_MIN_DAYS;
+/** a chain's run of days at one price, both ends included */
+export interface IPriceRun {
+  chainId: string;
+  price: number;
+  firstDay: string;
+  lastDay: string;
+}
 
-  const cents = (n: number) => Math.round(n * 100) / 100;
+const dayNumber = (day: string) => Math.round(Date.parse(day) / 86_400_000);
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * The lowest price at any chain on each of the last `days` days, today
+ * included, as its lowest, highest and median day. Only chains priced on
+ * enough of them count; undefined when today's cheapest isn't one.
+ */
+function pricesOver(
+  day: string,
+  days: number,
+  today: { chainId: string; price: number }[],
+  runs: IPriceRun[],
+): { price: number; low: number; high: number; usual: number } | undefined {
+  if (today.length === 0) return undefined;
+  const last = dayNumber(day) - 1;
+  const first = last - days + 2;
+  const inside = runs.flatMap((r) => {
+    const from = Math.max(dayNumber(r.firstDay), first);
+    const to = Math.min(dayNumber(r.lastDay), last);
+    return from <= to ? [{ chainId: r.chainId, price: cents(r.price), from, to }] : [];
+  });
+  const daysOf = new Map<string, number>();
+  for (const r of inside) daysOf.set(r.chainId, (daysOf.get(r.chainId) ?? 0) + r.to - r.from + 1);
+  // rounded: 0.8 * 30 isn't quite 24
+  const enough = Math.ceil(Math.round(days * PRICE_CHECK_MIN_COVERAGE * 100) / 100);
+  const isKnown = (chainId: string) => (daysOf.get(chainId) ?? 0) + 1 >= enough;
+
   const price = Math.min(...today.map((o) => cents(o.price)));
   if (!today.some((o) => cents(o.price) === price && isKnown(o.chainId))) return undefined;
 
-  const byDay = new Map<string, number>([[day, price]]);
-  for (const h of history) {
-    if (isKnown(h.chainId)) byDay.set(h.day, Math.min(byDay.get(h.day) ?? Infinity, cents(h.price)));
+  const byDay = new Map<number, number>([[last + 1, price]]);
+  for (const r of inside) {
+    if (!isKnown(r.chainId)) continue;
+    for (let n = r.from; n <= r.to; n++) byDay.set(n, Math.min(byDay.get(n) ?? Infinity, r.price));
   }
   const sorted = [...byDay.values()].sort((a, b) => a - b);
   const mid = sorted.length / 2;
   const usual = cents((sorted[Math.ceil(mid) - 1] + sorted[Math.floor(mid)]) / 2);
-  const low = sorted[0];
+  return { price, low: sorted[0], high: sorted[sorted.length - 1], usual };
+}
+
+/**
+ * The longest time today's lowest price is the lowest or the highest of, and
+ * clearly off its usual price: one that hasn't moved is neither. "Highest"
+ * looks only at the chains selling it today: a cheaper one that is out of
+ * stock would turn the others' ordinary price into a record. The whole
+ * archive counts as a time of its own once it is longer than the months it
+ * covers; a time longer than the archive says nothing yet.
+ */
+export function priceRecordOf(
+  day: string,
+  today: { chainId: string; price: number }[],
+  runs: IPriceRun[],
+): IPriceRecord | undefined {
+  const archived = dayNumber(day) - dayNumber(PRICE_HISTORY_START) + 1;
+  const months = PRICE_RECORD_MONTHS.filter((m) => m.days <= archived).reverse();
+  const times: { days: number; months?: number; since?: string }[] = [
+    ...(archived > (months[0]?.days ?? Infinity) ? [{ days: archived, since: PRICE_HISTORY_START }] : []),
+    ...months,
+  ];
+  const selling = new Set(today.map((o) => o.chainId));
+  const sellingRuns = runs.filter((r) => selling.has(r.chainId));
+  for (const { days, ...time } of times) {
+    const all = pricesOver(day, days, today, runs);
+    if (all && all.price === all.low && all.price <= all.usual * (1 - PRICE_CHECK_MIN_SHARE)) {
+      return { kind: PriceRecordEnum.Lowest, ...time, usual: all.usual };
+    }
+    const now = pricesOver(day, days, today, sellingRuns);
+    if (now && now.price === now.high && now.price >= now.usual * (1 + PRICE_CHECK_MIN_SHARE)) {
+      return { kind: PriceRecordEnum.Highest, ...time, usual: now.usual };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * "Is this a good price?": today's cheapest offer against the last
+ * PRICE_CHECK_DAYS days, and the longest time it is a record of. undefined
+ * when there isn't enough history to say.
+ */
+export function priceCheckOf(
+  day: string,
+  today: { chainId: string; price: number }[],
+  runs: IPriceRun[],
+): IProductPriceCheck | undefined {
+  const over = pricesOver(day, PRICE_CHECK_DAYS, today, runs);
+  if (!over) return undefined;
+  const { price, low, usual } = over;
   const isBelow = price <= usual * (1 - PRICE_CHECK_MIN_SHARE);
   const verdict = isBelow
     ? price === low
@@ -661,5 +733,6 @@ export function priceCheckOf(
     : price >= usual * (1 + PRICE_CHECK_MIN_SHARE)
       ? PriceVerdictEnum.High
       : PriceVerdictEnum.Usual;
-  return { day, days: PRICE_CHECK_DAYS, price, low, high: sorted[sorted.length - 1], usual, verdict };
+  const record = priceRecordOf(day, today, runs);
+  return { day, days: PRICE_CHECK_DAYS, ...over, verdict, ...(record ? { record } : {}) };
 }

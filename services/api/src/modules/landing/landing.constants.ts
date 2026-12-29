@@ -95,9 +95,19 @@ export const PRICE_MOVES_MIN_COMPARED = 100;
 
 /** "Is this a good price?" looks at this many days, today included */
 export const PRICE_CHECK_DAYS = 30;
-/** a chain counts only with a price on this many of them (its archive has
- *  days missing), or a chain just added would make a "lowest" */
-export const PRICE_CHECK_MIN_DAYS = 24;
+/** a chain counts only with a price on this share of the days looked at (its
+ *  archive has days missing), or a chain just added would make a "lowest" */
+export const PRICE_CHECK_MIN_COVERAGE = 0.8;
+/** "Lowest / highest in N months": the days each one looks at, today included */
+export const PRICE_RECORD_MONTHS = [
+  { months: 1, days: PRICE_CHECK_DAYS },
+  { months: 2, days: 61 },
+  { months: 3, days: 91 },
+  { months: 6, days: 182 },
+  { months: 12, days: 365 },
+];
+/** the price archive's first day (price_history.py's HISTORY_START) */
+export const PRICE_HISTORY_START = '2026-08-28';
 /** within this share of the usual price it's the usual price */
 export const PRICE_CHECK_MIN_SHARE = 0.03;
 /** products whose answer is kept in memory */

@@ -584,7 +584,12 @@
     "description": "Денешните цени и акции на намирници во маркетите во Северна Македонија, од нивните ценовници."
   },
   "PriceVerdict": {
-    "lowest": "Најниска во {days} дена",
+    "lowestDays": "Најниска во {days} дена",
+    "lowestMonths": "Најниска во {months} месеци",
+    "lowestSince": "Најниска од {since}",
+    "highestDays": "Највисока во {days} дена",
+    "highestMonths": "Највисока во {months} месеци",
+    "highestSince": "Највисока од {since}",
     "good": "Добра цена",
     "high": "Повисока од вообичаено"
   },

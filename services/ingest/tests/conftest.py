@@ -25,6 +25,7 @@ TABLES = [
     "raw_products", "prices", "price_stores", "store_days",
     "ingest_runs", "ingest_run_chains", "silver_runs", "gold_runs", "gold_audit_findings",
     "gold_chain_prices", "chain_day_stores", "unconfirmed_prices", "chain_department_stats",
+    "gold_price_history", "gold_price_history_fills",
     "gold_product_barcodes", "barcode_sightings", "online_shops", "online_prices",
 ]
 

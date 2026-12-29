@@ -2285,6 +2285,40 @@ export const chainDayStores = pgTable(
   ],
 );
 
+/** each chain's median price per gold product over time, one row per run of
+ *  days at the same price (migration 0131), for the price checks. Written
+ *  nightly by services/ingest's price_history.py; ordinary first-class prices
+ *  only, unconfirmed ones left out */
+export const goldPriceHistory = pgTable(
+  'gold_price_history',
+  {
+    goldProductId: uuid('gold_product_id')
+      .notNull()
+      .references(() => goldProducts.id, { onDelete: 'cascade' }),
+    chainId: uuid('chain_id')
+      .notNull()
+      .references(() => chains.id),
+    price: doublePrecision('price').notNull(),
+    firstDay: date('first_day').notNull(),
+    lastDay: date('last_day').notNull(),
+  },
+  (table) => [
+    primaryKey({ name: 'gold_price_history_pk', columns: [table.goldProductId, table.chainId, table.firstDay] }),
+    index('gold_price_history_chain_id_idx').on(table.chainId),
+    index('gold_price_history_last_day_idx').on(table.lastDay),
+  ],
+);
+
+/** how far a product's history was rebuilt from the store prices, and when: a
+ *  listing that joins or leaves it later rebuilds it (price_history.py) */
+export const goldPriceHistoryFills = pgTable('gold_price_history_fills', {
+  goldProductId: uuid('gold_product_id')
+    .primaryKey()
+    .references(() => goldProducts.id, { onDelete: 'cascade' }),
+  filledThrough: date('filled_through').notNull(),
+  filledAt: timestamp('filled_at', { withTimezone: true }).notNull(),
+});
+
 // where a merged-away gold product's page now lives (migration 0090): the
 // silver_products_gold_product_redirect trigger records every listing move,
 // last move out of a product wins. No FKs: the old product is deleted by

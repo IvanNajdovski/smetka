@@ -584,7 +584,12 @@
     "description": "Çmimet dhe aksionet e sotme të ushqimeve në marketet e Maqedonisë së Veriut, nga listat e tyre të çmimeve."
   },
   "PriceVerdict": {
-    "lowest": "Më e ulëta në {days} ditë",
+    "lowestDays": "Më i ulëti në {days} ditë",
+    "lowestMonths": "Më i ulëti në {months} muaj",
+    "lowestSince": "Më i ulëti që nga {since}",
+    "highestDays": "Më i larti në {days} ditë",
+    "highestMonths": "Më i larti në {months} muaj",
+    "highestSince": "Më i larti që nga {since}",
     "good": "Çmim i mirë",
     "high": "Më i lartë se zakonisht"
   },

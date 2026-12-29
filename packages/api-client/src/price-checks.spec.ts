@@ -1,7 +1,7 @@
-import { PriceVerdictEnum, type IProductPriceCheck } from '@smetka/shared-types';
+import { PriceRecordEnum, PriceVerdictEnum, type IProductPriceCheck } from '@smetka/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 
-import { cardVerdict, isCheckOf, priceCheckLoader } from './price-checks';
+import { cardVerdict, isCheckOf, priceCheckLoader, priceRecordKey } from './price-checks';
 
 const check = (verdict: PriceVerdictEnum, price = 70): IProductPriceCheck => ({
   day: '2026-12-22', days: 30, price, low: 70, high: 90, usual: 80, verdict,
@@ -40,6 +40,17 @@ describe('cardVerdict', () => {
     ['nothing without an answer', null, 70, undefined],
   ])('says %s', (_name, given, price, expected) => {
     expect(cardVerdict(given, price)).toBe(expected);
+  });
+});
+
+describe('priceRecordKey', () => {
+  it.each([
+    [{ kind: PriceRecordEnum.Lowest, months: 1 }, 'lowestDays'],
+    [{ kind: PriceRecordEnum.Lowest, months: 3 }, 'lowestMonths'],
+    [{ kind: PriceRecordEnum.Highest, months: 12 }, 'highestMonths'],
+    [{ kind: PriceRecordEnum.Highest, since: '2026-08-28' }, 'highestSince'],
+  ])('%o is %s', (record, key) => {
+    expect(priceRecordKey({ ...record, usual: 80 })).toBe(key);
   });
 });
 

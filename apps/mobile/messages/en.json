@@ -606,7 +606,12 @@
     "since": "No internet. Last online {date} at {time}, prices may have changed."
   },
   "PriceCheck": {
-    "cardLowest": "Lowest in {days} days",
+    "lowestDays": "Lowest in {days} days",
+    "lowestMonths": "Lowest in {months} months",
+    "lowestSince": "Lowest since {since}",
+    "highestDays": "Highest in {days} days",
+    "highestMonths": "Highest in {months} months",
+    "highestSince": "Highest since {since}",
     "lowest": "Lowest recorded price in {days} days",
     "good": "Good price",
     "usual": "Usual price",

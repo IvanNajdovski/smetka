@@ -1165,13 +1165,22 @@ market median and the chain list's "under the market" group.
 national list (`of` 1) and for rows filled before 0081.
 `GET /landing/products/:id/price-check` ("Is this a good price?") sets
 today's cheapest offer against the last 30 days: each chain's daily median
-from the `price_stores` spans, the lowest across chains per day, then
+from `gold_price_history`, the lowest across chains per day, then
 lowest/good/usual/high against the median day (3% either way,
-`priceCheckOf()`). Only chains priced on 24+ of the days count; `{}` when
-the cheapest today isn't one of them.
+`priceCheckOf()`). Only chains priced on 80% of the days count; `{}` when
+the cheapest today isn't one of them. `record` is the longest time today's
+price is the lowest or highest of (`priceRecordOf()`: 30 days, 2, 3, 6, 12
+months, or `since` the archive's first day, `PRICE_HISTORY_START`), by the
+same rules; a time longer than the archive isn't offered, and "highest"
+compares only the chains selling it today (a cheaper chain out of stock
+isn't a price rise).
+**`gold_price_history`** (migration 0131): one row per chain, product and run
+of days at one price, written nightly by `services/ingest`'s
+`price_history.py`; it holds the days before today, `gold_chain_prices` has
+today. A product missing there has no price check.
 `GET /landing/products/price-checks?ids=` answers the same for the cards on
-screen (up to 60, `{checks: {id: …}}`, none = left out). It reads
-`price_stores`, so each product's answer is kept in memory for an hour
+screen (up to 60, `{checks: {id: …}}`, none = left out). Each product's
+answer is kept in memory for an hour
 (`PRICE_CHECK_CACHE_*`). Clients ask through `priceCheckLoader`
 (`packages/api-client`), which joins cards that appear together, and
 `cardVerdict` says something only for an unusual price that is the

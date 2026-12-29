@@ -1,18 +1,19 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { PriceVerdictEnum } from '@smetka/shared-types';
+import { PriceRecordEnum, PriceVerdictEnum } from '@smetka/shared-types';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
-import { priceCheckOf } from './landing.helpers.js';
+import { PRICE_HISTORY_START } from './landing.constants.js';
+import { priceCheckOf, priceRecordOf, type IPriceRun } from './landing.helpers.js';
 import { LandingService } from './landing.service.js';
 
 const DAY = '2026-12-22';
 const back = (n: number) => new Date(Date.parse(DAY) - n * 86_400_000).toISOString().slice(0, 10);
 /** a chain's price on each of the 29 days before today, by days back */
 const month = (chainId: string, price: (n: number) => number | undefined) =>
-  Array.from({ length: 29 }, (_, i) => ({ chainId, day: back(i + 1), price: price(i + 1) })).filter(
-    (h): h is { chainId: string; day: string; price: number } => h.price !== undefined,
+  Array.from({ length: 29 }, (_, i) => ({ chainId, firstDay: back(i + 1), lastDay: back(i + 1), price: price(i + 1) })).filter(
+    (h): h is IPriceRun => h.price !== undefined,
   );
 const verdict = (price: number, history: ReturnType<typeof month>) =>
   priceCheckOf(DAY, [{ chainId: 'a', price }], history)?.verdict;
@@ -49,8 +50,57 @@ describe('priceCheckOf', () => {
   });
 });
 
+describe('priceRecordOf', () => {
+  /** runs given as [price, first day back, last day back] */
+  const runs = (chainId: string, ...of: [number, number, number][]): IPriceRun[] =>
+    of.map(([price, from, to]) => ({ chainId, price, firstDay: back(from), lastDay: back(to) }));
+  const record = (price: number, history: IPriceRun[], day = DAY) => priceRecordOf(day, [{ chainId: 'a', price }], history);
+
+  it.each([
+    ['a month', runs('a', [60, 116, 40], [80, 39, 1]), 70, { kind: PriceRecordEnum.Lowest, months: 1, usual: 80 }],
+    ['two months', runs('a', [60, 116, 70], [80, 69, 1]), 70, { kind: PriceRecordEnum.Lowest, months: 2, usual: 80 }],
+    ['three months', runs('a', [60, 116, 100], [80, 99, 1]), 70, { kind: PriceRecordEnum.Lowest, months: 3, usual: 80 }],
+    ['the whole archive', runs('a', [80, 116, 1]), 70, { kind: PriceRecordEnum.Lowest, since: PRICE_HISTORY_START, usual: 80 }],
+    ['the highest too', runs('a', [95, 116, 70], [80, 69, 1]), 90, { kind: PriceRecordEnum.Highest, months: 2, usual: 80 }],
+    ['the highest of all', runs('a', [80, 116, 1]), 90, { kind: PriceRecordEnum.Highest, since: PRICE_HISTORY_START, usual: 80 }],
+  ])('names the longest time: %s', (_name, history, price, expected) => {
+    expect(record(price, history)).toEqual(expected);
+  });
+
+  it('says nothing for a price that has not moved, or only a little', () => {
+    expect(record(80, runs('a', [80, 116, 1]))).toBeUndefined();
+    expect(record(79, runs('a', [80, 116, 1]))).toBeUndefined();
+    expect(record(81, runs('a', [80, 116, 1]))).toBeUndefined();
+  });
+
+  it('goes on once the price is the usual one of the shorter times', () => {
+    // down 40 days ago and stayed: usual for the month, still the lowest of three
+    expect(record(60, runs('a', [80, 116, 41], [60, 40, 1]))).toMatchObject({ since: PRICE_HISTORY_START });
+  });
+
+  it('counts a chain only in the times it has prices for', () => {
+    // priced for 50 days: enough for a month and two, not for three
+    expect(record(70, runs('a', [80, 50, 1]))).toMatchObject({ months: 2 });
+    // ten missing days in the archive don't take a chain out
+    expect(record(70, runs('a', [80, 116, 60], [80, 49, 1]))).toMatchObject({ since: PRICE_HISTORY_START });
+    // another chain was cheaper before and is out today: not the lowest anywhere, nor a high
+    expect(record(70, [...runs('a', [80, 116, 1]), ...runs('b', [65, 116, 1])])).toBeUndefined();
+  });
+
+  it('offers six and twelve months only when the archive is that long', () => {
+    const at = (day: string) => {
+      const first = { chainId: 'a', price: 60, firstDay: PRICE_HISTORY_START, lastDay: '2026-09-10' };
+      const rest = { chainId: 'a', price: 80, firstDay: '2026-09-11', lastDay: back(-1000) };
+      return record(70, [first, rest], day);
+    };
+    expect(at('2027-02-20')).toMatchObject({ months: 3 });
+    expect(at('2027-03-20')).toMatchObject({ months: 6 });
+    expect(at('2027-09-20')).toMatchObject({ months: 12 });
+  });
+});
+
 const id = (n: number) => `${String(n).repeat(8)}-0000-4000-8000-000000000000`;
-const [MILK, SILVER, RAW, KAM, VERO, SILVER2, RAW2, BREAD, RAW3] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(id);
+const [MILK, KAM, VERO, OFF, BREAD, HELD] = [1, 2, 3, 4, 5, 6].map(id);
 const SCHEMA = `price_check_test_${process.pid}`;
 
 // The query on a real Postgres in a throwaway schema (SAVINGS_TEST_SOCKET,
@@ -67,20 +117,11 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('productPriceCheck in Postgres
       create table categories(id uuid primary key, parent_id uuid, name_en text);
       create table gold_products(id uuid primary key, status text, category_id uuid);
       create table chains(id uuid primary key, enabled boolean);
-      create table silver_products(id uuid primary key, check_status text);
-      create table silver_products_gold_product(silver_product_id uuid, gold_product_id uuid);
-      create table raw_products(id uuid primary key, chain_id uuid, silver_product_id uuid, second_class boolean default false, short_dated boolean default false, reduced boolean default false);
-      create table prices(id int primary key, raw_product_id uuid, price numeric(10,2));
-      create table stores(store_no int primary key, excluded_from_comparison boolean default false);
-      create table price_stores(price_id int, store_no int, first_seen date, last_seen date);
+      create table gold_price_history(gold_product_id uuid, chain_id uuid, price float8, first_day date, last_day date);
       create table gold_chain_prices(day date, chain_id uuid, gold_product_id uuid, second_class boolean, price float8, short_dated boolean default false, reduced boolean default false);
       create table unconfirmed_prices(day date, chain_id uuid, gold_product_id uuid);
       insert into gold_products values ('${MILK}','released',null);
-      insert into chains values ('${KAM}',true),('${VERO}',true);
-      insert into silver_products values ('${SILVER}','checked'),('${SILVER2}','checked');
-      insert into silver_products_gold_product values ('${SILVER}','${MILK}'),('${SILVER2}','${MILK}');
-      insert into raw_products values ('${RAW}','${KAM}','${SILVER}'),('${RAW2}','${VERO}','${SILVER2}');
-      insert into stores values (1,false),(2,false),(3,false),(9,true);`);
+      insert into chains values ('${KAM}',true),('${VERO}',true),('${OFF}',false);`);
   });
 
   afterAll(async () => {
@@ -88,43 +129,40 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('productPriceCheck in Postgres
     await pg.end();
   });
 
-  // KAM: 80 for a long time at three stores, one at 100 now and then; 70 today
+  // KAM: 80 for two months, 60 before that; 70 today. A chain that is off had 10
   // answers are kept in memory, so changed prices need a new service
   const start = () => (service = new LandingService(drizzle(pg) as TDrizzleDB));
 
   beforeEach(async () => {
     start();
     await pg.unsafe(`
-      delete from prices; delete from price_stores; delete from gold_chain_prices; delete from unconfirmed_prices;
-      insert into prices values (1,'${RAW}',80),(2,'${RAW}',100),(3,'${RAW}',70),(4,'${RAW}',10),(5,'${RAW2}',40);
-      insert into price_stores values (1,1,'2026-01-01','${back(1)}'),(1,2,'2026-01-01','${back(1)}'),
-        (2,3,'${back(12)}','${back(8)}'),(3,1,'${DAY}','${DAY}'),
-        (4,9,'2026-01-01','${DAY}'),(4,1,'2025-01-01','${back(30)}');
+      delete from gold_price_history; delete from gold_chain_prices; delete from unconfirmed_prices;
+      insert into gold_price_history values ('${MILK}','${KAM}',60,'${back(116)}','${back(65)}'),
+        ('${MILK}','${KAM}',80,'${back(64)}','${DAY}'),('${MILK}','${OFF}',10,'${back(116)}','${back(1)}');
       insert into gold_chain_prices values ('${DAY}','${KAM}','${MILK}',false,70),('${DAY}','${KAM}','${MILK}',true,20);`);
   });
 
-  it("reads each day's median from the spans: no excluded store, nothing over 30 days old", async () => {
+  it('sets today against the kept history, today itself from the day\'s prices', async () => {
     expect(await service.productPriceCheck(MILK)).toEqual({
-      check: { day: DAY, days: 30, price: 70, low: 70, high: 80, usual: 80, verdict: PriceVerdictEnum.Lowest },
+      check: {
+        day: DAY, days: 30, price: 70, low: 70, high: 80, usual: 80, verdict: PriceVerdictEnum.Lowest,
+        record: { kind: PriceRecordEnum.Lowest, months: 2, usual: 80 },
+      },
     });
   });
 
   it('answers for several at once, leaves out one it knows nothing about, and keeps the answers', async () => {
-    // bread is its own listing at Vero (its silver row's id is its own)
     await pg.unsafe(`
-      insert into gold_products values ('${BREAD}','released',null);
-      insert into silver_products values ('${BREAD}','checked');
-      insert into silver_products_gold_product values ('${BREAD}','${BREAD}');
-      insert into raw_products values ('${RAW3}','${VERO}','${BREAD}');
-      insert into prices values (6,'${RAW3}',40);
-      insert into price_stores values (6,2,'2026-01-01','${back(1)}');
-      insert into gold_chain_prices values ('${DAY}','${VERO}','${BREAD}',false,48);`);
+      insert into gold_products values ('${BREAD}','released',null),('${HELD}','pending',null);
+      insert into gold_price_history values ('${BREAD}','${VERO}',40,'${back(116)}','${back(1)}'),
+        ('${HELD}','${VERO}',40,'${back(116)}','${back(1)}');
+      insert into gold_chain_prices values ('${DAY}','${VERO}','${BREAD}',false,48),('${DAY}','${VERO}','${HELD}',false,30);`);
     const unknown = '00000000-0000-4000-8000-000000000000';
-    const { checks } = await service.productPriceChecks([MILK, BREAD, unknown, MILK]);
+    const { checks } = await service.productPriceChecks([MILK, BREAD, HELD, unknown, MILK]);
     expect(Object.keys(checks).sort()).toEqual([MILK, BREAD].sort());
     expect(checks[MILK]).toMatchObject({ price: 70, usual: 80, verdict: PriceVerdictEnum.Lowest });
-    expect(checks[BREAD]).toMatchObject({ price: 48, usual: 40, verdict: PriceVerdictEnum.High });
-    await pg.unsafe('delete from prices');
+    expect(checks[BREAD]).toMatchObject({ price: 48, usual: 40, verdict: PriceVerdictEnum.High, record: { kind: PriceRecordEnum.Highest } });
+    await pg.unsafe('delete from gold_price_history');
     expect(await service.productPriceChecks([MILK, BREAD])).toEqual({ checks });
   });
 
