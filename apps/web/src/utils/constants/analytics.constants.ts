@@ -26,8 +26,8 @@ export enum AnalyticsEventEnum {
   Language = 'language',
   /** theme switched: { mode: light | dark } */
   Theme = 'theme',
-  /** the app teaser's "notify me" mail link */
-  AppNotify = 'app-notify',
+  /** the app's Google Play page opened: { from: home | footer } */
+  AppStore = 'app-store',
   /** the footer's contact email */
   ContactEmail = 'contact-email',
   /** a footer social link: { network: facebook | instagram } */

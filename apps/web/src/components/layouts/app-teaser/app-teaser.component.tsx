@@ -2,10 +2,10 @@ import { useTranslations } from 'next-intl';
 
 import { PhoneMockup } from '@/components/icons/phone-mockup/phone-mockup.component';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
+import { GOOGLE_PLAY_URL } from '@/utils/constants/site.constants';
 
-// the coming app on the fixed dark brand band, with a mail link to be told
-// when it launches (no accounts or forms in release 1); a drawn phone
-// beside the text on wide screens, rising from the band's bottom edge below it
+// the Android app on the fixed dark brand band, with its Google Play link; a
+// drawn phone beside the text on wide screens, rising from the band's bottom edge below it
 export const AppTeaser = () => {
   const t = useTranslations('Home');
 
@@ -19,13 +19,19 @@ export const AppTeaser = () => {
             </h2>
             <p className="mt-3 text-paper/75">{t(RECEIPTS_ENABLED ? 'appBody' : 'appBodyPrices')}</p>
           </div>
-          <a
-            data-umami-event="app-notify"
-            href={`mailto:contact@smetka.mk?subject=${encodeURIComponent(t('notifySubject'))}`}
-            className="shrink-0 rounded-control bg-paper px-5 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
-          >
-            {t('notify')}
-          </a>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <a
+              href={GOOGLE_PLAY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="app-store"
+              data-umami-event-from="home"
+              className="shrink-0 rounded-control bg-paper px-5 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+            >
+              {t('appGet')}
+            </a>
+            <p className="text-sm text-paper/75">{t('appFree')}</p>
+          </div>
         </div>
         <PhoneMockup className="pointer-events-none relative mx-auto mt-8 -mb-36 w-40 sm:-mb-40 lg:absolute lg:top-8 lg:right-10 lg:m-0 lg:w-44 lg:rotate-6" />
       </div>
