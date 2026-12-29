@@ -29,6 +29,7 @@ import { basketSpent, planForChoice, type IShopChoice } from '@/hooks/use-shop-p
 import { useShopPlan } from '@/hooks/use-shop-plan/use-shop-plan.hook';
 import { useShopSession } from '@/hooks/use-shop-session/use-shop-session.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
+import { RatingServices } from '@/utils/services/rating.services';
 import { StorageServices } from '@/utils/services/storage.services';
 
 import { SHOP_CHOICE_STORAGE_KEY, SHOP_UNDO_MS } from './shop-screen.constants';
@@ -175,8 +176,11 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
   };
   const finish = async () => {
     setIsFinishFailed(false);
-    if (await session.finish()) onFinished();
-    else setIsFinishFailed(true);
+    // before finish() empties them
+    const hasBought = session.items.some((i) => i.checked);
+    if (!(await session.finish())) return setIsFinishFailed(true);
+    onFinished();
+    if (hasBought) void RatingServices.tripFinished();
   };
   const onFinished = () => {
     setIsEndAsked(false);

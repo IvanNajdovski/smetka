@@ -654,14 +654,23 @@ doesn't know.
 camera's full size the JPEG could pass the API's limit (4.5 MB of base64), so
 without a fitting size the quality is lowered instead.
 
-### OCR: ML Kit via `@infinitered/react-native-mlkit-text-recognition`
+### OCR: ML Kit on Android, Apple Vision on iOS
+
+**iOS** uses Apple Vision through the local module `modules/vision-text`
+(`ocr.services.ios.ts`, which Metro picks over `ocr.services.ts`). Google
+ships no arm64 **simulator** build of ML Kit, so with it the app doesn't
+build for the simulator on Apple Silicon; both ML Kit packages are kept out
+of iOS by `expo.autolinking.ios.exclude` in `package.json`. Vision also reads
+Cyrillic (Russian and Ukrainian; it has no Macedonian). Not yet tried on a
+real receipt. **Android** uses ML Kit via
+`@infinitered/react-native-mlkit-text-recognition`; the rest of this section
+is about it.
 
 Chosen over the alternatives (2026-10-01):
 
 - It's an Expo module (Expo Modules API, so fine on RN 0.86's New
   Architecture, autolinked, no config plugin), maintained by Infinite Red,
-  and uses the same Google ML Kit recognizer on both platforms, so output
-  is consistent.
+  and wraps Google's ML Kit recognizer.
 - It returns blocks → lines **with bounding boxes**. Receipt rows have a
   wide gap between columns, which ML Kit splits into separate blocks; the
   server parser needs whole printed rows. `utils/helpers/ocr-lines.helpers.ts`
@@ -690,6 +699,19 @@ on Android — Tesseract with `mkd` data, as `services/ingest` uses for dm.mk,
 is the on-device fallback).
 
 Row grouping assumes a roughly upright, flat photo.
+
+## Release builds: R8, and the rating card
+
+- **R8 and resource shrinking are on for release builds** (`app.json`,
+  `expo-build-properties`); debug and dev builds don't shrink, so what R8
+  breaks only shows in a release build. After adding or upgrading a native
+  module, try a release build on a phone (receipt scan, barcode, map,
+  notifications, sign-in) before it goes to the store. A class it removed by
+  mistake is kept with `extraProguardRules` in the same place.
+- **The store's rating card** (`utils/services/rating.services.ts`) is asked
+  for after a finished trip where something was ticked: from the second trip,
+  at most every 90 days. The store decides whether it shows and doesn't say.
+  Never call it from a button (Google's rule), and ask nothing before it.
 
 ## Conventions specific to this app
 
