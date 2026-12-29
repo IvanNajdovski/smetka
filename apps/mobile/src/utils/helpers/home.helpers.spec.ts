@@ -1,7 +1,7 @@
 import type { ILandingOffer, TLandingDeal } from '@smetka/shared-types';
 import { describe, expect, it } from 'vitest';
 
-import { compareMonths, monthsOfReceipts, personalInflation, pickMyDeals, previousMonthKey } from './home.helpers';
+import { compareMonths, pickMyDeals, previousMonthKey } from './home.helpers';
 
 const NOW = new Date(2026, 11, 3); // 3 Dec 2026
 
@@ -77,34 +77,5 @@ describe('pickMyDeals', () => {
       1,
     );
     expect(deals.map((d) => d.goldProductId)).toEqual(['d']);
-  });
-});
-
-describe('monthsOfReceipts', () => {
-  it('counts calendar months from the oldest, this one included', () => {
-    expect(monthsOfReceipts([], NOW)).toBe(0);
-    expect(monthsOfReceipts([{ month: '2026-12', total: 1, receiptCount: 1 }], NOW)).toBe(1);
-    expect(monthsOfReceipts([{ month: '2026-10', total: 1, receiptCount: 1 }], NOW)).toBe(3);
-    expect(monthsOfReceipts([{ month: '2025-12', total: 1, receiptCount: 1 }], NOW)).toBe(13);
-  });
-});
-
-describe('personalInflation', () => {
-  const week = (iso: string, total: number) => ({ week: iso, total, priced: 1 });
-
-  it('compares the latest week with 13, 26 and 52 weeks before, when the series reaches them', () => {
-    const weeks = [
-      week('2026-11-30', 1050),
-      week('2026-08-31', 1000), // 13 weeks before
-      week('2026-06-01', 1100), // 26 weeks before
-    ];
-    expect(personalInflation(weeks)).toEqual([
-      { months: 3, changePct: 5 },
-      { months: 6, changePct: -4.5 },
-    ]);
-  });
-
-  it('is empty without weeks', () => {
-    expect(personalInflation([])).toEqual([]);
   });
 });

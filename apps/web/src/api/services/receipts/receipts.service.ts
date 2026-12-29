@@ -10,6 +10,8 @@ export const getReceipt = (receiptId: string) => apiClient.getReceipt(receiptId)
 
 export const getCostOverTime = (receiptId?: string) => apiClient.getCostOverTime({ receiptId });
 
+export const getInflationByChain = () => apiClient.getInflationByChain();
+
 export const getSpendingSummary = () => apiClient.getSpendingSummary();
 
 export const deleteReceipt = (receiptId: string) => apiClient.deleteReceipt(receiptId);

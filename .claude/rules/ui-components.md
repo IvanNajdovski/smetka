@@ -388,7 +388,8 @@ whose photos fail shows `icons/collection-icon`, the site's drawing.
 search is refined.
 Home's personal pieces: `carousels/my-deals-carousel`,
 `cards/month-compare-card`,
-`cards/personal-inflation-card`; `indicators/matching-progress` is a
+`cards/personal-inflation-card` (its chains, and `/inflation`'s, are
+`cards/chain-inflation-row`; web `cards/chain-inflation-card`); `indicators/matching-progress` is a
 scanned receipt's "3 / 10", `indicators/code-frame` the square over the
 camera while it looks for the code. `navigation/view-mode-toggle` is the
 site's By category / All switch, on a receipt's products, Shopping's and a list's.

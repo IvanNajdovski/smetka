@@ -44,6 +44,7 @@ import type {
   ISavedShoppingList,
   ISharedShoppingList,
   ICostOverTime,
+  IInflationByChain,
   IShopRouteResult,
   IShopTown,
   IUserSettings,
@@ -900,6 +901,11 @@ export class ApiClient {
     if (query.weeks) params.set('weeks', String(query.weeks));
     const qs = params.toString();
     return this.get(`/receipts/cost-over-time${qs ? `?${qs}` : ''}`);
+  }
+
+  /** the user's products at each chain now against 3, 6 and 12 months ago */
+  getInflationByChain(): Promise<IInflationByChain> {
+    return this.get('/receipts/inflation-by-chain');
   }
 
   getSpendingSummary(): Promise<ISpendingSummary> {

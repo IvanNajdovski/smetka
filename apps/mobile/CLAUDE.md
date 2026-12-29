@@ -307,7 +307,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     (`monthsOfReceipts`). It compares the latest week of
     `/receipts/cost-over-time` (53 weeks) with 13, 26 and 52 weeks before,
     showing only the periods the series reaches; nothing shows while no
-    line matched.
+    line matched. Under it, "If you shopped only at…": up to three chains
+    (`pickChainInflation`: most spent, rose least, rose most) from
+    `/receipts/inflation-by-chain`; `/inflation` lists every chain. The sums
+    are `@smetka/api-client`'s `inflation.ts`, shared with the site.
   With saved receipts the restock card, the month and inflation come last;
   with receipts on and none saved, the scan invitation. The sums are in
   `utils/helpers/home.helpers.ts` (unit-tested).

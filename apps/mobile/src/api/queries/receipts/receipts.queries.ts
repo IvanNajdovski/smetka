@@ -95,3 +95,12 @@ export const useCostOverTimeQuery = (enabled: boolean, receiptId?: string) =>
     enabled,
     staleTime: 60 * 60 * 1000,
   });
+
+/** "if you shopped only at…": Home's three chains and the My inflation screen */
+export const useInflationByChainQuery = (enabled = true) =>
+  useQuery({
+    queryKey: [...RECEIPTS_QUERY_KEY, 'inflation-by-chain'],
+    queryFn: receiptsService.getInflationByChain,
+    enabled,
+    staleTime: 60 * 60 * 1000,
+  });

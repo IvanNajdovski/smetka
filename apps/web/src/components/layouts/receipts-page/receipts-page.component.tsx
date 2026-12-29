@@ -5,15 +5,16 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import { groupReceiptsByMonth } from '@smetka/api-client';
+import { groupReceiptsByMonth, INFLATION_MIN_MONTHS, monthsOfReceipts } from '@smetka/api-client';
 import { DocumentTextIcon } from '@heroicons/react/24/outline';
 
-import { useCostOverTimeQuery, useReceiptsQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
+import { useCostOverTimeQuery, useInflationByChainQuery, useReceiptsQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { formatMonth } from '@/utils/helpers/date.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 import { purchaseMonth } from '@/utils/helpers/receipt.helpers';
 
+import { ChainInflationCard } from '@/components/cards/chain-inflation-card/chain-inflation-card.component';
 import { ReceiptSummaryCard } from '@/components/cards/receipt-summary-card/receipt-summary-card.component';
 import { MonthSpendingChart } from '@/components/charts/month-spending-chart/month-spending-chart.component';
 import { DebouncedSearchInput } from '@/components/inputs/debounced-search-input/debounced-search-input.component';
@@ -25,7 +26,7 @@ import { AccountShell } from '@/components/layouts/account-shell/account-shell.c
 
 // /receipts: this month's spending and month by month, what all the receipts
 // would cost today (the chart over time
-// opens on demand), then (with a search and a store filter) everything the user scanned, newest first under its
+// opens on demand), My inflation once receipts span 3 months, then (with a search and a store filter) everything the user scanned, newest first under its
 // month with that month's checked spending, 20 at a time; Scan receipt stays on top
 export const ReceiptsPage = () => {
   const locale = useLocale();
@@ -37,6 +38,8 @@ export const ReceiptsPage = () => {
   const isFiltered = Boolean(q || chainId);
   const spending = useSpendingQuery(isAuthenticated);
   const cost = useCostOverTimeQuery(isAuthenticated);
+  const showsInflation = monthsOfReceipts(spending.data?.months ?? [], new Date()) >= INFLATION_MIN_MONTHS;
+  const inflation = useInflationByChainQuery(isAuthenticated && showsInflation);
   const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useReceiptsQuery(isAuthenticated, { q: q || undefined, chainId });
 
   const receipts = data?.pages.flatMap((p) => p.items) ?? [];
@@ -93,6 +96,7 @@ export const ReceiptsPage = () => {
               ) : null}
             </section>
           ) : null}
+          {showsInflation && inflation.data ? <ChainInflationCard data={inflation.data} cost={cost.data} /> : null}
           <div className="mt-3 flex flex-col gap-3">
             <DebouncedSearchInput onSearch={setQ} delayMs={300} label={tr('search')} placeholder={tr('search')} />
             {chains.length > 1 ? (

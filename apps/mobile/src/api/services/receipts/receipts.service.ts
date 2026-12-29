@@ -31,3 +31,6 @@ export const discardDraft = (receiptId: string) => apiClient.discardReceiptDraft
 
 /** one receipt's basket, or every saved receipt's, priced week by week */
 export const getCostOverTime = (receiptId?: string) => apiClient.getCostOverTime({ receiptId });
+
+/** the same basket bought at one chain only, chain by chain */
+export const getInflationByChain = () => apiClient.getInflationByChain();

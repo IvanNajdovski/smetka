@@ -61,6 +61,12 @@ export class ReceiptsController {
     return this.receiptsService.costOverTime(user.sub, query);
   }
 
+  // declared before ':id': the user's products at each chain now against months ago
+  @Get('inflation-by-chain')
+  async inflationByChain(@CurrentUser() user: IAuthenticatedUser) {
+    return this.receiptsService.inflationByChain(user.sub);
+  }
+
   // declared before ':id' so "spending" isn't read as a receipt id
   @Get('spending')
   async spending(@CurrentUser() user: IAuthenticatedUser) {

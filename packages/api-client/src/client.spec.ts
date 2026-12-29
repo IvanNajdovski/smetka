@@ -97,6 +97,12 @@ describe('ApiClient receipt methods', () => {
     expect(lastCall().url).toBe(`${BASE_URL}/receipts/spending`);
   });
 
+  it('getInflationByChain hits /receipts/inflation-by-chain', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ products: 0, chains: [] }));
+    await expect(client.getInflationByChain()).resolves.toEqual({ products: 0, chains: [] });
+    expect(lastCall().url).toBe(`${BASE_URL}/receipts/inflation-by-chain`);
+  });
+
   it('throws ApiError with status and body on a non-2xx response', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ message: 'Receipt not found' }, 404));
     const error = await client.getReceipt('missing').catch((e: unknown) => e);

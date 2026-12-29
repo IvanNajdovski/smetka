@@ -38,6 +38,7 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
       create table gold_products(id uuid primary key, canonical_name text, canonical_name_en text, image_url text);
       create table chains(id uuid primary key, name text, slug text, logo_url text, logo_on_dark boolean default false);
       create table gold_chain_prices(day date, gold_product_id uuid, chain_id uuid, price numeric, second_class boolean default false, short_dated boolean default false, reduced boolean default false);
+      create table gold_price_history(gold_product_id uuid, chain_id uuid, price float8, first_day date, last_day date);
       create table user_product_stats(user_id uuid, gold_product_id uuid check (gold_product_id <> '${BREAD}'),
         purchase_count int not null default 0, avg_interval_days numeric(8,2), last_purchased_at timestamptz,
         avg_price_paid numeric(10,2), muted boolean not null default false, notify boolean not null default true,
@@ -105,6 +106,33 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', (
     // 2/30 of 911 den, not 2 x 911
     expect(JSON.stringify(worth)).toContain('60.7');
     expect(JSON.stringify(worth)).not.toContain('1822');
+  });
+
+  it('prices the basket at each chain now and 3 months ago, by the price held longest that week', async () => {
+    // 20 products bought twice at KAM, all sold at Vero too; Vero went from 100 to 110,
+    // with a one-day offer inside the week 3 months ago
+    await pg.unsafe(`
+      delete from receipt_lines;
+      create temp table bought as select gen_random_uuid() as g from generate_series(1, 20);
+      insert into receipt_lines(receipt_id,raw_string,qty,unit_price,line_total,gold_product_id)
+        select '${RECEIPT}','X',2,100,200,g from bought;
+      insert into gold_price_history
+        select g, '${KAM}'::uuid, 100, current_date - 10, current_date - 1 from bought union all
+        select g, '${VERO}'::uuid, 110, current_date - 10, current_date - 1 from bought union all
+        select g, '${VERO}'::uuid, 100, current_date - 130, (current_date - 1 - interval '3 months')::date - 1 from bought union all
+        select g, '${VERO}'::uuid, 50, (current_date - 1 - interval '3 months')::date, (current_date - 1 - interval '3 months')::date from bought`);
+    const result = await service.inflationByChain(USER);
+    expect(result.products).toBe(20);
+    expect(result.chains.find((c) => c.slug === 'vero')).toMatchObject({
+      periods: [{ months: 3, changePct: 10, products: 20, totalHere: 4400, totalUsual: 4000 }],
+      noHistoryMonths: [6, 12],
+    });
+    // KAM sells them, but its prices only go back 10 days
+    expect(result.chains.find((c) => c.slug === 'kam')).toMatchObject({ isUsual: true, periods: [], noHistoryMonths: [3, 6, 12] });
+    // another user's receipts, or a draft, never count
+    expect(await service.inflationByChain(VERO)).toEqual({ products: 0, chains: [] });
+    await pg.unsafe('drop table bought; delete from gold_price_history; update receipts set saved = false');
+    expect(await service.inflationByChain(USER)).toEqual({ products: 0, chains: [] });
   });
 
   it('says how many products a Save put on My products', async () => {
