@@ -1,73 +1,94 @@
 # Google Play listing
 
 Limits: title 30 characters, short description 80, full description 4000.
-The Albanian was written by Claude: have a native speaker read it first.
+The Albanian was written by Claude: have a native speaker read it.
 
 ## mk-MK (default)
 
-**Title:** Сметка: цени во маркети
+**Title:** Сметка: цени, акции, маркети
 
-**Short:** Споредете цени во маркети и аптеки и дознајте каде ви е поевтина листата.
+**Short:** Споредете цени и акции од 17 маркети и аптеки. Најдете каде е поевтино.
 
 **Full:**
 
-Каде денес е поевтино она што го купувате? Сметка ги споредува цените од ценовниците што маркетите и аптеките во Северна Македонија ги објавуваат.
+Истиот производ често има различна цена во секој маркет. Сметка ги споредува цените и акциите од 17 маркети, дрогерии и аптеки во Северна Македонија и ви покажува каде е поевтино денес.
 
-• Пребарајте производ и видете ја цената во секој маркет
-• Скенирајте баркод и споредете на лице место
-• Направете листа и дознајте каде излегува најевтино, во една или повеќе продавници близу вас
-• Прегледајте ги денешните акции
-• Следете ги производите што ги купувате
-• Скенирајте ги фискалните сметки и видете колку трошите и што е поевтино на друго место
+СПОРЕДБА НА ЦЕНИ
+Пребарајте производ и видете ја цената во секој маркет, со цена по килограм или литар. Во продавница, скенирајте го баркодот и споредете на лице место.
 
-Без сметка: пребарување, споредба и една листа на телефонот. Со бесплатна сметка: повеќе листи, истите листи и на smetka.mk, следени производи и вашите фискални сметки.
+ЛИСТА ЗА ПАЗАРУВАЊЕ
+Додајте ги намирниците и Сметка пресметува каде целата листа излегува најевтино: во еден маркет или во комбинација од неколку близу вас, со мапа и рута.
 
-Без реклами. Локацијата е по желба и служи само за да ги најдеме продавниците близу вас.
+АКЦИИ И ПОПУСТИ
+Прегледајте ги денешните акции по маркет. Зачувајте ги производите што ги купувате и добијте известување кога ќе поевтинат.
 
-Сметка е независна и не продава производи. Цените се од објавените ценовници; во продавницата може да се разликуваат.
+ФИСКАЛНИ СМЕТКИ
+Скенирајте ја сметката од маркет и видете колку трошите, на што, и колку истите производи би чинеле денес на друго место.
+
+МАРКЕТИ И АПТЕКИ
+Веро, КАМ, Тинекс, Рамстор, СПАР, Стокомак, Жито, Зур, Кипер, Дим, Амаро, Монтенегро, Атанасовски, dm, Зегин, Еурофарм и Виола.
+
+БЕЗ РЕКЛАМИ
+За пребарување, споредба и една листа не ви треба регистрација. Со бесплатна регистрација добивате повеќе листи, истите листи и на smetka.mk, известувања и вашите фискални сметки. Локацијата е по желба и служи само за да ги најдеме продавниците близу вас.
+
+Сметка е независна и не продава производи. Цените се од ценовниците што маркетите и аптеките ги објавуваат; во продавницата може да се разликуваат.
 
 ## en-GB
 
-**Title:** Smetka: supermarket prices
+**Title:** Smetka: grocery prices & deals
 
-**Short:** Compare supermarket and pharmacy prices and see where your list costs less.
+**Short:** Compare prices and deals at 17 supermarkets and pharmacies in North Macedonia.
 
 **Full:**
 
-Where do the things you buy cost less today? Smetka compares prices from the price lists that supermarkets and pharmacies in North Macedonia publish.
+The same product often costs a different amount in every shop. Smetka compares prices and promotions from 17 supermarkets, drugstores and pharmacies in North Macedonia and shows you where it costs less today.
 
-• Search for a product and see its price at each chain
-• Scan a barcode and compare while you shop
-• Make a list and see where it costs least, at one store or several near you
-• Browse today's promotions
-• Follow the products you buy
-• Scan your receipts to see what you spend and what costs less elsewhere
+COMPARE PRICES
+Search for a product and see its price at each chain, with the price per kilo or litre. In the shop, scan the barcode and compare on the spot.
 
-Without an account: search, compare and keep one list on your phone. With a free account: several lists, the same lists on smetka.mk, followed products and your receipts.
+SHOPPING LIST
+Add your groceries and Smetka works out where the whole list costs least: at one store, or a combination of stores near you, with a map and route.
 
-No ads. Location is optional and only used to find the stores near you.
+DEALS AND DISCOUNTS
+Browse today's promotions by chain. Save the products you buy and get a notification when they get cheaper.
 
-Smetka is independent and doesn't sell products. Prices come from the published price lists and may differ in the store.
+RECEIPTS
+Scan a supermarket receipt to see how much you spend, on what, and what the same products would cost elsewhere today.
+
+SUPERMARKETS AND PHARMACIES
+Vero, KAM, Tinex, Ramstore, SPAR, Stokomak, Zito, Zur, Kipper, Dim, Amaro, Montenegro, Atanasovski, dm, Zegin, Eurofarm and Viola.
+
+NO ADS
+You don't need an account to search, compare and keep one list. A free account adds more lists, the same lists on smetka.mk, notifications and your receipts. Location is optional and only used to find the stores near you.
+
+Smetka is independent and doesn't sell products. Prices come from the price lists that supermarkets and pharmacies publish and may differ in the store.
 
 ## sq
 
-**Title:** Smetka: çmimet në markete
+**Title:** Smetka: çmime dhe aksione
 
-**Short:** Krahasoni çmimet në markete dhe farmaci dhe shihni ku kushton më pak lista.
+**Short:** Krahasoni çmimet dhe aksionet në 17 markete e farmaci. Shihni ku kushton më pak.
 
 **Full:**
 
-Ku kushtojnë më pak sot gjërat që blini? Smetka krahason çmimet nga listat e çmimeve që publikojnë marketet dhe farmacitë në Maqedoninë e Veriut.
+I njëjti produkt shpesh ka çmim të ndryshëm në çdo market. Smetka krahason çmimet dhe aksionet nga 17 markete, drogeri dhe farmaci në Maqedoninë e Veriut dhe ju tregon ku kushton më pak sot.
 
-• Kërkoni një produkt dhe shihni çmimin në çdo rrjet
-• Skanoni barkodin dhe krahasoni gjatë blerjes
-• Bëni një listë dhe shihni ku kushton më pak, në një ose disa dyqane pranë jush
-• Shikoni aksionet e sotme
-• Ndiqni produktet që blini
-• Skanoni faturat dhe shihni sa shpenzoni dhe çfarë kushton më pak diku tjetër
+KRAHASIMI I ÇMIMEVE
+Kërkoni një produkt dhe shihni çmimin në çdo market, me çmimin për kilogram ose litër. Në dyqan, skanoni barkodin dhe krahasoni në vend.
 
-Pa llogari: kërkim, krahasim dhe një listë në telefon. Me llogari falas: disa lista, të njëjtat lista në smetka.mk, produkte të ndjekura dhe faturat tuaja.
+LISTA E BLERJEVE
+Shtoni produktet dhe Smetka llogarit ku kushton më pak e gjithë lista: në një market ose në një kombinim marketesh pranë jush, me hartë dhe rrugë.
 
-Pa reklama. Vendndodhja është opsionale dhe përdoret vetëm për të gjetur dyqanet pranë jush.
+AKSIONE DHE ZBRITJE
+Shikoni aksionet e sotme sipas marketit. Ruani produktet që blini dhe merrni njoftim kur të bëhen më të lira.
 
-Smetka është e pavarur dhe nuk shet produkte. Çmimet vijnë nga listat e publikuara të çmimeve dhe në dyqan mund të ndryshojnë.
+FATURAT FISKALE
+Skanoni faturën nga marketi dhe shihni sa shpenzoni, për çfarë, dhe sa do të kushtonin sot të njëjtat produkte diku tjetër.
+
+MARKETE DHE FARMACI
+Vero, KAM, Tinex, Ramstore, SPAR, Stokomak, Zhito, Zur, Kipper, Dim, Amaro, Montenegro, Atanasovski, dm, Zegin, Eurofarm dhe Viola.
+
+PA REKLAMA
+Për kërkim, krahasim dhe një listë nuk ju duhet regjistrim. Me regjistrim falas merrni më shumë lista, të njëjtat lista në smetka.mk, njoftime dhe faturat tuaja. Vendndodhja është opsionale dhe përdoret vetëm për të gjetur dyqanet pranë jush.
+
+Smetka është e pavarur dhe nuk shet produkte. Çmimet vijnë nga listat që publikojnë marketet dhe farmacitë; në dyqan mund të ndryshojnë.

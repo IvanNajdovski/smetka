@@ -25,3 +25,5 @@ export const SHOPPING_LISTS_COPY_STORAGE_KEY = 'smetka.lists.copy';
 export const GEMINI_CONSENT_STORAGE_KEY = 'smetka.receipts.gemini.v2';
 /** where a trip under way was started (utils/services/live-place.services.ts) */
 export const SHOP_TRIP_PLACE_STORAGE_KEY = 'smetka.shop.tripPlace.v1';
+/** finished shopping trips, and when the store's rating card was last asked for */
+export const RATING_STORAGE_KEY = 'smetka.rating';
