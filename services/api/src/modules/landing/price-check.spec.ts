@@ -43,10 +43,10 @@ describe('priceCheckOf', () => {
     expect(priceCheckOf(DAY, today, [...month('a', () => 80), ...month('new', (n) => (n < 5 ? 60 : undefined))])).toBeUndefined();
   });
 
-  it("leaves a new chain's days out of the range", () => {
+  it("leaves a new chain's days out of the range, but isn't the lowest if it was cheaper", () => {
     const today = [{ chainId: 'a', price: 70 }, { chainId: 'new', price: 75 }];
     const check = priceCheckOf(DAY, today, [...month('a', () => 80), ...month('new', (n) => (n < 5 ? 50 : undefined))]);
-    expect(check).toMatchObject({ low: 70, verdict: PriceVerdictEnum.Lowest });
+    expect(check).toMatchObject({ low: 70, verdict: PriceVerdictEnum.Good });
   });
 });
 
@@ -85,6 +85,16 @@ describe('priceRecordOf', () => {
     expect(record(70, runs('a', [80, 116, 60], [80, 49, 1]))).toMatchObject({ since: PRICE_HISTORY_START });
     // another chain was cheaper before and is out today: not the lowest anywhere, nor a high
     expect(record(70, [...runs('a', [80, 116, 1]), ...runs('b', [65, 116, 1])])).toBeUndefined();
+  });
+
+  it('is never the lowest of a time any chain was cheaper in, however short its history', () => {
+    // 7Days bake rolls, 2026-12-29: 35 today, 29 at a chain first seen 40 days ago
+    const history = [...runs('a', [50, 116, 1]), ...runs('b', [29, 40, 20], [50, 19, 1])];
+    expect(record(35, history)).toBeUndefined();
+    expect(record(35, [...runs('a', [50, 116, 1]), ...runs('b', [29, 40, 31], [50, 30, 1])])).toMatchObject({ months: 1 });
+    // the same for "lowest in 30 days": b is priced on too few of them to count
+    const month = [...runs('a', [50, 116, 1]), ...runs('b', [29, 12, 8])];
+    expect(priceCheckOf(DAY, [{ chainId: 'a', price: 35 }], month)?.verdict).toBe(PriceVerdictEnum.Good);
   });
 
   it('offers six and twelve months only when the archive is that long', () => {
