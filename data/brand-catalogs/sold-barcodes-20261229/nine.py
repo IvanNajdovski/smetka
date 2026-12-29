@@ -7,6 +7,12 @@ from eleven import check_feed, owners, require
 from ten import Match, review as review_local
 
 LOCAL = (
+    Match('80f966df-a1ae-4da8-ba45-004ec47299ff', 'ЕВРИДЕЈ Секојдневни Влошки Ол Котон Нормал 60ком',
+          '5201263000102', 'paket', 'https://www.paket.mk/product/every-day-all-cotton-sekodnevni-vloshki-601',
+          'Every Day All Cotton Секојдневни влошки 60/1'),
+    Match('489c640a-db16-46f4-8bc5-2cc6b82101c3', 'ЕВРОПА Бонбони Ноар 100г',
+          '5310002360749', 'evropa', 'https://evropa.com.mk/en/product/69',
+          'Bonbonuar 100g', kind='maker_site'),
     Match('6e5acc1f-1985-47be-8b79-c7de5f3192d1', 'БАРИЛА Тестенини Пене Ригате 500г',
           '8076802085738', 'paket', 'https://www.paket.mk/product/barilla-pene-rigate-makaroni-500gr',
           'Barilla Пене Ригате макарони 500гр'),
@@ -80,6 +86,13 @@ def review(cur):
     cur.execute("set local lock_timeout = '3s'")
     for item in LOCAL:
         review_local(cur, item)
+    review_local(cur, Match(
+        '84bb2903-489c-4912-8658-46e61d7494a1', 'ФРОНДИ Макси Какао Наполитанки 250г',
+        '3850102002245', 'bomago',
+        'https://img1.wsimg.com/blobby/go/504e20f5-7835-4bd6-8ad3-298d1f3b9126/CENOVNIK%20NA%20ARTIKLI%2008.05.2025.pdf#page=24',
+        'FRONDI kola^i 250g KAKAO'),
+        prior_rejection=('https://paket.mk/product/frondi-cocoa-vafli-so-kakao-polnee-250gr',
+                         'Frondi Cocoa Вафли со какао полнење 250гр'))
     sprite(cur)
     move(cur, {
         '2916c55b-5a7c-42bf-81cb-b4d42d943a92': 'КОЛГЕЈТ Паста За Заби Макс Вајт Јаглен 75мл',

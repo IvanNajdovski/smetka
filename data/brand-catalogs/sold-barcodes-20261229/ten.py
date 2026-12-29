@@ -31,7 +31,7 @@ MATCHES = (
 )
 
 
-def review(cur, item):
+def review(cur, item, *, prior_rejection=None):
     key = item.code.zfill(14)
     cur.execute("select canonical_name, status, barcode from gold_products where id=%s for update",
                 (item.product,))
@@ -51,6 +51,12 @@ def review(cur, item):
     cur.execute("""select gold_product_id::text, source, source_url, status, product_text
                    from barcode_sightings where gtin14=%s for update""", (key,))
     expected = [(item.product, item.source, item.url, 'lead', item.label)] if item.previous else []
+    if prior_rejection is not None:
+        # A separate, reviewed source can support the same code. Never update the rejection.
+        url, label = prior_rejection
+        expected = [(item.product, 'paket', url, 'rejected', label)]
+        if item.source == 'paket':
+            raise RuntimeError('Independent evidence required')
     if cur.fetchall() != expected:
         raise RuntimeError('Review changed evidence for ' + item.code)
     sightings.record(cur, item.code, item.kind, item.source, source_url=item.url,
