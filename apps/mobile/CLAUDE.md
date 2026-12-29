@@ -210,7 +210,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   chain first, then every chain, the price history, and rows of cheaper and
   similar products (`carousels/product-tile-row`, swipe or arrows).
   `cards/price-check-card` says whether
-  today's lowest price is good for the last 30 days (absent when the API has
+  today's lowest price is good for the last 30 days, titled with the longer
+  record when there is one ("Lowest in 3 months", "Highest since August
+  2026": `hooks/use-price-record-label`, also on the cards) (absent when the API has
   no answer or doesn't know the route yet); a merged product (404) opens the one
   it went to (`useProductRedirectQuery`), a gone one says so, any other
   failure offers "Try again" (`ErrorHelpers.isMissing`). Unconfirmed,

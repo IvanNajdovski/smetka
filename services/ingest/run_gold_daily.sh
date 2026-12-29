@@ -113,6 +113,8 @@ flock 9
   # the web home page: per chain/department stats on released gold, and each chain's current flyer
   echo "=== chain stats + flyers $(date -Is)"
   uv run python chain_stats.py --day "$DAY"
+  # each product's prices over time, behind "lowest in 3 months"
+  uv run python price_history.py || echo "price history failed (non-fatal)"
   uv run python fetch_flyers.py
 
   # possible wrong matches and duplicates for a person (reads the prices above)

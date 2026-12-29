@@ -606,7 +606,12 @@
     "since": "Нема интернет. Последно вчитано на {date} во {time}, цените може да се сменети."
   },
   "PriceCheck": {
-    "cardLowest": "Најниска во {days} дена",
+    "lowestDays": "Најниска во {days} дена",
+    "lowestMonths": "Најниска во {months} месеци",
+    "lowestSince": "Најниска од {since}",
+    "highestDays": "Највисока во {days} дена",
+    "highestMonths": "Највисока во {months} месеци",
+    "highestSince": "Највисока од {since}",
     "lowest": "Најниска забележана цена во {days} дена",
     "good": "Добра цена",
     "usual": "Вообичаена цена",

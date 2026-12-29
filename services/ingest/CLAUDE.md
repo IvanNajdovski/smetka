@@ -130,7 +130,7 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   Sizes tab; a reading is `suggested` only when the readings share a unit
   and it alone is near the category's typical price per kg/l/piece; rows
   you settled stay settled until the gold size or name changes),
-  `release_gold.py`, `chain_stats.py` and `fetch_flyers.py` (the web home
+  `release_gold.py`, `chain_stats.py`, `price_history.py` and `fetch_flyers.py` (the web home
   page, below), `quality_checks.py`, a snapshot (last 3 kept) and its encrypted off-site copy (`offsite_backup.py`, private R2 bucket, deploy/README.md). Logs to
   `data/logs/gold_daily_<day>.log` (the price day); check that log, not a session.
 - **Run log**: `run_log.py` writes what each run did for the admin Runs
@@ -340,6 +340,15 @@ live before assuming it matches anything here.
   last prices, which the site dates once they are over 3 days old),
   so the site never shows it priceless. The next refresh after its list
   lands replaces them (`tests/test_chain_stats_carry.py`).
+- **`price_history.py`** (nightly, after `chain_stats.py`) keeps
+  `gold_price_history` (migration 0131): each chain's median per gold product
+  as runs of days at one price, for the site's "lowest / highest in N months".
+  A product that is new there, or whose listings joined or left it since its
+  last fill (`gold_price_history_fills` against `created_at` / `moved_at`), is
+  rebuilt from `price_stores`; the kept `gold_chain_prices` days are added to
+  the rest, so up to a week of failed nights heals itself. Its rules must stay
+  `chain_stats.py`'s. `--all` is the first fill (~80k products, ~12 minutes)
+  and carries on where it stopped; delete a product's fill row to rebuild it.
 - `fetch_flyers.py [chain...]` archives every current flyer each hero chain
   lists into `chain_flyers` (`position` = the page's order, 0 = main) and
   R2: `flyers/<chain>/<hash>.pdf` plus a page-1 `-cover.webp`

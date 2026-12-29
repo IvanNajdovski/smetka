@@ -606,7 +606,12 @@
     "since": "Nuk ka internet. Ngarkuar për herë të fundit më {date} në {time}, çmimet mund të kenë ndryshuar."
   },
   "PriceCheck": {
-    "cardLowest": "Më i ulëti në {days} ditë",
+    "lowestDays": "Më i ulëti në {days} ditë",
+    "lowestMonths": "Më i ulëti në {months} muaj",
+    "lowestSince": "Më i ulëti që nga {since}",
+    "highestDays": "Më i larti në {days} ditë",
+    "highestMonths": "Më i larti në {months} muaj",
+    "highestSince": "Më i larti që nga {since}",
     "lowest": "Çmimi më i ulët i regjistruar në {days} ditë",
     "good": "Çmim i mirë",
     "usual": "Çmim i zakonshëm",

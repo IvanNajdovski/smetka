@@ -1,4 +1,4 @@
-import { PriceVerdictEnum, type IProductPriceCheck, type IProductPriceChecks } from '@smetka/shared-types';
+import { PriceRecordEnum, PriceVerdictEnum, type IPriceRecord, type IProductPriceCheck, type IProductPriceChecks } from '@smetka/shared-types';
 import { PRICE_CHECKS_MAX_IDS } from '@smetka/validation';
 
 /** cards that appear within this time share a request */
@@ -48,10 +48,18 @@ export function isCheckOf(
   return !!check && price !== undefined && Math.round(check.price * 100) === Math.round(price * 100);
 }
 
+/** the text for a record, in each app's own namespace: "Lowest in {months} months" */
+export type TPriceRecordKey = `${PriceRecordEnum}${'Days' | 'Months' | 'Since'}`;
+
+/** one month is said as the 30 days it is */
+export function priceRecordKey(record: IPriceRecord): TPriceRecordKey {
+  return `${record.kind}${record.since ? 'Since' : record.months === 1 ? 'Days' : 'Months'}`;
+}
+
 /**
  * What a card says about its price: only an unusual one, and only when the
  * card's price is the product's lowest today (a promotion at a dearer chain
- * isn't "the lowest in 30 days").
+ * isn't "the lowest in 30 days"). A `record` says more, so it goes first.
  */
 export function cardVerdict(
   check: IProductPriceCheck | null | undefined,

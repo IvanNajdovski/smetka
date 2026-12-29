@@ -16,6 +16,7 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { ReportProblemButton } from '@/components/buttons/report-problem-button/report-problem-button.component';
 import { PriceRange } from '@/components/indicators/price-range/price-range.component';
+import { PriceVerdict } from '@/components/indicators/price-verdict/price-verdict.component';
 import { ProduceGrade } from '@/components/indicators/produce-grade/produce-grade.component';
 import { ReducedChip } from '@/components/indicators/reduced-chip/reduced-chip.component';
 import { ShortDatedChip } from '@/components/indicators/short-dated-chip/short-dated-chip.component';
@@ -168,6 +169,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
               {best.discountPct ? (
                 <span className="mb-1 rounded-chip bg-amber px-2 py-0.5 text-xs font-semibold text-ink">−{best.discountPct}%</span>
               ) : null}
+              <PriceVerdict asBadge productId={data.goldProductId} price={best.price} />
               <p className="w-full text-sm text-slate">
                 {t.rich('cheapestAt', { chain: best.chain.name, b: (chunks) => <span className="font-medium text-ink-2">{chunks}</span> })}
                 {best.availability && best.availability.stores < best.availability.of ? ` · ${t('atStores', best.availability)}` : ''}

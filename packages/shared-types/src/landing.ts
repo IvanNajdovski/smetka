@@ -481,6 +481,23 @@ export enum PriceVerdictEnum {
   High = 'high',
 }
 
+export enum PriceRecordEnum {
+  Lowest = 'lowest',
+  Highest = 'highest',
+}
+
+/** today's lowest price is the lowest or the highest of a longer time: the
+ *  longest one it holds for, never for a price that hasn't moved */
+export interface IPriceRecord {
+  kind: PriceRecordEnum;
+  /** 1 (30 days), 2, 3, 6 or 12; absent with `since` */
+  months?: number;
+  /** the archive's first day, when it holds for everything we have */
+  since?: string;
+  /** the median day of that time */
+  usual: number;
+}
+
 /** "Is this a good price?": the lowest price at any chain, day by day */
 export interface IProductPriceCheck {
   day: string;
@@ -493,6 +510,7 @@ export interface IProductPriceCheck {
   /** the median day */
   usual: number;
   verdict: PriceVerdictEnum;
+  record?: IPriceRecord;
 }
 
 /** no `check` when there isn't enough price history to say */
