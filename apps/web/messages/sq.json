@@ -558,10 +558,10 @@
         "body": "Nga listat zyrtare ditore të çmimeve të marketeve, të detyrueshme me ligj që nga prilli 2025. Pa hamendësime, pa raportime nga përdoruesit."
       }
     },
-    "appTitle": "Së shpejti: aplikacioni",
+    "appTitle": "Сметка tani është edhe aplikacion",
     "appBody": "Fotografoni faturat fiskale për të parë sa shpenzoni, me çmimet dhe aksionet e të gjithë marketeve në xhepin tuaj.",
-    "notify": "Më njoftoni kur të dalë aplikacioni",
-    "notifySubject": "Më njoftoni kur të dalë aplikacioni Сметка",
+    "appGet": "Shkarkojeni nga Google Play",
+    "appFree": "Falas, për Android. Së shpejti edhe për iPhone.",
     "about": {
       "eyebrow": "Si funksionon",
       "title": "Çmime drejtpërdrejt nga marketet",
@@ -705,6 +705,7 @@
     "slogan": "Pazari, më i lehtë",
     "allBrands": "Të gjitha brendet",
     "allChains": "Të gjithë marketet dhe dyqanet",
+    "androidApp": "Aplikacioni për Android",
     "social": "Smetka në rrjetet sociale",
     "facebook": "Smetka në Facebook (hapet në skedë të re)",
     "instagram": "Smetka në Instagram (hapet në skedë të re)"

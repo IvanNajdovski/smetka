@@ -446,7 +446,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   the brand's categories on one scrolling chip
   row, its products on `highlight-product-list` with every chain's price,
   the next page loading at the row's end; under the brands and "Show more", all brands, top 30 by products, on the tilted `band` ribbon, from `GET /landing/hero/chains`), then
-  `layouts/home-about` and `layouts/app-teaser`. Every page ends with
+  `layouts/home-about` and `layouts/app-teaser` (the Android app, linked to
+  `GOOGLE_PLAY_URL`, as is the footer). Every page ends with
   `layouts/site-footer` (chains from `GET /landing/hero/chains`, home
   sections, contact with the Facebook and Instagram links from
   `site.constants.ts` (also the Organization JSON-LD `sameAs`), language). Nested carousels pass

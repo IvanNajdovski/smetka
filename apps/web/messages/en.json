@@ -558,10 +558,10 @@
         "body": "From the chains' official daily price lists, required by law since April 2025. No guesses, no user reports."
       }
     },
-    "appTitle": "Coming next: the app",
+    "appTitle": "Сметка is now an app too",
     "appBody": "Photograph your fiscal receipts to see what you spend, with every chain's prices and promotions in your pocket.",
-    "notify": "Notify me when the app launches",
-    "notifySubject": "Notify me when the Сметка app launches",
+    "appGet": "Get it on Google Play",
+    "appFree": "Free, for Android. Coming soon for iPhone.",
     "about": {
       "eyebrow": "How it works",
       "title": "Prices straight from the chains",
@@ -705,6 +705,7 @@
     "slogan": "Shopping, made easier",
     "allBrands": "All brands",
     "allChains": "All chains and stores",
+    "androidApp": "Android app",
     "social": "Smetka on social media",
     "facebook": "Smetka on Facebook (opens in a new tab)",
     "instagram": "Smetka on Instagram (opens in a new tab)"

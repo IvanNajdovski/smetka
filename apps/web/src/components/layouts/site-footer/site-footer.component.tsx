@@ -8,6 +8,7 @@ import { AppLogo } from '@smetka/ui';
 
 import { Link } from '@/i18n/navigation';
 import { ACCOUNTS_ENABLED } from '@/utils/constants/features.constants';
+import { GOOGLE_PLAY_URL } from '@/utils/constants/site.constants';
 import { useLandingHeroChainsQuery } from '@/api/queries/landing/landing.queries';
 
 import { RequestChainButton } from '@/components/buttons/request-chain-button/request-chain-button.component';
@@ -89,6 +90,18 @@ export const SiteFooter = () => {
               <Link href="/chains" className={FOOTER_LINK_CLASS}>
                 {t('allChains')}
               </Link>
+            </li>
+            <li>
+              <a
+                href={GOOGLE_PLAY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-umami-event="app-store"
+                data-umami-event-from="footer"
+                className={FOOTER_LINK_CLASS}
+              >
+                {t('androidApp')}
+              </a>
             </li>
           </ul>
         </nav>

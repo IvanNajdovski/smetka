@@ -53,7 +53,7 @@ kind-by-kind to what each app actually ends up needing):
   a list with rows ticked, keep one and merge; `brand-spotlight-item`: one
   brand of the home brand section, summary card plus products row;
   `home-about`: the home page's pitch beside its features printed as a
-  receipt; `app-teaser`: the coming app on the dark brand band;
+  receipt; `app-teaser`: the Android app's Google Play link on the dark brand band;
   `shopping-list`: a saved list's `/list/<id>` page, its lines grouped by department in
   accordions (one line is `cards/shopping-list-line`) with "Shop now";
   `shop-page`: `/shop`, one trip in three steps (`navigation/stepper`,
