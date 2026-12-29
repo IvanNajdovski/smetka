@@ -1171,7 +1171,8 @@ lowest/good/usual/high against the median day (3% either way,
 the cheapest today isn't one of them. `record` is the longest time today's
 price is the lowest or highest of (`priceRecordOf()`: 30 days, 2, 3, 6, 12
 months, or `since` the archive's first day, `PRICE_HISTORY_START`), by the
-same rules; a time longer than the archive isn't offered, and "highest"
+same rules; a time longer than the archive isn't offered, a price any chain
+beat in that time is never the lowest (chains with little history too), and "highest"
 compares only the chains selling it today (a cheaper chain out of stock
 isn't a price rise).
 **`gold_price_history`** (migration 0131): one row per chain, product and run

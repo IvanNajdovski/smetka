@@ -678,6 +678,16 @@ function pricesOver(
   return { price, low: sorted[0], high: sorted[sorted.length - 1], usual };
 }
 
+/** whether any chain, however few of its days are known, was cheaper than
+ *  `price` in the last `days` days: then today's isn't the lowest */
+const wasCheaper = (day: string, days: number, price: number, runs: IPriceRun[]) =>
+  runs.some(
+    (r) =>
+      cents(r.price) < price &&
+      dayNumber(r.lastDay) > dayNumber(day) - days &&
+      dayNumber(r.firstDay) < dayNumber(day),
+  );
+
 /**
  * The longest time today's lowest price is the lowest or the highest of, and
  * clearly off its usual price: one that hasn't moved is neither. "Highest"
@@ -701,7 +711,12 @@ export function priceRecordOf(
   const sellingRuns = runs.filter((r) => selling.has(r.chainId));
   for (const { days, ...time } of times) {
     const all = pricesOver(day, days, today, runs);
-    if (all && all.price === all.low && all.price <= all.usual * (1 - PRICE_CHECK_MIN_SHARE)) {
+    if (
+      all &&
+      all.price === all.low &&
+      all.price <= all.usual * (1 - PRICE_CHECK_MIN_SHARE) &&
+      !wasCheaper(day, days, all.price, runs)
+    ) {
       return { kind: PriceRecordEnum.Lowest, ...time, usual: all.usual };
     }
     const now = pricesOver(day, days, today, sellingRuns);
@@ -727,7 +742,7 @@ export function priceCheckOf(
   const { price, low, usual } = over;
   const isBelow = price <= usual * (1 - PRICE_CHECK_MIN_SHARE);
   const verdict = isBelow
-    ? price === low
+    ? price === low && !wasCheaper(day, PRICE_CHECK_DAYS, price, runs)
       ? PriceVerdictEnum.Lowest
       : PriceVerdictEnum.Good
     : price >= usual * (1 + PRICE_CHECK_MIN_SHARE)
