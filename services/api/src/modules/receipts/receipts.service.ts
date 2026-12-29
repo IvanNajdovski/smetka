@@ -23,6 +23,7 @@ import type {
   IReceiptChainToday,
   IReceiptLineCheaper,
   ICostOverTime,
+  IInflationByChain,
   ISavedReceipt,
   ISpendingSummary,
 } from '@smetka/shared-types';
@@ -66,6 +67,8 @@ import {
 import { ReceiptMatchStepEnum } from './receipt-match-step.types.js';
 import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
 import { buildCostWeeks } from './receipt-cost.helpers.js';
+import { buildChainInflation, INFLATION_MONTHS, INFLATION_WINDOW_DAYS } from './receipt-inflation.helpers.js';
+import type { IInflationChainRow } from './receipt-inflation.helpers.js';
 import { abbrevLeftover, abbrevShortlistWord, abbrevTokens, withKnownBrand } from './receipt-abbrev-match.helpers.js';
 import {
   cyrillicLookalikes,
@@ -1440,6 +1443,69 @@ export class ReceiptsService {
       observed,
       paid: Number(head?.paid ?? 0),
       purchasedOn: query.receiptId ? (head?.purchased_on ?? undefined) : undefined,
+    });
+  }
+
+  /**
+   * "If you shopped only at…": the products on the user's saved, fully read
+   * receipts, in the quantities bought, at every chain now against 3, 6 and
+   * 12 months ago. Prices are gold_price_history's (each chain's daily
+   * median), the one held longest in the week up to the date; now is the
+   * history's newest day, the day before today's prices.
+   */
+  async inflationByChain(userId: string): Promise<IInflationByChain> {
+    const basket = (await this.db.execute(sql`
+      select rl.gold_product_id as g, r.chain_id as c,
+             sum(${PACKS_BOUGHT}) as q, sum(rl.line_total)::float8 as paid
+      from receipts r
+      join receipt_lines rl on rl.receipt_id = r.id
+      where r.user_id = ${userId} and r.saved and r.parse_status = ${ReceiptParseStatusEnum.Ok}
+        and rl.gold_product_id is not null and r.chain_id is not null
+      group by 1, 2 having sum(rl.qty) > 0
+    `)) as unknown as { g: string; c: string; q: number; paid: number }[];
+    if (basket.length === 0) return { products: 0, chains: [] };
+    const ids = sql.join(
+      [...new Set(basket.map((b) => b.g))].map((g) => sql`(${g}::uuid)`),
+      sql`, `,
+    );
+    const months = sql.join([0, ...INFLATION_MONTHS].map((m) => sql`(${m}::int)`), sql`, `);
+    const dates = (await this.db.execute(sql`
+      select m.months, ((select max(last_day) from gold_price_history) - make_interval(months => m.months))::date::text as day
+      from (values ${months}) m(months)
+    `)) as unknown as { months: number; day: string | null }[];
+    if (!dates[0]?.day) return { products: new Set(basket.map((b) => b.g)).size, chains: [] };
+    const days = sql.join(dates.map((d) => sql`(${d.months}::int, ${d.day}::date)`), sql`, `);
+    const [prices, firstDays, chainRows] = (await Promise.all([
+      this.db.execute(sql`
+        with basket(g) as (values ${ids}), at(months, day) as (values ${days}),
+        held as (
+          select h.gold_product_id as g, h.chain_id as c, at.months, h.price, max(h.last_day) as last_day,
+                 sum(least(h.last_day, at.day) - greatest(h.first_day, at.day - ${INFLATION_WINDOW_DAYS - 1}::int) + 1) as days
+          from basket b
+          join gold_price_history h on h.gold_product_id = b.g
+          join at on h.first_day <= at.day and h.last_day > at.day - ${INFLATION_WINDOW_DAYS}::int
+          group by 1, 2, 3, 4
+        )
+        select distinct on (g, c, months) g, c, months, price::float8 as price
+        from held order by g, c, months, days desc, last_day desc
+      `),
+      this.db.execute(sql`
+        with basket(g) as (values ${ids})
+        select h.chain_id as c, min(h.first_day)::text as day
+        from basket b join gold_price_history h on h.gold_product_id = b.g group by 1
+      `),
+      this.db.execute(sql`select id, name, slug, logo_url, logo_on_dark from chains`),
+    ])) as unknown as [
+      { g: string; c: string; months: number; price: number }[],
+      { c: string; day: string }[],
+      IInflationChainRow[],
+    ];
+    return buildChainInflation({
+      basket,
+      prices,
+      firstDays,
+      dates: dates.map((d) => ({ months: d.months, day: d.day as string })),
+      chains: chainRows,
     });
   }
 

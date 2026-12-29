@@ -6,6 +6,7 @@ export * from './quantity';
 export * from './departments';
 export * from './price-checks';
 export * from './cost-chart';
+export * from './inflation';
 export * from './receipt-scan';
 export * from './open-day';
 export * from './offer-stores';

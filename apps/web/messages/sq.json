@@ -1915,5 +1915,18 @@
     "allClosed": "Dyqanet këtu me produktet tuaja sot janë mbyllur.",
     "showClosed": "Shfaqi",
     "hideClosed": "Mos i përfshi"
+  },
+  "Inflation": {
+    "title": "Inflacioni im",
+    "ownBasket": "Shporta juaj, në marketet ku blini",
+    "periodAgo": "krahasuar me {months} muaj më parë",
+    "onlyAt": "Sikur të blinit vetëm te…",
+    "usual": "Këtu shpenzoni më shumë",
+    "period": "Periudha",
+    "months": "{months} muaj",
+    "found": "{found} nga {total} produktet tuaja",
+    "cost": "Këto produkte tani: {here} këtu, {usual} aty ku i blini.",
+    "noHistory": "Ende nuk ka mjaft histori çmimesh",
+    "note": "Produktet tuaja në sasitë që keni blerë, vetëm ato për të cilat marketi kishte çmim edhe atëherë edhe tani. Marketet me më pak se 20 produkte të tilla nuk shfaqen. Marketi me rritje më të vogël çmimesh nuk është gjithmonë më i lirë."
   }
 }

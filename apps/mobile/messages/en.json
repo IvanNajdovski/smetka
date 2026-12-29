@@ -1011,5 +1011,23 @@
     "allClosed": "The stores here with your products are closed today.",
     "showClosed": "Show them",
     "hideClosed": "Leave them out"
+  },
+  "Inflation": {
+    "title": "My inflation",
+    "ownBasket": "Your basket, at the shops you use",
+    "periodAgo": "vs {months} months ago",
+    "onlyAt": "If you shopped only at…",
+    "usual": "You spend most here",
+    "least": "Rose least",
+    "most": "Rose most",
+    "seeAll": "See all shops",
+    "period": "Period",
+    "months": "{months} months",
+    "found": "{found} of your {total} products",
+    "cost": "These products now: {here} here, {usual} where you buy them.",
+    "noHistory": "Not enough price history yet",
+    "note": "Your products in the quantities you bought, counting only the ones a shop had a price for both then and now. Shops with fewer than 20 of them are left out. A shop whose prices rose less isn’t always the cheaper one.",
+    "loadFailed": "Couldn’t load the comparison. Try again later.",
+    "empty": "Not enough of your products to compare shops yet. Scan more receipts."
   }
 }

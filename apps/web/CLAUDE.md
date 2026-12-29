@@ -296,7 +296,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `GET /receipts/cost-over-time`. Its geometry is `buildCostChart()` in
   `@smetka/api-client`, shared with mobile's chart: change it there. A product with no price at any chain
   today gets `indicators/unavailable-badge` ("Not sold today", amber) on
-  receipt and list lines. The account tabs are Lists · Receipts · My
+  receipt and list lines. `cards/chain-inflation-card` on Receipts is mobile's My inflation (own figure
+  and every chain), once receipts span 3 months. The account tabs are Lists · Receipts · My
   products; Scan receipt stays on top of Receipts, which starts with
   `charts/month-spending-chart` and has a search and a store filter over its cards; those carry
   `cards/receipt-worth-today`, with the whole history's version on top

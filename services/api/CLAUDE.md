@@ -534,6 +534,14 @@ further (gold_chain_prices keeps a week only): each matched line's chain,
 priced weekly at the median of that chain's `price_stores` spans
 (`receipt-cost.helpers.ts`: gaps carry the last price, weeks with no price
 at all at either end are dropped).
+`GET /receipts/inflation-by-chain` ("If you shopped only at…") prices the
+same basket at each chain alone, now against 3, 6 and 12 months ago, from
+`gold_price_history` (the price held longest in the week up to each date;
+`receipt-inflation.helpers.ts`). Only products the chain priced on both dates
+count, at least `INFLATION_MIN_PRODUCTS` (20) or the period is left out;
+`noHistoryMonths` are the ones its archive doesn't reach. `totalHere` /
+`totalUsual` say what those products cost now there and where they were
+bought: rising least isn't being cheapest. About 60 ms for 81 products.
 A listed or single receipt also gets `chains`: the receipt at every other
 chain today (lines it lacks at what was paid), only chains carrying at
 least half the matched products, cheapest first (all these counts are of

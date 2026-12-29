@@ -252,3 +252,38 @@ export interface ICostOverTime {
   /** the receipt's purchase day (one receipt only) */
   purchasedOn?: string;
 }
+
+/** the user's products at one chain now against `months` ago */
+export interface IChainInflationPeriod {
+  months: number;
+  /** rounded to one decimal; negative: cheaper now */
+  changePct: number;
+  /** different products the chain priced on both dates, all this rests on */
+  products: number;
+  /** what those cost at this chain now, and at the chains they were bought
+   *  at, in whole denars; only the ones priced at both */
+  totalHere: number;
+  totalUsual: number;
+}
+
+export interface IChainInflation {
+  chainId: string;
+  name: string;
+  slug: string;
+  logoUrl?: string;
+  logoOnDark?: boolean;
+  /** the chain most was spent at */
+  isUsual?: boolean;
+  /** shortest first; a period with too few products to compare is left out */
+  periods: IChainInflationPeriod[];
+  /** periods left out because the chain's prices don't go back that far */
+  noHistoryMonths: number[];
+}
+
+/** `GET /receipts/inflation-by-chain`: "if you shopped only at…", every
+ *  saved receipt's products in the same quantities, chain by chain. */
+export interface IInflationByChain {
+  /** different matched products in the basket */
+  products: number;
+  chains: IChainInflation[];
+}

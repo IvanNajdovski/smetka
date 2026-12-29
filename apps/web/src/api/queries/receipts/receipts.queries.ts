@@ -17,6 +17,15 @@ export const useCostOverTimeQuery = (enabled: boolean, receiptId?: string) =>
     staleTime: 60 * 60 * 1000,
   });
 
+// "if you shopped only at…": the same basket at every chain, now against months ago
+export const useInflationByChainQuery = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...RECEIPTS_KEY, 'cost', 'by-chain'],
+    queryFn: receiptsService.getInflationByChain,
+    enabled,
+    staleTime: 60 * 60 * 1000,
+  });
+
 // spending by month, top products, and every receipt priced today
 export const useSpendingQuery = (enabled: boolean) =>
   useQuery({

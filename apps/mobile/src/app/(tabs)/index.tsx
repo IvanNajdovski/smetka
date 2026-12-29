@@ -1,9 +1,10 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
+import { INFLATION_MIN_MONTHS, inflationMonths, monthsOfReceipts, personalInflation, pickChainInflation } from '@smetka/api-client';
 import { useTranslations } from 'use-intl';
 
-import { useCostOverTimeQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
+import { useCostOverTimeQuery, useInflationByChainQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ChainRail, Restock } from '@/components/discovery/discovery';
 import { HomeLists } from '@/components/lists/home-lists/home-lists.component';
@@ -20,7 +21,7 @@ import { SeasonCarousel } from '@/components/carousels/season-carousel/season-ca
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
-import { compareMonths, INFLATION_MIN_MONTHS, monthsOfReceipts, personalInflation } from '@/utils/helpers/home.helpers';
+import { compareMonths } from '@/utils/helpers/home.helpers';
 
 // Kept short: Shopping in the header (and the trip under way), the
 // lists with their best trip, one row of promotions, what's in season, the
@@ -36,6 +37,11 @@ const HomeScreen = () => {
   const showsInflation = hasReceipts && monthsOfReceipts(months, new Date()) >= INFLATION_MIN_MONTHS;
   const costQuery = useCostOverTimeQuery(showsInflation);
   const inflation = useMemo(() => personalInflation(costQuery.data?.weeks ?? []), [costQuery.data]);
+  const byChainQuery = useInflationByChainQuery(showsInflation);
+  const picks = useMemo(
+    () => pickChainInflation(byChainQuery.data, inflationMonths(byChainQuery.data)[0]),
+    [byChainQuery.data],
+  );
 
   const nearby = useNearbyStores();
   // the open map, on one market or all of them
@@ -67,7 +73,7 @@ const HomeScreen = () => {
         {hasReceipts ? (
           <>
             <MonthCompareCard comparison={compareMonths(months, new Date())} />
-            {showsInflation && inflation.length > 0 ? <PersonalInflationCard points={inflation} /> : null}
+            {showsInflation && inflation.length > 0 ? <PersonalInflationCard points={inflation} picks={picks} onSeeAll={() => router.push('/inflation')} /> : null}
           </>
         ) : RECEIPTS_ENABLED && (!isAuthenticated || spendingQuery.isSuccess) ? (
           <View className="gap-4 rounded-card border border-line p-5">
