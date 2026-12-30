@@ -81,3 +81,13 @@ Run `python nine.py` with the ingest environment for a rolled-back trial. The ex
 - [Bomago item 010039](https://img1.wsimg.com/blobby/go/504e20f5-7835-4bd6-8ad3-298d1f3b9126/CENOVNIK%20NA%20ARTIKLI%2008.05.2025.pdf#page=24) independently lists the 250 g cocoa Frondi pack. The catalog and [retailer image](https://www.paket.mk/product/frondi-cocoa-vafli-so-kakao-polnee-250gr) show the same cocoa pack. The script keeps the rejected Paket sighting unchanged and checks the independent local price list.
 - Two prior rejections warrant manual review. [Kraš, page 16](https://www.kras.hr/datastore/filestore/73/Katalog_Izvoz-2023-6x.pdf#page=16) identifies Bronhi Original 100 g and the [local bag](https://storage.googleapis.com/paket.mk/uploads/ZMA11065.jpg) confirms Original. The [Good Nature box](https://storage.googleapis.com/paket.mk/uploads/PNS16756.jpg) shows 60% cranberries and 100 g. Neither code is assigned by this script.
 - The TSV links the two Alexandria records and Metro hake to their registry evidence and lists the existing owners for review. Check the Classic and Cuvée records separately. No products are merged.
+
+## Eight-chain review
+
+The [91 reviewed gaps](eight-review.tsv) use December 28 positive prices at eight distinct enabled chains, joined to catalog assignments on December 30. The later catalog mapping gives 761 products and 670 with a barcode. The table includes rejected and mismatched codes, so use the decisions and reasons before considering any code.
+
+Run `python eight.py` with the ingest environment for a rolled-back trial. The default batch adds 12 previously unassigned codes and moves regular Divella spaghetti off the wholegrain record. The wholegrain pack retains 8005121052084. Default coverage reached 683/761. Badel and Grand use exact Montenegro raw feed matches. Bomago independently supports the Polimark tube while the original rejected sighting stays unchanged.
+
+The optional `--include-transfers` trial reached 686/761. It moves the only codes on Cabernet Sauvignon, lemon sparkling water and blueberry green tea to [Vranec](https://tikves.rs/proizvodi/tikves-luda-mara-vranec-075l/), [plain sparkling water](https://paket.mk/product/pelisterka-gazirana-voda-15l) and [plain green tea](https://www.dm.hr/p/d/2394295/franck-zeleni-caj-20-vrecica). Each previous owner falls outside the eight-chain group and would need a replacement. Total catalog coverage is unchanged by these three moves.
+
+Only `--apply` persists changes. The script checks the reviewed owners and sources and stops on conflicts. Tests covered both modes, repeated execution, simulated reassignment, preservation of the prior rejection and rollback. No live changes were made.

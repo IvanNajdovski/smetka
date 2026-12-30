@@ -1,0 +1,92 @@
+product_id	product	status	decision	codes_examined	reference	reason
+b86cbebc-2e81-4495-a045-abfc28f90893	Јаболка Црвен Делишес	released	hold			Loose or variable pack. No common retail GTIN established.
+10ad713a-b730-45bd-9bb3-0012429ffc6e	ЏОНСОНС Беби Шампон 750мл	released	hold	3574669907767	https://paket.mk/product/johnson-s-bebeski-sampon-so-kamilica-750ml	Prior rejection. Check chamomile vs unspecified shampoo.
+647db7f2-7ef5-47e8-a5bb-e0ccdfeb1eae	АНА МАРИЈА Бовин Розе Вино 0.75л	released	hold			No verified local barcode for this pack.
+13397ba0-adb2-448b-8a26-7dbba8558505	БАДЕЛ Жолта Ракија 0.1л	released	default	3850112122674	Montenegro: РАКИЈА ЛОЗА ЖОЛТА 40% 0.1 Л.БАДЕЛ	Montenegro raw row verifies yellow grape rakija, 40%, 100 ml.
+754692ed-b00f-45ca-bf7b-b599e3c9a4f2	БАДЕЛ Прима Бренди 0.1л	released	hold	03850112141231 / 3850112141231	https://paket.mk/product/badel-prima-brendi-35-100ml	Check duplicate Badel cognac 100 ml.
+cbba4175-be9b-4090-acc4-85f1ddd0b7d7	БАДЕЛ Прима Бренди 0.5л	released	hold			No verified local barcode for this pack.
+a9027aaf-7691-495b-b9d2-c13088e8f974	БАДЕЛ Прима Бренди 0.7л Со 2 Чаши	released	hold			Confirm the bundle includes both glasses.
+857795b9-d2bd-40bf-b7db-88d8f48eff64	БЕБИВИТА Каша Брокула Со Ориз И Мисирка 190г	released	hold	9007253102469	https://paket.mk/product/bebivita-kashichka-so-sliva-190gr	Exclude plum. Need broccoli, rice and turkey.
+4f2b3900-5dd9-4b28-af5a-9e07ee9b37cb	БЕЛВИТА Бисквити Со Чоколадни Парчиња 225г	released	hold	7622210899316	https://paket.mk/product/belvita-kolachia-od-zhitarici-so-chokolado-225gr	Earlier chocolate cookie rejection needs pack review.
+fe8cc91c-ad17-45f6-9577-d7e41a1c87de	БОВИН Мускат Темјаника Бело Вино 750мл	released	hold	5319991811027	https://paket.mk/product/lazar-temjanika-belo-vino-750ml	Lazar is a different winery.
+68374457-1ed3-475c-be2a-7ce3a3d5410f	БОРОТАЛКО Део Стик Инвизибл 40мл	released	hold	80836810	https://paket.mk/product/borotalco-invisible-dezodorans-vo-stik-40ml	Earlier rejection. Verify stick rather than spray.
+8d2f2cc8-04b3-4d13-a978-72b6f5e4b8bb	Благ Компир Батат	released	hold			Loose or variable pack. No common retail GTIN established.
+2b761a01-91d2-4cc1-9fb6-2e75e91e825b	ВЕНУС Симпли 2 Брич Еднократен 1ком	released	hold			Check handle and cartridge count.
+86f8d571-952a-4345-8478-616aae62ce09	ВЕСТ Силвер Цигари 20ком	released	hold			No verified local barcode for this pack.
+2015afeb-3769-4622-b3bc-f4a28104fae2	ВИОЛЕТА Кујнски Брисачи 2ком	released	hold	3870128000100		Picnic edition may differ.
+7ca01dcb-43be-4ee1-83d3-2eb2f10eb4cd	ВИТ Ладен Восок Траки Сензитив 20 Парчиња	released	hold	8002990292535	https://paket.mk/product/veet-expert-traki-za-depilacija-na-telo-201	Expert code also appears on normal skin packs. Confirm Sensitive.
+69ffb8a3-94fb-4554-baf7-0457ea8598c1	ВИТ Минима Ленти За Лице 16ком	released	hold			Exclude 20-strip Pure and Expert packs.
+29314c4f-29ad-4805-a8ae-dd6855c273c0	ВИТАНОВА Житен Десерт Јагода 25г	released	hold	8602300213115	https://paket.mk/product/pionir-vitanova-zhiten-bar-so-agoda-25gr	Strawberry code assigned to a similar Vitanova record. Exclude blackberry.
+10195785-b7bc-4643-b997-4ec473f0e8ce	ГАРНИЕ Хијалурон Сорбет Крем За Лице 85мл	released	hold	3600542663243	https://products.dm.de/product/products/detail/rs/dan/3123545	Serbian label says 85 g, local record says 85 ml. Prior rejection.
+2fb86a11-c696-4b61-8b6e-6e2cf4b6ace6	ГОЛД Пилешки Крилца Замрзнати кг	released	hold			Loose or variable pack. No common retail GTIN established.
+41154d1d-f216-44dd-95f0-e172ebdec682	ГРАНД КАФА Голд Кафе 2x200г + Чинија	released	default	8606107373607	Montenegro: КАФЕ ГРАНД ГОЛД 2Х200 ГР. ПОДАРОК ЧИНИЈА	Montenegro raw row confirms 2 x 200 g plus a gift plate.
+96f34951-1e52-419d-81e5-59aa7adc01b3	ГРАНД КАФА Инста Гранд Класик Инстант Кафе 200г	released	hold	8606018311750	https://paket.mk/product/grand-kafe-strong-200gr	Exclude Strong. Need Classic.
+37dbca7c-68ed-4046-956b-bc6aa5bc66a6	ГРЕКОС Јогурт Грчки Тип Со Шумско Овошје 8.4% 150г	released	hold	8601500124252	https://paket.mk/product/grekos-grcki-jogurt-so-vkus-na-sumsko-ovosje-150gr	Fruit yogurt already listed in ml. Check weight and fat before merging.
+2352fd6b-4513-4e4d-8497-8545fc221a69	ГРЕКОС Грчки Природен Јогурт 400г	released	hold	8601500122159	https://paket.mk/product/grekos-grcki-jogurt-400ml	Compare plain yogurt 400 ml vs 400 g. Exclude strawberry.
+713917f8-f231-4a06-85ef-58aa166780b1	ДИВЕЛА Шпагети бр.8 500г	released	default	8005121000085	https://paket.mk/product/divella-spaghetti-ristorante-8-spageti-500gr	Regular No. 8. Wholegrain retains 8005121052084.
+af97b2d9-55e6-41d3-ab52-2e3992e8f986	ДУЕЛ Омекнувач Бејби Кер 1.6л	released	default	8606015846927	https://www.paket.mk/product/duel-baby-care-omeknuvach-16l	Baby Care softener 1.6 L. Exclude liquid detergent.
+21ff24e5-f677-4163-ae86-6e3ec5031096	ДУЕЛ Прашок Софт Лотус 7.2кг	released	default	8606013178976	https://img1.wsimg.com/blobby/go/504e20f5-7835-4bd6-8ad3-298d1f3b9126/CENOVNIK%20NA%20ARTIKLI%2008.05.2025.pdf#page=18	Bomago 006372 and dm Serbia agree on Soft Lotus 7.2 kg.
+7ca0099b-c83d-4aa4-ba63-93b04b36aa46	Дуња 1кг	released	hold			Loose or variable pack. No common retail GTIN established.
+4b401298-1f0e-4847-b12a-51f17eb304cd	ЕЛМЕКС Детска Четка За Заби 3-6 Години	released	hold	7610108043552	https://products.dm.de/product/products/detail/rs/dan/2048196	Regional 3–6 toothbrush. Verify local assortment.
+2a227c47-ecc2-4e8a-899b-77f63c6c1001	ЖАДЕ Цигари Лес Клипсе 20ком	released	hold			No verified local barcode for this pack.
+7864bc24-9d61-4d17-9fac-4d3e2e9efb04	ЖИТО ЛУКС Брашно Тип 400 1кг	released	hold	5310018000011	https://paket.mk/product/zito-luks-brasno-ekstra-belo-1kg	Existing T-400 owner. Review duplicate.
+3b506088-9b20-4dae-8a84-97fc10c342c7	ЗЛАТИБОРАЦ Свинска Чајна Вакум 290г	released	hold	8606018046447	https://paket.mk/product/zlatiborac-govedski-chaen-kolbas-vakum-290gr	Beef is a different meat.
+085b34b5-e0b2-4d13-89f6-508c361dc25b	ЗЛАТИБОРАЦ Чајна Говедска 100г	released	hold			No verified local barcode for this pack.
+5e3ca969-b820-46ab-b374-01c579b59b59	Зелка Млада	released	hold			Loose or variable pack. No common retail GTIN established.
+60fe1782-c14a-4d9a-9441-edff952353f3	КИНДЕР Новогодишно Пакетче 807.5 гр	pending	hold			Pending seasonal assortment. Check contents.
+bf5fc62e-7532-4873-b635-334c2bc297da	КОКТА Класик 1.5л	released	hold	3838471032537	https://paket.mk/product/cockta-15l	Compare Classic with existing Herbal 1.5 L owner.
+07dba9de-e7e6-49b6-9ebc-1d09759f5a40	КОЛГЕЈТ Слим Софт Четка За Заби Сет 1+1	released	hold	8714789993829		Charcoal code does not establish the 1+1 bundle.
+23eae879-1f4e-48f0-a263-ea5f110d748b	КОРАБ ТРНИЦА Сирење Овчо Вакум Рефус	released	hold	2502502004411		Variable weight. Restricted prefix.
+a26efc9f-1175-4cab-96bf-ed54bcce19c7	Карфиол	released	hold			Loose or variable pack. No common retail GTIN established.
+58334fbf-9d73-4969-a747-76375633bd9d	Киви Пакувано	released	hold			Loose or variable pack. No common retail GTIN established.
+a5e19b07-0e69-47ef-9b5e-a02eceddce8d	Киви Рефус	released	hold			Loose or variable pack. No common retail GTIN established.
+cb2ff05f-68a5-4b3c-9508-ea408b50f2ff	Кромид	released	hold			Loose or variable pack. No common retail GTIN established.
+434da3dc-f7b7-45f8-960f-32560ef6cecc	ЛАКАЛУТ Детска Четка За Заби До 4 Год.	released	hold			No verified local barcode for this pack.
+0949791d-7740-45bf-a997-ad5e7dbfd944	ЛАКАЛУТ Паста За Заби Мулти Ефект 75мл	released	hold			No verified local barcode for this pack.
+aa72d337-e740-4fe7-af47-1e31c4a5c3c2	ЛИДЕРА Део Крема За Под Пазуви 50мл	released	default	3838980810121	https://www.aptekamarket.mk/proizvodi/ilirija-deodorant-and-cream/	Underarm cream 50 ml, distinct from the foot cream.
+54845181-e3db-406b-b412-26a4d5e333fa	ЛИНДОР Корнет Асорти 200г	released	hold	8003340802299	https://paket.mk/product/lindt-lindor-pralini-so-malina-200gr	Raspberry is not assorted.
+e1c5a6ac-4126-4fda-8bee-521e2b2f4a9e	ЛИНДОР Млечно Чоколадо 100г	released	hold	3850102110711	https://paket.mk/product/dorina-punch-mlechno-chokolado-100gr	Dorina Punch is a different brand.
+6e0fdeb2-dd4a-48a3-bddb-02d0a8f94bd5	ЛУДА МАРА Вино Вранец 0.75л	released	optional transfer	5310008005033	https://tikves.rs/proizvodi/tikves-luda-mara-vranec-075l/	Vranec. Previous owner Cabernet would lose its sole code.
+05625631-7cc2-48ff-a803-44c81af40ecf	МЕДИКАЛ Антибактериски Влажни Марамчиња 15ком	released	hold			No verified local barcode for this pack.
+5742bcfb-d883-4ee1-bb72-cf47c669ad6e	МЛЕЧЕН ПАТ Мешано Сирење Вакум кг	released	hold			Loose or variable pack. No common retail GTIN established.
+bb876201-0aad-4f79-b340-77b47678e264	Морков Кг	released	hold			Loose or variable pack. No common retail GTIN established.
+89db982c-aba4-4257-b5ab-a9563ec75d10	НИВЕА Део Спреј Фреш 150мл	released	hold	9005800280707	https://paket.mk/product/nivea-invisible-blackwhite-fresh-deo-sprej-za-mazhi-150ml	Check generic Fresh against Men Invisible Black and White.
+f61d8046-f6aa-456c-a92e-75c46dfbc713	О.Б. Нормал Тампони 16ком	released	hold	3574660234428	https://paket.mk/product/ob-procomfort-normal-tamponi-161	Catalog image shows Original. Retailer lists ProComfort.
+221dbb2b-27b5-4625-a3b3-db47de0db441	ОЛВЕЈС Дневни Влошки Део 30ком	released	hold			No verified local barcode for this pack.
+61c73dec-8376-40d4-957d-140547d0bb1a	ОЛВЕЈС Платинум Секјур Најт Екстра Влошки 8ком	released	hold			No verified local barcode for this pack.
+e1ac37c3-eb43-435a-803c-e5a965860592	ОРБИТ Вајт Фрешминт Дражеи 14г	released	hold	42069942		Confirm Freshmint vs Spearmint.
+bc02a593-78a3-429f-ba38-1c5487782406	ПАМПЕРС Премиум Care бр.6 38ком	released	default	8001841105130	https://paket.mk/product/pampers-premium-care-br6-13kg-bebeshki-peleni-381	Premium Care size 6, 38 diapers.
+e955b116-cc57-4d2b-a782-cb0d47083959	ПАМПЕРС Премиум Пелени бр. 2	released	hold			Local labels specify size 2, 46 diapers.
+7655d4b2-f70a-4ca7-ad00-63944d3c071c	ПАРОДОНТАКС Џентал Клин Четка За Заби	released	hold	5054563048417	https://products.dm.de/product/products/detail/rs/dan/2104633	Regional single brush. Indexed Paket listing unavailable on recheck.
+388eb53a-fcec-4cda-995a-b2d039cc41e7	ПЕКАБЕСКО Вакуумирани Пилешки Гради 400г	released	hold	5310095000232 / 5319990897053	https://paket.mk/product/lecker-pileshki-gradi-400gr	Prior rejection. Exclude Lecker.
+1704d478-c9b1-4164-8da6-2d6d193e8a99	ПЕКАБЕСКО Кулен Свински Рефус	released	hold	5310276000099		Loose sausage. Check fixed retail unit.
+bdff5374-de51-4b29-b31e-43b3c821bdba	ПЕЛИСТЕРКА Вода Газирана 1.5л	released	optional transfer	5310064000027	https://paket.mk/product/pelisterka-gazirana-voda-15l	Plain sparkling water. Lemon would lose its sole code.
+068ca10e-2144-4529-9ae4-465d9923c040	ПЕРУТНИНА ПТУЈ Екстра Посебна Салама 900г	released	hold			No verified local barcode for this pack.
+3dde17bd-6660-4821-be09-7557c8f88733	ПИЛАВАС Узо 2л	released	hold	5202325001105	https://paket.mk/product/pilavas-uzo-40-2l	Listings mix 38% and 40% alcohol.
+b2d82bb0-bc02-41b2-8a87-f0b67349a14f	ПОДРАВКА Супа Кокошкина Со Зеленчук 52г	released	hold	3850104252518	https://paket.mk/product/podravka-bistra-kokoshkina-supa-so-testenini-i-zelenchuk-4-porcii-52gr	Check existing clear chicken noodle soup 52 g owner.
+e26e5a3f-d810-4322-af9e-c2a7aad5c726	ПОЛИМАРК Кечап Пица 1кг	released	hold	08600005005660		Regional 1 kg code. Local price list states 1 L.
+81810a7a-8172-467e-9bf1-bad3adbb0413	ПОЛИМАРК Сенф Фајн Туба 190г	released	default	8600005000672	https://img1.wsimg.com/blobby/go/504e20f5-7835-4bd6-8ad3-298d1f3b9126/CENOVNIK%20NA%20ARTIKLI%2008.05.2025.pdf#page=2	Bomago 000273 confirms 190 g tube. Keep earlier Paket rejection.
+e603f547-755f-4a34-a2b1-7b23cf4cf88d	ПРЕЗИДЕНТ Салакис Меко Сирење 500г	released	default	3850355001651	https://paket.mk/product/president-salakis-feta-siree-500gr	President Salakis feta tub 500 g.
+374e497f-4344-4480-b43f-30a611d7b128	ПУЛИРАПИД Средство Против Бигор 750мл	released	hold	8002295016508	https://paket.mk/product/pulirapid-classic-750ml	Classic and Ambra need separation. Exclude Cillit.
+ef5322b4-77cb-4308-bb5f-5f8923815a8c	СЕМАНА Аура Смајл Омекнувач 1.2л	released	hold			No verified local barcode for this pack.
+9f0693e7-a9f3-4735-bd4a-54d70b204f2a	СЕНСОДИН Паста За Заби Рипер И Протект 75мл	released	default	5054563234582	https://paket.mk/product/sensodyne-repair-and-protect-pasta-za-zabi-75ml	Standard Repair and Protect 75 ml.
+21f3908d-4152-455b-92e4-b8e11f7bd59a	СЕПТОНА Памучни Дискови 80ком	released	default	5201410008227	https://paket.mk/product/septona-daily-clean-pamuchni-tuferi-801	Daily Clean round pads, 80 count. Local label includes 8227.
+c9fe5faa-33ac-445b-92a6-0c9f6c9b5ef2	СЕПТОНА Стапчиња За Уши 200ком	released	default	5201410003055	https://paket.mk/product/septona-chepkalki-za-ushi-vo-kutia-2001	200 cotton buds in a box.
+4fa13376-f612-4966-b2af-3ccaeb55dc7a	СКОПСКО Пиво Смут Шише 500мл	released	hold	5310006005066	https://paket.mk/product/skopsko-weiss-pivo-limenka-500ml	Weiss cans differ from Smooth bottles.
+29b4a289-171e-4dfa-ad46-b7236e0235ad	СПИТИКО Кри Кри Десертен Крем 900г	released	hold	5202234140117	https://paket.mk/product/kri-kri-spitiko-pavlaka-1kg	Paket title says 900 g but linked lead belongs to 1 kg record.
+79ae316d-5775-44ab-8919-af01199e8a1e	СТАРА ЖОЛТА Барик Ракија 40% 1л	released	hold			No verified local barcode for this pack.
+2e4a4720-ab4c-4433-94a4-e31ce63e433b	Свинска Плешка без Коска на кг	released	hold			Loose or variable pack. No common retail GTIN established.
+8f0c6932-f2b7-4c1f-959d-f65454eb0560	Свински Врат Со Коска	released	hold			Loose or variable pack. No common retail GTIN established.
+47dd74af-3013-48b6-b020-2d48e8fd57ba	Свински Ребра Со Коска	released	hold			Loose or variable pack. No common retail GTIN established.
+39ee23c8-f676-4b88-a15f-608ea3e29367	ТАФТ Лак За Коса Волумен Мега 250мл	released	hold	9000100728201	https://products.dm.de/product/products/detail/rs/dan/2062423	Verify Mega strength on local can.
+59883c85-9c57-49e3-9049-61d6d4e1da8f	ТИКВЕШ Лозова Ракија Жолта 40% 1л	released	hold	5310008003527	https://paket.mk/product/tikves-lozova-rakija-1l	Prior rejection. Verify yellow vs clear.
+bceb7c28-8a79-4589-87fe-5c1191224cf8	ТИКВЕШ Шардоне Класик Бело Вино 0.75л	released	hold	5310008007259	https://paket.mk/product/tikves-sardone-klasik-750ml	Classic code assigned to Luda Mara Chardonnay with a third generic owner claim.
+12b15c08-8e15-421e-82ad-df131f80f478	ТОНУС Леб Без Квасец 450г	released	hold	5319990660794	https://paket.mk/product/tonus-leb-bez-kvasec-450gr	Compare similarly named 450 g yeast-free bread records.
+1b405765-9bad-45aa-8bb0-75c1ebd9dbe8	ФЛАМАТ Коцки За Потпалување 48ком	released	hold			No verified local barcode for this pack.
+991d3bfe-aa01-4484-815a-4671668ea6f8	ФРАНК Чај Зелен 35г	released	optional transfer	3858881083752	https://www.dm.hr/p/d/2394295/franck-zeleni-caj-20-vrecica	Plain green tea. Blueberry would lose its sole code.
+0ffad2a2-fbf5-4b3d-8689-1cf59c185ed7	ФРУКТИС СОС Лив Ин Млеко За Коса 400мл	released	hold	3600542225397	https://products.dm.de/product/products/detail/rs/dan/2190572	dm describes 10-in-1 cream. Verify leave-in milk separately.
+58dce2d5-c90d-49a8-b88d-dedc0c2c01ff	ФУРНА ДИМЕ Ржан Мешан Леб На Парчиња 400г	released	default	5319991875210	https://paket.mk/product/furna-dime-rzhan-leb-80-na-parchinja-400gr	Sliced mixed rye bread, 400 g.
+49d8046f-75ec-481f-a8fe-dc323eb6d1cb	ХИП 2 Комбиотик Млечна Формула Со Метафолин 800г	released	hold			Check AL2105 formula and local label.
+392e154f-9d69-4941-9866-6e3eb69a75f4	ХИП Влажни Марамици 48 Со Капак	released	hold	4062300451315	https://paket.mk/product/hipp-zeleni-vlazni-maramcinja-1x48-so-kapace	Soft and Pure 48-count code assigned to another 48-count record.
+c4c670f0-2d16-4a68-9d71-4bb21a3ea2ae	ХИП Детска Храна 5 Жита Со Слива 250г	released	hold	9062300140061	https://products.dm.de/product/products/detail/rs/dan/2247992	Regional five-grain plum pack, 250 g.
+253679c7-ccea-44d9-9f27-a74451566c61	ХИП Шпагети Со Домати И Моцарела 220г	released	hold			Check local AL6400-01-U article.
