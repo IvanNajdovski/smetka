@@ -1,0 +1,4 @@
+chain	pack	loose	stores	pack_min	pack_max	loose_min	loose_max	stores_with_different_prices
+dim	ПОРТОКАЛИ ПАКУВАНИ КГР	ПОРТОКАЛ 1КГ	14	45.00	49.00	39.00	39.00	14
+ramstore	ПОРТОКАЛ ВО МРЕЖА 1КГ. (Р)	ПОРТОКАЛИ 1КГ (Р)	11	40.00	40.00	89.00	89.00	11
+stokomak	ЦИТРОН ЦРВЕН СВЕЖ 75-84 ВО МРЕЖА 1 КГР	ЦИТРОН ЦРВЕН СВЕЖ кгр	67	65.00	65.00	77.00	77.00	67
