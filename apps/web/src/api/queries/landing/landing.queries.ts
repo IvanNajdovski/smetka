@@ -263,6 +263,16 @@ export const useProductRowsQuery = (departmentId?: string, initialData?: ILandin
     staleTime: 10 * 60 * 1000,
   });
 
+// a search "By category": only the rows with a match, each with its matches
+export const useProductSearchRowsQuery = (q: string | undefined, departmentId: string | undefined, enabled: boolean) =>
+  useQuery({
+    queryKey: ['landing', 'products', 'rows', 'search', departmentId ?? 'all', q ?? ''],
+    enabled: enabled && Boolean(q),
+    placeholderData: keepPreviousData,
+    queryFn: () => landingService.getProductRows(departmentId, undefined, q),
+    staleTime: 10 * 60 * 1000,
+  });
+
 // the brand page's "By category": a row per subcategory of the brand's products
 // /brands "By category": every department as a row of brands, fetched on the first switch
 export const useBrandRowsQuery = (enabled: boolean) =>
@@ -273,11 +283,12 @@ export const useBrandRowsQuery = (enabled: boolean) =>
     staleTime: 10 * 60 * 1000,
   });
 
-export const useBrandProductRowsQuery = (brandId: string, enabled = true) =>
+export const useBrandProductRowsQuery = (brandId: string, enabled = true, q?: string) =>
   useQuery({
-    queryKey: ['landing', 'products', 'rows', 'brand', brandId],
+    queryKey: ['landing', 'products', 'rows', 'brand', brandId, q ?? ''],
     enabled,
-    queryFn: () => landingService.getProductRows(undefined, brandId),
+    placeholderData: keepPreviousData,
+    queryFn: () => landingService.getProductRows(undefined, brandId, q),
     staleTime: 10 * 60 * 1000,
   });
 

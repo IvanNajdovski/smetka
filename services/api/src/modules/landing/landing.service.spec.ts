@@ -209,6 +209,37 @@ describe('LandingService.products barcode lookup', () => {
   });
 });
 
+describe('LandingService search order', () => {
+  const run = async (q: string, sort?: 'price') => {
+    const { db, queries } = createFakeDb([[{ day: '2026-12-03' }], []]);
+    await new LandingService(db).products({ page: 0, pageSize: 24, q, sort } as never);
+    return queries[1];
+  };
+  it('puts the closest spelling of a long word first', async () => {
+    const text = await run('mediqube');
+    expect(text).toContain('strict_word_similarity');
+    expect(text).toMatch(/order by\s+closeness desc, best_cut is null/);
+  });
+  it('keeps the usual order for short words, barcodes and a price sort', async () => {
+    expect(await run('milka')).not.toContain('closeness desc');
+    expect(await run('0123456789012')).not.toContain('closeness desc');
+    expect(await run('mediqube', 'price')).not.toContain('closeness desc');
+  });
+});
+
+describe('LandingService.productRows search', () => {
+  it('keeps only the matches and is never cached', async () => {
+    const { db, queries } = createFakeDb([[{ day: '2026-12-03' }], [], [], [], []]);
+    const service = new LandingService(db);
+    expect((await service.productRows({ q: 'medicube' })).rows).toEqual([]);
+    expect(queries[1]).toContain('strict_word_similarity');
+    expect(queries[1]).toContain('partition by row_id order by closeness desc');
+    const before = queries.length;
+    await service.productRows({ q: 'medicube' });
+    expect(queries.length).toBeGreaterThan(before);
+  });
+});
+
 describe('LandingService.productPage pack prices', () => {
   it('keeps prices per unit and preserves linked and unlinked rows without a price', async () => {
     const { db } = createFakeDb([

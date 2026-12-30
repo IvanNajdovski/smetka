@@ -31,7 +31,8 @@ export const getCompanyDirectory = (query: Partial<TLandingCompanyDirectoryQuery
 export const getBrandDirectory = (query: Partial<TLandingBrandDirectoryQuery>) => apiClient.getLandingBrandDirectory(query);
 
 export const getBrandRows = () => apiClient.getLandingBrandRows();
-export const getProductRows = (departmentId?: string, brandId?: string) => apiClient.getLandingProductRows({ departmentId, brandId });
+export const getProductRows = (departmentId?: string, brandId?: string, q?: string) =>
+  apiClient.getLandingProductRows({ departmentId, brandId, q });
 export const getProductStores = (id: string) => apiClient.getProductStores(id);
 export const getProductPriceHistory = (id: string) => apiClient.getProductPriceHistory(id);
 

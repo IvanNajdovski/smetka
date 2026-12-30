@@ -491,9 +491,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   department's "View all" on a brand page fills the grid with that
   department); a department with one subcategory gets no chips; the picks live in
   `product-category-rows`, so a row scrolled out and back keeps its chip.
+  A search keeps the toggle's meaning on all three pages: "By category" is
+  the rows with a match, each with only its matches (`q` on the rows
+  routes, never cached), "All" the grid. `compare-product-list` hands its
+  search to the page through `onSearchChange`.
   Pass it the query's `isError`, or a failed request reads as an empty list.
-  Each page keeps its old default (/products: By category; My products and
-  brands: All). The content follows the toggle through `useDeferredValue`,
+  Each page keeps its old default (/products: By category, but All for a
+  search until the toggle is used; My products and brands: All). The content follows the toggle through `useDeferredValue`,
   so the buttons flip at once; until the new view has rendered, the list
   shows the coming view's `indicators/product-list-skeleton` (Grid, Rows,
   or one Row while a chip loads), never the old items. Rows match a real
@@ -517,10 +521,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `lists/product-category-row` (name, count, "View all", its most widely
   sold products on a `highlight-product-list` with every chain's price); a
   department chip (or a row's "View all") swaps the rows for its
-  subcategories and adds a subcategory chip row; a subcategory or a search
-  shows the `product-grid` for it (`GET /landing/products`). A search shows
-  the department chips in both views, without counts (they'd be the
-  department's total, not the matches). The picked
+  subcategories and adds a subcategory chip row; a subcategory
+  shows the `product-grid` for it (`GET /landing/products`). During a search
+  the chips have no counts (they'd be the department's total, not the matches). The picked
   department and subcategory live in the URL: `/categories/<department>[/<subcategory>]`
   (`app/[locale]/categories/[...slug]`, slugs from the English names,
   `utils/helpers/category-path.helpers.ts`; unknown slug → 404) renders the

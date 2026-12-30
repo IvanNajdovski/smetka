@@ -85,10 +85,10 @@ export const useToggleFollowMutation = () => {
 // My products by category: a row per department of the followed products,
 // or one department's subcategories (under ['watchlist', 'products'], so an
 // unfollow refreshes them too)
-export const useWatchlistProductRowsQuery = (departmentId: string | undefined, enabled: boolean) =>
+export const useWatchlistProductRowsQuery = (departmentId: string | undefined, enabled: boolean, q?: string) =>
   useQuery({
-    queryKey: ['watchlist', 'products', 'rows', departmentId ?? 'all'],
+    queryKey: ['watchlist', 'products', 'rows', departmentId ?? 'all', q ?? ''],
     enabled,
     placeholderData: keepPreviousData,
-    queryFn: () => watchlistService.getWatchlistProductRows(departmentId),
+    queryFn: () => watchlistService.getWatchlistProductRows(departmentId, q),
   });

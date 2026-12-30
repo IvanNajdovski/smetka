@@ -16,7 +16,7 @@ import type { ICompareProductListProps } from './compare-product-list.types';
 // first), a page at a time with "Load more", and a name search (either
 // script); the API sorts (promotions first). A page can add a toolbar
 // beside the search, filters under it, and rows that stand in for the grid
-// until a search is typed
+// ("By category"; it hears the search through onSearchChange)
 export const CompareProductList = ({
   departmentId,
   chain,
@@ -31,13 +31,14 @@ export const CompareProductList = ({
   toolbar,
   filters,
   rowsView,
+  onSearchChange,
   showRows = false,
   pendingSkeleton,
 }: ICompareProductListProps) => {
   const t = useTranslations('Compare');
   const [debounced, setDebounced] = useState('');
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
-  const gridOn = !rowsView || !showRows || Boolean(q);
+  const gridOn = !rowsView || !showRows;
   const { data, isLoading, isError, isPlaceholderData, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError, refetch } =
     useLandingProductsInfiniteQuery({ departmentId, chain, brandId, companyId, categoryId, collection, q, followed, enabled: gridOn });
 
@@ -49,7 +50,10 @@ export const CompareProductList = ({
     <>
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <DebouncedSearchInput
-          onSearch={setDebounced}
+          onSearch={(value) => {
+            setDebounced(value);
+            onSearchChange?.(value.length >= MIN_SEARCH_LENGTH ? value : undefined);
+          }}
           delayMs={SEARCH_DEBOUNCE_MS}
           label={t('searchLabel', { label })}
           placeholder={t('searchPlaceholder')}

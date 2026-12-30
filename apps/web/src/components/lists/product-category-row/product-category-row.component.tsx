@@ -19,11 +19,11 @@ import type { IProductCategoryRowProps } from './product-category-row.types';
 // card with every chain's price. A department row has its own subcategory
 // chips: one picked fills the carousel with that subcategory's products
 // (first page of the compare list) and "View all" opens it
-export const ProductCategoryRow = ({ row, hrefOf, onViewAll, subcategoryId, onSubcategoryChange, followed = false, brandId }: IProductCategoryRowProps) => {
+export const ProductCategoryRow = ({ row, hrefOf, onViewAll, subcategoryId, onSubcategoryChange, followed = false, brandId, q }: IProductCategoryRowProps) => {
   const t = useTranslations('ProductsPage');
   const localName = useLocalName();
   const picked = row.subcategories?.find((s) => s.category.id === subcategoryId);
-  const sub = useLandingProductsInfiniteQuery({ categoryId: picked?.category.id, brandId, followed, enabled: Boolean(picked) });
+  const sub = useLandingProductsInfiniteQuery({ categoryId: picked?.category.id, brandId, q, followed, enabled: Boolean(picked) });
 
   const name = localName({ mk: row.category.name, en: row.category.nameEn, sq: row.category.nameSq });
   const headingId = `row-${row.category.id}`;

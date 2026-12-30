@@ -26,8 +26,12 @@ export interface ICompareProductListProps {
   toolbar?: ReactNode;
   /** between the search and the products (category chips) */
   filters?: ReactNode;
-  /** the "By category" rows, shown instead of the grid while `showRows` and no search */
+  /** the "By category" rows, shown instead of the grid while
+   *  `showRows`; during a search they hold only its matches (`onSearchChange`) */
   rowsView?: ReactNode;
+  /** the search in use (undefined while the box is empty or too short), for
+   *  the page's own rows query */
+  onSearchChange?: (q: string | undefined) => void;
   showRows?: boolean;
   /** a view switch is rendering: this placeholder (indicators/product-list-skeleton) instead of the old view */
   pendingSkeleton?: ReactNode;

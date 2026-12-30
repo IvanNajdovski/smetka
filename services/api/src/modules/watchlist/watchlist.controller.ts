@@ -54,7 +54,7 @@ export class WatchlistController {
     @CurrentUser() user: IAuthenticatedUser,
     @Query(new ZodValidationPipe(landingProductRowsQuerySchema)) query: TLandingProductRowsQuery,
   ) {
-    return this.landingService.productRows({ departmentId: query.departmentId }, user.sub);
+    return this.landingService.productRows({ departmentId: query.departmentId, q: query.q }, user.sub);
   }
 
   /** the web's "My products": followed products priced like the compare

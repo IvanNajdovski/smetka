@@ -181,6 +181,23 @@ const searchFilter = (q?: string) => {
   );
 };
 
+/** how close gold `g` is to the search, 0-1, for the order: 1 when every
+ *  long word is in its name, but for its last letter (the ending: "чоколадо"
+ *  is "чоколада"), or it matched some other way (another language, its
+ *  category); less for a near spelling, so "mediqube" lists
+ *  Medicube before "Magic". Undefined when no word can match loosely. */
+const searchCloseness = (q?: string): SQL | undefined => {
+  if (isBarcode(q)) return undefined;
+  const words = searchWords(q).filter((w) => w.length >= FUZZY_MIN_WORD_LENGTH);
+  if (!words.length) return undefined;
+  const text = sql.raw(`search_skeleton(g.canonical_name || ' ' || coalesce(g.canonical_name_en, ''))`);
+  const scores = words.map(
+    (w) => sql`case when ${text} like ${`%${escapeLike(w.slice(0, -1))}%`} or not (${w} <<% ${text}) then 1
+                    else round(strict_word_similarity(${w}, ${text})::numeric, 1) end`,
+  );
+  return sql`least(${sql.join(scores, sql`, `)})`;
+};
+
 const isoDate = (v: unknown): string | undefined => {
   if (!v) return undefined;
   if (v instanceof Date) return v.toISOString().slice(0, 10);
@@ -511,7 +528,8 @@ export class LandingService implements OnApplicationBootstrap {
    * (median over its stores), cheapest first. The database sorts and pages.
    * Unfiltered: products on promotion at any chain first (widely sold, then
    * the deeper cut), then the rest (widely sold, then by name). `q` keeps
-   * products whose name has every word (searchFilter). With `chain`:
+   * products whose name has every word (searchFilter), the closest spelling
+   * first (searchCloseness). With `chain`:
    * only what that chain sells, at its own price, its promotions first
    * (widely sold, then the deeper cut), then where it's under the market
    * median (biggest saving first), then the rest. `followedBy` (a user id,
@@ -566,9 +584,12 @@ export class LandingService implements OnApplicationBootstrap {
     const freshArray = freshIds ? sql`array[${sql.join(freshIds.map((id) => sql`${id}::uuid`), sql`, `)}]` : undefined;
 
     const own = chain ? sql`${chain.id}::uuid` : sql`null::uuid`;
-    const baseOrder = chain
+    const closeness = searchCloseness(query.q);
+    const usualOrder = chain
       ? sql`grp, case when grp = 0 then -n end, sort_key, n desc, name, gid`
       : sql`best_cut is null, n desc, best_cut desc nulls last, name, gid`;
+    // a search: the closest spelling first
+    const baseOrder = closeness ? sql`closeness desc, ${usualOrder}` : usualOrder;
     // preferDepartmentId: that department's products first, nothing dropped
     const priceOrder =
       query.sort === 'price' ? sql`lo_price asc nulls last, name, gid` : sql`lo_price desc nulls last, name, gid`;
@@ -665,6 +686,7 @@ export class LandingService implements OnApplicationBootstrap {
         select prod.*, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
                (g.status = 'released' and g.image_url is not null) as listed,
                ${collectionLead ?? sql`false`} as lead,
+               ${closeness ?? sql`1`} as closeness,
                ${
                  similar
                    ? sql`${SIMILAR_UNIT_KEY} as unit_key,
@@ -1821,7 +1843,9 @@ export class LandingService implements OnApplicationBootstrap {
    *  priced like the compare list */
   async productRows(query: TLandingProductRowsQuery, followedBy?: string): Promise<ILandingProductRows> {
     // a user's own rows ("My products" by category) change with every follow: never cached
-    if (followedBy) return this.buildProductRows(query.departmentId, undefined, followedBy);
+    if (followedBy) return this.buildProductRows(query.departmentId, undefined, followedBy, query.q);
+    // searches always run, like the compare list's
+    if (query.q) return this.buildProductRows(query.departmentId, query.brandId, undefined, query.q);
     const key = `${query.departmentId ?? ''}|${query.brandId ?? ''}`;
     let slot = this.productRowSlots.get(key);
     if (!slot) {
@@ -1837,8 +1861,9 @@ export class LandingService implements OnApplicationBootstrap {
 
   /** `brandId`: one brand's products (the brand page); `followedBy`: one user's followed products, released or not
    *  (My products), a row per department or, with `departmentId`, per
-   *  subcategory */
-  private async buildProductRows(departmentId?: string, brandId?: string, followedBy?: string): Promise<ILandingProductRows> {
+   *  subcategory. `q`: only the search's matches, the closest spelling
+   *  first, rows and products alike */
+  private async buildProductRows(departmentId?: string, brandId?: string, followedBy?: string, q?: string): Promise<ILandingProductRows> {
     let department: ILandingProductRows['department'];
     if (departmentId) {
       const [row] = await this.db.execute<{ id: string; name: string; name_en: string; name_sq: string | null }>(
@@ -1852,6 +1877,7 @@ export class LandingService implements OnApplicationBootstrap {
     if (!day) return { day, department, rows: [] };
     // rows are departments (each with its subcategories for chips) unless one is open
     const byDepartment = !departmentId;
+    const closeness = searchCloseness(q);
     const cur = sql`
       cur as (
         select gcp.gold_product_id as gid, g.canonical_name as name, c.id as cat_id,
@@ -1860,7 +1886,8 @@ export class LandingService implements OnApplicationBootstrap {
                max(100 * (1 - gcp.price / gcp.regular)) filter (
                  where gcp.regular > gcp.price and not gcp.second_class and not gcp.short_dated and not gcp.reduced
                    and 100 * (1 - gcp.price / gcp.regular) between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max}
-               ) as best_cut
+               ) as best_cut,
+               ${closeness ? sql`max(${closeness})` : sql`1`} as closeness
         from gold_chain_prices gcp
         join chains ch on ch.id = gcp.chain_id and ch.enabled
         join gold_products g on g.id = gcp.gold_product_id
@@ -1868,6 +1895,7 @@ export class LandingService implements OnApplicationBootstrap {
         join categories c on c.id = g.category_id
           ${departmentId ? sql`and coalesce(c.parent_id, c.id) = ${departmentId}::uuid` : sql``}
         where gcp.day = ${day}::date
+          ${searchFilter(q)}
           ${brandId ? sql`and g.brand_id = ${brandId}::uuid` : sql``}
           ${
             followedBy
@@ -1878,13 +1906,14 @@ export class LandingService implements OnApplicationBootstrap {
         group by 1, 2, 3, 4)`;
     // one query picks every row's products; the compare list prices them in one more
     const [picks, subs] = await Promise.all([
-      this.db.execute<{ row_id: string; gid: string; total: number }>(sql`
+      this.db.execute<{ row_id: string; gid: string; total: number; closest: number }>(sql`
         with ${cur},
         ranked as (
-          select cur.*, row_number() over (partition by row_id order by n desc, best_cut desc nulls last, name, gid) as rn,
+          select cur.*, row_number() over (partition by row_id order by closeness desc, n desc, best_cut desc nulls last, name, gid) as rn,
+                 (max(closeness) over (partition by row_id))::float as closest,
                  count(*) over (partition by row_id)::int as total
           from cur)
-        select row_id, gid, total from ranked where rn <= ${PRODUCT_ROW_SIZE} order by row_id, rn`),
+        select row_id, gid, total, closest from ranked where rn <= ${PRODUCT_ROW_SIZE} order by row_id, rn`),
       // each department row's subcategories (its chips), biggest first
       byDepartment
         ? this.db.execute<{ row_id: string; id: string; name: string; name_en: string | null; name_sq: string | null; total: number }>(sql`
@@ -1932,7 +1961,9 @@ export class LandingService implements OnApplicationBootstrap {
       const i = (HIGHLIGHT_DEPARTMENTS_EN as readonly string[]).indexOf(nameEn ?? '');
       return i < 0 || departmentId ? Infinity : i;
     };
-    rows.sort((a, b) => rank(a.category.nameEn) - rank(b.category.nameEn) || b.total - a.total);
+    const closest = new Map(picks.map((p) => [p.row_id, p.closest]));
+    const near = (id: string) => closest.get(id) ?? 0;
+    rows.sort((a, b) => near(b.category.id) - near(a.category.id) || (q ? 0 : rank(a.category.nameEn) - rank(b.category.nameEn)) || b.total - a.total);
     return { day, department, rows };
   }
 

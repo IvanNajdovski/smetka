@@ -15,7 +15,7 @@ import type { IProductCategoryRowsProps } from './product-category-rows.types';
 // category, each with its most widely sold products and "View all".
 // Virtualized (window-virtual-list): only the rows near the screen are in
 // the DOM, so 20 rows of cards switch in and scroll without lag
-export const ProductCategoryRows = ({ rows, isLoading, isError = false, withChips = true, isStale = false, emptyText, hrefOf, onViewAll, followed = false, brandId }: IProductCategoryRowsProps) => {
+export const ProductCategoryRows = ({ rows, isLoading, isError = false, withChips = true, isStale = false, emptyText, hrefOf, onViewAll, followed = false, brandId, q }: IProductCategoryRowsProps) => {
   const t = useTranslations('Compare');
   // each row's picked subcategory chip, kept here so a row scrolled out of
   // the virtual window and back keeps its pick
@@ -41,6 +41,7 @@ export const ProductCategoryRows = ({ rows, isLoading, isError = false, withChip
           onSubcategoryChange={(id) => setPicked((prev) => ({ ...prev, [row.category.id]: id }))}
           followed={followed}
           brandId={brandId}
+          q={q}
         />
       )}
     />
