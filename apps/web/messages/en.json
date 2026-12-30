@@ -1851,7 +1851,6 @@
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",
     "placeLineTown": "{place} · {markets, plural, one {# market} other {# markets}}",
-    "placeNear": "Near you",
     "placeNone": "Set your location",
     "sheetTitle": "Where and how you shop",
     "sheetLocating": "Finding you…",
@@ -1883,6 +1882,7 @@
     "current": "Current location",
     "locating": "Finding you…",
     "denied": "Your browser doesn't share your location. Allow it for this site, or choose another option.",
+    "notFound": "We couldn't tell exactly where you are. Try again, or choose a town or a place on the map.",
     "chosen": "Chosen place",
     "mapHelp": "Tap the place you want. Drag the pin to adjust it.",
     "mapConfirm": "Confirm location",

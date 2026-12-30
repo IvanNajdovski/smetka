@@ -21,6 +21,7 @@ import type { IShopRecommendationCardProps } from './shop-recommendation-card.ty
 // for the second step (Start shopping is the step's action bar).
 export const ShopRecommendationCard = ({ shop, budget, onOptions }: IShopRecommendationCardProps) => {
   const t = useTranslations('Shop');
+  const tl = useTranslations('YourLocation');
   const locale = useLocale();
   const trip = shop.tripSummary;
 
@@ -30,7 +31,7 @@ export const ShopRecommendationCard = ({ shop, budget, onOptions }: IShopRecomme
       {!shop.isNearby && !shop.town && shop.location.status !== 'locating' ? (
         // no start yet: where from, right here
         <div className="mt-2 flex flex-col gap-2">
-          <p className="text-sm text-ink-2">{t('needStart')}</p>
+          <p className="text-sm text-ink-2">{shop.location.status === 'unavailable' ? tl(shop.location.reason) : t('needStart')}</p>
           <PlaceButton place={shop.prefs.place} onChange={(place) => shop.applyPrefs({ ...shop.prefs, place })} maxKm={shop.maxKm} onMaxKm={shop.pickKm} />
         </div>
       ) : !shop.result ? (

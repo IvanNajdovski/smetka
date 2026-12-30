@@ -1851,7 +1851,6 @@
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",
     "placeLineTown": "{place} · {markets, plural, one {# market} other {# markete}}",
-    "placeNear": "Pranë jush",
     "placeNone": "Zgjidh vendndodhjen",
     "sheetTitle": "Ku dhe si blini",
     "sheetLocating": "Duke ju gjetur…",
@@ -1883,6 +1882,7 @@
     "current": "Vendndodhja aktuale",
     "locating": "Po ju gjejmë…",
     "denied": "Shfletuesi nuk e ndan vendndodhjen tuaj. Lejojeni për këtë faqe ose zgjidhni një mundësi tjetër.",
+    "notFound": "Nuk mundëm ta gjejmë saktë vendndodhjen tuaj. Provoni përsëri ose zgjidhni një qytet a një vend në hartë.",
     "chosen": "Vendi i zgjedhur",
     "mapHelp": "Prekni vendin që dëshironi. Tërhiqni shenjën për ta përshtatur.",
     "mapConfirm": "Konfirmo vendndodhjen",

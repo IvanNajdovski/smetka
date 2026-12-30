@@ -39,8 +39,7 @@ export const ProductAlertsForm = ({ goldProductId, rule, chains, onSaved, onCanc
   const { settings } = useUserSettings();
   const savedTown = settings.data?.town;
   const favorites = settings.data?.favoriteChainIds ?? [];
-  const detected = useLocalTown(isAvailability && chosenTown === undefined && !settings.isLoading && !savedTown);
-  const localTown = settings.isLoading ? undefined : savedTown ?? detected;
+  const localTown = useLocalTown(isAvailability && chosenTown === undefined && !settings.isLoading, savedTown);
   const locating = chosenTown === undefined && localTown === undefined;
   const town = chosenTown ?? localTown ?? '';
   const counts = new Map<string, number>();

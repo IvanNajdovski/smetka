@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ShopPreferenceEnum, type IShopPlan, type IShopPlanStore, type IShopPrefs } from '@smetka/shared-types';
+import { ShopPreferenceEnum, type IShopPlan, type IShopPlanStore, type IShopPrefs, type TShopPlace } from '@smetka/shared-types';
 import type { TShopPlanInput } from '@smetka/validation';
 
 import { useShopPlanQuery, useShopRouteQuery } from '@/api/queries/shop/shop.queries';
@@ -15,13 +15,14 @@ import { isPinned, routeKm, routeOrder } from '@/components/maps/shop-route-map/
 import type { IShopStoreTab } from '@/components/navigation/shop-store-tabs/shop-store-tabs.types';
 import { useShopPrefs } from '@/hooks/use-shop-prefs/use-shop-prefs.hook';
 import {
-  GEOLOCATION_OPTIONS,
   MIX_TAB,
   PLAN_DEBOUNCE_MS,
   SHOP_MAX_KM_DEFAULT,
 } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
 import { atClosestStores, compareTrips, localDay, shareOut, shopOptions, shopReason } from '@smetka/api-client';
-import { hasMoved, roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
+import { useLivePlace } from '@/hooks/use-live-place/use-live-place.hook';
+import { isLivePlace } from '@/utils/helpers/live-place.helpers';
+import { LivePlaceStatusEnum } from '@/utils/services/live-place.services';
 import type { IShopTripSummary, TShopLocation, TShopMaxKm } from '@/components/layouts/shop-plan-panel/shop-plan-panel.types';
 
 // The shopping list's "Where to buy", shared by the store tabs at the top of
@@ -37,8 +38,8 @@ export const useShopPlan = (
   enabled: boolean,
   preferredChains?: string | readonly string[] | null,
   budget?: number | null,
-  /** a trip is under way: its stores mustn't change on the way to them */
-  isShopping = false,
+  /** a trip is under way: its stores mustn't change on the way to them; left out where there are no trips */
+  isShopping?: boolean,
 ) => {
   const preferredChainIds: readonly string[] = preferredChains == null ? [] : typeof preferredChains === 'string' ? [preferredChains] : preferredChains;
   const locale = useLocale();
@@ -46,19 +47,26 @@ export const useShopPlan = (
   const tl = useTranslations('ShoppingList');
   const tp = useTranslations('ShopPrefs');
 
-  const hasStarted = useRef(false);
   // where and how: the saved prefs (asked for once, docs/shopping-flow.md
-  // section 3); `locating` is only the browser's answer in flight
-  const { prefs, ready: prefsReady, update: savePrefs } = useShopPrefs();
-  const [locating, setLocating] = useState<'idle' | 'locating' | 'unavailable'>('idle');
-  const place = prefs.place;
-  const location: TShopLocation =
-    locating === 'locating'
-      ? { status: 'locating' }
-      : place && 'lat' in place
-        ? { status: 'found', lat: place.lat, lng: place.lng, source: place.label === 'gps' ? 'browser' : 'pin' }
-        : locating === 'unavailable'
-          ? { status: 'unavailable' }
+  // section 3). A pin or a town is used as saved; "near me" only says to
+  // follow the browser: the coordinates saved with it are never planned from
+  const { prefs: savedPrefs, ready: prefsReady, update: savePrefs } = useShopPrefs();
+  const savedPlace = savedPrefs.place;
+  const followsBrowser = isLivePlace(savedPlace);
+  const isFollowing = enabled && prefsReady && followsBrowser;
+  const live = useLivePlace(isFollowing, isShopping);
+  const place: TShopPlace | undefined = followsBrowser && live.point ? { ...live.point, label: 'gps' } : savedPlace;
+  const prefs: IShopPrefs = { ...savedPrefs, place };
+  const location: TShopLocation = !followsBrowser
+    ? place && 'lat' in place
+      ? { status: 'found', lat: place.lat, lng: place.lng, source: 'pin' }
+      : { status: 'idle' }
+    : live.point
+      ? { status: 'found', ...live.point, source: 'browser' }
+      : live.status === LivePlaceStatusEnum.Denied || live.status === LivePlaceStatusEnum.NotFound
+        ? { status: 'unavailable', reason: live.status === LivePlaceStatusEnum.Denied ? 'denied' : 'notFound' }
+        : isFollowing
+          ? { status: 'locating' }
           : { status: 'idle' };
   const town = place && 'town' in place ? place.town : undefined;
   const maxKm: TShopMaxKm = prefs.maxKm ?? SHOP_MAX_KM_DEFAULT;
@@ -370,28 +378,6 @@ export const useShopPlan = (
     savePrefs(next);
   };
 
-  // the browser's location, saved as the place (rounded, ~100 m)
-  const locate = (base: IShopPrefs = prefs) => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setLocating('unavailable');
-      return;
-    }
-    setLocating('locating');
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocating('idle');
-        applyPrefs({
-          ...base,
-          place: { lat: roundCoordinate(position.coords.latitude), lng: roundCoordinate(position.coords.longitude), label: 'gps' },
-        });
-      },
-      () => setLocating('unavailable'),
-      GEOLOCATION_OPTIONS,
-    );
-  };
-
-  const locateMe = () => locate();
-
   const pickTown = (name: string) => applyPrefs({ ...prefs, place: { town: name } });
 
   const toggleClosest = (chainId: string) =>
@@ -399,51 +385,18 @@ export const useShopPlan = (
 
   const pickKm = (km: TShopMaxKm) => applyPrefs({ ...prefs, maxKm: km });
 
-  useEffect(() => {
-    // once there's something to buy and the prefs are known: ask for the
-    // browser's location only when no place is saved
-    if (!enabled || !prefsReady || hasStarted.current) return;
-    hasStarted.current = true;
-    // the browser answers later; the 'locating' state is what it waits on
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!prefs.place) locate();
-  }, [enabled, prefsReady]); // eslint-disable-line react-hooks/exhaustive-deps
+  // moved far enough for other stores: the answer starts again
+  const [seenPoint, setSeenPoint] = useState(live.point);
+  if (followsBrowser && live.point !== seenPoint) {
+    setSeenPoint(live.point);
+    if (seenPoint && live.point) resetView();
+  }
 
-  // "near me" is where the shopper is now, not where they tapped it: read
-  // again when the page opens and when they come back to it, only where the
-  // browser already allows it, and never under a trip
-  const latest = useRef({ prefs, applyPrefs });
+  // nothing was saved and the browser answered: "near me" is the choice now
+  const isFirstPlace = isFollowing && !savedPlace && !!live.point;
   useEffect(() => {
-    latest.current = { prefs, applyPrefs };
-  });
-  const followsBrowser = enabled && prefsReady && !isShopping && !!place && 'lat' in place && place.label === 'gps';
-  useEffect(() => {
-    if (!followsBrowser || !navigator.geolocation) return;
-    let active = true;
-    const follow = async () => {
-      if (document.visibilityState !== 'visible') return;
-      const permission = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => undefined);
-      if (!active || (permission && permission.state !== 'granted')) return;
-      navigator.geolocation.getCurrentPosition(
-        ({ coords }) => {
-          const now = { lat: roundCoordinate(coords.latitude), lng: roundCoordinate(coords.longitude) };
-          const { prefs: saved, applyPrefs: apply } = latest.current;
-          // another place may have been picked while the browser was looking
-          if (!active || !saved.place || !('lat' in saved.place) || saved.place.label !== 'gps') return;
-          if (hasMoved(saved.place, now)) apply({ ...saved, place: { ...now, label: 'gps' } });
-        },
-        () => undefined,
-        GEOLOCATION_OPTIONS,
-      );
-    };
-    const onVisible = () => void follow();
-    onVisible();
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      active = false;
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, [followsBrowser]);
+    if (isFirstPlace) savePrefs(prefs);
+  }, [isFirstPlace]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // counted once per answer, without products or place
   const answeredKey = result ? `${result.area}|${result.day}|${productCount}` : undefined;
@@ -452,8 +405,6 @@ export const useShopPlan = (
     AnalyticsServices.track(AnalyticsEventEnum.ListPlan, { area: result.area, items: productCount });
     // once per answer
   }, [answeredKey]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const isPin = location.status === 'found' && location.source === 'pin';
 
   // a budget set on the list: the shown trip's estimate against it, with how
   // much of the list is priced (a missing price makes the estimate low)
@@ -485,7 +436,7 @@ export const useShopPlan = (
     },
     location, isNearby, maxKm, start, town, prefs, preference, applyPrefs, pickTown, emptyFixes,
     distanceUnknown, budgetLine, primaryId: primary?.storeId,
-    locateMe, pickKm, isPin,
+    pickKm,
     tabs, selectedTab, selectTab, canShopOnly, anchor, showOnly, toggleOnly, alternativeLine, reason,
     trip, plan, viewed, isMix, cheapest, covered, savedNote, tripSummary,
     stops, route, routeLine, offMapNote, planStoreOf, closestNote, closestChains, toggleClosest,
