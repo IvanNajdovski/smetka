@@ -6,9 +6,9 @@ import { MapPinIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@smetka/ui';
 
-import { GEOLOCATION_OPTIONS, SHOP_MAX_KM_OPTIONS } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
-import { roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
+import { SHOP_MAX_KM_OPTIONS } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
 import { TownList } from '@/components/lists/town-list/town-list.component';
+import { LivePlaceServices, LivePlaceStatusEnum } from '@/utils/services/live-place.services';
 
 import type { IPlaceModalProps } from './place-modal.types';
 
@@ -28,22 +28,20 @@ export const PlaceModal = ({ place, onChange, maxKm, onMaxKm, onClose }: IPlaceM
   const town = place && 'town' in place ? place.town : undefined;
   const isCurrent = !!place && 'lat' in place && place.label === 'gps';
   const [tab, setTab] = useState(town ? 2 : place && !isCurrent ? 1 : CURRENT);
-  const [locating, setLocating] = useState<'idle' | 'locating' | 'unavailable'>('idle');
+  const [locating, setLocating] = useState<'idle' | 'locating' | 'denied' | 'notFound'>('idle');
 
-  const locate = () => {
-    if (!navigator.geolocation) return setLocating('unavailable');
+  const locate = async () => {
     setLocating('locating');
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) =>
-        onChange({ lat: roundCoordinate(coords.latitude), lng: roundCoordinate(coords.longitude), label: 'gps' }),
-      () => setLocating('unavailable'),
-      GEOLOCATION_OPTIONS,
-    );
+    const { status, point } = await LivePlaceServices.refresh();
+    if (!point) return setLocating(status === LivePlaceStatusEnum.Denied ? 'denied' : 'notFound');
+    // asked for now: a trip under way moves here too
+    LivePlaceServices.hold(point);
+    onChange({ ...point, label: 'gps' });
   };
   const openTab = (next: number) => {
     setTab(next);
     setLocating('idle');
-    if (next === CURRENT) locate();
+    if (next === CURRENT) void locate();
   };
 
   return (
@@ -98,15 +96,15 @@ export const PlaceModal = ({ place, onChange, maxKm, onMaxKm, onClose }: IPlaceM
                 <MapPinIcon aria-hidden className="size-12 text-teal" />
                 <p className="text-lg font-semibold">{t('currentTitle')}</p>
                 <p className="text-sm text-slate">{t(isCurrent ? 'currentOn' : 'currentText')}</p>
-                {locating === 'unavailable' ? (
+                {locating === 'denied' || locating === 'notFound' ? (
                   <p role="alert" className="rounded-card bg-amber-soft p-3 text-sm text-foreground">
-                    {t('denied')}
+                    {t(locating)}
                   </p>
                 ) : null}
                 <button
                   type="button"
                   disabled={locating === 'locating'}
-                  onClick={locate}
+                  onClick={() => void locate()}
                   className="mt-2 w-full rounded-control bg-teal px-4 py-2.5 text-sm font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                 >
                   {t(locating === 'locating' ? 'locating' : isCurrent ? 'refresh' : 'use')}

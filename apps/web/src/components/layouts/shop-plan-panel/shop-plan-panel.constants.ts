@@ -5,6 +5,8 @@ export const SHOP_PREFS_STORAGE_KEY = 'smetka.shopPrefs';
 export const SHOP_OPTIONS_STORAGE_KEY = 'smetka.shop.options';
 /** 'hidden' once the visitor hides the route map there */
 export const SHOP_ROUTE_STORAGE_KEY = 'smetka.shop.route';
+/** where the trip under way was started from, with "near me" ({ lat, lng, at }) */
+export const SHOP_TRIP_PLACE_STORAGE_KEY = 'smetka.shop.tripPlace';
 export const SHOP_PIN_STORAGE_KEY = 'smetka.shopPin';
 export const SHOP_MAX_KM_STORAGE_KEY = 'smetka.shopKm';
 // with a location: how far the stores may be (km); 10 is the empty answer's fix

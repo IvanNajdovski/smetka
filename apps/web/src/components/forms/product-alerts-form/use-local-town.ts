@@ -1,44 +1,41 @@
-import { useEffect, useState } from 'react';
-
 import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
-import { GEOLOCATION_OPTIONS } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
+import { useLivePlace } from '@/hooks/use-live-place/use-live-place.hook';
+import { useShopPrefs } from '@/hooks/use-shop-prefs/use-shop-prefs.hook';
+import { isLivePlace } from '@/utils/helpers/live-place.helpers';
+import { LivePlaceStatusEnum } from '@/utils/services/live-place.services';
 
-export const useLocalTown = (enabled: boolean) => {
-  const [position, setPosition] = useState<GeolocationCoordinates | null>();
+/** the town of the saved place: the town picked, or the one nearest to the pin
+ *  or, with "near me", to where the browser is now. `savedTown` (the account's)
+ *  counts when no place is saved or near me has no answer. undefined while
+ *  it isn't known yet, '' when there is none. */
+export const useLocalTown = (enabled: boolean, savedTown?: string | null) => {
+  const { prefs, ready } = useShopPrefs();
+  const place = prefs.place;
+  const follows = enabled && ready && isLivePlace(place) && (!!place || !savedTown);
+  const live = useLivePlace(follows);
   const { data, isLoading } = useShopTownsQuery(enabled);
 
-  useEffect(() => {
-    if (!enabled || position !== undefined || !navigator.geolocation) return;
-    let active = true;
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        if (active) setPosition(coords);
-      },
-      () => {
-        if (active) setPosition(null);
-      },
-      GEOLOCATION_OPTIONS,
-    );
-    return () => {
-      active = false;
-    };
-  }, [enabled, position]);
-
-  if (enabled && typeof navigator !== 'undefined' && navigator.geolocation && (position === undefined || (position && isLoading)))
-    return undefined;
+  if (!enabled || !ready) return undefined;
+  if (place && 'town' in place) return place.town;
+  if (!place && savedTown) return savedTown;
+  const point = follows ? live.point : place;
+  if (!point) {
+    const isWaiting = live.status === LivePlaceStatusEnum.Idle || live.status === LivePlaceStatusEnum.Locating;
+    return isWaiting ? undefined : (savedTown ?? '');
+  }
+  if (isLoading) return undefined;
 
   // Estimate the town independently of which chains have branches there.
-  if (!position || position.accuracy > 10000) return '';
   let nearest = '';
   let limitKm = 10;
-  const longitudeScale = Math.cos((position.latitude * Math.PI) / 180);
+  const longitudeScale = Math.cos((point.lat * Math.PI) / 180);
   for (const { town, lat, lng } of data ?? []) {
     if (lat == null || lng == null) continue;
-    const km = 111 * Math.hypot(lat - position.latitude, (lng - position.longitude) * longitudeScale);
+    const km = 111 * Math.hypot(lat - point.lat, (lng - point.lng) * longitudeScale);
     if (km < limitKm) {
       nearest = town.trim();
       limitKm = km;
     }
   }
-  return nearest;
+  return nearest || (savedTown ?? '');
 };

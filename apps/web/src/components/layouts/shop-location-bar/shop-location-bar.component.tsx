@@ -11,7 +11,8 @@ import { ShopPrefsSheet } from '@/components/modals/shop-prefs-sheet/shop-prefs-
 
 import type { IShopLocationBarProps } from './shop-location-bar.types';
 
-// Where the plan is for, in one line ("Karpoš · 3 km · 6 markets",
+// Where the plan is for, in one line ("Current location · 3 km · 6 markets":
+// the choice itself, never the nearest store's town, which may be another;
 // docs/shopping-flow.md section 3); a tap opens the sheet with location,
 // distance, markets, shopping preference and budget.
 export const ShopLocationBar = ({ shop, className = '', budget, onBudget }: IShopLocationBarProps) => {
@@ -29,7 +30,7 @@ export const ShopLocationBar = ({ shop, className = '', budget, onBudget }: ISho
     location.status === 'locating'
       ? t('sheetLocating')
       : isNearby
-        ? (shop.result?.town ?? (location.status === 'found' && location.source === 'pin' ? tl('chosen') : t('placeNear')))
+        ? tl(location.status === 'found' && location.source === 'pin' ? 'chosen' : 'current')
         : (town ?? t('placeNone'));
   const line = !isNearby && !town
     ? place

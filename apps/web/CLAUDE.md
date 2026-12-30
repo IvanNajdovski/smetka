@@ -228,7 +228,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   with `isProblemOnly`, beside the settings), not
   as `ListStatus`'s "Saved" line (that keeps only conflicts and undo there).
   Beside the title, `layouts/shop-location-bar` sums up where and how we
-  shop in one line ("Скопје · 3 km · 16 markets · Budget 2,000 den") and
+  shop in one line ("Current location · 3 km · 16 markets · Budget 2,000 den":
+  the saved choice, never the nearest store's town) and
   opens `modals/shop-prefs-sheet` (a side panel on desktop, a bottom sheet
   on a phone; each change saves at once, Done closes):
   "Your location" (`buttons/place-button`, opening `modals/place-modal`: the app's three
@@ -237,9 +238,14 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   markets" when none picked; stored as the ones left out), Balanced /
   Cheapest basket / Closest market
   (`hooks/use-shop-prefs`: the account's when signed in, else
-  `smetka.shopPrefs`; the location is asked for only while no place is
-  saved; a saved "near me" is read again when the page opens or is come back
-  to, where the browser already allows it, except during a trip) and, from `/shop`, the trip's budget (`onBudget`, full width).
+  `smetka.shopPrefs`; a pin or a town is used as saved, while
+  "near me" (`label: 'gps'`, or nothing saved) only says to follow the
+  browser: `hooks/use-live-place` / `LivePlaceServices` read it when the page
+  opens or is come back to and watch it in between. The coordinates saved
+  with it are never used (they may be old, or the phone's); an answer rougher
+  than 5 km counts as none, and then the page asks for a town or a pin. A
+  trip keeps the place it started from, over a reload too, for 6 hours.
+  The product alert's town (`use-local-town`) follows the same place) and, from `/shop`, the trip's budget (`onBudget`, full width).
   The account's favourite chains (`hooks/use-shop-chains`, Account
   settings, which has no town) are preferred in the suggestion. **1 Products****1 Products**
   (`steps/shop-products-step`): signed in, list chips (several; a product on

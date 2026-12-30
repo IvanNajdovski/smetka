@@ -39,4 +39,4 @@ export type TShopLocation =
   | { status: 'idle' }
   | { status: 'locating' }
   | { status: 'found'; lat: number; lng: number; /** 'pin': placed on the map by the visitor */ source: 'browser' | 'pin' }
-  | { status: 'unavailable' };
+  | { status: 'unavailable'; /** the browser may not say, or doesn't know closely enough */ reason: 'denied' | 'notFound' };
