@@ -61,9 +61,10 @@ export interface ICatalogCategoryCount {
  *  the products come from GET /landing/products?brandId= */
 export interface IBrandPage {
   brand: ICatalogBrand;
-  /** the brand's subcategories, most products first */
+  /** the brand's subcategories with products priced on the latest day (what
+   *  the compare list shows), most products first */
   categories: ICatalogCategoryCount[];
-  /** the brand's released products with an image */
+  /** its products priced on the latest day; 0 doesn't mean it has none (`showcase`) */
   productCount: number;
   /** chains selling at least one of them */
   chainCount: number;
@@ -73,7 +74,7 @@ export interface IBrandPage {
   similarBrands: ILandingBrandRef[];
 }
 
-/** a brand on the company page: its released products with an image */
+/** a brand on the company page, with its products priced on the latest day */
 export interface ICompanyBrand extends ILandingBrandRef {
   productCount: number;
 }
@@ -91,7 +92,7 @@ export interface ICompanyDirectoryItem {
   logoOnDark?: boolean;
   /** brands it makes or distributes in North Macedonia with a product on the site */
   brandCount: number;
-  /** released products with an image across those brands */
+  /** products priced on the latest day across those brands */
   productCount: number;
   /** the English description and its translations, when written */
   description?: string;
@@ -125,9 +126,9 @@ export interface ICompanyPage {
   madeBrands: ICompanyBrand[];
   /** brands it distributes in North Macedonia (brand_distributors, MK) */
   distributedBrands: ICompanyBrand[];
-  /** the departments of those brands' products, most products first */
+  /** the departments of those brands' products priced on the latest day, most products first */
   departments: (ILandingDepartmentRef & { productCount: number })[];
-  /** released products with an image across those brands */
+  /** products priced on the latest day across those brands */
   productCount: number;
 }
 

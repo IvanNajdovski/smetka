@@ -45,7 +45,7 @@ describe('LandingService.companyPage', () => {
   });
 
   it('404s when none of its brands has a released product with an image', async () => {
-    const { db } = createFakeDb([[companyRow], [{ id: 'b1', name: 'Б1', name_en: null, logo_url: null, made: true, n: 0 }]]);
+    const { db } = createFakeDb([[companyRow], []]);
     await expect(new LandingService(db).companyPage(COMPANY_ID)).rejects.toBeInstanceOf(NotFoundException);
   });
 
@@ -70,6 +70,9 @@ describe('LandingService.companyPage', () => {
     expect(queries[1]).toContain('brand_distributors');
     expect(queries[1]).toContain("bd.country = 'MK'");
     expect(queries[1]).toContain('private_label_chain_id is null');
+    // counts are the products the compare list shows
+    expect(queries[1]).toContain('gold_chain_prices');
+    expect(queries[2]).toContain('gold_chain_prices');
 
     await service.companyPage(COMPANY_ID);
     expect(queries).toHaveLength(3);
@@ -82,6 +85,39 @@ describe('LandingService.companyPage', () => {
       [],
     ]);
     expect((await new LandingService(db).companyPage(COMPANY_ID)).company.kind).toBeUndefined();
+  });
+});
+
+describe('LandingService.companyPage without prices today', () => {
+  it('keeps the page and counts 0', async () => {
+    const { db } = createFakeDb([[companyRow], [{ id: 'b1', name: 'Б1', name_en: null, logo_url: null, made: true, n: 0 }], []]);
+    const page = await new LandingService(db).companyPage(COMPANY_ID);
+    expect(page.madeBrands.map((b) => b.id)).toEqual(['b1']);
+    expect(page.productCount).toBe(0);
+  });
+});
+
+describe('LandingService.brandPage', () => {
+  it('counts only products priced on the latest day, like the list its chips filter', async () => {
+    const { db, queries } = createFakeDb([
+      [
+        { id: 'c1', name: 'Шминка за очи', name_en: 'Eye makeup', name_sq: null, parent_id: 'd1', n: 104 },
+        { id: 'c2', name: 'Шминка за лице', name_en: 'Face makeup', name_sq: null, parent_id: 'd1', n: 76 },
+      ],
+      [],
+      [],
+      [{ n: 3 }],
+    ]);
+    const service = new LandingService(db);
+    vi.spyOn(service as unknown as { loadCatalogBrand: () => Promise<unknown> }, 'loadCatalogBrand').mockResolvedValue({
+      id: COMPANY_ID,
+      name: 'Есенс',
+    });
+    const page = await service.brandPage(COMPANY_ID);
+    expect(page.categories.map((c) => c.productCount)).toEqual([104, 76]);
+    expect(page.productCount).toBe(180);
+    expect(queries[0]).toContain('gcp.day = (select max(day) from gold_chain_prices)');
+    expect(queries[0]).toContain('ch.enabled');
   });
 });
 

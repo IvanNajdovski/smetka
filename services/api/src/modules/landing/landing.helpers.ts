@@ -269,17 +269,18 @@ export const dealsOfBrands = (deals: TLandingDeal[], brandIds: Iterable<string>)
 
 /** the company page's brand groups: brands it makes and brands it
  *  distributes in MK, each most products first, a brand it both makes and
- *  distributes only under "makes", brands without a product left out */
+ *  distributes only under "makes" (a brand with nothing priced today counts 0
+ *  and comes last; the query leaves out brands with no released product) */
 export const companyBrandGroups = <T extends { id: string; name: string; productCount: number }>(
   made: T[],
   distributed: T[],
 ): { madeBrands: T[]; distributedBrands: T[] } => {
   const byCount = (a: T, b: T) => b.productCount - a.productCount || a.name.localeCompare(b.name);
-  const madeBrands = made.filter((b) => b.productCount > 0).sort(byCount);
+  const madeBrands = [...made].sort(byCount);
   const madeIds = new Set(madeBrands.map((b) => b.id));
   const seen = new Set<string>();
   const distributedBrands = distributed
-    .filter((b) => b.productCount > 0 && !madeIds.has(b.id) && !seen.has(b.id) && seen.add(b.id))
+    .filter((b) => !madeIds.has(b.id) && !seen.has(b.id) && seen.add(b.id))
     .sort(byCount);
   return { madeBrands, distributedBrands };
 };

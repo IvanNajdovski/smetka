@@ -64,9 +64,9 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
   const brand = data?.brand;
   const name = brand ? localName({ mk: brand.name, en: brand.nameEn }) : '';
   const showcase = data?.showcase ?? [];
-  // a company page exists once one of its brands has a product in comparison
-  // (an own label's chain is no company page)
-  const linkCompanies = Boolean(data?.productCount) && !brand?.privateLabelChain;
+  // a company page exists once one of its brands has a released product, priced
+  // today or not: the showcase holds those (an own label's chain is no company page)
+  const linkCompanies = showcase.length > 0 && !brand?.privateLabelChain;
   const stats = data
     ? [
         { label: t('statProducts'), value: data.productCount },
