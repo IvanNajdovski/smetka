@@ -213,7 +213,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   today's lowest price is good for the last 30 days, titled with the longer
   record when there is one ("Lowest in 3 months", "Highest since August
   2026": `hooks/use-price-record-label`, also on the cards) (absent when the API has
-  no answer or doesn't know the route yet); a merged product (404) opens the one
+  no answer or doesn't know the route yet); under it `charts/price-history-chart`,
+  apps/web's graph drawn with `react-native-svg`: the lowest price per day, or
+  one chain's line over it; a merged product (404) opens the one
   it went to (`useProductRedirectQuery`), a gone one says so, any other
   failure offers "Try again" (`ErrorHelpers.isMissing`). Unconfirmed,
   second-class, short-dated and reduced offers (`isAsideOffer`) don't open stores: the API lists the regular price's.

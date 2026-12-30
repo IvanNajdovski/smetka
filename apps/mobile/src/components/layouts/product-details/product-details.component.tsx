@@ -19,6 +19,7 @@ import {
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ChainOfferCard } from '@/components/cards/chain-offer-card/chain-offer-card.component';
 import { ProductTileRow } from '@/components/carousels/product-tile-row/product-tile-row.component';
+import { PriceHistoryChart } from '@/components/charts/price-history-chart/price-history-chart.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { DietBadges } from '@/components/indicators/diet-badges/diet-badges.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
@@ -194,6 +195,7 @@ export const ProductDetails = ({ goldProductId: id, listed, onMerged, photoHeigh
         </View>
 
         {isCheckOf(priceCheck, firstConfirmed?.price) ? <PriceCheckCard check={priceCheck} /> : null}
+        <PriceHistoryChart key={id} goldProductId={id} />
 
         {PRODUCT_LABEL_ENABLED && dietary ? (
           <View className="gap-2">
