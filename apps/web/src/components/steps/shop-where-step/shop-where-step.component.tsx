@@ -4,6 +4,7 @@ import { ArrowRightIcon } from '@heroicons/react/20/solid';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
+import { ShopOnlineOptionCard } from '@/components/cards/shop-online-option-card/shop-online-option-card.component';
 import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
 import { ShopPlanHeader } from '@/components/layouts/shop-plan-header/shop-plan-header.component';
 import { ShopPlanPanel } from '@/components/layouts/shop-plan-panel/shop-plan-panel.component';
@@ -29,6 +30,7 @@ export const ShopWhereStep = ({ shop, budget, onStart, startLabel, isStartDisabl
         </div>
       ) : null}
       <ShopPlanPanel shop={shop} />
+      <ShopOnlineOptionCard shop={shop} />
       <ShopActionBar
         summary={trip ? `${trip.chains.map((c) => c.name).join(' + ')} · ${formatDenars(trip.total, locale)}` : '—'}
         detail={trip ? t('foundOf', { found: shop.covered, total: shop.productCount }) : undefined}

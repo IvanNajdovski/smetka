@@ -1,19 +1,21 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { inArray, sql } from 'drizzle-orm';
 
 import { ShopPlanAreaEnum } from '@smetka/shared-types';
-import type { IShopClosedStores, IShopPlan, IShopPlanItem, IShopPlanResult, IShopPlanStore, IShopTown } from '@smetka/shared-types';
+import type { IShopClosedStores, IShopOnlineOption, IShopPlan, IShopPlanItem, IShopPlanResult, IShopPlanStore, IShopTown } from '@smetka/shared-types';
 import type { TShopPlanInput } from '@smetka/validation';
 
 import { loadOldListDates } from '../../common/chain-lists/chain-list-dates.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldProducts } from '../database/schema.js';
+import { loadListOnlineOffers } from '../landing/online-shops.queries.js';
 import { checkedRegular, EXACT_GEOCODE_CONFIDENCE } from '../landing/landing.helpers.js';
 import { skopjeDay, storeOpenDay, skopjeTime, withoutShutBranches } from './shop-hours.helpers.js';
 import type { IStoreDayHours } from './shop-hours.helpers.js';
 import { bestPlan, distanceKm, nearerStore, pickRadius, shortlistPerChain } from './shop-plan.helpers.js';
 import type { IShopCandidate, TStorePrices } from './shop-plan.helpers.js';
+import { bestOnlineShop } from './shop-online.helpers.js';
 import { straightTripKm } from './shop-trip.helpers.js';
 import type { IRoutePoint } from './shop-route.helpers.js';
 import { ShopRouteService } from './shop-route.service.js';
@@ -30,6 +32,8 @@ const CLOSED_STATUSES = ['CLOSED_PERMANENTLY', 'CLOSED_TEMPORARILY'];
  */
 @Injectable()
 export class ShopService {
+  private readonly logger = new Logger(ShopService.name);
+
   constructor(
     @Inject('DRIZZLE_DB') private readonly db: TDrizzleDB,
     private readonly shopRouteService: ShopRouteService,
@@ -90,6 +94,7 @@ export class ShopService {
     const empty: IShopPlanResult = { area, town: input.town, products: [], plans: [], others: [] };
     if (wanted.length === 0) return empty;
     const goldIds = wanted.map((f) => f.goldProductId);
+    const onlinePending = this.onlineOption(goldIds, qty, input.excludeChainIds ?? []);
 
     const shopDay = skopjeDay(new Date());
     // the stores to compare, with a one-list chain's real stores
@@ -173,7 +178,7 @@ export class ShopService {
         candidates.push({ id: s.id, chainId: s.chain_id });
       }
     }
-    if (candidates.length === 0) return { ...empty, products: wanted.map(toItem) };
+    if (candidates.length === 0) return { ...empty, products: wanted.map(toItem), online: await onlinePending };
 
     // each store's price per product on its chain's latest parsed day: the
     // day its store files were read (store_days), not chain_day_stores',
@@ -377,7 +382,22 @@ export class ShopService {
 
     await this.measureTrips(plans, others, nearby ? { lat: input.lat as number, lng: input.lng as number } : undefined);
 
-    return { closedStores, day, area, radiusKm, town: nearby ? (userTown ?? undefined) : input.town, products, plans, others };
+    return { closedStores, day, area, radiusKm, town: nearby ? (userTown ?? undefined) : input.town, products, plans, others, online: await onlinePending };
+  }
+
+  /** the web shop to order the list from instead; the plan never fails for it */
+  private async onlineOption(
+    goldIds: string[],
+    qty: Map<string, number>,
+    excludeChainIds: string[],
+  ): Promise<IShopOnlineOption | undefined> {
+    try {
+      const offers = await loadListOnlineOffers(this.db, goldIds);
+      return bestOnlineShop(offers.filter((o) => !excludeChainIds.includes(o.chain.id)), qty, goldIds.length);
+    } catch (e) {
+      this.logger.warn(`online option failed: ${String(e)}`);
+      return undefined;
+    }
   }
 
   /**

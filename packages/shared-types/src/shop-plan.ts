@@ -1,6 +1,9 @@
 // "Shop now": where to buy the user's followed products, split over 1-3
 // stores (one per chain), each product only where that store lists it
 
+import type { IOnlineShop } from './catalog';
+import type { ILandingChainRef } from './landing';
+
 export enum ShopPlanAreaEnum {
   /** stores near the user's location */
   Nearby = 'nearby',
@@ -103,6 +106,28 @@ export interface IShopClosedStores {
   reason?: 'sunday' | 'holiday';
 }
 
+/** a web shop's price for one of the list's products */
+export interface IShopOnlineItem {
+  goldProductId: string;
+  /** for one; the order takes `quantity` of it */
+  price: number;
+  quantity: number;
+  /** the product's page in the web shop */
+  url: string;
+}
+
+/** the one web shop worth ordering the list from: beside the plans, never in
+ *  them (delivery isn't a store's price) */
+export interface IShopOnlineOption {
+  chain: ILandingChainRef;
+  shop: IOnlineShop;
+  items: IShopOnlineItem[];
+  /** the products, without delivery */
+  subtotal: number;
+  /** what delivery adds to this order (0 = free); absent when the shop's fee isn't known */
+  delivery?: number;
+}
+
 export interface IShopPlanResult {
   /** set when stores here are closed on the day the plan was made */
   closedStores?: IShopClosedStores;
@@ -120,6 +145,8 @@ export interface IShopPlanResult {
    *  nearest, then cheapest), with every list product it has (`offers`):
    *  the one-store answer's "other stores", compared on the shared items */
   others: IShopPlanStore[];
+  /** none when no web shop has at least half of the products */
+  online?: IShopOnlineOption;
 }
 
 export interface IShopTown {

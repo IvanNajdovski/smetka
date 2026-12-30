@@ -1543,7 +1543,10 @@ stock (`online_prices`, written by ingest's `online_shops.py`), one line a
 chain, cheapest first, at most 3 days old. A price reaches its product
 through the listing it was matched to (`chain_id` + `raw_string`), so merges
 and splits need nothing. They stay out of `offers`, "cheapest", the market
-price and shop plans. Eurofarm shows in both: its price list is its web
+price and shop plans' totals. `POST /shop/plan` answers `online` beside its
+plans: the one web shop with at least half of the list (over its smallest
+order, not an excluded chain), its subtotal and what delivery adds
+(`shop-online.helpers.ts`). Eurofarm shows in both: its price list is its web
 shop's, so its ordinary offer counts like any other. The chain page carries
 `onlineShop` (link, delivery terms; an unknown term is absent).
 

@@ -11,6 +11,7 @@ import type { ILandingDepartmentRef } from '@smetka/shared-types';
 import { AccordionButton } from '@/components/buttons/accordion-button/accordion-button.component';
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
+import { ShopOnlineOptionCard } from '@/components/cards/shop-online-option-card/shop-online-option-card.component';
 import { ShopRecommendationCard } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.component';
 import { ScrollRow } from '@/components/carousels/scroll-row/scroll-row.component';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
@@ -253,6 +254,7 @@ export const ShopProductsStep = ({
       {session.items.length > 0 ? (
         <>
           <ShopRecommendationCard shop={shop} budget={session.budget} onOptions={onOptions} />
+          <ShopOnlineOptionCard shop={shop} />
           <ShopActionBar
             summary={
               total !== undefined

@@ -1904,6 +1904,10 @@
     "km": "{km} km"
   },
   "OnlineShop": {
+    "orOnline": "Or order online",
+    "plusDelivery": "+ {fee} delivery",
+    "deliveryFree": "Free delivery",
+    "seeProducts": "See the products",
     "title": "Order online",
     "subtitle": "In stock in these web shops. Not counted in the comparison, because delivery is extra.",
     "shopName": "{chain} online",
