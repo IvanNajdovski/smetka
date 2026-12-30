@@ -38,6 +38,7 @@ import type {
   IProductPriceCheck,
   IProductPriceCheckResult,
   IProductPriceChecks,
+  IProductPriceHistory,
   IProductRedirect,
   TLandingDeal,
   ILandingBrandsPage,
@@ -102,6 +103,7 @@ import {
   priceLevels,
   priceMovesByChain,
   priceCheckOf,
+  priceHistorySteps,
   type IPriceRun,
   posnoOf,
   productsKey,
@@ -2299,8 +2301,53 @@ export class LandingService implements OnApplicationBootstrap {
     return check ? { check } : {};
   }
 
+  /** The price graph: each chain's gold_price_history plus today's
+   *  gold_chain_prices, the same prices "Is this a good price?" compares. */
+  async productPriceHistory(id: string): Promise<IProductPriceHistory> {
+    const day = await this.priceDay();
+    if (!day) return { day: null, chains: [] };
+    const rows = await this.db.execute<{
+      chain_id: string; slug: string; name: string; logo_url: string | null;
+      price: number; first_day: string | null; last_day: string | null;
+    }>(sql`
+      with priced as (
+        select cp.chain_id, cp.price, null::date as first_day, null::date as last_day
+        from gold_chain_prices cp
+        where cp.day = ${day}::date and cp.gold_product_id = ${id}::uuid
+          and not cp.second_class and not cp.short_dated and not cp.reduced and cp.price > 0
+          and not exists (
+            select 1 from unconfirmed_prices u
+            where u.day = cp.day and u.chain_id = cp.chain_id and u.gold_product_id = cp.gold_product_id
+          )
+        union all
+        select h.chain_id, h.price, h.first_day, h.last_day
+        from gold_price_history h
+        where h.gold_product_id = ${id}::uuid and h.first_day < ${day}::date
+      )
+      select x.chain_id, ch.slug, ch.name, ch.logo_url, x.price::float8 as price,
+             x.first_day::text as first_day, x.last_day::text as last_day
+      from priced x
+      join gold_products g on g.id = ${id}::uuid and g.status = 'released'
+      join chains ch on ch.id = x.chain_id and ch.enabled
+      order by ch.name, x.first_day nulls last`);
+    const byChain = new Map<string, { chain: ILandingChainRef; today?: number; runs: Omit<IPriceRun, 'chainId'>[] }>();
+    for (const r of rows) {
+      let c = byChain.get(r.chain_id);
+      if (!c) {
+        c = { chain: { id: r.chain_id, slug: r.slug, name: r.name, logoUrl: r.logo_url ?? undefined }, runs: [] };
+        byChain.set(r.chain_id, c);
+      }
+      if (r.first_day && r.last_day) c.runs.push({ price: Number(r.price), firstDay: r.first_day, lastDay: r.last_day });
+      else c.today = Number(r.price);
+    }
+    const chains = [...byChain.values()]
+      .sort((a, b) => (a.today ?? Infinity) - (b.today ?? Infinity) || a.chain.name.localeCompare(b.chain.name))
+      .map(({ chain, today, runs }) => ({ chain, steps: priceHistorySteps(day, today, runs) }));
+    return { day, chains };
+  }
+
   /**
-   * The same answer for the products on screen, by id; one without an answer
+   * "Is this a good price?" for the products on screen, by id; one without an answer
    * is left out. Each answer is kept in memory for an hour.
    */
   async productPriceChecks(ids: string[]): Promise<IProductPriceChecks> {

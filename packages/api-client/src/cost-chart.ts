@@ -69,7 +69,7 @@ export const costWeeksIn = (weeks: ICostWeek[], months?: number): ICostWeek[] =>
 };
 
 /** The index of the point nearest to `x`. */
-export const nearestPoint = (points: ICostChartPoint[], x: number): number => {
+export const nearestPoint = (points: { x: number }[], x: number): number => {
   if (points.length < 2) return 0;
   const first = points[0].x;
   const step = (points[points.length - 1].x - first) / (points.length - 1);

@@ -87,6 +87,12 @@ export class LandingController {
     return this.landingService.productPriceCheck(id);
   }
 
+  /** the product page's price graph: each chain's price over time */
+  @Get('products/:id/price-history')
+  async productPriceHistory(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
+    return this.landingService.productPriceHistory(id);
+  }
+
   /** the product page's "Similar by" chips: each option's count */
   @Get('products/:id/similar/options')
   async similarOptions(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {

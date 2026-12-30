@@ -12,6 +12,7 @@ import type {
   ILandingPriceLevel,
   ILandingPriceMoves,
   ILandingProduct,
+  IPriceHistoryStep,
   IPriceRecord,
   IProductPriceCheck,
   TLandingDeal,
@@ -32,6 +33,7 @@ import {
   PRICE_CHECK_DAYS,
   PRICE_CHECK_MIN_COVERAGE,
   PRICE_CHECK_MIN_SHARE,
+  PRICE_HISTORY_MAX_GAP_DAYS,
   PRICE_HISTORY_START,
   PRICE_RECORD_MONTHS,
 } from './landing.constants.js';
@@ -779,4 +781,27 @@ export function priceCheckOf(
       : PriceVerdictEnum.Usual;
   const record = priceRecordOf(day, today, runs);
   return { day, days: PRICE_CHECK_DAYS, ...over, verdict, ...(record ? { record } : {}) };
+}
+
+/**
+ * One chain's price over time for the graph, today's price last: runs at one
+ * price joined, and days its archive misses carried (see
+ * PRICE_HISTORY_MAX_GAP_DAYS). `runs` are one chain's.
+ */
+export function priceHistorySteps(day: string, today: number | undefined, runs: Omit<IPriceRun, 'chainId'>[]): IPriceHistoryStep[] {
+  const before = (d: string) => new Date(Date.parse(d) - 86_400_000).toISOString().slice(0, 10);
+  const all = [
+    ...runs.filter((r) => r.firstDay < day).map((r) => ({ price: cents(r.price), from: r.firstDay, to: r.lastDay < day ? r.lastDay : before(day) })),
+    ...(today === undefined ? [] : [{ price: cents(today), from: day, to: day }]),
+  ].sort((a, b) => a.from.localeCompare(b.from));
+  const out: IPriceHistoryStep[] = [];
+  for (const step of all) {
+    const last = out[out.length - 1];
+    if (last && last.price === step.price) last.to = step.to;
+    else {
+      if (last && dayNumber(step.from) - dayNumber(last.to) - 1 <= PRICE_HISTORY_MAX_GAP_DAYS) last.to = before(step.from);
+      out.push(step);
+    }
+  }
+  return out;
 }

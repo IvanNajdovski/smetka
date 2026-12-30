@@ -524,6 +524,21 @@ export interface IProductPriceCheckResult {
   check?: IProductPriceCheck;
 }
 
+/** days in a row at one price, both ends included */
+export interface IPriceHistoryStep {
+  price: number;
+  from: string;
+  to: string;
+}
+
+/** the product page's price graph: each chain's price over time, today's
+ *  cheapest chain first, chains not selling it today last */
+export interface IProductPriceHistory {
+  /** today's price day; null before any prices are in */
+  day: string | null;
+  chains: { chain: ILandingChainRef; steps: IPriceHistoryStep[] }[];
+}
+
 /** the cards' price checks by product id; one with no answer is left out */
 export interface IProductPriceChecks {
   checks: Record<string, IProductPriceCheck>;

@@ -290,6 +290,15 @@ export const useProductStoresQuery = (goldProductId: string) =>
     staleTime: 10 * 60 * 1000,
   });
 
+// the product page's price graph; the page does without it, so one try is enough
+export const useProductPriceHistoryQuery = (goldProductId: string) =>
+  useQuery({
+    queryKey: ['landing', 'products', goldProductId, 'price-history'],
+    queryFn: () => landingService.getProductPriceHistory(goldProductId),
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  });
+
 // the product page's "Similar by" chips (each option's count) and its row,
 // one option at a time; the API caches both like the public list
 export const useSimilarOptionsQuery = (id: string) =>

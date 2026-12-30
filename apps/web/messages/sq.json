@@ -583,6 +583,20 @@
     "title": "Сметка — pazari, më i lehtë",
     "description": "Çmimet dhe aksionet e sotme të ushqimeve në marketet e Maqedonisë së Veriut, nga listat e tyre të çmimeve."
   },
+  "PriceHistory": {
+    "title": "Historiku i çmimit",
+    "range": "Më i ulëti {low} ({lowDay}), më i larti {high} ({highDay})",
+    "unchanged": "{price} që nga {from}, pa ndryshim",
+    "lowest": "Çmimi më i ulët",
+    "lowestThen": "Më i ulëti atëherë: {price}",
+    "noPrice": "Pa çmim",
+    "choose": "Çmimi i kujt të shfaqet",
+    "how": "Si llogaritet",
+    "note": "Çmimi më i ulët është marketi më i lirë çdo ditë. Çmimi i marketit është mediana e dyqaneve të tij. Kur lista e çmimeve mungon deri në 14 ditë, mbajmë çmimin e fundit.",
+    "day": "Dita",
+    "price": "Çmimi",
+    "chain": "Marketi"
+  },
   "PriceVerdict": {
     "lowestDays": "Më i ulëti në {days} ditë",
     "lowestMonths": "Më i ulëti në {months} muaj",
