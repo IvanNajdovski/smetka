@@ -115,6 +115,8 @@ export const landingProductRowsQuerySchema = z.object({
   departmentId: z.string().uuid().optional(),
   /** one brand's products, a row per department (the brand page's "By category") */
   brandId: z.string().uuid().optional(),
+  /** only products matching this search (as on /landing/products); rows without a match are left out */
+  q: z.string().trim().max(100).optional(),
 });
 export type TLandingProductRowsQuery = z.infer<typeof landingProductRowsQuerySchema>;
 

@@ -15,4 +15,4 @@ export const unfollowProduct = (goldProductId: string) => apiClient.unfollowProd
 
 export const getWatchlistProducts = (query: Partial<TLandingProductsQuery>) => apiClient.getWatchlistProducts(query);
 
-export const getWatchlistProductRows = (departmentId?: string) => apiClient.getWatchlistProductRows({ departmentId });
+export const getWatchlistProductRows = (departmentId?: string, q?: string) => apiClient.getWatchlistProductRows({ departmentId, q });

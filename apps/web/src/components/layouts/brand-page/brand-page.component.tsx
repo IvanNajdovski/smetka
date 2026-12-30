@@ -34,6 +34,7 @@ import type { IBrandPageProps } from './brand-page.types';
 export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
   const t = useTranslations('BrandPage');
   const tp = useTranslations('ProductPage');
+  const tc = useTranslations('Compare');
   const localName = useLocalName();
   const { data, isLoading, error, refetch } = useBrandPageQuery(brandId, initialData);
 
@@ -48,6 +49,7 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
     setDepartmentId(undefined);
   };
   const [view, setView] = useState(ProductViewModeEnum.All);
+  const [q, setQ] = useState<string | undefined>();
   // the toggle flips at once; the heavier list catches up
   const shownView = useDeferredValue(view);
   // until the new view has rendered, its placeholder instead of the old one
@@ -59,7 +61,7 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
     );
   const hasCategories = (data?.categories.length ?? 0) > 1;
   const showRows = hasCategories && shownView === ProductViewModeEnum.Categories && !categoryId && !departmentId;
-  const rows = useBrandProductRowsQuery(brandId, showRows);
+  const rows = useBrandProductRowsQuery(brandId, showRows, q);
 
   const brand = data?.brand;
   const name = brand ? localName({ mk: brand.name, en: brand.nameEn }) : '';
@@ -237,6 +239,7 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
                     }}
                   /> : undefined}
               showRows={showRows}
+              onSearchChange={setQ}
               pendingSkeleton={pendingSkeleton}
               rowsView={
                 
@@ -244,7 +247,9 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
                     rows={rows.data?.rows ?? []}
                     isLoading={rows.isLoading}
                     isError={rows.isError}
-                    emptyText={t('empty', { brand: name })}
+                    isStale={rows.isPlaceholderData}
+                    q={q}
+                    emptyText={q ? tc('noMatch', { q }) : t('empty', { brand: name })}
                     hrefOf={(c, sub) => `#${(sub ?? c).id}`}
                     onViewAll={(category, sub) => (sub ? pickCategory(sub.id) : setDepartmentId(category.id))}
                     brandId={brandId}

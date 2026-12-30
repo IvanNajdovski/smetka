@@ -109,7 +109,8 @@ rather than the `dotenv` package (it prints an ad banner aimed at AI agents).
   of its own category (never a department: "qumësht" would bring all of
   dairy). Words of 6+ letters also match a near spelling (pg_trgm `<<%`,
   threshold 0.5), shorter ones only as typed ("milka" would otherwise find
-  every "milk"). Each word is one `id in (… union …)` list so every part
+  every "milk"). Such a search lists the closest spelling first
+  (`searchCloseness`), then the usual order. Each word is one `id in (… union …)` list so every part
   uses its index; an `or exists` per row took ~1 s. The gold expression is
   the index's, so change both together.
 - Workspace packages are consumed as built output: after changing

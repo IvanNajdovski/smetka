@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeftIcon } from '@heroicons/react/16/solid';
 import type { ILandingDepartmentRef } from '@smetka/shared-types';
 
-import { useLandingProductsInfiniteQuery, useProductRowsQuery } from '@/api/queries/landing/landing.queries';
+import { useLandingProductsInfiniteQuery, useProductRowsQuery, useProductSearchRowsQuery } from '@/api/queries/landing/landing.queries';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { useTrackSearch } from '@/hooks/use-track-search/use-track-search.hook';
 import { getPathname, usePathname } from '@/i18n/navigation';
@@ -30,8 +30,10 @@ import type { IProductsPageProps } from './products-page.types';
 // /products and /categories/<department>[/<subcategory>]: department chips
 // and a search over every product. "All" shows each department as a row of
 // its most widely sold products; a department turns the rows into its
-// subcategories (with a second chip row for them); a subcategory, or a
-// search, shows the full compare grid for it, a page at a time. The picked
+// subcategories (with a second chip row for them); a subcategory shows the
+// full compare grid for it, a page at a time. A search opens in the grid
+// ("All") until the toggle is used; "By category" then keeps only the rows
+// with a match. The picked
 // department and subcategory live in the URL: a chip pushes the category's
 // address without a server round trip (the search stays), and Back undoes it.
 // "All" (the view toggle) skips the rows: every product of the picked
@@ -70,12 +72,14 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
     // and Back would then leave the old search in the box
     window.history.replaceState(null, '', url);
   }, [debounced]);
-  const [view, setView] = useState(ProductViewModeEnum.Categories);
+  const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
+  // until the toggle is used: a search in one grid, everything else by category
+  const [pickedView, setView] = useState<ProductViewModeEnum | undefined>();
+  const view = pickedView ?? (q ? ProductViewModeEnum.All : ProductViewModeEnum.Categories);
   // the toggle flips at once; the heavier list catches up
   const shownView = useDeferredValue(view);
   // until the new view has rendered, its placeholder instead of the old one
   const isSwitching = view !== shownView;
-  const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
 
   const { departmentSlug, subcategorySlug } = parseCategoryPath(pathname);
   const departments = useProductRowsQuery(undefined, initialRows);
@@ -88,18 +92,23 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
   const subcategoryRows = departmentId && subcategories.data?.department?.id === departmentId ? subcategories.data.rows : [];
   const subcategoryRow = subcategorySlug ? subcategoryRows.find((r) => categorySlug(r.category) === subcategorySlug) : undefined;
   const categoryId = subcategoryRow?.category.id;
-  const showGrid = Boolean(q || categoryId) || shownView === ProductViewModeEnum.All;
+  const showGrid = Boolean(categoryId) || shownView === ProductViewModeEnum.All;
+  // what to fetch follows the toggle itself, not the deferred view, or a
+  // search would also ask for the rows it's about to leave
+  const fetchGrid = Boolean(categoryId) || view === ProductViewModeEnum.All;
 
 
   const list = useLandingProductsInfiniteQuery({
     departmentId,
     categoryId,
     q,
-    enabled: showGrid,
+    enabled: fetchGrid,
     initialPage: !q && categoryId && initialGrid?.categoryId === categoryId ? initialGrid.page : undefined,
   });
 
-  const rowsQuery = departmentId ? subcategories : departments;
+  // a search has its own rows (only its matches); the chips keep every category
+  const searchRows = useProductSearchRowsQuery(q, departmentId, !fetchGrid);
+  const rowsQuery = q ? searchRows : departmentId ? subcategories : departments;
   const rows = rowsQuery.data?.rows ?? [];
   const products = useMemo(() => (list.data?.pages ?? []).flatMap((p) => p.items), [list.data]);
   const toOption = (r: { category: ILandingDepartmentRef; total: number }) => ({
@@ -118,8 +127,8 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
   const href = (dept?: ILandingDepartmentRef, sub?: ILandingDepartmentRef) =>
     getPathname({ locale, href: categoryPath(dept, sub) });
   // the search goes along: an address without ?q= would clear it (UrlQuerySync)
-  const go = (path: string) =>
-    window.history.pushState(null, '', debounced ? `${path}?${new URLSearchParams({ q: debounced })}` : path);
+  const withSearch = (path: string) => (debounced ? `${path}?${new URLSearchParams({ q: debounced })}` : path);
+  const go = (path: string) => window.history.pushState(null, '', withSearch(path));
   const departmentById = (id: string) => departments.data?.rows.find((r) => r.category.id === id)?.category;
   const subcategoryById = (id: string) => subcategoryRows.find((r) => r.category.id === id)?.category;
 
@@ -131,7 +140,7 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
   const viewAll = (category: ILandingDepartmentRef, sub?: ILandingDepartmentRef) =>
     departmentId ? pickCategory(category.id) : sub ? go(href(category, sub)) : pickDepartment(category.id);
   const rowHref = (category: ILandingDepartmentRef, sub?: ILandingDepartmentRef) =>
-    departmentId ? href(department, category) : href(category, sub);
+    withSearch(departmentId ? href(department, category) : href(category, sub));
 
   // a new view starts from the top: the department (and subcategory) picked
   // in the other one is dropped, so its chips don't linger
@@ -140,7 +149,9 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
     if (departmentId) pickDepartment(undefined);
   };
 
-  useTrackSearch(q, 'products', list.data?.pages[0]?.total, !list.isFetching && !list.isPlaceholderData);
+  const results = fetchGrid ? list.data?.pages[0]?.total : rows.reduce((sum, r) => sum + r.total, 0);
+  const searchQuery = fetchGrid ? list : searchRows;
+  useTrackSearch(q, 'products', results, searchQuery.isSuccess && !searchQuery.isFetching && !searchQuery.isPlaceholderData);
   // a chip changes the address without a server render, so the tab title follows here
   const documentTitle = current ? t('categoryMetaTitle', { name: heading }) : t('metaTitle');
   useEffect(() => {
@@ -160,13 +171,13 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
         <ViewModeToggle value={view} onChange={switchView} />
       </div>
 
-      {/* "All", or a search: the department chips filter the grid; "By
+      {/* "All": the department chips filter the grid; "By
           category": the rows are the departments, so only an opened one gets
           chips (its subcategories) and a way back */}
-      {(view === ProductViewModeEnum.All || q) && departmentOptions.length ? (
+      {view === ProductViewModeEnum.All && departmentOptions.length ? (
         <FilterChipRow label={t('departmentsLabel')} allLabel={t('all')} options={departmentOptions} value={departmentId} onChange={pickDepartment} className="mt-4" />
       ) : null}
-      {view === ProductViewModeEnum.Categories && departmentId && !q ? (
+      {view === ProductViewModeEnum.Categories && departmentId ? (
         <button
           type="button"
           onClick={() => pickDepartment(undefined)}
@@ -217,7 +228,8 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
             isLoading={rowsQuery.isLoading}
             withChips={!departmentId}
             isStale={rowsQuery.isPlaceholderData}
-            emptyText={t('empty')}
+            q={q}
+            emptyText={q ? t('noMatch', { q }) : t('empty')}
             hrefOf={rowHref}
             onViewAll={viewAll}
           />

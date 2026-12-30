@@ -33,6 +33,7 @@ import type { TToggleFollowVariables } from './my-products.types';
 export const MyProducts = () => {
   const t = useTranslations('Account');
   const tp = useTranslations('ProductsPage');
+  const tc = useTranslations('Compare');
   const lastToggle = useMutationState<TToggleFollowVariables | undefined>({
     filters: { mutationKey: WATCHLIST_TOGGLE_KEY, status: 'success' },
     select: (mutation) => mutation.state.variables as TToggleFollowVariables | undefined,
@@ -43,6 +44,7 @@ export const MyProducts = () => {
 
   const [dismissed, setDismissed] = useState<TToggleFollowVariables | undefined>(undefined);
   const [view, setView] = useState(ProductViewModeEnum.All);
+  const [q, setQ] = useState<string | undefined>();
   // the toggle flips at once; the heavier list catches up
   const shownView = useDeferredValue(view);
   const [departmentId, setDepartmentId] = useState<string | undefined>();
@@ -71,8 +73,12 @@ export const MyProducts = () => {
     setCategoryId(undefined);
   };
   // "By category" until a subcategory is picked (then its products in the grid)
-  const rowsQuery = departmentId ? subcategories : departments;
   const showRows = shownView === ProductViewModeEnum.Categories && !categoryId;
+  // a search has its own rows (only its matches); the chips keep every category
+  const searchRows = useWatchlistProductRowsQuery(departmentId, isAuthenticated && showRows && Boolean(q), q);
+  const rowsQuery = q ? searchRows : departmentId ? subcategories : departments;
+  // another department's old rows aren't this one's
+  const rows = rowsQuery.data?.department?.id === departmentId ? (rowsQuery.data?.rows ?? []) : [];
 
   const undo = lastToggle && !lastToggle.follow && lastToggle !== dismissed ? lastToggle : undefined;
 
@@ -134,16 +140,18 @@ export const MyProducts = () => {
           ) : null
         }
         showRows={showRows}
+        onSearchChange={setQ}
         pendingSkeleton={pendingSkeleton}
         rowsView={
           <ProductCategoryRows
-            rows={departmentId ? subcategoryRows : (departments.data?.rows ?? [])}
+            q={q}
+            rows={rows}
             // another department's old rows aren't shown, so its wait is a load, not an empty list
-            isLoading={rowsQuery.isLoading || (Boolean(departmentId) && rowsQuery.isPlaceholderData)}
+            isLoading={rowsQuery.isLoading || (rowsQuery.isPlaceholderData && rowsQuery.data?.department?.id !== departmentId)}
             isError={rowsQuery.isError}
             withChips={!departmentId}
             isStale={rowsQuery.isPlaceholderData}
-            emptyText={t('myProductsEmpty')}
+            emptyText={q ? tc('noMatch', { q }) : t('myProductsEmpty')}
             hrefOf={(c, sub) => `#${(sub ?? c).id}`}
             onViewAll={(category, sub) => {
               // a department row (or its picked chip), or an open department's subcategory row

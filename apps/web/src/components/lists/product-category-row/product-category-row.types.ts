@@ -15,4 +15,6 @@ export interface IProductCategoryRowProps {
    *  or one brand's (the brand page) */
   followed?: boolean;
   brandId?: string;
+  /** the search the rows were made for: a picked chip keeps it */
+  q?: string;
 }
