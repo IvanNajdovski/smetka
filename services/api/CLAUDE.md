@@ -1280,7 +1280,9 @@ within one department (`departmentId`), paged (`page`, `pageSize` default
 both lists cached like the hero. `GET /landing/brands/:id` is the brand page's header: the brand
 (description, website, logo), its manufacturer (`manufacturers.description`,
 0064, empty until a description run is approved), its own-label chain, its
-subcategories with released-product counts, and up to 30 similar brands
+subcategories and total counting only products priced on the latest day
+(`PRICED_ON_LATEST_DAY`, the compare list's rule, used by every brand and
+company count so a chip or card matches the list it opens), and up to 30 similar brands
 (released products in the same subcategories, ranked by the smaller side of
 each shared subcategory, logos first; own labels left out); cached 10 minutes
 per brand. `GET /landing/products/:id/similar?by=all` starts with the same
@@ -1305,7 +1307,7 @@ sent to the public.
 
 `GET /landing/brands/directory` is the web `/brands` page: every brand with
 a released product with an image (own labels and logo-less brands too) with
-its product count, maker, how many chains priced it on the price day and
+its count of products priced on the latest day (0 comes last), maker, how many chains priced it on the price day and
 `BRAND_DIRECTORY_PRODUCTS` products (most widely sold, lowest first-class
 price), most products first, an optional `departmentId` (only brands with
 a product there; the cards' products and counts are from it too; the
@@ -1358,9 +1360,10 @@ web hides those); only the unfiltered counts are cached.
 (name, `nameSq` from `manufacturer_translations`, kind, country, website,
 logo, description), `madeBrands` (`brands.manufacturer_id`) and
 `distributedBrands` (`brand_distributors`, MK; a brand it also makes shows
-only under made), each with its released-with-image product count, own
+only under made), each with its count of products priced on the latest day, own
 labels and brands without such a product left out (`companyBrandGroups()`),
-the departments of those products and their total; 404 when the total is 0;
+the departments of those priced products and their total; 404 when no brand has
+a released product;
 cached 10 minutes per company. `GET /landing/companies/:id/deals` pages the
 cached home deals (`IDealLists.every`: every deal, small departments too)
 narrowed to those brands (`dealsOfBrands()`: widely sold, then the deeper

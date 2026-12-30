@@ -227,6 +227,13 @@ const inDepartment = (departmentId?: string) =>
     ? sql`join categories c on c.id = g.category_id and coalesce(c.parent_id, c.id) = ${departmentId}::uuid`
     : sql``;
 
+/** true for the `gold_products g` the compare list shows: priced by an
+ *  enabled chain on the latest price day (products()'s rule). The counts on
+ *  chips and cards use it, so they match the list they open. */
+const PRICED_ON_LATEST_DAY = sql`g.id in (
+  select gcp.gold_product_id from gold_chain_prices gcp join chains ch on ch.id = gcp.chain_id and ch.enabled
+  where gcp.day = (select max(day) from gold_chain_prices))`;
+
 /** each word of `q` in one of the brand's names, aliases or translations,
  *  in either script (`and (...)` clauses for a query over `brands b`) */
 const brandNameMatch = (q: string) => {
@@ -1427,13 +1434,13 @@ export class LandingService implements OnApplicationBootstrap {
       total: number;
     }>(sql`
       select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url,
-             count(*)::int as product_count, count(*) over ()::int as total
+             (count(*) filter (where ${PRICED_ON_LATEST_DAY}))::int as product_count, count(*) over ()::int as total
       from brands b
       join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
       ${inDepartment(query.departmentId)}
       where true ${query.q ? brandNameMatch(query.q) : sql``}
       group by b.id
-      order by count(*) desc, b.canonical_name
+      order by product_count desc, b.canonical_name
       limit ${pageSize} offset ${page * pageSize}`);
     // past the last page the window count is gone: ask for the first row's
     const total = rows[0]?.total ?? (page > 0 ? (await this.brandDirectory({ ...query, page: 0, pageSize: 1 })).total : 0);
@@ -2136,7 +2143,7 @@ export class LandingService implements OnApplicationBootstrap {
       select c.id, c.name, c.name_en, (select t.name from category_translations t where t.category_id = c.id and t.locale = 'sq') as name_sq,
              c.parent_id, count(*)::int as n
       from gold_products g join categories c on c.id = g.category_id
-      where g.brand_id = ${id}::uuid and g.status = 'released' and g.image_url is not null
+      where g.brand_id = ${id}::uuid and g.status = 'released' and g.image_url is not null and ${PRICED_ON_LATEST_DAY}
       group by c.id order by n desc, c.name`);
     // brands with released products in the same subcategories, ranked by
     // the products they share there (the smaller side of each subcategory)
@@ -2640,7 +2647,8 @@ export class LandingService implements OnApplicationBootstrap {
   async companyDirectory(query: TLandingCompanyDirectoryQuery): Promise<ICompanyDirectory> {
     const { page, pageSize } = query;
     const live = sql`
-      select b.id as brand_id, b.canonical_name, b.canonical_name_en, b.logo_url, b.manufacturer_id, count(*)::int as n
+      select b.id as brand_id, b.canonical_name, b.canonical_name_en, b.logo_url, b.manufacturer_id,
+             (count(*) filter (where ${PRICED_ON_LATEST_DAY}))::int as n
       from brands b join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
       ${inDepartment(query.departmentId)}
       where b.private_label_chain_id is null group by b.id`;
@@ -2803,8 +2811,9 @@ export class LandingService implements OnApplicationBootstrap {
       select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url, b.logo_on_dark,
              b.manufacturer_id is not distinct from ${id}::uuid as made,
              (select count(*)::int from gold_products g
-              where g.brand_id = b.id and g.status = 'released' and g.image_url is not null) as n
-      from brands b where b.id in ${companyBrandIds(id)}`);
+              where g.brand_id = b.id and g.status = 'released' and g.image_url is not null and ${PRICED_ON_LATEST_DAY}) as n
+      from brands b where b.id in ${companyBrandIds(id)}
+        and exists (select 1 from gold_products r where r.brand_id = b.id and r.status = 'released' and r.image_url is not null)`);
     const toBrand = (b: (typeof brandRows)[number]): ICompanyBrand => ({
       id: b.id,
       name: b.name,
@@ -2817,8 +2826,8 @@ export class LandingService implements OnApplicationBootstrap {
       brandRows.filter((b) => b.made).map(toBrand),
       brandRows.filter((b) => !b.made).map(toBrand),
     );
-    const productCount = [...madeBrands, ...distributedBrands].reduce((sum, b) => sum + b.productCount, 0);
-    if (!productCount) throw new NotFoundException('Company not found');
+    // the page exists for any released product, priced today or not
+    if (!brandRows.length) throw new NotFoundException('Company not found');
     const departments = await this.db.execute<{ id: string; name: string; name_en: string | null; name_sq: string | null; n: number }>(sql`
       select d.id, d.name, d.name_en,
              (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as name_sq,
@@ -2827,6 +2836,7 @@ export class LandingService implements OnApplicationBootstrap {
       join categories c on c.id = g.category_id
       join categories d on d.id = coalesce(c.parent_id, c.id)
       where g.brand_id in ${companyBrandIds(id)} and g.status = 'released' and g.image_url is not null
+        and ${PRICED_ON_LATEST_DAY}
       group by d.id order by n desc, d.name`);
     const opt = (v: string | null) => v ?? undefined;
     const value: ICompanyPage = {
@@ -2853,7 +2863,7 @@ export class LandingService implements OnApplicationBootstrap {
         nameSq: opt(d.name_sq),
         productCount: Number(d.n),
       })),
-      productCount,
+      productCount: departments.reduce((sum, d) => sum + Number(d.n), 0),
     };
     this.companyPageCache.set(id, { at: Date.now(), value });
     return value;

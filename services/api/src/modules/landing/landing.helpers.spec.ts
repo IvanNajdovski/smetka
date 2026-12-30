@@ -592,12 +592,12 @@ describe('dealsOfBrands', () => {
 describe('companyBrandGroups', () => {
   const brand = (id: string, productCount: number, name = id) => ({ id, name, productCount });
 
-  it('sorts each group by products, drops empty brands and repeats', () => {
+  it('sorts each group by products, a brand with nothing priced last, and drops repeats', () => {
     const { madeBrands, distributedBrands } = companyBrandGroups(
       [brand('m1', 2), brand('m2', 0), brand('m3', 9)],
       [brand('d1', 4), brand('m1', 2), brand('d2', 4, 'a-first'), brand('d1', 4)],
     );
-    expect(madeBrands.map((b) => b.id)).toEqual(['m3', 'm1']);
+    expect(madeBrands.map((b) => b.id)).toEqual(['m3', 'm1', 'm2']);
     // m1 is made by the company, so only under "makes"
     expect(distributedBrands.map((b) => b.id)).toEqual(['d2', 'd1']);
   });

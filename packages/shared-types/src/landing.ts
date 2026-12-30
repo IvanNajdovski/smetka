@@ -357,7 +357,7 @@ export interface ILandingProductRows {
 
 /** one brand on the /brands page */
 export interface ILandingBrandDirectoryItem extends ILandingBrandRef {
-  /** its released products with a photo */
+  /** its products priced on the latest day */
   productCount: number;
   /** chains that priced at least one of them on the price day */
   chainCount: number;
