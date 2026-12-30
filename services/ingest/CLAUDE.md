@@ -1007,7 +1007,9 @@ Subcommands: `sync` (cluster silver rows not yet in gold), `multi-chain-merge`
 ones included; branded ones blocked by brand family + **department** + size,
 since chains file one product under sibling subcategories; unbranded ones by
 subcategory + size; shows every raw listing; keeps the product with the most
-chains), `cross-chain-merge` (older, single-chain only, names only, blocks
+chains; a pair the model names but whose every listing pair has words on both
+sides that the other lacks, `variant_guard.names_differ`, is not merged: it
+waits in To review -> Duplicates), `cross-chain-merge` (older, single-chain only, names only, blocks
 with an unbranded product; no longer in the daily run), `recheck-merges` (re-run the guards
 over existing multi-chain products). All take `--dry-run`; run a small
 `--like`/`--limit` pass and read the log before a full run.

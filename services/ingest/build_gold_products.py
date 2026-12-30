@@ -1835,12 +1835,46 @@ def _gold_listings(conn, gold_id: str) -> list[list[str]]:
     )]
 
 
+def _names_differ(conn, a: str, b: str) -> bool:
+    """variant_guard.names_differ over two gold products' listings."""
+    listings: dict[str, list[str]] = {a: [], b: []}
+    brands: set[str] = set()
+    for gid, raw, brand in conn.execute(
+            """select l.gold_product_id::text, s.raw_string, s.brand_id::text
+               from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
+               where l.gold_product_id = any(%s::uuid[])""", ([a, b],)):
+        listings[gid].append(raw)
+        if brand:
+            brands.add(brand)
+    return variant_guard.names_differ(listings[a], listings[b], _brand_words(*(_Brand(i) for i in brands)))
+
+
+def queue_for_person(conn, keep_id: str, merge_id: str) -> None:
+    """A pair the model would merge but whose names differ waits in the admin
+    panel (To review -> Duplicates), once, unless a person already rejected it."""
+    seen = conn.execute(
+        """select 1 from gold_merge_candidates c
+           where c.status in ('pending', 'rejected')
+             and exists (select 1 from gold_merge_candidate_members m where m.merge_candidate_id = c.id and m.gold_product_id = %s)
+             and exists (select 1 from gold_merge_candidate_members m where m.merge_candidate_id = c.id and m.gold_product_id = %s)
+           limit 1""", (keep_id, merge_id)).fetchone()
+    if seen:
+        return
+    cid = conn.execute(
+        """insert into gold_merge_candidates (source, status, reasoning)
+           values ('fuzzy_suggestion', 'pending', 'nightly merge: each side names something the other does not') returning id"""
+    ).fetchone()[0]
+    for gid in (keep_id, merge_id):
+        conn.execute("insert into gold_merge_candidate_members (merge_candidate_id, gold_product_id) values (%s, %s)", (cid, gid))
+
+
 def apply_multi_chain_merge(conn, keep_id: str, merge_ids: list[str], log: list[dict] | None = None) -> int:
     """The keeper is the product with the most chains, whichever the model
     named. Only products whose chains don't overlap the keeper's (or each
     other's) are passed on, read fresh from the database since earlier
     merges in the same request change them; apply_gold_merge() then still
-    applies the rejected-pair and size/brand/variant guards."""
+    applies the rejected-pair and size/brand/variant guards. A product whose
+    names differ from the keeper's (_names_differ) waits for a person instead."""
     ids = list(dict.fromkeys([keep_id, *merge_ids]))
     chains = {i: _gold_chains(conn, i) for i in ids}
     ids = [i for i in ids if chains[i]]
@@ -1856,7 +1890,14 @@ def apply_multi_chain_merge(conn, keep_id: str, merge_ids: list[str], log: list[
     if not picked:
         return 0
     before = {i: _gold_listings(conn, i) for i in [keeper, *picked]}
-    done = [i for i in picked if apply_gold_merge(conn, keeper, [i])]
+    done = []
+    for i in picked:
+        # judged against the keeper as it is now: a product merged a moment ago may share the words
+        if _names_differ(conn, keeper, i):
+            print(f"  waiting for a person {i} -> {keeper}: the names differ")
+            queue_for_person(conn, keeper, i)
+        elif apply_gold_merge(conn, keeper, [i]):
+            done.append(i)
     if done and log is not None:
         log.append({"keep_id": keeper, "merged_ids": done,
                     "before": {i: before[i] for i in [keeper, *done]},
