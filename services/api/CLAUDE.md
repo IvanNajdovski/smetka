@@ -1187,6 +1187,11 @@ isn't a price rise).
 of days at one price, written nightly by `services/ingest`'s
 `price_history.py`; it holds the days before today, `gold_chain_prices` has
 today. A product missing there has no price check.
+`GET /landing/products/:id/price-history` is the product page's graph: each
+chain's price in steps (`priceHistorySteps()`), the same prices as the check.
+A gap in a chain's archive carries the last price for up to
+`PRICE_HISTORY_MAX_GAP_DAYS` (14), or any length when the price is the same on
+both sides; otherwise the line breaks.
 `GET /landing/products/price-checks?ids=` answers the same for the cards on
 screen (up to 60, `{checks: {id: …}}`, none = left out). Each product's
 answer is kept in memory for an hour

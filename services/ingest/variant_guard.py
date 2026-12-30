@@ -724,3 +724,24 @@ def missing_line(raw: str, others: Sequence[str], index: LineIndex | None, brand
         if not shared:
             return False
     return True
+
+
+def unshared_words(a_raw: str, b_raw: str, brand_names: Sequence[str | None] = ()) -> tuple[frozenset[str], frozenset[str]]:
+    """The name words each listing has and the other lacks (numbers left out:
+    the shade, size and line rules judge those)."""
+    def rest(raw: str, other: str) -> frozenset[str]:
+        others = set(_words(other))
+        return frozenset(t for t in line_tokens(raw, brand_names)
+                         if not t.isdigit() and not any(same_word(t, u) for u in others))
+    return rest(a_raw, b_raw), rest(b_raw, a_raw)
+
+
+def names_differ(a_raws: Sequence[str], b_raws: Sequence[str], brand_names: Sequence[str | None] = ()) -> bool:
+    """True when no listing of one product is worded like, or as a shorter
+    form of, any listing of the other: in every pair both sides name something
+    the other lacks. The learned line words miss a variant no chain lists
+    beside its sibling (Le Coq "ТОМИ КОЛИНС" joined "ТЕКИЛА САНРАЈС",
+    2026-12-30). Too strict to refuse on: about 1 in 7 correct merges look
+    like this (translations, "ГРАНУЛИ" for "ХРАНА"), so a person decides."""
+    return bool(a_raws) and bool(b_raws) and all(
+        all(unshared_words(a, b, brand_names)) for a in a_raws for b in b_raws)

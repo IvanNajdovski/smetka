@@ -14,6 +14,7 @@ import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
+import { PriceHistoryChart } from '@/components/charts/price-history-chart/price-history-chart.component';
 import { ReportProblemButton } from '@/components/buttons/report-problem-button/report-problem-button.component';
 import { PriceRange } from '@/components/indicators/price-range/price-range.component';
 import { PriceVerdict } from '@/components/indicators/price-verdict/price-verdict.component';
@@ -42,7 +43,7 @@ const SECTION_CLASS = 'rounded-card border border-line bg-surface p-5 sm:p-6';
 const LABEL_CLASS = 'mb-2 text-xs font-medium tracking-wide text-slate uppercase';
 
 // /products/[id]: photos on the left and the facts on the right (brand,
-// name, the best price, every chain's price cheapest first, then (when
+// name, the best price, every chain's price cheapest first, the price graph, then (when
 // PRODUCT_LABEL_ENABLED) diet badges, ingredients, allergens, additives and
 // nutrition), then the brand and its maker, then similar products (the
 // same subcategory)
@@ -315,6 +316,8 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
               </ul>
             </div>
           ) : null}
+
+          <PriceHistoryChart key={data.goldProductId} goldProductId={data.goldProductId} sectionClassName={SECTION_CLASS} />
 
           {data.onlineOffers?.length ? <OnlineOfferList offers={data.onlineOffers} sectionClassName={SECTION_CLASS} /> : null}
 

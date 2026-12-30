@@ -29,7 +29,9 @@ class World:
         # the drizzle migrations don't create these (a documented drift from the
         # real database), and apply_gold_merge()'s rejected_pair() reads them
         conn.execute("""create table if not exists gold_merge_candidates (
-            id uuid primary key default gen_random_uuid(), source text not null, status text not null)""")
+            id uuid primary key default gen_random_uuid(), source text not null, status text not null,
+            reasoning text)""")
+        conn.execute("alter table gold_merge_candidates add column if not exists reasoning text")
         conn.execute("""create table if not exists gold_merge_candidate_members (
             id uuid primary key default gen_random_uuid(), merge_candidate_id uuid not null, gold_product_id uuid not null)""")
         bgp.load_brand_families(conn)
@@ -370,3 +372,16 @@ def test_fill_gold_english_leaves_flagged_and_bad_sizes_for_a_person(conn, world
     plan = bgp.fill_gold_english(conn, [flagged, wrong_size])
     assert gold_en(conn, flagged) is None and gold_en(conn, wrong_size) is None
     assert {f for p in plan for f in p["flags"]} == {"only flagged members", "size differs"}
+
+
+def test_two_flavours_no_chain_lists_together_wait_for_a_person(conn, world):
+    """2026-12-30: Tommy Collins joined Tequila Sunrise; neither chain sold both,
+    so no line word was learned."""
+    collins = world.product({"ramstore": "КОКТЕЛ ТОМИ КОЛИНС 4.7% 0.33Л", "vero": "ПИЈАЛОК ТОМИ КОЛИНС АЛКОХОЛЕН КОКТЕЛ 330МЛ"}, size_value=330)
+    sunrise = world.product({"kam": "КОКТЕЛ ТЕКИЛА САНРАЈС 330 МЛ", "spar": "Текила санрајз коктел0.33л"}, size_value=330)
+    for _ in range(2):  # asked again another night: still one row
+        assert apply_multi_chain_merge(conn, sunrise, [collins]) == 0
+    assert world.exists(collins) and world.exists(sunrise)
+    waiting = conn.execute("""select c.status, array_agg(m.gold_product_id::text) from gold_merge_candidates c
+        join gold_merge_candidate_members m on m.merge_candidate_id = c.id group by c.id""").fetchall()
+    assert [(s, sorted(g)) for s, g in waiting] == [("pending", sorted([collins, sunrise]))]

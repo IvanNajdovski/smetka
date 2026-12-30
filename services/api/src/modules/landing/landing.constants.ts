@@ -108,6 +108,9 @@ export const PRICE_RECORD_MONTHS = [
 ];
 /** the price archive's first day (price_history.py's HISTORY_START) */
 export const PRICE_HISTORY_START = '2026-08-28';
+/** the price graph carries a chain's price over this many days without a list;
+ *  a longer gap stays a gap, unless the price is the same on both sides */
+export const PRICE_HISTORY_MAX_GAP_DAYS = 14;
 /** within this share of the usual price it's the usual price */
 export const PRICE_CHECK_MIN_SHARE = 0.03;
 /** products whose answer is kept in memory */

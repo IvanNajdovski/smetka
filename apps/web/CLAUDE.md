@@ -592,6 +592,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   first open) with a Google Maps "See directions" link
   (`utils/helpers/maps.helpers.ts`: coordinates only when not approximate,
   else chain, store and town).
+- `charts/price-history-chart` on the product page: the lowest price at any
+  chain per day, or one chain's line over it (dashed); geometry in
+  `packages/api-client`'s `buildPriceHistoryChart`; left out under 14 days.
 - `indicators/price-verdict` on `product-card`: "Lowest in 3 months" (teal)
   or "Highest since August 2026" (danger), the longest time it holds for
   (`check.record`, `priceRecordKey`), else "Good price" or "Higher than

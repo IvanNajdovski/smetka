@@ -40,6 +40,7 @@ vi.mock('@/components/buttons/product-actions/product-actions.component', () => 
 vi.mock('@/components/buttons/action-button/action-button.component', () => ({ ActionButton: 'ActionButton' }));
 vi.mock('@/components/cards/chain-offer-card/chain-offer-card.component', () => ({ ChainOfferCard: 'ChainOfferCard' }));
 vi.mock('@/components/cards/price-check-card/price-check-card.component', () => ({ PriceCheckCard: 'PriceCheckCard' }));
+vi.mock('@/components/charts/price-history-chart/price-history-chart.component', () => ({ PriceHistoryChart: 'PriceHistoryChart' }));
 vi.mock('@/components/carousels/image-gallery/image-gallery.component', () => ({ ImageGallery: 'ImageGallery' }));
 vi.mock('@/components/carousels/product-tile-row/product-tile-row.component', () => ({ ProductTileRow: 'ProductTileRow' }));
 vi.mock('@/components/indicators/diet-badges/diet-badges.component', () => ({ DietBadges: 'DietBadges' }));
@@ -127,8 +128,8 @@ describe('ProductDetails', () => {
     api.cheaper = [{ goldProductId: 'a' }];
     api.similar = [{ goldProductId: 'a' }, { goldProductId: 'b' }];
     show();
-    const order = parts().filter((part) => ['ChainOfferCard', 'PriceCheckCard', 'ProductTileRow'].includes(part));
-    expect(order).toEqual(['ChainOfferCard', 'ChainOfferCard', 'PriceCheckCard', 'ProductTileRow', 'ProductTileRow']);
+    const order = parts().filter((part) => ['ChainOfferCard', 'PriceCheckCard', 'PriceHistoryChart', 'ProductTileRow'].includes(part));
+    expect(order).toEqual(['ChainOfferCard', 'ChainOfferCard', 'PriceCheckCard', 'PriceHistoryChart', 'ProductTileRow', 'ProductTileRow']);
     // whole, in the server's order (the same product first), also when some are cheaper
     const similar = tree.root.findAllByType('ProductTileRow' as never)[1];
     expect(similar?.props.products).toEqual([{ goldProductId: 'a' }, { goldProductId: 'b' }]);

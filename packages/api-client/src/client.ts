@@ -15,6 +15,7 @@ import type {
   IProductRedirect,
   IProductPriceCheckResult,
   IProductPriceChecks,
+  IProductPriceHistory,
   IProductStoreAvailability,
   IAppUser,
   IAuthTokens,
@@ -565,7 +566,12 @@ export class ApiClient {
     return this.get(`/landing/products/${encodeURIComponent(id)}/price-check`);
   }
 
-  /** public: the same for up to PRICE_CHECKS_MAX_IDS products */
+  /** public: each chain's price over time (the product page's graph) */
+  getProductPriceHistory(id: string): Promise<IProductPriceHistory> {
+    return this.get(`/landing/products/${encodeURIComponent(id)}/price-history`);
+  }
+
+  /** public: price checks for up to PRICE_CHECKS_MAX_IDS products */
   getProductPriceChecks(ids: string[]): Promise<IProductPriceChecks> {
     return this.get(`/landing/products/price-checks?ids=${ids.join(',')}`);
   }

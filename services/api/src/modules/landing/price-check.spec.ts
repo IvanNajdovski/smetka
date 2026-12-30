@@ -5,7 +5,7 @@ import { PriceRecordEnum, PriceVerdictEnum } from '@smetka/shared-types';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { PRICE_HISTORY_START } from './landing.constants.js';
-import { priceCheckOf, priceRecordOf, type IPriceRun } from './landing.helpers.js';
+import { priceCheckOf, priceHistorySteps, priceRecordOf, type IPriceRun } from './landing.helpers.js';
 import { LandingService } from './landing.service.js';
 
 const DAY = '2026-12-22';
@@ -109,6 +109,27 @@ describe('priceRecordOf', () => {
   });
 });
 
+describe('priceHistorySteps', () => {
+  const run = (price: number, from: number, to: number) => ({ price, firstDay: back(from), lastDay: back(to) });
+
+  it('joins runs at one price and ends with today', () => {
+    expect(priceHistorySteps(DAY, 80, [run(70, 40, 21), run(80, 20, 11), run(80, 10, 1)])).toEqual([
+      { price: 70, from: back(40), to: back(21) },
+      { price: 80, from: back(20), to: DAY },
+    ]);
+  });
+
+  it('carries a price over a short gap, or any gap it is the same after', () => {
+    expect(priceHistorySteps(DAY, undefined, [run(70, 40, 30), run(80, 15, 1)])[0]).toEqual({ price: 70, from: back(40), to: back(16) });
+    expect(priceHistorySteps(DAY, undefined, [run(70, 60, 50), run(70, 10, 1)])).toEqual([{ price: 70, from: back(60), to: back(1) }]);
+  });
+
+  it('leaves a longer gap open', () => {
+    expect(priceHistorySteps(DAY, undefined, [run(70, 40, 30), run(80, 14, 1)])[0].to).toBe(back(30));
+    expect(priceHistorySteps(DAY, undefined, [])).toEqual([]);
+  });
+});
+
 const id = (n: number) => `${String(n).repeat(8)}-0000-4000-8000-000000000000`;
 const [MILK, KAM, VERO, OFF, BREAD, HELD] = [1, 2, 3, 4, 5, 6].map(id);
 const SCHEMA = `price_check_test_${process.pid}`;
@@ -126,12 +147,12 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('productPriceCheck in Postgres
       set search_path = ${SCHEMA};
       create table categories(id uuid primary key, parent_id uuid, name_en text);
       create table gold_products(id uuid primary key, status text, category_id uuid);
-      create table chains(id uuid primary key, enabled boolean);
+      create table chains(id uuid primary key, enabled boolean, slug text, name text, logo_url text);
       create table gold_price_history(gold_product_id uuid, chain_id uuid, price float8, first_day date, last_day date);
       create table gold_chain_prices(day date, chain_id uuid, gold_product_id uuid, second_class boolean, price float8, short_dated boolean default false, reduced boolean default false);
       create table unconfirmed_prices(day date, chain_id uuid, gold_product_id uuid);
       insert into gold_products values ('${MILK}','released',null);
-      insert into chains values ('${KAM}',true),('${VERO}',true),('${OFF}',false);`);
+      insert into chains values ('${KAM}',true,'kam','KAM',null),('${VERO}',true,'vero','Vero',null),('${OFF}',false,'off','Off',null);`);
   });
 
   afterAll(async () => {
@@ -174,6 +195,19 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('productPriceCheck in Postgres
     expect(checks[BREAD]).toMatchObject({ price: 48, usual: 40, verdict: PriceVerdictEnum.High, record: { kind: PriceRecordEnum.Highest } });
     await pg.unsafe('delete from gold_price_history');
     expect(await service.productPriceChecks([MILK, BREAD])).toEqual({ checks });
+  });
+
+  it("gives the graph each chain's steps, cheapest today first", async () => {
+    await pg.unsafe(`insert into gold_price_history values ('${MILK}','${VERO}',50,'${back(90)}','${back(80)}')`);
+    const history = await service.productPriceHistory(MILK);
+    expect(history.day).toBe(DAY);
+    expect(history.chains.map((c) => c.chain.slug)).toEqual(['kam', 'vero']);
+    expect(history.chains[0].steps).toEqual([
+      { price: 60, from: back(116), to: back(65) },
+      { price: 80, from: back(64), to: back(1) },
+      { price: 70, from: DAY, to: DAY },
+    ]);
+    expect((await service.productPriceHistory(HELD)).chains).toEqual([]);
   });
 
   it('leaves out prices the comparisons do not trust', async () => {

@@ -84,6 +84,14 @@ export const useProductPriceCheckQuery = (id: string) =>
     staleTime: HOUR_MS,
   });
 
+/** each chain's price over time, for the graph; the page does without it */
+export const useProductPriceHistoryQuery = (id: string) =>
+  useQuery({
+    queryKey: [...PRODUCTS_QUERY_KEY, id, 'price-history'],
+    queryFn: () => landingService.getProductPriceHistory(id),
+    staleTime: HOUR_MS,
+  });
+
 /** today's prices for the shopping list's lines */
 export const useListProductsQuery = (ids: string[]) =>
   useQuery({

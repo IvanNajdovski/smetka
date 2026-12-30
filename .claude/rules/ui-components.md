@@ -66,7 +66,7 @@ kind-by-kind to what each app actually ends up needing):
   `cards/shop-plan-trip-bar`: the answer's bar and store chips;
   `cards/shop-recommendation-card`: the first step's suggested trip;
   `modals/confirm-modal`: yes/no for anything irreversible (red when deleting);
-  `modals/rename-list-modal`; `modals/share-list-modal`: a list's read-only link on or off, sent or copied; `shared-list`: the `/list/shared/<token>` page; `charts/cost-over-time-chart`: receipts over time;
+  `modals/rename-list-modal`; `modals/share-list-modal`: a list's read-only link on or off, sent or copied; `shared-list`: the `/list/shared/<token>` page; `charts/cost-over-time-chart`: receipts over time; `charts/price-history-chart`: the product page's price graph;
   `cards/shopping-list-summary-card`: a saved list on `/lists`; `cards/receipt-worth-today`:
   a receipt priced today; `buttons/confirm-button`:
   a destructive action in two taps;

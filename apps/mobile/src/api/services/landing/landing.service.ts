@@ -30,6 +30,8 @@ export const getProductStores = (id: string) => apiClient.getProductStores(id);
 
 export const getProductPriceCheck = (id: string) => apiClient.getProductPriceCheck(id);
 
+export const getProductPriceHistory = (id: string) => apiClient.getProductPriceHistory(id);
+
 export const getDeals = () => apiClient.getLandingDeals();
 
 export const getDealsPage = (query: Partial<TLandingDealsQuery>) => apiClient.getLandingDealsPage(query);

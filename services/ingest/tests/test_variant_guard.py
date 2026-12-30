@@ -463,3 +463,19 @@ def test_missing_line_only_beside_one_shared_line():
     index = vg.learn_lines(groups)
     assert vg.missing_line("ДЕО РЕКСОНА ЗА МАЖИ 150МЛ", ["РЕКСОНА ДЕО КВАНТУМ 150МЛ", "DEZODORANS REKSONA 150ML KVANTUM"], index, ("Рексона",))
     assert not vg.missing_line("ДЕО РЕКСОНА ЗА МАЖИ 150МЛ", ["РЕКСОНА ДЕО КВАНТУМ 150МЛ", "РЕКСОНА ДЕО 150МЛ"], index, ("Рексона",))
+
+
+@pytest.mark.parametrize("a, b, brand, differ", [
+    (["КОКТЕЛ ТОМИ КОЛИНС 4.7% 0.33Л"], ["КОКТЕЛ ТЕКИЛА САНРАЈС 330 МЛ"], (), True),
+    (["НИВЕА МЕН КРЕМ ГЕЛ ЗА КОСА КРАФТ 150МЛ"], ["НИВЕА МЕН ГЕЛ ЗА КОСА МАТТЕ 150МЛ"], ("Нивеа",), True),
+    (["АВОКАДО ОРГАНСКО КГ"], ["АВОКАДО БИО АИР 1КГ"], (), True),
+    # one is a shorter wording, another alphabet or another word order
+    (["КОКТЕЛ ТЕКИЛА САНРАЈС 330 МЛ"], ["Текила санрајз коктел0.33л"], (), False),
+    (["ВОДА ИЗВОРСКА 10Л"], ["ИЗВОРСКА НЕГАЗИРАНА ВОДА 10Л"], ("Изворска",), False),
+    (["ЧOKOLADO KINDER 37GR SRCE"], ["КИНДЕР СРЦЕ 37 ГР"], ("Киндер",), False),
+    # one listing in common wording is enough
+    (["ЛЕДЕНО КАПУЧИНО ОРИГИНАЛ", "КАПУЧИНО ЛАДНО ОРИГИНАЛ"], ["КАПУЧИНО ОРИГИНАЛ"], (), False),
+])
+def test_names_differ(a, b, brand, differ):
+    assert vg.names_differ(a, b, brand) is differ
+    assert vg.names_differ(b, a, brand) is differ

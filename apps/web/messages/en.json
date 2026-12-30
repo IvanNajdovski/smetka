@@ -583,6 +583,20 @@
     "title": "Сметка — shopping, made easier",
     "description": "Today's grocery prices and promotions at the chains in North Macedonia, from their own price lists."
   },
+  "PriceHistory": {
+    "title": "Price history",
+    "range": "Lowest {low} ({lowDay}), highest {high} ({highDay})",
+    "unchanged": "{price} since {from}, no change",
+    "lowest": "Lowest price",
+    "lowestThen": "Lowest then: {price}",
+    "noPrice": "No price",
+    "choose": "Whose price to show",
+    "how": "How it's worked out",
+    "note": "The lowest price is the cheapest chain each day. A chain's price is the median across its stores. When a price list is missing for up to 14 days, we keep the last price.",
+    "day": "Day",
+    "price": "Price",
+    "chain": "Chain"
+  },
   "PriceVerdict": {
     "lowestDays": "Lowest in {days} days",
     "lowestMonths": "Lowest in {months} months",

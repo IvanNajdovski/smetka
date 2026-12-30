@@ -33,6 +33,7 @@ export const getBrandDirectory = (query: Partial<TLandingBrandDirectoryQuery>) =
 export const getBrandRows = () => apiClient.getLandingBrandRows();
 export const getProductRows = (departmentId?: string, brandId?: string) => apiClient.getLandingProductRows({ departmentId, brandId });
 export const getProductStores = (id: string) => apiClient.getProductStores(id);
+export const getProductPriceHistory = (id: string) => apiClient.getProductPriceHistory(id);
 
 export const getSimilarProducts = (id: string, query: Partial<TLandingSimilarQuery>) => apiClient.getLandingSimilarProducts(id, query);
 export const getSimilarOptions = (id: string) => apiClient.getLandingSimilarOptions(id);
