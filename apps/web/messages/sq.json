@@ -1904,6 +1904,10 @@
     "km": "{km} km"
   },
   "OnlineShop": {
+    "orOnline": "Ose porosit online",
+    "plusDelivery": "+ {fee} dërgesa",
+    "deliveryFree": "Dërgesë falas",
+    "seeProducts": "Shiko produktet",
     "title": "Porosit online",
     "subtitle": "Në dispozicion në këto dyqane online. Nuk hyn në krahasim, sepse dërgesa paguhet veçmas.",
     "shopName": "{chain} online",

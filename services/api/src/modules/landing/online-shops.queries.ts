@@ -74,3 +74,32 @@ export const loadOnlineOffers = async (
     shop: toShop(r),
   }));
 };
+
+/** the same for a whole shopping list: every web shop's price for each
+ *  product it has in stock, one line a chain and product */
+export const loadListOnlineOffers = async (
+  db: TDrizzleDB,
+  goldProductIds: string[],
+): Promise<(IOnlineOffer & { goldProductId: string })[]> => {
+  if (!goldProductIds.length) return [];
+  const rows = await db.execute<
+    TShopRow & { gold_id: string; chain_id: string; slug: string; name: string; logo_url: string | null; logo_on_dark: boolean; url: string; price: number }
+  >(sql`
+    select distinct on (l.gold_product_id, c.id) l.gold_product_id as gold_id, c.id as chain_id, c.slug, c.name, c.logo_url,
+           c.logo_on_dark, ${SHOP_COLUMNS}, op.url, op.price
+    from silver_products_gold_product l
+    join silver_products sp on sp.id = l.silver_product_id and sp.check_status in ('legacy', 'checked')
+    join online_shops s on s.chain_id = sp.chain_id
+    join chains c on c.id = s.chain_id and c.enabled
+    join online_prices op on op.chain_id = sp.chain_id and op.raw_string = sp.raw_string
+    where l.gold_product_id in (${sql.join(goldProductIds.map((id) => sql`${id}::uuid`), sql`, `)})
+      and op.seen_on >= (now() at time zone 'Europe/Skopje')::date - ${ONLINE_PRICE_DAYS}::int
+    order by l.gold_product_id, c.id, op.price, op.shop_product_id`);
+  return rows.map((r) => ({
+    goldProductId: r.gold_id,
+    chain: { id: r.chain_id, slug: r.slug, name: r.name, logoUrl: r.logo_url ?? undefined, logoOnDark: r.logo_on_dark || undefined },
+    price: Number(r.price),
+    url: r.url,
+    shop: toShop(r),
+  }));
+};
