@@ -1,20 +1,18 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native';
 import { INFLATION_MIN_MONTHS, inflationMonths, monthsOfReceipts, personalInflation, pickChainInflation } from '@smetka/api-client';
-import { useTranslations } from 'use-intl';
 
 import { useCostOverTimeQuery, useInflationByChainQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
-import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { Restock } from '@/components/discovery/discovery';
 import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
 import { NearbyMarkets } from '@/components/home/nearby-markets';
 import { HomeLists } from '@/components/lists/home-lists/home-lists.component';
 import { ContinueShopping } from '@/components/lists/continue-shopping/continue-shopping.component';
+import { HomeSpending } from '@/components/home/home-spending';
 import { HomeHeader } from '@/components/home/home-header';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { PersonalInflationCard } from '@/components/cards/personal-inflation-card/personal-inflation-card.component';
-import { SpendingBreakdownCard } from '@/components/cards/spending-breakdown-card/spending-breakdown-card.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useRefreshHome } from '@/hooks/use-refresh-home/use-refresh-home.hook';
@@ -27,7 +25,6 @@ import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 const HomeScreen = () => {
   const { isAuthenticated } = useAuth();
   const { trip } = useShoppingList();
-  const t = useTranslations();
   const { isRefreshing, refresh } = useRefreshHome();
   const spendingQuery = useSpendingQuery(isAuthenticated && RECEIPTS_ENABLED);
 
@@ -52,20 +49,7 @@ const HomeScreen = () => {
       >
         <HomeHeader />
         {trip?.items.length ? <ContinueShopping /> : null}
-        {hasReceipts ? (
-          <SpendingBreakdownCard months={months} />
-        ) : RECEIPTS_ENABLED && (!isAuthenticated || spendingQuery.isSuccess) ? (
-          <View className="gap-4 rounded-card border border-line p-5">
-            <View className="gap-2">
-              <Text className="text-xl font-semibold text-foreground">{t('Home.scanTitle')}</Text>
-              <Text className="text-base text-slate">{t('Home.scanText')}</Text>
-            </View>
-            <ActionButton
-              label={isAuthenticated ? t('Home.scanAction') : t('Home.signInAction')}
-              onPress={() => router.push(isAuthenticated ? '/capture' : '/login')}
-            />
-          </View>
-        ) : null}
+        {RECEIPTS_ENABLED ? <HomeSpending spending={spendingQuery} /> : null}
         <HomeLists />
         {showsBrowse ? (
           <>

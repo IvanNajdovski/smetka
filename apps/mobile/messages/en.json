@@ -204,7 +204,11 @@
     "inflationPeriod": "vs {months} months ago",
     "listTitle": "Start a shopping list",
     "listTextPhone": "Add products from Search, then see which store near you has them for the least. Your list is saved on this phone.",
-    "listTextAccount": "Add products from Search, then see which store near you has them for the least. Your lists are saved to your account, and they are on smetka.mk too."
+    "listTextAccount": "Add products from Search, then see which store near you has them for the least. Your lists are saved to your account, and they are on smetka.mk too.",
+    "uncountedTitle": "{count, plural, one {Your receipt isn’t counted yet} other {Your receipts aren’t counted yet}}",
+    "uncountedText": "The total couldn’t be checked against the products. A new, sharper photo of the whole receipt usually helps.",
+    "seeReceipts": "See my receipts",
+    "spendingError": "Your spending couldn’t be loaded."
   },
   "HomeSpending": {
     "title": "My spending",

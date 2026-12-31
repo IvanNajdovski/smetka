@@ -332,8 +332,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     (`pickChainInflation`: most spent, rose least, rose most) from
     `/receipts/inflation-by-chain`; `/inflation` lists every chain. The sums
     are `@smetka/api-client`'s `inflation.ts`, shared with the site.
-  With receipts on and none saved, the scan invitation takes the spending
-  card's place. The sums are in
+  `home/home-spending` picks what stands in the spending card's place: the
+  scan invitation (`cards/scan-invite-card`) signed out or without receipts,
+  the same card saying why when saved receipts don't count (total not
+  checked), or an error with a retry. The sums are in
   `utils/helpers/home.helpers.ts` (unit-tested).
 - **Seasonal collections**: Search's `carousels/season-carousel` ("In
   season", after the promotions) shows every collection the API calls active with

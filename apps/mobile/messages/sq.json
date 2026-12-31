@@ -204,7 +204,11 @@
     "inflationPeriod": "krahasuar me {months} muaj më parë",
     "listTitle": "Filloni një listë blerjesh",
     "listTextPhone": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Lista ruhet në këtë telefon.",
-    "listTextAccount": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Listat ruhen në llogarinë tuaj dhe janë edhe në smetka.mk."
+    "listTextAccount": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Listat ruhen në llogarinë tuaj dhe janë edhe në smetka.mk.",
+    "uncountedTitle": "{count, plural, one {Fatura juaj ende nuk llogaritet} other {Faturat tuaja ende nuk llogariten}}",
+    "uncountedText": "Totali nuk u kontrollua dot me produktet. Zakonisht ndihmon një foto e re, më e qartë, e gjithë faturës.",
+    "seeReceipts": "Shih faturat e mia",
+    "spendingError": "Shpenzimet tuaja nuk u ngarkuan."
   },
   "HomeSpending": {
     "title": "Shpenzimet e mia",
