@@ -36,8 +36,8 @@ import { localName } from '@/utils/helpers/locale-name.helpers';
 
 // Product search across every chain, narrowed by department and then
 // subcategory chips (apps/web's /products). A department alone lists its
-// products; with nothing typed or picked: promotions, what's in season, the
-// markets nearby, and the other ways to browse.
+// products; with nothing typed or picked: promotions, the departments, what's
+// in season, the markets nearby, and the other ways to browse.
 const SearchScreen = () => {
   const { locale } = useLocale();
   const t = useTranslations();
@@ -145,8 +145,6 @@ const SearchScreen = () => {
           ) : (
             <DealsCarousel />
           )}
-          <SeasonCarousel />
-          <NearbyMarkets />
           <Text className="text-xl font-semibold text-foreground">{t('Search.departments')}</Text>
           {departmentsQuery.isLoading ? <ActivityIndicator className="py-6 text-teal" /> : null}
           {departmentsQuery.isError && !departmentsQuery.data ? (
@@ -198,6 +196,8 @@ const SearchScreen = () => {
               </ScrollView>
             </>
           ) : null}
+          <SeasonCarousel />
+          <NearbyMarkets />
           <PriceMoves />
           <Text accessibilityRole="header" className="pt-4 text-lg font-semibold text-foreground">
             {t('Browse.title')}

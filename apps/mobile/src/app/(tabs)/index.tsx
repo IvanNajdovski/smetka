@@ -7,6 +7,8 @@ import { useTranslations } from 'use-intl';
 import { useCostOverTimeQuery, useInflationByChainQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { Restock } from '@/components/discovery/discovery';
+import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
+import { NearbyMarkets } from '@/components/home/nearby-markets';
 import { HomeLists } from '@/components/lists/home-lists/home-lists.component';
 import { ContinueShopping } from '@/components/lists/continue-shopping/continue-shopping.component';
 import { HomeHeader } from '@/components/home/home-header';
@@ -21,7 +23,7 @@ import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 // About the shopper: Shopping in the header (and the trip under way), where
 // the money went by market or category, the lists with their best trip, what
 // to restock and my inflation. Promotions, what's in season and the markets
-// are on Search.
+// are on Search; without receipts today's promotions and the markets show here too.
 const HomeScreen = () => {
   const { isAuthenticated } = useAuth();
   const { trip } = useShoppingList();
@@ -31,6 +33,8 @@ const HomeScreen = () => {
 
   const months = useMemo(() => spendingQuery.data?.months ?? [], [spendingQuery.data]);
   const hasReceipts = RECEIPTS_ENABLED && isAuthenticated && months.length > 0;
+  // known to have none, so they don't flash while the receipts load
+  const showsBrowse = !RECEIPTS_ENABLED || !isAuthenticated || (spendingQuery.isSuccess && !hasReceipts);
   const showsInflation = hasReceipts && monthsOfReceipts(months, new Date()) >= INFLATION_MIN_MONTHS;
   const costQuery = useCostOverTimeQuery(showsInflation);
   const inflation = useMemo(() => personalInflation(costQuery.data?.weeks ?? []), [costQuery.data]);
@@ -63,6 +67,12 @@ const HomeScreen = () => {
           </View>
         ) : null}
         <HomeLists />
+        {showsBrowse ? (
+          <>
+            <DealsCarousel />
+            <NearbyMarkets />
+          </>
+        ) : null}
         {hasReceipts ? <Restock products={spendingQuery.data?.topProducts ?? []} /> : null}
         {showsInflation && inflation.length > 0 ? (
           <PersonalInflationCard points={inflation} picks={picks} onSeeAll={() => router.push('/inflation')} />

@@ -253,7 +253,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`cards/spending-breakdown-card`), the lists (`lists/home-lists`), what to
   restock and my inflation. Promotions, the collections in season and the
   markets nearby with their map start Search's Browse (user, 2026-12-31),
-  with departments, price moves, Deals, Brands and Chains. Add something here only by taking something out.
+  with departments (after the promotions), price moves, Deals, Brands and
+  Chains. Without receipts Home shows today's promotions and the markets too. Add something here only by taking something out.
   The other tabs' headers end with the account button; the native headers
   have only the arrow and the title.
   Every section's title is `layouts/section-header` (title, "View all →").
