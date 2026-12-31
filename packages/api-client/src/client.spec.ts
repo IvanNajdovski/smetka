@@ -97,6 +97,20 @@ describe('ApiClient receipt methods', () => {
     expect(lastCall().url).toBe(`${BASE_URL}/receipts/spending`);
   });
 
+  it('asks for one month of spending, its first days, and what is behind a category', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({ items: [] }));
+    await client.getSpendingBreakdown('2026-12');
+    expect(lastCall().url).toBe(`${BASE_URL}/receipts/spending/breakdown?month=2026-12`);
+    await client.getSpendingBreakdown('2026-11', 15);
+    expect(lastCall().url).toBe(`${BASE_URL}/receipts/spending/breakdown?month=2026-11&days=15`);
+    await client.getSpendingItems({ month: '2026-12' });
+    expect(lastCall().url).toBe(`${BASE_URL}/receipts/spending/items?month=2026-12`);
+    await client.getSpendingItems({ month: '2026-12', categoryId: 'c1' });
+    expect(lastCall().url).toBe(`${BASE_URL}/receipts/spending/items?month=2026-12&categoryId=c1`);
+    await client.listReceipts({ month: '2026-12' });
+    expect(lastCall().url).toBe(`${BASE_URL}/receipts?month=2026-12`);
+  });
+
   it('getInflationByChain hits /receipts/inflation-by-chain', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ products: 0, chains: [] }));
     await expect(client.getInflationByChain()).resolves.toEqual({ products: 0, chains: [] });

@@ -7,11 +7,11 @@ const RECEIPTS_PAGE_SIZE = 20;
 export const RECEIPTS_QUERY_KEY = ['receipts'];
 export const SPENDING_QUERY_KEY = ['spending'];
 
-export const useReceiptsInfiniteQuery = (enabled = true, filters: { q?: string; chainId?: string } = {}) =>
+export const useReceiptsInfiniteQuery = (enabled = true, filters: { q?: string; chainId?: string; month?: string } = {}) =>
   useInfiniteQuery({
     enabled,
     // under RECEIPTS_QUERY_KEY, so whatever refreshes the receipts refreshes every search
-    queryKey: filters.q || filters.chainId ? [...RECEIPTS_QUERY_KEY, 'list', filters] : RECEIPTS_QUERY_KEY,
+    queryKey: filters.q || filters.chainId || filters.month ? [...RECEIPTS_QUERY_KEY, 'list', filters] : RECEIPTS_QUERY_KEY,
     placeholderData: keepPreviousData,
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
@@ -28,6 +28,32 @@ export const useReceiptQuery = (receiptId: string) =>
 
 export const useSpendingQuery = (enabled = true) =>
   useQuery({ queryKey: SPENDING_QUERY_KEY, queryFn: receiptsService.getSpendingSummary, enabled });
+
+const spendingBreakdownOptions = (month: string, days?: number) => ({
+  // under SPENDING_QUERY_KEY, so a new receipt refreshes it too
+  queryKey: [...SPENDING_QUERY_KEY, 'breakdown', month, days ?? 'all'],
+  queryFn: () => receiptsService.getSpendingBreakdown(month, days),
+});
+
+/**
+ * One month by market and by category, and the month before it to compare with
+ * (only its first `days` while this one is still running). The month before
+ * is also loaded whole, so stepping to it doesn't wait.
+ */
+export const useSpendingBreakdownQuery = (month: string, before?: string, days?: number) => {
+  const query = useQuery({ ...spendingBreakdownOptions(month), placeholderData: keepPreviousData });
+  const isReady = query.isSuccess && !query.isPlaceholderData && before !== undefined;
+  const compared = useQuery({ ...spendingBreakdownOptions(before ?? '', days), enabled: isReady, staleTime: 60_000 });
+  useQuery({ ...spendingBreakdownOptions(before ?? ''), enabled: isReady, staleTime: 60_000 });
+  return { ...query, before: compared.data };
+};
+
+/** the products behind one category that month; without one, the lines still to sort */
+export const useSpendingItemsQuery = (month: string, categoryId?: string) =>
+  useQuery({
+    queryKey: [...SPENDING_QUERY_KEY, 'items', month, categoryId ?? 'unsorted'],
+    queryFn: () => receiptsService.getSpendingItems(month, categoryId),
+  });
 
 export const useUploadReceiptMutation = () => {
   const queryClient = useQueryClient();

@@ -471,6 +471,12 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   `receipts-stats.spec.ts` runs both against Postgres (`SAVINGS_TEST_SOCKET`).
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,
   ISO timestamps). `spending` is declared before `:id`.
+  `GET /receipts/spending/breakdown?month=2026-12` splits one Skopje month by
+  chain (receipt totals) and by department and subcategory (line totals);
+  what no category explains is `uncategorized`; `days=` stops after the
+  month's first days. `GET /receipts/spending/items?month=&categoryId=` is
+  that category's products, or without a category the single lines no
+  category explains. `GET /receipts` takes `month=` too.
 - **Shifted names** (`receipt-shifted-names.helpers.ts`): the fallback
   Gemini model can put every price of a wrapped name one line too high, so
   each item starts with the end of the one above; a clearer prompt didn't

@@ -249,16 +249,34 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   user's wish: the map is with the markets and in Profile, Scan is in the tab bar),
   the way to Shopping (`buttons/shop-button`, the site header's cart with
   its count) and to the account (`buttons/account-button`, on every tab,
-  to Profile), the trip under way (`continue-shopping`), the lists (`lists/home-lists`), one row
-  of promotions, the collections in season (nothing out of season) and the
-  markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
-  Deals, Brands and Chains are on Search.
+  to Profile), the trip under way (`continue-shopping`), the month's spending
+  (`cards/spending-breakdown-card`), the lists (`lists/home-lists`), what to
+  restock and my inflation. Promotions, the collections in season and the
+  markets nearby with their map start Search's Browse (user, 2026-12-31),
+  with departments, price moves, Deals, Brands and Chains. Add something here only by taking something out.
   The other tabs' headers end with the account button; the native headers
   have only the arrow and the title.
   Every section's title is `layouts/section-header` (title, "View all →").
   The parts:
   - Never `flex-1` on a card in a sideways row: the phone gives it a zero
     flex basis that beats its width, so it vanishes; the browser hides that.
+  - `cards/spending-breakdown-card`: one month (steps through the months
+    with receipts, by arrow or by swiping the ring) by market or by
+    category, from `/receipts/spending/breakdown?month=`.
+    `charts/spending-ring` is a rounded square with the total in the
+    middle, or a tapped part's share. A tapped category unfolds from its
+    place into its subcategories, "Other" (all past the sixth part) into
+    what it adds up. The parts move on the UI thread (reanimated, 320 ms;
+    one path per color, `--chart-1` to `6`, so they slide instead of being
+    redrawn) and totals run (`use-count-up`). Lines without a product are
+    "Not sorted yet".
+    Under the ring, in a height of its own: the change since the month
+    before (a running month only against that month's same first days,
+    `days=`), and the link to `/spending-details`: a market's receipts, a
+    subcategory's products, or the lines to sort, each opening its receipt.
+    `cards/month-compare-card` shows only when the API lacks the route (404).
+  - Pulling down reloads the spending, receipts and trip prices
+    (`use-refresh-home`).
   - `lists/home-lists`: a card per list with products to buy, side by side
     (`cards/home-list-card`): its one best trip (`bestMarkets`, on
     `shopOptions`' one-store trip): another market only when it finds more
@@ -268,7 +286,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     logos or photos; "More options" opens `/shop?step=where`. Each
     card asks `/shop/plan` itself. No lists: "What are we buying today?".
     The section stays during a trip, and says so when the lists don't load.
-  - `carousels/my-deals-carousel`: promotions on followed or bought
+  - `carousels/my-deals-carousel` (on Search): promotions on followed or bought
     products at chains the latest receipts come from. This is the first 60
     of `/watchlist/products`, which lists promotions first, filtered on the
     phone (`pickMyDeals`). Chains are matched by name, since receipt
@@ -276,8 +294,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     user with very many promotions would see only those in the first 60.
     With none, today's promotions (`carousels/deals-carousel`) take the row.
   - `home/home-map`: the stores nearby, full screen, from the "See on the map" link
-    (`buttons/map-button`) under Home's markets, or through `home/map-link` (it reads the phone's position on the tap, not when the page opens): Profile's row, the
-    same link on top of `/chains` and on a chain's page (all of that chain's stores, past `NEARBY_KM` too); or a market in Home's row (`ChainRail`'s `onSelect`: that market's
+    (`buttons/map-button`) under Search's markets (`home/nearby-markets`), or through `home/map-link` (it reads the phone's position on the tap, not when the page opens): Profile's row, the
+    same link on top of `/chains` and on a chain's page (all of that chain's stores, past `NEARBY_KM` too); or a market in Search's row (`ChainRail`'s `onSelect`: that market's
     only); chips change the filter. `localStores` (`home/home-place.ts`)
     takes exact pins within `NEARBY_KM` of the position, or of the middle
     of the picked town's stores, nearest first. The nearest ten are
@@ -313,11 +331,11 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     (`pickChainInflation`: most spent, rose least, rose most) from
     `/receipts/inflation-by-chain`; `/inflation` lists every chain. The sums
     are `@smetka/api-client`'s `inflation.ts`, shared with the site.
-  With saved receipts the restock card, the month and inflation come last;
-  with receipts on and none saved, the scan invitation. The sums are in
+  With receipts on and none saved, the scan invitation takes the spending
+  card's place. The sums are in
   `utils/helpers/home.helpers.ts` (unit-tested).
-- **Seasonal collections**: Home's and Search's `carousels/season-carousel` ("In
-  season", before the promotions) shows every collection the API calls active with
+- **Seasonal collections**: Search's `carousels/season-carousel` ("In
+  season", after the promotions) shows every collection the API calls active with
   products, and nothing otherwise; `/collections/[slug]` is its page (a search
   and department chips that stay above the list, the description on two
   lines until tapped, the others in season after the last product). Dates, names and

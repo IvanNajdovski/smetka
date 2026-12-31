@@ -25,9 +25,11 @@ import type {
   ICostOverTime,
   IInflationByChain,
   ISavedReceipt,
+  ISpendingBreakdown,
+  ISpendingItems,
   ISpendingSummary,
 } from '@smetka/shared-types';
-import type { TCostOverTimeQuery, TListReceiptsQuery, TMatchReceiptLineInput, TUploadReceipt } from '@smetka/validation';
+import type { TCostOverTimeQuery, TListReceiptsQuery, TMatchReceiptLineInput, TSpendingBreakdownQuery, TSpendingItemsQuery, TUploadReceipt } from '@smetka/validation';
 import { ConfigService } from '@nestjs/config';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, gte, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -69,6 +71,8 @@ import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.he
 import { buildCostWeeks } from './receipt-cost.helpers.js';
 import { buildChainInflation, INFLATION_MONTHS, INFLATION_WINDOW_DAYS } from './receipt-inflation.helpers.js';
 import type { IInflationChainRow } from './receipt-inflation.helpers.js';
+import { buildSpendingBreakdown, toSpendingItem } from './spending-breakdown.helpers.js';
+import type { ISpendingCategoryRow, ISpendingChainRow, ISpendingItemRow } from './spending-breakdown.helpers.js';
 import { abbrevLeftover, abbrevShortlistWord, abbrevTokens, withKnownBrand } from './receipt-abbrev-match.helpers.js';
 import {
   cyrillicLookalikes,
@@ -153,6 +157,7 @@ const FUZZY_MIN_LEAD = 0.1;
 const FUZZY_DAYS_AFTER = 4;
 const SPENDING_MONTHS = 12;
 const SPENDING_TOP_PRODUCTS = 10;
+const SPENDING_ITEMS_MAX = 300;
 
 // a parsed line with the product found for it, the step that found it and the chain's price
 type TResolvedLine = IParsedReceiptLine & { goldProductId?: string; listedPrice?: number; matchedBy?: ReceiptMatchStepEnum };
@@ -389,6 +394,9 @@ export class ReceiptsService {
           eq(receipts.userId, userId),
           eq(receipts.saved, true),
           query.chainId ? eq(receipts.chainId, query.chainId) : undefined,
+          query.month
+            ? sql`to_char(${receipts.purchasedAt} at time zone ${sql.raw(`'${RECEIPT_TIME_ZONE}'`)}, 'YYYY-MM') = ${query.month}`
+            : undefined,
           query.q ? this.receiptSearch(query.q) : undefined,
         ),
       )
@@ -1234,6 +1242,76 @@ export class ReceiptsService {
         purchaseDays: p.goldProductId ? p.purchaseDays : undefined,
       })),
     };
+  }
+
+  /**
+   * One Skopje month of the user's ok receipts, by chain (what was paid) and
+   * by category (the lines' totals; the rest is `uncategorized`).
+   */
+  async spendingBreakdown(userId: string, { month, days }: TSpendingBreakdownQuery): Promise<ISpendingBreakdown> {
+    const inMonth = this.spentIn(userId, month, days);
+    const [chainRows, categoryRows] = (await Promise.all([
+      this.db.execute(sql`
+        select c.id, c.name, c.slug, c.logo_url, c.logo_on_dark,
+               sum(r.total)::float8 as total, count(*)::int as receipts
+        from receipts r left join chains c on c.id = r.chain_id
+        where ${inMonth}
+        group by c.id order by total desc
+      `),
+      this.db.execute(sql`
+        select c.id, c.name, c.name_en,
+               (select t.name from category_translations t where t.category_id = c.id and t.locale = 'sq') as name_sq,
+               d.id as department_id, d.name as department, d.name_en as department_en,
+               (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as department_sq,
+               sum(rl.line_total)::float8 as total
+        from receipts r
+        join receipt_lines rl on rl.receipt_id = r.id
+        join gold_products g on g.id = rl.gold_product_id
+        join categories c on c.id = g.category_id
+        join categories d on d.id = coalesce(c.parent_id, c.id)
+        where ${inMonth}
+        group by c.id, d.id order by total desc
+      `),
+    ])) as unknown as [ISpendingChainRow[], ISpendingCategoryRow[]];
+    return buildSpendingBreakdown(month, chainRows, categoryRows);
+  }
+
+  /**
+   * What is behind one part of the breakdown: a category's products (that
+   * category itself, not the ones under it), or without one the single lines
+   * no category explains, with the receipt each can be sorted on.
+   */
+  async spendingItems(userId: string, { month, categoryId }: TSpendingItemsQuery): Promise<ISpendingItems> {
+    const inMonth = this.spentIn(userId, month);
+    const rows = (await this.db.execute(
+      categoryId
+        ? sql`
+          select g.id as gold_product_id, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
+                 sum(rl.line_total)::float8 as total, sum(rl.qty)::float8 as qty, count(*)::int as lines
+          from receipts r
+          join receipt_lines rl on rl.receipt_id = r.id
+          join gold_products g on g.id = rl.gold_product_id
+          where ${inMonth} and g.category_id = ${categoryId}::uuid
+          group by g.id order by total desc, name limit ${SPENDING_ITEMS_MAX}`
+        : sql`
+          select g.id as gold_product_id, coalesce(g.canonical_name, rl.raw_string) as name, g.canonical_name_en as name_en, g.image_url,
+                 rl.line_total::float8 as total, rl.qty::float8 as qty, 1 as lines,
+                 r.id as receipt_id, r.purchased_at, c.name as chain
+          from receipts r
+          join receipt_lines rl on rl.receipt_id = r.id
+          left join gold_products g on g.id = rl.gold_product_id
+          left join chains c on c.id = r.chain_id
+          where ${inMonth} and g.category_id is null
+          order by total desc, name limit ${SPENDING_ITEMS_MAX}`,
+    )) as unknown as ISpendingItemRow[];
+    return { items: rows.map(toSpendingItem) };
+  }
+
+  /** the user's receipts (as `r`) that count as spending in a Skopje month, or in its first `days` */
+  private spentIn(userId: string, month: string, days?: number): SQL {
+    return sql`r.user_id = ${userId} and r.saved and r.parse_status = ${ReceiptParseStatusEnum.Ok}
+      and to_char(r.purchased_at at time zone ${sql.raw(`'${RECEIPT_TIME_ZONE}'`)}, 'YYYY-MM') = ${month}
+      ${days ? sql`and extract(day from r.purchased_at at time zone ${sql.raw(`'${RECEIPT_TIME_ZONE}'`)}) <= ${days}` : sql``}`;
   }
 
   /**

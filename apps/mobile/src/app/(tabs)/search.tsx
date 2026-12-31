@@ -1,7 +1,9 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { ChainRail, PriceMoves } from '@/components/discovery/discovery';
+import { PriceMoves } from '@/components/discovery/discovery';
 import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
+import { MyDealsCarousel } from '@/components/carousels/my-deals-carousel/my-deals-carousel.component';
+import { NearbyMarkets } from '@/components/home/nearby-markets';
 import { SeasonCarousel } from '@/components/carousels/season-carousel/season-carousel.component';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
 import { router } from 'expo-router';
@@ -14,6 +16,7 @@ import {
   useProductCategoriesQuery,
   useProductsInfiniteQuery,
 } from '@/api/queries/landing/landing.queries';
+import { useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { AccountButton } from '@/components/buttons/account-button/account-button.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { BrowseLinkButton } from '@/components/buttons/browse-link-button/browse-link-button.component';
@@ -24,17 +27,22 @@ import { FiltersError } from '@/components/indicators/filters-error/filters-erro
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
+import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
+import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/utils/constants/search.constants';
 import { localName } from '@/utils/helpers/locale-name.helpers';
 
 // Product search across every chain, narrowed by department and then
 // subcategory chips (apps/web's /products). A department alone lists its
-// products; with nothing typed or picked, the ways to browse.
+// products; with nothing typed or picked: promotions, what's in season, the
+// markets nearby, and the other ways to browse.
 const SearchScreen = () => {
   const { locale } = useLocale();
   const t = useTranslations();
+  const { isAuthenticated } = useAuth();
+  const spending = useSpendingQuery(isAuthenticated && RECEIPTS_ENABLED);
 
   const [search, setSearch] = useState('');
   const [departmentId, setDepartmentId] = useState<string>();
@@ -132,7 +140,13 @@ const SearchScreen = () => {
               </ScrollView>
             </>
           ) : null}
-          <ChainRail />
+          {isAuthenticated ? (
+            <MyDealsCarousel withReceipts={Boolean(spending.data?.months.length)} fallback={<DealsCarousel />} />
+          ) : (
+            <DealsCarousel />
+          )}
+          <SeasonCarousel />
+          <NearbyMarkets />
           <Text className="text-xl font-semibold text-foreground">{t('Search.departments')}</Text>
           {departmentsQuery.isLoading ? <ActivityIndicator className="py-6 text-teal" /> : null}
           {departmentsQuery.isError && !departmentsQuery.data ? (
@@ -184,8 +198,6 @@ const SearchScreen = () => {
               </ScrollView>
             </>
           ) : null}
-          <SeasonCarousel />
-          <DealsCarousel />
           <PriceMoves />
           <Text accessibilityRole="header" className="pt-4 text-lg font-semibold text-foreground">
             {t('Browse.title')}

@@ -49,6 +49,9 @@ export const uploadReceiptSchema = z.object({
 export type TUploadReceiptInput = z.input<typeof uploadReceiptSchema>;
 export type TUploadReceipt = z.infer<typeof uploadReceiptSchema>;
 
+// a Skopje calendar month, "2026-12"
+const receiptMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+
 // GET /receipts query string. Query params arrive as strings, hence coerce.
 export const listReceiptsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
@@ -56,6 +59,7 @@ export const listReceiptsQuerySchema = z.object({
   // a product, store or chain name; empty: no search
   q: z.string().trim().max(100).optional(),
   chainId: z.string().uuid().optional(),
+  month: receiptMonthSchema.optional(),
 });
 export type TListReceiptsQueryInput = z.input<typeof listReceiptsQuerySchema>;
 export type TListReceiptsQuery = z.infer<typeof listReceiptsQuerySchema>;
@@ -88,3 +92,19 @@ export const costOverTimeQuerySchema = z.object({
   weeks: z.coerce.number().int().min(4).max(104).default(53),
 });
 export type TCostOverTimeQuery = z.infer<typeof costOverTimeQuerySchema>;
+
+// GET /receipts/spending/breakdown: one calendar month, "2026-12", or only its
+// first days (what a month still running is compared with)
+export const spendingBreakdownQuerySchema = z.object({
+  month: receiptMonthSchema,
+  days: z.coerce.number().int().min(1).max(31).optional(),
+});
+export type TSpendingBreakdownQuery = z.infer<typeof spendingBreakdownQuerySchema>;
+
+// GET /receipts/spending/items: one category's products that month; without a
+// category, the lines no category explains
+export const spendingItemsQuerySchema = z.object({
+  month: receiptMonthSchema,
+  categoryId: z.string().uuid().optional(),
+});
+export type TSpendingItemsQuery = z.infer<typeof spendingItemsQuerySchema>;
