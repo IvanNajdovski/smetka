@@ -12,11 +12,13 @@ import {
 } from '@nestjs/common';
 
 import { lineSuggestionsQuerySchema, listReceiptsQuerySchema,
-  costOverTimeQuerySchema, matchReceiptLineSchema, saveReceiptSchema, uploadReceiptSchema } from '@smetka/validation';
+  costOverTimeQuerySchema, matchReceiptLineSchema, saveReceiptSchema, spendingBreakdownQuerySchema, spendingItemsQuerySchema, uploadReceiptSchema } from '@smetka/validation';
 import type {
   TLineSuggestionsQuery,
   TListReceiptsQuery,
   TCostOverTimeQuery,
+  TSpendingBreakdownQuery,
+  TSpendingItemsQuery,
   TMatchReceiptLineInput,
   TSaveReceipt,
   TUploadReceipt,
@@ -71,6 +73,22 @@ export class ReceiptsController {
   @Get('spending')
   async spending(@CurrentUser() user: IAuthenticatedUser) {
     return this.receiptsService.spending(user.sub);
+  }
+
+  @Get('spending/breakdown')
+  async spendingBreakdown(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Query(new ZodValidationPipe(spendingBreakdownQuerySchema)) query: TSpendingBreakdownQuery,
+  ) {
+    return this.receiptsService.spendingBreakdown(user.sub, query);
+  }
+
+  @Get('spending/items')
+  async spendingItems(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Query(new ZodValidationPipe(spendingItemsQuerySchema)) query: TSpendingItemsQuery,
+  ) {
+    return this.receiptsService.spendingItems(user.sub, query);
   }
 
   @Get(':id')

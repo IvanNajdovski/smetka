@@ -10,6 +10,10 @@ export const getReceipt = (receiptId: string) => apiClient.getReceipt(receiptId)
 
 export const getSpendingSummary = () => apiClient.getSpendingSummary();
 
+export const getSpendingBreakdown = (month: string, days?: number) => apiClient.getSpendingBreakdown(month, days);
+
+export const getSpendingItems = (month: string, categoryId?: string) => apiClient.getSpendingItems({ month, categoryId });
+
 export const getReceiptLineSuggestions = (receiptId: string, lineId: string) =>
   apiClient.getReceiptLineSuggestions(receiptId, lineId);
 

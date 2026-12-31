@@ -54,6 +54,8 @@ import type {
   IReceiptLineSuggestion,
   IReceiptLineWithProduct,
   IReceiptWithLines,
+  ISpendingBreakdown,
+  ISpendingItems,
   ISpendingSummary,
   ISimilarGoldProduct,
   IUnresolvedProduct,
@@ -849,6 +851,7 @@ export class ApiClient {
     if (params.offset != null) query.set('offset', String(params.offset));
     if (params.q) query.set('q', params.q);
     if (params.chainId) query.set('chainId', params.chainId);
+    if (params.month) query.set('month', params.month);
     const qs = query.toString();
     return this.get(`/receipts${qs ? `?${qs}` : ''}`);
   }
@@ -916,6 +919,18 @@ export class ApiClient {
 
   getSpendingSummary(): Promise<ISpendingSummary> {
     return this.get('/receipts/spending');
+  }
+
+  /** one month ("2026-12") split by chain and by category */
+  getSpendingBreakdown(month: string, days?: number): Promise<ISpendingBreakdown> {
+    return this.get(`/receipts/spending/breakdown?month=${encodeURIComponent(month)}${days ? `&days=${days}` : ''}`);
+  }
+
+  /** the products behind one category that month; without one, the lines still to sort */
+  getSpendingItems(query: { month: string; categoryId?: string }): Promise<ISpendingItems> {
+    const params = new URLSearchParams({ month: query.month });
+    if (query.categoryId) params.set('categoryId', query.categoryId);
+    return this.get(`/receipts/spending/items?${params}`);
   }
 
   listMergeCandidates(status?: MergeCandidateStatusEnum): Promise<IMergeCandidateWithMembers[]> {

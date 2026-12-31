@@ -85,6 +85,7 @@ export const RootNavigator = () => {
         <Stack.Protected guard={isAuthenticated && RECEIPTS_ENABLED}>
           <Stack.Screen name="receipts/[id]" options={{ headerShown: true, title: t('Receipts.detailTitle') }} />
           <Stack.Screen name="spending" options={{ headerShown: true, title: t('Spending.title') }} />
+          <Stack.Screen name="spending-details" options={{ headerShown: true, title: '' }} />
           <Stack.Screen name="inflation" options={{ headerShown: true, title: t('Inflation.title') }} />
           <Stack.Screen name="capture" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         </Stack.Protected>

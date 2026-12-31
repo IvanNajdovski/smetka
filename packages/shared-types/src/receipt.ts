@@ -227,6 +227,57 @@ export interface ISpendingSummary {
   worthToday?: IReceiptWorthToday;
 }
 
+/** what one month's receipts came to at one chain */
+export interface IChainSpending {
+  /** absent: receipts whose market isn't known */
+  chain?: { id: string; name: string; slug: string; logoUrl?: string; logoOnDark?: boolean };
+  total: number;
+  receiptCount: number;
+}
+
+export interface ICategorySpending extends IReceiptLineCategory {
+  total: number;
+}
+
+export interface IDepartmentSpending extends ICategorySpending {
+  /** dearest first; what sits on the department itself is in none of them */
+  subcategories: ICategorySpending[];
+}
+
+/** `GET /receipts/spending/breakdown?month=`: one Skopje calendar month of
+ *  saved `ok` receipts, split by chain and by category, dearest first. */
+export interface ISpendingBreakdown {
+  month: string;
+  total: number;
+  receiptCount: number;
+  chains: IChainSpending[];
+  departments: IDepartmentSpending[];
+  /** the part of `total` no category explains: lines without a product */
+  uncategorized: number;
+}
+
+/** a product bought in a category, or one receipt line without a product (then `receiptId` says where to choose it) */
+export interface ISpendingItem {
+  goldProductId?: string;
+  receiptId?: string;
+  /** the product's Macedonian name, or the printed text */
+  name: string;
+  nameEn?: string;
+  imageUrl?: string;
+  total: number;
+  qty: number;
+  lineCount: number;
+  /** a line's receipt */
+  purchasedAt?: string;
+  chainName?: string;
+}
+
+/** `GET /receipts/spending/items?month=&categoryId=`: what is behind one part
+ *  of the breakdown, dearest first; without a category, the unsorted lines. */
+export interface ISpendingItems {
+  items: ISpendingItem[];
+}
+
 /** one week of a receipt basket priced at the chains' shelf prices */
 export interface ICostWeek {
   /** the week's Monday (YYYY-MM-DD) */
